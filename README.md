@@ -494,7 +494,8 @@ That feedback loop is what could turn a journaling app into a real democratic in
 
 
 
-
+disagree.garden'
+worldcommons.org
 
 1. blockers
 2. story humor
