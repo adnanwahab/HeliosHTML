@@ -70,6 +70,8 @@ The browser suite starts its own server on port 3101 and uses a temporary databa
 | Experience | Start here | What it shows |
 | --- | --- | --- |
 | Civic workshop | `/` | Express a concern, develop a proposal, inspect revisions and advisory feedback. |
+| Everyone blogs | `/blogs` | Blog anywhere: one Helios line in a post votes on Free Weed for Everyone and the 100 laws. Add your blog or import a list; see [docs/blogroll.md](docs/blogroll.md). |
+| The four apps | `/apps` | HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios side by side in live iframes. Keys 1–4 show one full size, Esc shows all four. |
 | Consensus World | `/public/consensus-world` | Revise a draft and compare synthetic responses under explicit assumptions. |
 | World preference map | `/world-map` or the homepage's **Explore the world map here** section | Compare 1,526 geographic hexagons using five importance sliders and a live explanation. |
 | Contribution hub | `/contribute` | Paths for research, design, testing, documentation, and code contributions. |
@@ -153,7 +155,16 @@ The first-maintainer-response target is **within 24 hours**. The process is docu
 
 ## Licensing
 
-**MIT is the candidate for original project code. The repository does not yet have a project-wide license.** The initial [rights audit](docs/launch/license-audit.md) identifies third-party images, geographic data, downloaded sitemaps, external libraries, fonts, and model assets that need provenance and notice review before that license can be applied safely. Follow [issue #99](https://github.com/adnanwahab/HeliosHTML/issues/99) for the remaining work.
+Helios uses two licenses:
+
+- **Code, tests, scripts and documentation: [GNU AGPL v3.0 or later](LICENSE)** (`AGPL-3.0-or-later`). You may use, study, change and share Helios. If you run a modified version for other people over a network, you must offer them its source code.
+- **Policy text: [CC0 1.0](LICENSE-CC0)** (`CC0-1.0`). The goals, bills, acts and moonshots (IDs starting `HGA-`, `HFL-`, `HEL-` or `HBL-`) are dedicated to the public domain wherever their text appears, including `data/catalog.json`, `data/contributions/` and `consensus-lab/data/bills.example.json`. Anyone may copy, edit, merge or adopt the wording, including into real legislation, without asking or giving credit.
+
+Copyright © 2026 Adnan Wahab and Helios contributors.
+
+**Not covered by either license.** Third-party material keeps its own terms: D3 in `public/world-map/vendor/` (ISC), the fonts embedded in `helios_ai_landing_page.html` (SIL Open Font License 1.1), and the libraries, fonts and models that pages load from CDNs. Files that the [rights audit](docs/launch/license-audit.md) lists without a recorded source, including the flag images in `public/flags/`, the illustrations and site icons, and some map and population data, are excluded until their source is recorded ([issue #99](https://github.com/adnanwahab/HeliosHTML/issues/99)).
+
+These licenses cover this repository, not private journals or other participant data that a Helios service stores. Contributions are accepted under the same terms; see [CONTRIBUTING.md](CONTRIBUTING.md#license-privacy-and-attribution).
 
 not everyone has polticial expertise but everybody probably has good ideas for a better world
 so we use tranformer APIs to convert your idea to a law that people want to implement
@@ -307,6 +318,7 @@ Helios AI is a civic tool that reads what everyone in a community says they need
 - `communal_science_lab_webgpu (1).html` — the Communal Science Lab (WebGPU)
 - `sunshine_breakfast.html` — Sunshine for Breakfast: a PS1-style Three.js scene where the dialogue moves one line per scroll step, with original characters and dialogue (served at `/embed/sunshine`)
 - `public/eight-billion-five-laws/` — Eight Billion, Five Laws: a deck.gl map of 2.1 million sampled dots, each standing for about 3,815 people, with one simulated response per law (served at `/public/eight-billion-five-laws/`). Laws, thoughts and population are synthetic placeholders, not polling data.
+- `public/apps.html` — The four apps: HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios in live iframes (served at `/apps` and `/apps/`). Civic Synthesis loads its `/embed` page, the only route it lets other sites frame.
 
 ## Running locally
 
