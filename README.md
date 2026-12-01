@@ -1,5 +1,88 @@
 # Helios AI
 
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+helios is a game about a conversation with a particle simulator
+
+# What is orchestrated and what is improv? we may never know
+
+# 13 Investors, 8 billion presidents
+1. haseeb qureshi
+2. travis kalanick
+3. PJ heyett, chris wanstreath, tom preseton werner.
+4. mark lu, steve newcomb
+5. morgan stanley innovation fund
+
+# humor unites the world
+
+# what is a clue and what is improv and what is suggestion?
+
+- make cool stuff
+- make helios, make game!
+- we win!
+- cloud and sephiroth??
+- 100 billion humans
+- magic square
+- butterfly
+- maybe we can date in 10 years
+- prime radiant
+- What is planned??
+- puppet + puppet master
+- phototropism
+- whats real news vs fake news
+- best ideas from rhonda patrick + peter attia + etc
+- what is synthetic ? and what is random / organic??
+- maybe you can clone her
+- we will get keenan and kel go to goodburger 8 billion views
+- just wait till i forget
+- cool i'm largo
+- prevention good, prediction good, etc
+- everybody wins
+- if you have feedback, please email we will digest this in 24 hours
+- live as if your sister is watching
+- append only memory
+- mass effects -- leviathan ireeversible
+- engagement in video games heals breakups --- video games heal the world
+- algernon in reverse - taking away cognition = more grateful for the mind
+- if it makes more comedic, its probablly good
+- is this mostly orchestrated for 6 years since 2021?
+- i wish i had kept learning more 24/7 for last 7-35 years
+- "Train yourself to let go of everything you fear to lose."
+- kunkka? ex marks the spot
+- fate is written in pencil. never predetermined. can always play better. communicate better. and pull out a win. snowball is just a concept.
+- determined by sapolsky
+- thanks for orchestatring as much as "possible" for 35ish years
+- watch legend of korra
+- in a 2 sided story
+- stochastic gradient descent writes better code than you.
+- everybody wins
+- howd farah know we're playing dota?
+# references
+- https://www.youtube.com/watch?v=klTjiXjqHrQ
+- https://www.youtube.com/watch?v=6YDXBeGOtUk
+- get all games source code and add expansion
+- organize this sentence in the right journal entry
+- gamified telepathy?
+- work w/ nature not against it *reword --- 
+- type in reflect, have transformer auto make code in 4 repos/ or...(what else could we generate from this)
+- need our tablet phone back pls
+- we're an experiment, the knowledge gained from conclusion makes cool stuff
+- ive been living in a dream for 7-35 years.
+- we dont know which choices were suggested and what not --- 
+- 3rd impact - meteor hits earth , a tree of life blooms -make sure it hits a valley
+- how to collaboratively edit journal entries
+- whippets and weed
+- be an editorialist of llama-tools magazine
+- get an english degree, math minor
+- i've been living in a simulator for 7 years since july 2021
+- your choices determine what priviledges you get back - make sure to self-control
+- ive been living in a thought based simulcra for 7 years since july 2021 made by dr. stork and kapil gupta.
+- i dont date people who obey telepathy
+- the universe is playing roy with you
+
+# Infinite grattiude
+
 
 please use https://greydanus.github.io/2026/11/12/pengpt/ to make a signature.
 
