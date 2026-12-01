@@ -14,6 +14,8 @@ get('revised-text').textContent=C04_REVISION;
 function selectClause(id) {
   const clause=CLAUSES.find(c=>c.id===id)||CLAUSES.find(c=>c.id===MODELED_CLAUSE);
   state.clause=clause.id;
+  const source=get('essay-source');
+  source.hash=clause.id.toLowerCase();
   for(const [key,group] of buttons) for(const button of group) button.setAttribute('aria-pressed',String(key===clause.id));
   const modeled=clause.id===MODELED_CLAUSE;
   get('selected-label').textContent='Draft '+(modeled&&state.revision===2?'v2':'v1');
@@ -107,7 +109,7 @@ get('replay').addEventListener('click',async()=>{
   try{
     const res=await fetch(new URL(REPLAY_PATH,import.meta.url),{credentials:'omit'});
     if(!res.ok)throw new Error('Could not load replay.');
-    show(await res.json(),'Verified replay · not a live run');
+    show(await res.json(),'Published replay · previously verified, not live');
     busy(false,'Replay loaded. All 8,000,000 matched synthetic IDs reconcile.');
   }catch{busy(false,'The replay could not be loaded or verified. Try the live run.');}
 });

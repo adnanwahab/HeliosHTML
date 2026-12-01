@@ -12,11 +12,12 @@ test('8M lab keeps unsupported clauses separate and matches replay to live on th
   await page.getByText('Objection and review list',{exact:true}).click();
   await page.getByRole('button',{name:/Does the estimate put an enforceable ceiling/}).click();
   await expect(page).toHaveURL(/#C04$/);
+  await expect(page.locator('#essay-source')).toHaveAttribute('href','https://www.adnanwahab.com/blog/planetary-consensus#c04');
   await expect(page.getByText('Modeled assumption: funding and cost.')).toBeVisible();
   await page.getByText('Read suggested revision v2',{exact:true}).click();
   await expect(page.locator('#revised-text')).toContainText('$50,000');
-  await page.getByRole('button',{name:'View verified replay'}).click();
-  await expect(page.locator('#result-mode')).toContainText('Verified replay');
+  await page.getByRole('button',{name:'View published replay'}).click();
+  await expect(page.locator('#result-mode')).toContainText('Published replay');
   await expect(page.locator('#yes')).toHaveText('4,134,302');
   await expect(page.locator('#density')).toHaveAttribute('width','960');
   await expect(page.locator('#density')).toHaveAttribute('height','500');
