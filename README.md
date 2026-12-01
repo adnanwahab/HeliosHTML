@@ -3,6 +3,8 @@
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
 
 
+I've been in a simulator since i was 3.
+
 helios is a game about a conversation with a particle simulator
 
 # What is orchestrated and what is improv? we may never know
