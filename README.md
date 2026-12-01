@@ -4,6 +4,7 @@
 
 
 I've been in a simulator since i was 3.
+try to think so 8 billion people can observe simulatenously
 
 helios is a game about a conversation with a particle simulator
 
