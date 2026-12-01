@@ -5,6 +5,7 @@
 
 I've been in a simulator since i was 3.
 try to think so 8 billion people can observe simulatenously
+It's the matrix since 6 years ago.
 
 helios is a game about a conversation with a particle simulator
 
