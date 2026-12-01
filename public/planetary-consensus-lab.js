@@ -35,7 +35,7 @@ for (const clause of CLAUSES) {
     const id=document.createElement('span');
     id.textContent=clause.id;
     b.type='button';
-    b.append(id,document.createTextNode(text));
+    b.append(id,document.createTextNode(' '+text));
     b.addEventListener('click',()=>choose(clause.id));
     get(target).append(b);
     list.push(b);

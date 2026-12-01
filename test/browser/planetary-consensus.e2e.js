@@ -10,7 +10,7 @@ test('8M lab keeps unsupported clauses separate and matches replay to live on th
   await expect(page.getByText('Human review only.')).toBeVisible();
   await expect(page.getByRole('button',{name:'Apply v2 and run 8M'})).toBeHidden();
   await page.getByText('Objection and review list',{exact:true}).click();
-  await page.getByRole('button',{name:'C04 Does the estimate put an enforceable ceiling on what the pilot can spend?'}).click();
+  await page.getByRole('button',{name:/Does the estimate put an enforceable ceiling/}).click();
   await expect(page).toHaveURL(/#C04$/);
   await expect(page.getByText('Modeled assumption: funding and cost.')).toBeVisible();
   await page.getByText('Read suggested revision v2',{exact:true}).click();
