@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Helios",
-  "updatedAt": "2026-11-26T18:47:15Z",
+  "updatedAt": "2026-11-30T15:14:29Z",
   "launchTarget": "2026-12-01",
   "timezone": "America/Chicago",
   "sourcePR": "https://github.com/adnanwahab/HeliosHTML/pull/108",
@@ -431,18 +431,22 @@
       "title": "Run the first public collaborative law-design experiment.",
       "status": "in_progress",
       "owner": "Facilitator / research reviewer",
-      "summary": "The first asynchronous public experiment is open on GitHub with exact draft BH-PILOT-v1, an objection/evidence template, two revision rounds and voluntary participation. Opening the issue does not establish participant activity or agreement. A round-one synthesis is scheduled for November 30 morning, with human review required before round two.",
+      "summary": "On November 30, 2026, after the November 29 6 p.m. Central round-one target, issue #107 had zero participant comments and zero observed substantive human responses to BH-PILOT-v1. The signed assistant synthesis records insufficient participation; no v2 or accepted edits, no round two, and no human review or final outcome. A visible extension through December 7 at 6 p.m. Central is proposed, pending human confirmation.",
       "evidence": [
         {
-          "label": "Join the public experiment #107",
+          "label": "Public experiment and original BH-PILOT-v1 (#107)",
           "url": "https://github.com/adnanwahab/HeliosHTML/issues/107"
         },
         {
+          "label": "November 30 round-one synthesis (insufficient participation)",
+          "url": "https://github.com/adnanwahab/HeliosHTML/issues/107#issuecomment-7282690864"
+        },
+        {
           "label": "First experiment runbook",
-          "url": "https://github.com/adnanwahab/HeliosHTML/blob/feat/contributor-launch/docs/launch/community-operations.md#first-public-collaborative-law-design-experiment"
+          "url": "https://github.com/adnanwahab/HeliosHTML/blob/main/docs/launch/community-operations.md#first-public-collaborative-law-design-experiment"
         }
       ],
-      "nextAction": "Invite willing participants to issue #107, review real round-one responses by November 29 at 6 p.m. Chicago time, and publish a reviewed revision and outcome without inventing participation.",
+      "nextAction": "Confirm an extended round-one window and willing human facilitator and independent reviewer; recruit voluntary participants, verify and synthesize actual responses, then publish any proposed v2 and change log for human confirmation before opening round two. Keep L21 incomplete until a public outcome and actual review are documented.",
       "completedAt": null
     },
     {
