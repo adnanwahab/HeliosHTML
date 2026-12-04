@@ -334,3 +334,20 @@
   from = "/apps/"
   to = "/public/apps.html"
   status = 200
+
+# Featured carousel: the homepage's Therapy for 8B and Maple St cards full screen,
+# one live iframe at a time with ◀ ▶ arrows. /carosuel is a typo-friendly alias.
+[[redirects]]
+  from = "/carousel"
+  to = "/public/carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/carousel/"
+  to = "/public/carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/carosuel"
+  to = "/public/carousel.html"
+  status = 200
