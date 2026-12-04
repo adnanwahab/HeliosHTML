@@ -1,6 +1,7 @@
 // Feature carousel: the homepage's featured pages, one live iframe at a time.
 // ◀ ▶ buttons to the left and right of the frame switch which page renders; only the
 // selected slide has an iframe, so the others cost nothing until chosen.
+// Slides: Therapy for 8B, Maple St chain reaction, Comlink: Lantern Park.
 // Used by index.html (top of the homepage) and public/carousel.html (/carousel).
 // To add a slide, append to SLIDES; paths are relative to this file.
 
@@ -24,6 +25,16 @@ export const SLIDES = [
     frameTitle: 'Maple St chain reaction: a 3D Rube Goldberg machine in a subway station',
     hint: 'Three.js scene · drag to look around · step through the machine, or Run all.',
     accent: '#f2c230', border: '#2f7a64', bg: 'linear-gradient(115deg,#173a31,#1d2a27)',
+  },
+  {
+    id: 'comlink-park',
+    eyebrow: 'HELIOS / LANTERN PARK · SOCIAL GAME',
+    title: 'Comlink: Lantern Park.',
+    body: 'Walk a night park, talk to five fictional strangers and follow your handler’s comlink advice: get the number, then ask for the date. Click into the park, then use WASD or tap to walk.',
+    page: './comlink-park.html',
+    frameTitle: 'Comlink: Lantern Park, a three.js social game with a handler in your ear',
+    hint: 'Three.js scene · fictional characters · E or tap someone to talk, 1–3 to answer.',
+    accent: '#7dffb0', border: '#3a4562', bg: 'linear-gradient(115deg,#1a1f3a,#1d2438)',
   },
 ];
 
