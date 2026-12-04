@@ -1,7 +1,8 @@
 // Feature carousel: the homepage's featured pages, one live iframe at a time.
 // ◀ ▶ buttons to the left and right of the frame switch which page renders; only the
 // selected slide has an iframe, so the others cost nothing until chosen.
-// Slides: Therapy for 8B, Maple St chain reaction, Comlink: Lantern Park.
+// Slides: Therapy for 8B, Maple St chain reaction, Comlink: Lantern Park,
+// Who Speaks for Everyone (3D + charts) and Who Speaks, in Words.
 // Used by index.html (top of the homepage) and public/carousel.html (/carousel).
 // To add a slide, append to SLIDES; paths are relative to this file.
 
@@ -35,6 +36,26 @@ export const SLIDES = [
     frameTitle: 'Comlink: Lantern Park, a three.js social game with a handler in your ear',
     hint: 'Three.js scene · fictional characters · E or tap someone to talk, 1–3 to answer.',
     accent: '#7dffb0', border: '#3a4562', bg: 'linear-gradient(115deg,#1a1f3a,#1d2438)',
+  },
+  {
+    id: 'who-speaks',
+    eyebrow: 'HELIOS / REPRESENTATIVES · WHO SPEAKS',
+    title: 'Who speaks for 3,000 people?',
+    body: 'Helios sends each decision to the smallest group that can answer it faithfully: a focus group, a citizen jury with expert testimony, delegates and digital twins, or everyone. Pick a stakes level and watch who gets asked.',
+    page: './who-speaks-for-everyone.html',
+    frameTitle: 'Who Speaks for Everyone: representatives in a simulated town of 3,000, in three.js and d3',
+    hint: 'Three.js + d3 · simulated town, regions, opinions and the proposal are made up · drag to turn the town.',
+    accent: '#ff5a36', border: '#3d5560', bg: 'linear-gradient(115deg,#0d1316,#16262b)',
+  },
+  {
+    id: 'who-speaks-words',
+    eyebrow: 'HELIOS / REPRESENTATIVES · THE RECORD',
+    title: 'Who speaks, in words.',
+    body: 'The same town as a clerk’s record: journals, the focus group transcript, expert testimony, juror remarks, your digital twin’s draft vote and the charter ballot.',
+    page: './who-speaks-in-words.html',
+    frameTitle: 'Who Speaks, in Words: the town record for each stakes level',
+    hint: 'Simulated town: names, journals, testimony and the proposal are made up.',
+    accent: '#5fd3bf', border: '#3d5560', bg: 'linear-gradient(115deg,#14201f,#1d2a27)',
   },
 ];
 

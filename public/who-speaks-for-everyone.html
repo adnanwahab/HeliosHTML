@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Speaks for Everyone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: civic, exact, calm — a chamber clerk's diagram, not a game HUD
+   IDEA: a seating chart; the town is a field, the chamber rises out of it
+   PICTURE: three.js town of 3,000 dots; representatives fly up into a hemicycle
+   COLOUR and TYPE: white / deep ink-teal night; region hues; vermilion for "asked"; Archivo
+   LAYOUT: stakes ladder on top, chamber left, evidence column right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1316);--ink:light-dark(#12181c,#e6ecef);--mut:light-dark(#5b6670,#93a1ab);--line:light-dark(#dfe4e8,#243039);--soft:light-dark(#f2f5f7,#141d22);--acc:#ff5a36;--yes:#159a85;--no:#d1495b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:22px;line-height:1.2}
+.mut{color:var(--mut)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;padding-bottom:0}
+header p{margin:6px 0 0;max-width:62ch}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.ladder button{font:500 15px Archivo,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;text-align:left}
+.ladder button b{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.ladder button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ladder button[aria-pressed=true] b{color:inherit;opacity:.75}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<header class="band">
+  <div>
+    <h1>Who speaks for 3,000 people?</h1>
+    <p class="mut">Helios sends each decision to the smallest group that can answer it faithfully. Pick a stakes level and watch who gets asked.</p>
+  </div>
+  <p class="small mut">Simulated town: regions, opinions, experts and the proposal are made up.</p>
+</header>
+<div class="band" style="padding-block:0">
+  <div class="ladder" id="ladder" role="group" aria-label="Stakes level"></div>
+</div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(380px,62vh,640px);border-radius:14px;background:var(--soft);overflow:hidden;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.legend{position:absolute;left:12px;bottom:10px;right:12px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cap{position:absolute;top:10px;left:12px;font-size:13px;color:var(--mut);pointer-events:none}
+.panel>section{border-top:1px solid var(--line);padding:14px 0}
+.panel>section:first-child{border-top:0;padding-top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.fig{position:relative;height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.row .num{text-align:right;white-space:nowrap}
+.bars i{display:block;height:6px;border-radius:3px;margin:2px 0}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:14px;margin:8px 0}
+.ctl input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.btn{font:500 14px Archivo,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.card b{display:block;font-size:14px}
+.ax text{fill:var(--mut);font-size:11px}.ax line,.ax path{stroke:var(--line)}
+.status{font-weight:700}.pass{color:var(--yes)}.fail{color:var(--no)}
+</style>
+<div class="band main">
+  <div>
+    <div class="stage" id="stage">
+      <div class="cap" id="cap">Drag to turn the town</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <p class="small mut" id="proposal">Proposal under review: Patch 14, allow a backyard home on every residential lot.</p>
+  </div>
+  <div class="panel">
+    <section><h2 id="mtitle"></h2><p id="mdesc" style="margin:6px 0 0"></p></section>
+    <section><div class="kpis" id="kpis"></div></section>
+    <section data-m="all"><h2>Needs from journals</h2><p class="small mut">Each resident's most-mentioned need, by region.</p><div id="needs"></div></section>
+    <section data-m="focus"><h2>What the focus group said</h2><p class="small mut">Sample comments. Eight people find confusion; they can't measure support.</p><div class="cards" id="fcards"></div></section>
+    <section data-m="jury">
+      <h2>Does the jury mirror the town?</h2>
+      <p class="small mut">Region shares: town, this stratified jury, and a plain random draw of the same size.</p>
+      <div id="strat"></div>
+      <div class="ctl"><label for="jn">Jury size</label><output id="jnv"></output><input id="jn" type="range" min="20" max="400" step="10" value="150"></div>
+      <button class="btn" id="redraw">Draw a new jury</button>
+    </section>
+    <section data-m="jury focus">
+      <h2>How wrong can a sample be?</h2>
+      <p class="small mut">400 simulated samples of this size. Filled: stratified. Outline: plain random. Line: the town's true support.</p>
+      <div class="fig"><svg id="hist" role="img" aria-label="Histogram of sample estimates"></svg></div>
+      <p class="small mut" style="margin-bottom:0">Margin of error by sample size. It barely depends on population, so ~1,000 people can stand in for 8 billion.</p>
+      <div class="fig" style="height:150px"><svg id="moe" role="img" aria-label="Margin of error curve"></svg></div>
+    </section>
+    <section data-m="jury"><h2>Expert panel</h2><p class="small mut">Experts testify in opposing pairs. They advise; they don't vote.</p><div class="cards" id="ecards"></div></section>
+    <section data-m="jury">
+      <h2>Challenge valve</h2>
+      <p class="small mut">If enough residents file a strong objection, the jury's decision escalates to a full vote.</p>
+      <div class="ctl"><label for="th">Petition threshold</label><output id="thv"></output><input id="th" type="range" min="1" max="20" step="1" value="5"></div>
+      <p id="valve" style="margin:0"></p>
+    </section>
+    <section data-m="daily"><h2>Where delegated votes pool</h2><p class="small mut">Top 12 trusted delegates by votes carried, including their own.</p><div id="dels"></div></section>
+    <section data-m="const all"><h2>Full vote</h2><div id="vote"></div></section>
+    <section>
+      <div class="ctl"><label for="sh">Shift public opinion</label><output id="shv"></output><input id="sh" type="range" min="-30" max="30" step="1" value="0"></div>
+      <p class="small mut" style="margin:0">Moves every region's support up or down to see which bodies track the change.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=rng(7);
+const REG=[{n:'Harbor',share:.32,sup:.68,c:'#2f6fb0'},{n:'Old Town',share:.24,sup:.44,c:'#3a9a6a'},{n:'Ridge',share:.18,sup:.52,c:'#d08a1c'},{n:'Mill District',share:.16,sup:.31,c:'#8a5cc2'},{n:'Lakeside',share:.10,sup:.61,c:'#c4495f'}];
+const NEEDS=['Housing','Transit','Health care','Schools','Safety'];
+const NB=[[.4,.2,.15,.15,.1],[.3,.15,.25,.1,.2],[.2,.3,.2,.2,.1],[.25,.1,.2,.15,.3],[.35,.25,.15,.15,.1]];
+const DOM=['Urban planning','Housing economics','Public health','Land-use law','Civil engineering','Ecology'];
+const COMMENTS=['Section 2 reads like legalese','Who pays for the sewer hookups?','Clear. I would support it','What happens to street parking?','Worried rents go up anyway','Wants a one-year pilot first','Confused by "accessory dwelling"','Only if renters are protected'];
+const N=3000,people=[],byReg=REG.map(()=>[]);
+let a0=0;
+REG.forEach((g,r)=>{const cnt=r==REG.length-1?N-people.length:Math.round(N*g.share);const span=g.share*Math.PI*2;
+  for(let k=0;k<cnt;k++){const ang=a0+.04+R()*(span-.08),rad=5+Math.sqrt(R())*25;let x=R(),need=0,acc=0;for(let j=0;j<5;j++){acc+=NB[r][j];if(x<acc){need=j;break}}
+    const p={i:people.length,r,u:R(),obj:R(),conf:R(),need,home:[Math.cos(ang)*rad,R()*.5,Math.sin(ang)*rad],exp:R()<.016?DOM[Math.floor(R()*DOM.length)]:null};
+    people.push(p);byReg[r].push(p.i)}a0+=span});
+// delegation network
+const pool=[];while(pool.length<60){const k=Math.floor(R()*N);if(!pool.includes(k))pool.push(k)}
+const w=pool.map((_,i)=>1/Math.pow(i+1,1.05)),wt=w.reduce((a,b)=>a+b);
+const del=new Int32Array(N).fill(-1);
+people.forEach(p=>{if(pool.includes(p.i)||R()>.55)return;let x=R()*wt;for(let k=0;k<pool.length;k++){x-=w[k];if(x<=0){del[p.i]=pool[k];break}}});
+const st={mode:'jury',n:150,seed:21,shift:0,th:5};
+let yes=new Uint8Array(N);
+const opinions=()=>{people.forEach(p=>{yes[p.i]=p.u<Math.min(.98,Math.max(.02,REG[p.r].sup+st.shift))?1:0})};
+const strong=p=>!yes[p.i]&&p.obj<.18;
+const srs=(n,rand)=>{const a=people.map(p=>p.i);for(let k=0;k<n;k++){const j=k+Math.floor(rand()*(N-k));[a[k],a[j]]=[a[j],a[k]]}return a.slice(0,n)};
+const quotas=n=>{let left=n;return REG.map((g,r)=>{const q=r==REG.length-1?left:Math.round(n*g.share);left-=q;return q})};
+const strat=(n,rand)=>{const out=[];quotas(n).forEach((q,r)=>{const a=byReg[r].slice();for(let k=0;k<q;k++){const j=k+Math.floor(rand()*(a.length-k));[a[k],a[j]]=[a[j],a[k]];out.push(a[k])}});return out};
+const mean=ids=>ids.reduce((s,i)=>s+yes[i],0)/Math.max(1,ids.length);
+const stratEst=ids=>{const by=REG.map(()=>[]);ids.forEach(i=>by[people[i].r].push(i));return by.reduce((s,a,r)=>s+(a.length?REG[r].share*mean(a):0),0)};
+const truth=()=>mean(people.map(p=>p.i));
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+let focus=srs(8,rng(11)),jury=[],experts=[];
+const pickJury=()=>{jury=strat(st.n,rng(st.seed))};
+const pickExperts=()=>{const ex=people.filter(p=>p.exp),pro=ex.filter(p=>yes[p.i]),con=ex.filter(p=>!yes[p.i]);experts=[];for(let k=0;k<4;k++){if(pro[k])experts.push(pro[k].i);if(con[k]&&experts.length<7)experts.push(con[k].i)}};
+
+// ---------- three.js ----------
+const stage=$('#stage'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,500);cam.position.set(0,40,62);cam.lookAt(0,5,-2);
+const world=new THREE.Group();scene.add(world);
+const P=new Float32Array(N*3),T=new Float32Array(N*3),C=new Float32Array(N*3),CT=new Float32Array(N*3),S=new Float32Array(N),ST=new Float32Array(N);
+people.forEach(p=>{P.set(p.home,p.i*3);T.set(p.home,p.i*3);S[p.i]=ST[p.i]=4});
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('col',new THREE.BufferAttribute(C,3));geo.setAttribute('size',new THREE.BufferAttribute(S,1));
+const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{px:{value:renderer.getPixelRatio()}},
+  vertexShader:'attribute float size;attribute vec3 col;varying vec3 vC;uniform float px;void main(){vC=col;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=size*px*(70.0/-mv.z);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec3 vC;void main(){vec2 d=gl_PointCoord-0.5;float r=length(d);if(r>0.5)discard;gl_FragColor=vec4(vC,smoothstep(0.5,0.36,r));}'});
+world.add(new THREE.Points(geo,mat));
+const delIdx=people.filter(p=>del[p.i]>=0).map(p=>p.i);
+const LP=new Float32Array(delIdx.length*6),lgeo=new THREE.BufferGeometry();lgeo.setAttribute('position',new THREE.BufferAttribute(LP,3));
+const lines=new THREE.LineSegments(lgeo,new THREE.LineBasicMaterial({color:0x8a97a3,transparent:true,opacity:.16}));world.add(lines);
+const ring=new THREE.Mesh(new THREE.RingGeometry(30.5,30.8,96),new THREE.MeshBasicMaterial({color:0x8a97a3,transparent:true,opacity:.35,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;world.add(ring);
+const col=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},RC=REG.map(g=>col(g.c)),GREY=col('#8a97a3'),YES=col('#159a85'),NO=col('#d1495b'),ACC=col('#ff5a36'),GOLD=col('#e0a800');
+const mix=(a,b,t)=>a.map((v,k)=>v*(1-t)+b[k]*t);
+const hemi=k=>{const rows=Math.max(2,Math.round(Math.sqrt(k/4))),r0=6,dr=1.4;let tot=0;for(let i=0;i<rows;i++)tot+=r0+i*dr;const out=[];let left=k;
+  for(let i=0;i<rows;i++){const r=r0+i*dr;let m=i==rows-1?left:Math.min(left,Math.round(k*r/tot));left-=m;for(let j=0;j<m;j++){const a=Math.PI*(.05+.9*(m==1?.5:j/(m-1)));out.push({a,p:[-Math.cos(a)*r,10+i*.8,-Math.sin(a)*r*.7-3]})}}
+  return out.sort((x,y)=>x.a-y.a)};
+function targets(){
+  const m=st.mode,sel=new Set(m=='focus'?focus:m=='jury'?jury:[]),ex=new Set(m=='jury'?experts:[]);
+  const wcount={};if(m=='daily')people.forEach(p=>{if(del[p.i]>=0)wcount[del[p.i]]=(wcount[del[p.i]]||0)+1});
+  people.forEach(p=>{const i=p.i;T.set(p.home,i*3);let c=RC[p.r],s=4;
+    if(m=='focus'||m=='jury'){c=mix(RC[p.r],GREY,.75);s=2.4}
+    if(m=='const'){c=yes[i]?YES:NO;if(yes[i])T[i*3+1]=1.2}
+    if(m=='daily'){const d=wcount[i];if(d){T[i*3+1]=2+Math.sqrt(d)*1.2;s=5+Math.sqrt(d)*1.6;c=RC[p.r]}else if(del[i]>=0){c=mix(RC[p.r],GREY,.6);s=2.6}else if(p.conf<.3){c=ACC;s=5}else{c=mix(RC[p.r],GREY,.3)}}
+    CT.set(c,i*3);ST[i]=s});
+  if(m=='focus')focus.forEach((i,k)=>{const a=k/8*Math.PI*2;T.set([Math.cos(a)*3.2,10,Math.sin(a)*3.2-2],i*3);CT.set(RC[people[i].r],i*3);ST[i]=9});
+  if(m=='jury'){const seats=hemi(jury.length),ord=jury.slice().sort((a,b)=>yes[b]-yes[a]||people[a].r-people[b].r);
+    ord.forEach((i,k)=>{T.set(seats[k].p,i*3);CT.set(yes[i]?YES:NO,i*3);ST[i]=jury.length>250?5:6.5});
+    experts.forEach((i,k)=>{T.set([(k-(experts.length-1)/2)*2.4,8,4],i*3);CT.set(GOLD,i*3);ST[i]=9})}
+  lines.visible=m=='daily'}
+let dragging=false,lx=0,rotV=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;world.rotation.y+=(e.clientX-lx)*.006;lx=e.clientX});
+renderer.domElement.addEventListener('pointerup',()=>{dragging=false});
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(){const k=reduce?1:.075;
+  for(let j=0;j<N*3;j++){P[j]+=(T[j]-P[j])*k;C[j]+=(CT[j]-C[j])*k}for(let j=0;j<N;j++)S[j]+=(ST[j]-S[j])*k;
+  geo.attributes.position.needsUpdate=geo.attributes.col.needsUpdate=geo.attributes.size.needsUpdate=true;
+  if(lines.visible){delIdx.forEach((i,k)=>{const d=del[i];LP[k*6]=P[i*3];LP[k*6+1]=P[i*3+1];LP[k*6+2]=P[i*3+2];LP[k*6+3]=P[d*3];LP[k*6+4]=P[d*3+1];LP[k*6+5]=P[d*3+2]});lgeo.attributes.position.needsUpdate=true}
+  renderer.render(scene,cam);requestAnimationFrame(tick)}
+const fit=()=>{const W=stage.clientWidth,H=stage.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.position.set(0,40,W<560?78:62);cam.lookAt(0,5,-2);cam.updateProjectionMatrix()};
+const roStage=new ResizeObserver(fit);roStage.observe(stage);
+
+// ---------- panel ----------
+const MODES=[
+ {id:'all',lab:'Everyone writes',sub:'Journals',t:'Everyone writes; nobody is polled',d:'Every resident\'s journal feeds the needs map passively. Nobody is asked to vote yet. Colour shows region.'},
+ {id:'focus',lab:'Focus group',sub:'Draft check · 8',t:'Eight people test the draft',d:'Eight random residents read the draft patch with a moderator. Too few to measure support, enough to find where the wording confuses people.'},
+ {id:'jury',lab:'Citizen jury',sub:'Weekly patch · ~150',t:'A jury that mirrors the town decides',d:'A stratified random jury hears paired expert testimony (gold) and decides. Each region gets seats in proportion to its population. Seats: teal yes, red no.'},
+ {id:'daily',lab:'Delegation + twins',sub:'Daily votes',t:'Delegate per topic, let twins pre-fill',d:'Residents vote directly or hand their vote to someone they trust, revocable any time. Raised dots are delegates, sized by votes carried. Digital twins pre-fill direct ballots; vermilion dots are people asked because their twin was unsure.'},
+ {id:'const',lab:'Everyone votes',sub:'Constitutional · ⅔',t:'Constitutional changes go to everyone',d:'Big changes go to the whole town and need a two-thirds supermajority. The jury\'s recommendation is published first so voters see the reasoning.'}];
+$('#ladder').innerHTML=MODES.map(m=>`<button data-id="${m.id}">${m.lab}<b>${m.sub}</b></button>`).join('');
+$('#ladder').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.id;render()}});
+const kpi=a=>a.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+const moeOf=n=>1.96*Math.sqrt(.25/n);
+function legend(){const m=st.mode;let it;
+  if(m=='const')it=[['#159a85','Yes'],['#d1495b','No']];
+  else if(m=='jury')it=[['#159a85','Juror yes'],['#d1495b','Juror no'],['#e0a800','Expert']];
+  else if(m=='daily')it=[['#ff5a36','Asked directly (twin unsure)'],['#8a97a3','Delegated']];
+  else it=REG.map(g=>[g.c,g.n]);
+  $('#legend').innerHTML=it.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}
+function render(){
+  const m=MODES.find(x=>x.id==st.mode),tr=truth();
+  document.querySelectorAll('#ladder button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==st.mode));
+  document.querySelectorAll('[data-m]').forEach(s=>s.hidden=!s.dataset.m.split(' ').includes(st.mode));
+  $('#mtitle').textContent=m.t;$('#mdesc').textContent=m.d;
+  $('#jnv').textContent=st.n+' jurors';$('#thv').textContent=st.th+'%';$('#shv').textContent=(st.shift>0?'+':'')+Math.round(st.shift*100)+' pts';
+  let k;
+  if(st.mode=='all'){const top=NEEDS.map((n,j)=>[n,people.filter(p=>p.need==j).length]).sort((a,b)=>b[1]-a[1])[0];k=[['3,000','residents writing'],[top[0],'most-named need'],[pct(tr),'true support for Patch 14']]}
+  if(st.mode=='focus')k=[['8','people at the table'],['±'+pct(moeOf(8)),'error if used as a poll'],[pct(mean(focus)),'of them like it (noise)']];
+  if(st.mode=='jury'){const e=stratEst(jury);k=[[pct(e),'jury support'],[pct(tr),'whole town (truth)'],['±'+pct(moeOf(st.n),1),'expected error']]}
+  if(st.mode=='daily'){let tally=0,direct=0,asked=0;const carried={};people.forEach(p=>{if(del[p.i]>=0){carried[del[p.i]]=(carried[del[p.i]]||0)+1;tally+=yes[del[p.i]]}else{direct++;if(p.conf<.3)asked++;tally+=yes[p.i]}});
+    k=[[direct.toLocaleString(),'vote directly'],[delIdx.length.toLocaleString(),'delegated'],[asked.toLocaleString(),'asked by their twin'],[pct(tally/N),'result yes']];
+    const top=pool.map(i=>[i,(carried[i]||0)+1]).sort((a,b)=>b[1]-a[1]).slice(0,12),mx=top[0][1];
+    $('#dels').innerHTML=top.map(([i,c])=>`<div class="row"><span>${REG[people[i].r].n} #${i}</span><span class="bars"><i style="width:${c/mx*100}%;background:${yes[i]?'var(--yes)':'var(--no)'}"></i></span><span class="num">${c}</span></div>`).join('')}
+  if(st.mode=='const')k=[[pct(tr,1),'voted yes'],['66.7%','needed'],[tr>=2/3?'Passes':'Fails','result']];
+  $('#kpis').innerHTML=kpi(k);
+  const vb=`<div class="row"><span>Yes</span><span class="bars" style="position:relative"><i style="width:${tr*100}%;background:var(--yes);height:14px"></i><i style="position:absolute;left:66.7%;top:-3px;width:2px;height:20px;background:var(--ink)"></i></span><span class="num">${pct(tr)}</span></div><p class="small mut" style="margin:4px 0 0">Black tick: two-thirds threshold. <span class="status ${tr>=2/3?'pass':'fail'}">${tr>=2/3?'Would pass':'Would not pass'}</span>.</p>`;
+  $('#vote').innerHTML=vb;
+  $('#needs').innerHTML=NEEDS.map((n,j)=>{const c=people.filter(p=>p.need==j).length;return`<div class="row"><span>${n}</span><span class="bars">${REG.map((g,r)=>{const x=byReg[r].filter(i=>people[i].need==j).length;return`<i style="display:inline-block;width:${x/N*100*2.2}%;background:${g.c};border-radius:0"></i>`}).join('')}</span><span class="num">${c}</span></div>`}).join('');
+  $('#fcards').innerHTML=focus.map((i,k)=>`<div class="card"><b>${REG[people[i].r].n}</b>${COMMENTS[k]}<br><span class="mut">Leans ${yes[i]?'yes':'no'}</span></div>`).join('');
+  $('#ecards').innerHTML=experts.map(i=>`<div class="card"><b>${people[i].exp}</b>${REG[people[i].r].n}<br><span class="${yes[i]?'pass':'fail'}">Testifies ${yes[i]?'for':'against'}</span></div>`).join('');
+  const rnd=srs(st.n,rng(st.seed+999)),sh=ids=>REG.map((_,r)=>ids.filter(i=>people[i].r==r).length/Math.max(1,ids.length));
+  const js=sh(jury),rs=sh(rnd);
+  $('#strat').innerHTML=REG.map((g,r)=>`<div class="row"><span>${g.n}</span><span class="bars"><i style="width:${g.share*250}%;max-width:100%;background:${g.c}"></i><i style="width:${js[r]*250}%;max-width:100%;background:${g.c};opacity:.65"></i><i style="width:${rs[r]*250}%;max-width:100%;background:var(--mut);opacity:.6"></i></span><span class="num">${pct(js[r])}</span></div>`).join('')+'<p class="small mut" style="margin:4px 0 0">Bars: town, jury, plain random. Number: jury share.</p>';
+  const obj=people.filter(strong).length/N;
+  $('#valve').innerHTML=`${pct(obj,1)} of residents filed a strong objection. ${obj*100>=st.th?'<span class="status fail">Threshold crossed: escalates to a full vote.</span>':'<span class="status pass">Below threshold: the jury decision stands.</span>'}`;
+  targets();legend();drawHist();drawMoe()}
+function drawHist(){const s=$('#hist');if(s.closest('[hidden]'))return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const n=st.mode=='focus'?8:st.n,tr=truth(),rand=rng(5),a=[],b=[];
+  for(let t=0;t<400;t++){a.push(stratEst(strat(n,rand)));b.push(mean(srs(n,rand)))}
+  const sp=Math.max(.06,4*Math.sqrt(tr*(1-tr)/n)),x=d3.scaleLinear([Math.max(0,tr-sp),Math.min(1,tr+sp)],[28,W-10]);
+  const bins=d3.bin().domain(x.domain()).thresholds(x.ticks(n<30?18:30)),ba=bins(a),bb=bins(b);
+  const y=d3.scaleLinear([0,d3.max([...ba,...bb],d=>d.length)],[H-22,8]),g=d3.select(s);g.selectAll('*').remove();
+  const m=moeOf(n);g.append('rect').attr('x',x(Math.max(x.domain()[0],tr-m))).attr('width',x(Math.min(x.domain()[1],tr+m))-x(Math.max(x.domain()[0],tr-m))).attr('y',8).attr('height',H-30).style('fill','var(--soft)');
+  g.selectAll('.b').data(ba).join('rect').attr('x',d=>x(d.x0)+1).attr('width',d=>Math.max(0,x(d.x1)-x(d.x0)-2)).attr('y',d=>y(d.length)).attr('height',d=>y(0)-y(d.length)).style('fill','var(--yes)').style('opacity',.75);
+  g.append('path').attr('d',d3.line().curve(d3.curveStepAfter)(bb.flatMap(d=>[[x(d.x0),y(d.length)],[x(d.x1),y(d.length)]]))).style('fill','none').style('stroke','var(--ink)').style('stroke-width',1.5);
+  g.append('line').attr('x1',x(tr)).attr('x2',x(tr)).attr('y1',4).attr('y2',H-22).style('stroke','var(--acc)').style('stroke-width',2);
+  g.append('g').attr('class','ax').attr('transform',`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(W<520?3:6,'%'))}
+function drawMoe(){const s=$('#moe');if(s.closest('[hidden]'))return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const x=d3.scaleLog([5,3000],[34,W-12]),y=d3.scaleLinear([0,.45],[H-22,8]),g=d3.select(s);g.selectAll('*').remove();
+  const pts=d3.range(0,61).map(i=>5*Math.pow(600,i/60));
+  g.append('path').attr('d',d3.line(n=>x(n),n=>y(moeOf(n)))(pts)).style('fill','none').style('stroke','var(--ink)').style('stroke-width',2);
+  const n=st.mode=='focus'?8:st.n;g.append('circle').attr('cx',x(n)).attr('cy',y(moeOf(n))).attr('r',6).style('fill','var(--acc)');
+  g.append('text').attr('x',Math.min(x(n)+10,W-90)).attr('y',y(moeOf(n))-8).style('fill','var(--ink)').style('font-size','12px').text(`n=${n}: ±${pct(moeOf(n),1)}`);
+  g.append('g').attr('class','ax').attr('transform',`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(W<520?3:5,'~s'));
+  g.append('g').attr('class','ax').attr('transform','translate(34,0)').call(d3.axisLeft(y).ticks(3,'%'))}
+const roH=new ResizeObserver(()=>{drawHist();drawMoe()});roH.observe($('#hist'));roH.observe($('#moe'));
+$('#jn').addEventListener('input',e=>{st.n=+e.target.value;pickJury();render()});
+$('#th').addEventListener('input',e=>{st.th=+e.target.value;render()});
+$('#sh').addEventListener('input',e=>{st.shift=+e.target.value/100;opinions();pickExperts();render()});
+$('#redraw').addEventListener('click',()=>{st.seed++;pickJury();render()});
+opinions();pickJury();pickExperts();
+people.forEach(p=>C.set(RC[p.r],p.i*3));
+fit();render();tick();
+}
+</script>
+</body>
+</html>
