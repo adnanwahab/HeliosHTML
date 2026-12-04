@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comlink: Lantern Park</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful spy-thriller meets meet-cute; a handler coaching you through small talk
+   IDEA: a night park scene viewed like a game, with a field comlink clipped to your ear
+   PICTURE: the full-screen three.js park — fountain, lamps, string lights, five strangers
+   COLOUR and TYPE: dusk indigo, warm lamp amber, comlink phosphor green; Outfit + Chakra Petch
+   LAYOUT: scene fills the screen; comlink top right, dialogue bottom centre, hints bottom left */
+:root{color-scheme:dark;--ink:#f3efe6;--amber:#ffc46b;--green:#7dffb0;--panel:rgba(14,16,34,.86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1f3a;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<style>
+#comlink{position:fixed;top:62px;right:14px;width:min(320px,calc(100vw - 28px));background:linear-gradient(160deg,#1d2438,#0d111e);border:1px solid #3a4562;border-radius:18px;padding:12px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);font-family:"Chakra Petch",monospace;z-index:5}
+.chead{display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb0d6}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.chead span:last-child{margin-left:auto}
+#wave{display:block;width:100%;height:30px;margin:8px 0}
+.lcd{background:#06140d;border:1px solid #1d4a32;border-radius:10px;padding:10px 12px;min-height:84px;color:var(--green);text-shadow:0 0 8px rgba(125,255,176,.45);font-size:15px;line-height:1.4}
+#msg::after{content:"▌";animation:blink 1s infinite;margin-left:2px}
+#log{margin-top:6px;font-size:13px;color:#4f8c6a;max-height:3.1em;overflow:hidden}
+.stats{display:flex;gap:14px;margin-top:10px;font-size:13px;color:#9fb0d6}
+.stats b{color:var(--amber);font-weight:600}
+@media(max-width:600px){#comlink{width:min(250px,calc(100vw - 28px));padding:10px}.lcd{font-size:13px;min-height:70px}#log{display:none}}
+</style>
+<aside id="comlink" aria-live="polite">
+  <div class="chead"><span class="dot"></span><span>Comlink · Handler</span><span id="sig">signal 4/4</span></div>
+  <canvas id="wave" height="30"></canvas>
+  <div class="lcd"><span id="msg"></span><div id="log"></div></div>
+  <div class="stats"><span>Numbers <b id="nNum">0</b>/5</span><span>Dates <b id="nDate">0</b>/5</span></div>
+</aside>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.lab{position:absolute;transform:translate(-50%,-100%);background:rgba(14,16,34,.72);border:1px solid rgba(255,196,107,.35);padding:2px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
+.lab i{font-style:normal;color:var(--amber);margin-left:6px}
+#prompt{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:4;display:none;background:var(--amber);color:#1b1408;border:0;border-radius:99px;padding:12px 22px;font-weight:700;min-height:44px;box-shadow:0 6px 24px rgba(255,196,107,.35)}
+#hint{position:fixed;left:14px;bottom:14px;z-index:3;font-size:13px;color:#b6bedc;background:rgba(14,16,34,.6);padding:8px 12px;border-radius:10px;max-width:260px}
+#hint kbd{background:#2a3150;border-radius:4px;padding:0 5px;font:inherit;color:var(--ink)}
+</style>
+<div id="labels"></div>
+<button id="prompt"></button>
+<div id="hint"><kbd>WASD</kbd> / arrows to walk · tap the ground to walk there · <kbd>E</kbd> or tap someone to talk · <kbd>1</kbd>–<kbd>3</kbd> to answer · <kbd>Esc</kbd> to leave</div>
+
+<style>
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));background:var(--panel);backdrop-filter:blur(8px);border:1px solid rgba(255,196,107,.3);border-radius:18px;padding:16px 18px;z-index:6;display:none;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#who{font-weight:700;color:var(--amber);font-size:14px}
+#say{font-size:17px;margin:4px 0 12px;min-height:1.5em}
+#opts{display:grid;gap:8px}
+#opts button{text-align:left;background:#232a48;color:var(--ink);border:1px solid #39426a;border-radius:12px;padding:10px 14px;min-height:44px;transition:background .15s}
+#opts button:hover{background:#2f3860}
+#opts button b{color:var(--amber);margin-right:8px}
+@media(max-width:600px){#say{font-size:15px}#opts button{font-size:14px;padding:8px 12px}#hint{display:none}}
+</style>
+<section id="dlg" role="dialog" aria-label="Conversation">
+  <div id="who"></div><div id="say"></div><div id="opts"></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- people ----------
+const NPCS=[
+ {name:'Maya',she:'she',her:'her',color:0xe35d6a,skin:0x8d5a3b,hair:0x1a1210,long:true,pos:[-5.5,0,-4],rot:.8,prop:'book',topic:'book',activity:'reading a paperback by the fountain',
+  L:{hi:'Oh — hi.',ask:"It's about a lighthouse keeper on Mars. Sounds silly. It made me cry twice.",detail:'jacket',comp:"Thanks! Thrifted it for six bucks. Best day of my year.",follow:'Twice? Okay, which part got you?',deep:"The part where she keeps the light on for a ship that isn't coming. …I don't usually tell strangers that.",yes:'Sure — 555-0142. Don’t make it weird.',no:"Ha, I don't really give that out. But nice chatting.",date:'grab dumplings at the night market on 5th',dyes:"Night market, Saturday at 7. You're buying the first round of dumplings.",dno:"I'm flattered — let's keep it to texting for now.",after:'See you Saturday. Don’t be late.'}},
+ {name:'Jordan',she:'he',her:'his',hm:'him',color:0x4fb286,skin:0xe0b48f,hair:0x6b3e1f,pos:[3.5,0,-6],rot:-.5,prop:'pad',topic:'sketch',activity:'sketching the fountain',
+  L:{hi:'Hey there.',ask:"The fountain. Well — the light on the water. The fountain's just there for structure.",detail:'shoes',comp:'Ha, the paint splatter is on purpose. Mostly.',follow:'How do you even draw light on water?',deep:"You don't draw the light, you draw the dark around it. Took me ten years to figure that out.",yes:'Yeah, sure — 555-0187.',no:"Eh, I save my number for people I've known more than five minutes.",date:'hit the late opening at the art museum',dyes:"Museum's open till 10 on Friday. I'll show you my favorite ugly painting.",dno:"I'm going to pass, but this was fun.",after:'Friday. Bring a pencil.'}},
+ {name:'Priya',she:'she',her:'her',color:0xf2a541,skin:0xa0694a,hair:0x120c0a,long:true,pos:[7,0,2.5],rot:-1.9,prop:'uke',topic:'ukulele',activity:'tuning a ukulele under a lamp',
+  L:{hi:'Oh! Hi.',ask:"I'm learning one song for my sister's wedding. Three weeks left. Pray for me.",detail:'earrings',comp:'My grandma made these! Tiny brass moons.',follow:"What's the song? Play me the part you've got.",deep:"*four shaky chords* …that's all I've got. You're the first person who didn't laugh.",yes:"Okay — 555-0163. Text me a song request.",no:"Sorry, I don't hand out my number to strangers.",date:'go to the open mic at Lantern Café',dyes:"Open mic, Thursday — but only if you sign up too.",dno:"Hmm, I don't think so. But good luck out there.",after:"Thursday. You're singing backup."}},
+ {name:'Leo',she:'he',her:'his',hm:'him',color:0x8b6fd6,skin:0xc98e6a,hair:0x2b1d14,pos:[-7,0,3.5],rot:2.1,prop:'cup',topic:'coffee',activity:'holding a coffee by the gate',
+  L:{hi:"Oh hey, what's up?",ask:"Cortado from the cart by the gate. Only good thing in this zip code.",detail:'jacket',comp:"Ha, it's my dad's from the '80s. Still smells like his garage.",follow:'So what brings you out here this late?',deep:"Moved here two weeks ago. Honestly, you're the first person I've really talked to.",yes:"Yeah, definitely — 555-0119.",no:"I'd rather not, sorry.",date:'find the best taco truck in town',dyes:'Taco crawl, Sunday. Whoever ranks them wrong buys.',dno:"I'll pass, but thanks for saying hi.",after:'Sunday. Bring an appetite.'}},
+ {name:'Sofia',she:'she',her:'her',color:0x3fa7d6,skin:0xf0c9a8,hair:0xb5651d,long:true,pos:[1,0,7],rot:3.1,prop:'cam',topic:'camera',activity:'photographing the string lights',
+  L:{hi:'Oh — sorry, was I in your way?',ask:"It's a film camera. Thirty-six shots a roll, so every one has to count.",detail:'scarf',comp:"Thanks — museum gift shop. Don't tell anyone.",follow:'What makes a shot worth one of the thirty-six?',deep:'When somebody forgets the camera is there. Like you, right now.',yes:'Sure — 555-0176.',no:"I'll pass on that, but have a good night.",date:'shoot a roll together at the pier at sunrise',dyes:'Sunrise at the pier, 6 AM. I bring coffee, you bring patience.',dno:"Not this time — but nice to meet you.",after:'6 AM. Set two alarms.'}}
+];
+NPCS.forEach(n=>{n.hm=n.hm||'her';n.rap=0;n.stage='open';n.met=false});
+
+// ---------- renderer & scene ----------
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+$('stage').appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x1a1f3a);S.fog=new THREE.Fog(0x1a1f3a,22,55);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+S.add(new THREE.HemisphereLight(0x8a9cff,0x1e2b22,.6));
+const moon=new THREE.DirectionalLight(0xb0c0ff,.55);moon.position.set(-12,22,-8);moon.castShadow=true;
+Object.assign(moon.shadow.camera,{left:-25,right:25,top:25,bottom:-25,far:70});moon.shadow.mapSize.set(2048,2048);S.add(moon);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
+
+const ground=mesh(new THREE.CircleGeometry(40,64),M(0x24402c));ground.rotation.x=-Math.PI/2;S.add(ground);
+const plaza=mesh(new THREE.CircleGeometry(10,64),M(0x5d5866));plaza.rotation.x=-Math.PI/2;plaza.position.y=.01;S.add(plaza);
+for(let a=0;a<4;a++){const p=mesh(new THREE.PlaneGeometry(2.2,30),M(0x5d5866));p.rotation.set(-Math.PI/2,0,a*Math.PI/2);p.position.set(Math.sin(a*Math.PI/2)*20,.005,Math.cos(a*Math.PI/2)*20);S.add(p)}
+// fountain
+S.add(mesh(new THREE.CylinderGeometry(2.2,2.4,.6,40),M(0x8a8494),0,.3,0));
+const water=mesh(new THREE.CylinderGeometry(2,2,.05,40),M(0x3b7bd1,{roughness:.1,metalness:.3,emissive:0x0d2850}),0,.58,0);S.add(water);
+S.add(mesh(new THREE.CylinderGeometry(.25,.35,1.6,16),M(0x8a8494),0,1.2,0));
+S.add(mesh(new THREE.CylinderGeometry(.9,.5,.2,24),M(0x8a8494),0,2,0));
+// lamps + string lights
+const lampPos=[];
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3,x=Math.cos(a)*10.5,z=Math.sin(a)*10.5;lampPos.push([x,z]);
+ S.add(mesh(new THREE.CylinderGeometry(.07,.1,3.4,8),M(0x22252e,{metalness:.6}),x,1.7,z));
+ S.add(new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshBasicMaterial({color:0xffd590})).translateX(x).translateY(3.5).translateZ(z));
+ const pl=new THREE.PointLight(0xffb85c,1.1,13,1.6);pl.position.set(x,3.3,z);S.add(pl)}
+const bulbG=new THREE.SphereGeometry(.06,8,6),bulbCols=[0xffd590,0xff9a8a,0x9ad7ff,0xb8ffb0];
+lampPos.forEach((p,i)=>{const q=lampPos[(i+1)%6];for(let t=1;t<12;t++){const f=t/12;const b=new THREE.Mesh(bulbG,new THREE.MeshBasicMaterial({color:bulbCols[t%4]}));b.position.set(p[0]+(q[0]-p[0])*f,3.4-Math.sin(f*Math.PI)*.8,p[1]+(q[1]-p[1])*f);S.add(b)}});
+// trees & benches
+const trunk=M(0x4a3426),leaf=[M(0x1f5a3a),M(0x2d6e45),M(0x184a30)];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let i=0;i<26;i++){const a=rnd()*Math.PI*2,r=14+rnd()*14,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<2||Math.abs(z)<2)continue;const s=.8+rnd()*.7;
+ S.add(mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.6*s,8),trunk,x,.8*s,z));
+ S.add(mesh(new THREE.ConeGeometry(1.3*s,2.6*s,9),leaf[i%3],x,2.6*s,z));S.add(mesh(new THREE.ConeGeometry(1*s,2*s,9),leaf[(i+1)%3],x,3.6*s,z))}
+[[-4.6,-6.2,.6],[6.3,-3.6,-1.0],[-2,8.2,0]].forEach(([x,z,r])=>{const g=new THREE.Group();
+ g.add(mesh(new THREE.BoxGeometry(2,.12,.6),M(0x7a4f2e),0,.5,0));g.add(mesh(new THREE.BoxGeometry(2,.5,.1),M(0x7a4f2e),0,.8,-.28));
+ [-.85,.85].forEach(d=>g.add(mesh(new THREE.BoxGeometry(.1,.5,.55),M(0x22252e),d,.25,0)));g.position.set(x,0,z);g.rotation.y=r;S.add(g)});
+
+// ---------- people builder ----------
+function person(o){
+ const g=new THREE.Group(),skin=M(o.skin),shirt=M(o.color,{roughness:.7}),pants=M(0x262a38),hair=M(o.hair);
+ const limb=(r1,r2,h,mat,x,y)=>{const geo=new THREE.CylinderGeometry(r1,r2,h,10);geo.translate(0,-h/2,0);return mesh(geo,mat,x,y,0)};
+ const legL=limb(.12,.1,.82,pants,-.13,.84),legR=limb(.12,.1,.82,pants,.13,.84);
+ const torso=mesh(new THREE.CylinderGeometry(.27,.23,.75,12),shirt,0,1.2,0);
+ const armL=limb(.075,.065,.68,shirt,-.36,1.52),armR=limb(.075,.065,.68,shirt,.36,1.52);
+ const head=new THREE.Group();head.position.y=1.8;
+ head.add(mesh(new THREE.SphereGeometry(.22,20,16),skin));
+ const cap=mesh(new THREE.SphereGeometry(.235,20,12,0,Math.PI*2,0,Math.PI*.55),hair);cap.rotation.x=-.25;head.add(cap);
+ if(o.long)head.add(mesh(new THREE.BoxGeometry(.42,.42,.12),hair,0,-.16,-.15));
+ const eyeM=new THREE.MeshBasicMaterial({color:0x111111});[-.08,.08].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.028,8,6),eyeM);e.position.set(x,.03,.2);head.add(e)});
+ g.add(legL,legR,torso,armL,armR,head);
+ let prop=null;
+ if(o.prop==='book')prop=mesh(new THREE.BoxGeometry(.3,.04,.22),M(0xc0392b));
+ if(o.prop==='pad')prop=mesh(new THREE.BoxGeometry(.34,.03,.26),M(0xf4f0e6));
+ if(o.prop==='cup')prop=mesh(new THREE.CylinderGeometry(.06,.05,.16,12),M(0xf4f0e6));
+ if(o.prop==='cam')prop=mesh(new THREE.BoxGeometry(.24,.15,.12),M(0x222222,{metalness:.5}));
+ if(o.prop==='uke'){prop=new THREE.Group();prop.add(mesh(new THREE.CylinderGeometry(.17,.17,.08,18),M(0xc98a4b)));const neck=mesh(new THREE.BoxGeometry(.06,.04,.42),M(0x6b4423),0,0,.3);prop.add(neck);prop.rotation.z=.2}
+ if(prop){prop.position.set(0,1.12,.38);if(o.prop==='uke')prop.rotation.x=-.3;g.add(prop);armL.rotation.x=armR.rotation.x=-.9}
+ g.userData={legL,legR,armL,armR,head,prop,phase:Math.random()*6};
+ return g;
+}
+const player=person({color:0x3d7bff,skin:0xd9a37a,hair:0x2a1a10});S.add(player);player.position.set(0,0,12);player.rotation.y=Math.PI;
+NPCS.forEach(n=>{n.obj=person(n);n.obj.position.set(...n.pos);n.obj.rotation.y=n.rot;n.home=n.rot;S.add(n.obj);
+ n.lab=document.createElement('div');n.lab.className='lab';$('labels').appendChild(n.lab);setLabel(n)});
+function setLabel(n){n.lab.textContent=n.name;const t=n.stage==='done'?'date set':n.stage==='date'?'number ✓':n.stage==='cold'?'not interested':'';if(t){const i=document.createElement('i');i.textContent=t;n.lab.appendChild(i)}}
+
+// ---------- comlink ----------
+let AC=null;function beep(f=880){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.setValueAtTime(.04,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.12);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.13)}catch(e){}}
+let typing=0,talkLevel=0,lastMsg='';const history=[];
+function coach(text){if(lastMsg){history.unshift(lastMsg);history.length=Math.min(history.length,2)}lastMsg=text;
+ $('log').textContent=history.map(h=>'› '+h).join('  ');
+ beep(1046);setTimeout(()=>beep(1318),110);clearInterval(typing);let i=0;const el=$('msg');el.textContent='';
+ typing=setInterval(()=>{el.textContent=text.slice(0,++i);talkLevel=1;if(i>=text.length){clearInterval(typing);talkLevel=0}},26)}
+const wave=$('wave'),wx=wave.getContext('2d');
+function drawWave(t){const w=wave.width=wave.clientWidth*devicePixelRatio,h=wave.height=30*devicePixelRatio;wx.clearRect(0,0,w,h);wx.fillStyle='#7dffb0';
+ const bars=40,bw=w/bars;for(let i=0;i<bars;i++){const a=talkLevel?(.25+.75*Math.abs(Math.sin(t*.018+i*1.7)*Math.sin(t*.007+i))):.06+.04*Math.sin(t*.003+i*.5);const bh=Math.max(2,a*h);wx.globalAlpha=.4+a*.6;wx.fillRect(i*bw+1,(h-bh)/2,bw-2,bh)}}
+const score=()=>{$('nNum').textContent=NPCS.filter(n=>n.got).length;$('nDate').textContent=NPCS.filter(n=>n.stage==='done').length};
+
+// ---------- dialogue ----------
+let talking=null;
+function choicesFor(n){const L=n.L;
+ if(n.stage==='open')return[
+  {t:`Hey — is that a ${n.topic}? What's the story?`,d:2,r:L.ask,next:'deep',c:`Good opener. Now a follow-up question — let ${n.hm} talk.`},
+  {t:`I like your ${L.detail}.`,d:1,r:L.comp,next:'deep',c:`Safe compliment. Ask about the ${n.topic} next.`},
+  {t:`Are you a parking ticket? Because you've got "fine" written all over you.`,d:-1,r:'…Did you get that off a cereal box?',next:'deep',c:`Handler here. Never use that line again. Recover: ask about the ${n.topic}.`}];
+ if(n.stage==='deep')return[
+  {t:L.follow,d:2,r:L.deep,next:'number',c:null},
+  {t:'Anyway, enough about you. Let me tell you about my crypto portfolio.',d:-2,r:'Oh. Wow. Okay.',next:'number',c:'Abort the monologue, agent. Ask questions, then listen.'},
+  {t:'Nice talking to you — catch you later.',d:0,r:'Yeah, you too!',end:true,c:`You walked away early. ${cap(n.she)} was warming up. Go back in.`}];
+ if(n.stage==='number')return[
+  {t:"I'm really enjoying this. Can I get your number?",ask:'number'},
+  {t:'Silently hand over your phone with the contacts screen open.',d:-1,r:'…Bold. Weird, but bold.',c:'Use your words, agent. Just ask for the number.'},
+  {t:'Wrap it up for now',end:true,r:'Okay, see you around!',c:`You left without ${n.her} number. Rookie move.`}];
+ if(n.stage==='date')return[
+  {t:`Would you want to ${L.date} this weekend?`,ask:'date'},
+  {t:'Walk ten feet away and text "hey".',d:-1,r:'*phone buzzes* …I can literally see you.',c:'Negative. In person, agent. Ask for the date.'},
+  {t:'Say goodbye for now',end:true,r:'Text me!',c:`Number's in the bag, but you didn't ask ${n.hm} out. Circle back.`}];
+ return[];
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function openTalk(n){if(talking)return;talking=n;$('prompt').style.display='none';$('dlg').style.display='block';
+ if(!n.met){n.met=true}
+ if(n.stage==='done'){show(n,n.L.after,[]);coach(`${n.name} is locked in. Go talk to someone else — or go home and pick an outfit.`);return}
+ if(n.stage==='cold'){show(n,`I think I'm going to get back to my ${n.topic}.`,[]);coach(`${n.name} said no. Respect it and move on.`);return}
+ show(n,n.L.hi,choicesFor(n));
+ if(n.stage==='open')coach(`${n.name} is ${n.activity}. Open with the ${n.topic}.`)}
+function show(n,line,opts){$('who').textContent=n.name;$('say').textContent=line;const box=$('opts');box.innerHTML='';
+ const list=opts.length?opts:[{t:'Leave',end:true,silent:true}];
+ list.forEach((o,i)=>{const b=document.createElement('button');const k=document.createElement('b');k.textContent=i+1;b.append(k,o.t);b.onclick=()=>pick(o);box.appendChild(b)});
+ box.firstChild.focus({preventScroll:true})}
+function pick(o){const n=talking;if(!n)return;
+ if(o.silent){closeTalk();return}
+ if(o.ask==='number'){if(n.rap>=2){n.got=true;n.stage='date';show(n,n.L.yes,choicesFor(n));coach(`Number secured. Now ask ${n.hm} on a date.`)}
+  else{n.stage='cold';show(n,n.L.no,[]);coach('Too early, agent. Back off gracefully and try someone else.')}finish(n);return}
+ if(o.ask==='date'){if(n.rap>=3){n.stage='done';show(n,n.L.dyes,[]);coach(`Date confirmed: ${n.L.date}. Mission complete. Go buy a nice shirt.`)}
+  else{n.stage='cold';show(n,n.L.dno,[]);coach('Soft no. Respect it — plenty of people in this park.')}finish(n);return}
+ n.rap+=o.d||0;if(o.next)n.stage=o.next;
+ if(o.end){show(n,o.r,[]);if(o.c)coach(o.c);finish(n);return}
+ show(n,o.r,choicesFor(n));
+ coach(o.c||(n.rap>=2?`Rapport is strong. Get ${n.her} phone number.`:`Still a little shaky. Keep it light — or risk asking for the number.`));finish(n)}
+function finish(n){setLabel(n);score()}
+function closeTalk(){if(!talking)return;const n=talking;talking=null;$('dlg').style.display='none';
+ if(NPCS.every(x=>x.stage==='done'||x.stage==='cold')){const d=NPCS.filter(x=>x.stage==='done').length;coach(d?`Park cleared: ${d} date${d>1?'s':''} on the calendar. Handler signing off.`:'Tough night. Debrief tomorrow. Handler out.')}}
+
+// ---------- input ----------
+const keys={};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(talking){if(k==='escape')closeTalk();if(/^[1-3]$/.test(k)){const b=$('opts').children[+k-1];if(b)b.click()}return}
+ keys[k]=true;if(k==='e'&&near)openTalk(near)});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let target=null,autoTalk=null,near=null;
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+R.domElement.addEventListener('pointerdown',e=>{if(talking)return;ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+ for(const n of NPCS){if(ray.intersectObject(n.obj,true).length){target=n.obj.position.clone();autoTalk=n;return}}
+ const h=ray.intersectObject(ground);if(h.length){target=h[0].point.clone();autoTalk=null}});
+$('prompt').onclick=()=>near&&openTalk(near);
+
+// ---------- loop ----------
+const clock=new THREE.Clock(),v=new THREE.Vector3(),camT=new THREE.Vector3(),look=new THREE.Vector3();
+cam.position.set(0,8,22);
+function animatePerson(p,moving,dt,talkingNow){const u=p.userData;u.phase+=dt*(moving?9:2);
+ const s=moving?Math.sin(u.phase)*.6:0;u.legL.rotation.x=s;u.legR.rotation.x=-s;
+ if(!u.prop){u.armL.rotation.x=-s*.8;u.armR.rotation.x=s*.8}
+ u.head.position.y=1.8+(moving?Math.abs(Math.sin(u.phase))*.04:Math.sin(u.phase)*.012);
+ u.head.rotation.x=talkingNow?Math.sin(u.phase*3)*.06:0}
+function turnTo(obj,yaw,dt){let d=yaw-obj.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));obj.rotation.y+=d*Math.min(1,dt*8)}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ let mx=0,mz=0;
+ if(!talking){if(keys.w||keys.arrowup)mz-=1;if(keys.s||keys.arrowdown)mz+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+  if(mx||mz){target=null;autoTalk=null}
+  else if(target){v.subVectors(target,player.position);v.y=0;const stop=autoTalk?1.4:.15;if(v.length()>stop){v.normalize();mx=v.x;mz=v.z}else{target=null;if(autoTalk){const n=autoTalk;autoTalk=null;openTalk(n)}}}}
+ const moving=!!(mx||mz);
+ if(moving){const l=Math.hypot(mx,mz);mx/=l;mz/=l;const p=player.position;p.x+=mx*4.5*dt;p.z+=mz*4.5*dt;turnTo(player,Math.atan2(mx,mz),dt);
+  const r=Math.hypot(p.x,p.z);if(r<2.7){p.x*=2.7/r;p.z*=2.7/r}if(r>30){p.x*=30/r;p.z*=30/r}
+  NPCS.forEach(n=>{v.subVectors(p,n.obj.position);v.y=0;const d=v.length();if(d<.9){v.setLength(.9);p.copy(n.obj.position).add(v);p.y=0}})}
+ animatePerson(player,moving,dt,false);
+ near=null;let best=2.3;
+ NPCS.forEach(n=>{const d=n.obj.position.distanceTo(player.position);if(d<best&&!talking){best=d;near=n}
+  const face=talking===n||d<3;const yaw=face?Math.atan2(player.position.x-n.obj.position.x,player.position.z-n.obj.position.z):n.home;turnTo(n.obj,yaw,dt*.6);
+  animatePerson(n.obj,false,dt,talking===n&&!!typing)});
+ if(talking){turnTo(player,Math.atan2(talking.obj.position.x-player.position.x,talking.obj.position.z-player.position.z),dt)}
+ const pr=$('prompt');if(near&&!talking){pr.textContent=`Talk to ${near.name}  (E)`;pr.style.display='block'}else pr.style.display='none';
+ // camera
+ if(talking){const m=v.addVectors(player.position,talking.obj.position).multiplyScalar(.5);const dx=talking.obj.position.x-player.position.x,dz=talking.obj.position.z-player.position.z,l=Math.hypot(dx,dz)||1;
+  camT.set(m.x-dz/l*4.2,2.6,m.z+dx/l*4.2);look.lerp(new THREE.Vector3(m.x,1.5,m.z),dt*4)}
+ else{camT.set(player.position.x,player.position.y+7.5,player.position.z+10);look.lerp(new THREE.Vector3(player.position.x,1.2,player.position.z),dt*6)}
+ cam.position.lerp(camT,dt*3);cam.lookAt(look);
+ water.material.emissiveIntensity=.8+Math.sin(t*.002)*.2;
+ NPCS.forEach(n=>{v.copy(n.obj.position);v.y+=2.35;v.project(cam);const vis=v.z<1&&!talking;n.lab.style.display=vis?'block':'none';
+  if(vis){n.lab.style.left=(v.x*.5+.5)*innerWidth+'px';n.lab.style.top=(-v.y*.5+.5)*innerHeight+'px'}});
+ drawWave(t);R.render(S,cam)}
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+score();setTimeout(()=>coach('Comlink online. Target zone: Lantern Park. Five people out tonight — go say hi to someone.'),600);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
