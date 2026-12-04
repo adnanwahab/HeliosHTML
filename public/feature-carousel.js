@@ -1,5 +1,5 @@
 // Feature carousel: the homepage's featured pages, one live iframe at a time.
-// ◀ ▶ buttons on the left and right edges switch which page renders; only the
+// ◀ ▶ buttons to the left and right of the frame switch which page renders; only the
 // selected slide has an iframe, so the others cost nothing until chosen.
 // Used by index.html (top of the homepage) and public/carousel.html (/carousel).
 // To add a slide, append to SLIDES; paths are relative to this file.
@@ -34,12 +34,12 @@ const CSS = `
 .fc .fc-body{margin:0;color:#b9c7c1}
 .fc .fc-open{display:inline-flex;align-items:center;padding:10px 16px;border:1px solid #ffffff3a;border-radius:10px;color:inherit;font-weight:700;text-decoration:none;white-space:nowrap}
 .fc .fc-open:hover{border-color:#fff9}
-.fc .fc-stage{grid-column:1/-1;position:relative;width:100%;height:clamp(420px,56vw,560px);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#24302c,#0b0d0c)}
-.fc .fc-stage iframe{display:block;width:100%;height:100%;border:0}
-.fc .fc-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:48px;height:48px;border:1px solid #ffffff40;border-radius:50%;background:#0b0d0cd0;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.fc .fc-stage{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:clamp(420px,56vw,560px)}
+.fc .fc-frame{height:100%;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#24302c,#0b0d0c)}
+.fc .fc-frame iframe{display:block;width:100%;height:100%;border:0}
+.fc .fc-arrow{width:48px;height:48px;border:1px solid #ffffff40;border-radius:50%;background:#0b0d0cd0;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .fc .fc-arrow:hover{background:#000;border-color:var(--fc-accent)}
 .fc .fc-arrow:focus-visible{outline:3px solid var(--fc-accent);outline-offset:2px}
-.fc .fc-prev{left:12px}.fc .fc-next{right:12px}
 .fc .fc-foot{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .fc .fc-dots{display:flex;gap:8px}
 .fc .fc-dot{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#ffffff40;cursor:pointer}
@@ -48,7 +48,7 @@ const CSS = `
 .fc .fc-hint{margin:0;font-size:13px;color:#b9c7c1}
 .fc.fc-full{margin:0;height:100%;grid-template-rows:auto minmax(0,1fr) auto;border-radius:0;border-width:0}
 .fc.fc-full .fc-stage{height:100%}
-@media(max-width:600px){.fc{grid-template-columns:minmax(0,1fr)}.fc .fc-open{justify-self:start}.fc .fc-arrow{width:40px;height:40px}.fc .fc-prev{left:6px}.fc .fc-next{right:6px}}
+@media(max-width:600px){.fc{grid-template-columns:minmax(0,1fr)}.fc .fc-open{justify-self:start}.fc .fc-stage{gap:6px}.fc .fc-arrow{width:34px;height:34px;font-size:15px}}
 `;
 
 // Mount the carousel into `root`. Options:
@@ -69,14 +69,15 @@ export function mountCarousel(root, {full = false, globalKeys = false, hash = fa
   root.innerHTML = `
     <div><p class="fc-eyebrow"></p><h2 id="fc-title"></h2><p class="fc-body"></p></div>
     <a class="fc-open" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
-    <div class="fc-stage" aria-live="polite">
+    <div class="fc-stage">
       <button type="button" class="fc-arrow fc-prev" aria-label="Previous">◀</button>
+      <div class="fc-frame"></div>
       <button type="button" class="fc-arrow fc-next" aria-label="Next">▶</button>
     </div>
     <div class="fc-foot"><div class="fc-dots" role="group" aria-label="Choose a slide"></div><span class="fc-count"></span><p class="fc-hint"></p></div>`;
   root.setAttribute('aria-labelledby', 'fc-title');
   const $ = sel => root.querySelector(sel);
-  const stage = $('.fc-stage');
+  const stage = $('.fc-frame');
   const dots = SLIDES.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -111,7 +112,7 @@ export function mountCarousel(root, {full = false, globalKeys = false, hash = fa
     f.src = page.pathname + '?embed';
     f.title = s.frameTitle;
     f.allow = 'fullscreen';
-    stage.prepend(f);
+    stage.append(f);
     if (hash && location.hash.slice(1) !== s.id) history.replaceState(null, '', '#' + s.id);
   }
 
