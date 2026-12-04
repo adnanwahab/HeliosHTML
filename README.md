@@ -17,6 +17,7 @@ helios is a game about a conversation with a particle simulator
 3. PJ heyett, chris wanstreath, tom preseton werner.
 4. mark lu, steve newcomb
 5. morgan stanley innovation fund
+6. alexander wang - scale AI
 
 # humor unites the world
 
