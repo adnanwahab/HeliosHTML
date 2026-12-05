@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipitivity</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+html{scroll-behavior:smooth}
+a{color:#141414}a:hover{color:#c23b17;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #141414;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #ffffff; color: #141414; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Recipitivity home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #141414; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.01em">
+<svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><circle cx="8" cy="14" r="6" fill="{{accent}}"></circle><circle cx="22" cy="14" r="6" fill="#1f4bff"></circle><path d="M13 8.5c1.2-1 2.8-1 4 0M13 19.5c1.2 1 2.8 1 4 0" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"></path></svg>
+<span>Recipitivity</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#drill" style="color: #141414; text-decoration: none; padding: 10px 0">The drills</a>
+<a href="#how" style="color: #141414; text-decoration: none; padding: 10px 0">The meter</a>
+<a href="#start" style="color: #141414; text-decoration: none; padding: 10px 0">For teams</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #141414; color: #ffffff">Try a drill</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Practice receiving well, and giving back</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4d4d4d; max-width: 33em">Recipitivity is daily training for the two halves of a good exchange: receptivity, letting what someone offers actually land, and reciprocity, returning it in kind. Ten-minute paired drills, with a meter that shows who gave and who received.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#drill" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #141414">Start a 10-minute drill</a>
+<a href="#how" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #141414; box-shadow: inset 0 0 0 1.5px #141414">How the meter works</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4d4d4d">The name is a blend: receptivity plus reciprocity.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #ffffff 0%, #f7f5f2 60%, #eee9e2 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="you" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #141414; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">you</span>
+<span data-lab="partner" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #141414; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">partner</span>
+<span data-lab="offer" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #141414; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">offer</span>
+<span data-lab="ret" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #141414; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">return</span>
+<span data-lab="balance" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #141414; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">balance</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #4d4d4d">An offer crosses, lands, and comes back. The beam tips while one side owes and levels when the exchange is mutual.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">One drill, three moves</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #141414; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Receive</h3>
+<p style="margin: 0; color: #4d4d4d">Let a compliment, a criticism or a favor land. Say back what you heard before you answer.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #141414; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Return</h3>
+<p style="margin: 0; color: #4d4d4d">Match what you were given: attention for attention, help for help, candor for candor.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #141414; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Check the balance</h3>
+<p style="margin: 0; color: #4d4d4d">The meter tallies offers and returns across the conversation, so a lopsided exchange shows up while you can still fix it.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="drill" style="background: #f4f1ec">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">Today’s drill</h2>
+<p style="margin: 0; color: #4d4d4d">Ten minutes, two people, three rounds. Switch roles and run it again tomorrow.</p>
+</div>
+<ol style="flex: 1.6 1 460px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1.5px solid #141414"><span style="flex: none; width: 4.2em; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; white-space: nowrap">2 min</span><span style="min-width: 0"><strong style="display: block; font-size: 19px">Receive a compliment</strong><span style="color: #4d4d4d">Your partner names one thing you did well this week. You may only say thank you and what you heard.</span></span></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #ddd6cc"><span style="flex: none; width: 4.2em; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; white-space: nowrap">4 min</span><span style="min-width: 0"><strong style="display: block; font-size: 19px">Accept help</strong><span style="color: #4d4d4d">Ask for help with something small. Take the first offer without talking it down.</span></span></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #ddd6cc"><span style="flex: none; width: 4.2em; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; white-space: nowrap">4 min</span><span style="min-width: 0"><strong style="display: block; font-size: 19px">Return in kind</strong><span style="color: #4d4d4d">Offer your partner something specific they asked for recently, and follow through before the next drill.</span></span></li>
+</ol>
+</div>
+</section>
+<section id="start" style="background: #1f4bff; color: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Ten minutes, two people</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #dfe5ff">Pair with a friend, a partner or a coworker and run today’s drill together.</p>
+</div>
+<a href="#drill" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #ffffff; color: #1f4bff">Start a drill</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #4d4d4d">
+<p style="margin: 0">Recipitivity. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #4d4d4d">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#f2542d","options":["#f2542d","#ff9f1c","#e63980"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#f2542d';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#f2542d', pa = prev.accent ?? '#f2542d';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ink":"#141414","partner":"#1f4bff","bg":"#ffffff","beam":"#2b2b2b"},
+      accent: this.props.accent ?? '#f2542d',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffffff', ground: '#e6e0d6', hemi: 1.8, dir: 2.0, pos: [3, 8, 6] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    // soft contact shadow
+    const sc = document.createElement('canvas');
+    sc.width = 256; sc.height = 64;
+    const g = sc.getContext('2d');
+    const gr = g.createRadialGradient(128, 32, 4, 128, 32, 120);
+    gr.addColorStop(0, 'rgba(20,20,20,0.28)');
+    gr.addColorStop(1, 'rgba(20,20,20,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 64);
+    const shTex = new THREE.CanvasTexture(sc);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.4), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2;
+    scene.add(shadow);
+  
+    // fulcrum
+    const tri = new THREE.Shape();
+    tri.moveTo(-0.62, 0); tri.lineTo(0.62, 0); tri.lineTo(0, 1.0); tri.closePath();
+    const fulG = new THREE.ExtrudeGeometry(tri, { depth: 0.8, bevelEnabled: false });
+    fulG.translate(0, 0, -0.4);
+    scene.add(new THREE.Mesh(fulG, api.std(P.ink, { roughness: 0.6 })));
+  
+    // beam with two pans
+    const beam = new THREE.Group();
+    beam.position.y = 1.03;
+    scene.add(beam);
+    beam.add(new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.1, 0.5), api.std(P.beam, { roughness: 0.5 })));
+    const panM = api.std('#d9d4cc', { roughness: 0.4, metalness: 0.2 });
+    const sides = [{ x: -3, col: A }, { x: 3, col: P.partner }];
+    sides.forEach((sd) => {
+      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 0.12, 40), panM);
+      pan.position.set(sd.x, 0.11, 0);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 48, 32), api.std(sd.col, { roughness: 0.32 }));
+      ball.position.set(sd.x, 0.72, 0);
+      beam.add(pan, ball);
+      sd.ball = ball;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.028, 10, 64), new THREE.MeshBasicMaterial({ color: sd.col, transparent: true, opacity: 0 }));
+      ring.rotation.x = Math.PI / 2;
+      scene.add(ring);
+      sd.ring = ring;
+    });
+  
+    // packet of small spheres that travels between the two
+    const PK = 9;
+    const packet = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshStandardMaterial({ roughness: 0.4 }), PK);
+    scene.add(packet);
+    const cA = new THREE.Color(A), cB = new THREE.Color(P.partner);
+    const jit = [];
+    for (let i = 0; i < PK; i++) jit.push(V((api.rand() - 0.5) * 0.22, (api.rand() - 0.5) * 0.22, (api.rand() - 0.5) * 0.22));
+  
+    const T = 7.2;
+    const wA = V(0, 0, 0), wB = V(0, 0, 0), head = V(0, 0, 0), tmp = V(0, 0, 0);
+    const curve = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 3.9, 0), V(0, 0, 0));
+    const m4 = new THREE.Matrix4(), qI = new THREE.Quaternion(), s1 = V(1, 1, 1);
+    let tilt = 0, phase = { flight: null, u: 0 };
+  
+    const lY = V(0, 0, 0), lP = V(0, 0, 0), lO = V(0, 0, 0), lR = V(0, 0, 0), lBal = V(0, -0.12, 0.45);
+    api.lab('you', () => lY.copy(wA).add(V(0, -1.0, 0.3)), 'bottom');
+    api.lab('partner', () => lP.copy(wB).add(V(0, -1.0, 0.3)), 'bottom');
+    api.lab('offer', () => (phase.flight === 'offer' ? lO.copy(head).add(V(0, 0.32, 0)) : null), 'top');
+    api.lab('ret', () => (phase.flight === 'return' ? lR.copy(head).add(V(0, 0.32, 0)) : null), 'top');
+    api.lab('balance', () => lBal, 'bottom');
+  
+    // faint dotted arc showing the path between them
+    const AD = 34;
+    const arcDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: '#b9b2a6' }), AD);
+    scene.add(arcDots);
+    const arc = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 3.9, 0), V(0, 0, 0));
+    const target = V(0, 1.6, 0), dir = V(0.42, 0.36, 1).normalize();
+    return {
+      scene, camera, still: 1.0,
+      fit() { api.frameBox(camera, target, dir, 7.6, 5.0, 2.5); },
+      update(t, dt) {
+        const cyc = Math.floor(t / T), u = t - cyc * T;
+        const aFirst = cyc % 2 === 0;
+        const S = aFirst ? sides[0] : sides[1], R = aFirst ? sides[1] : sides[0];
+        // tilt toward whoever currently holds more
+        const owe = u > 1.5 && u < 4.4 ? 1 : 0;
+        const tgt = owe * (aFirst ? -0.085 : 0.085);
+        tilt = dt ? api.damp(tilt, tgt, 3.2, dt) : tgt;
+        beam.rotation.z = tilt;
+        beam.updateMatrixWorld();
+        sides[0].ball.getWorldPosition(wA);
+        sides[1].ball.getWorldPosition(wB);
+        const sP = S === sides[0] ? wA : wB, rP = S === sides[0] ? wB : wA;
+        arc.v0.copy(wA).add(V(0, 0.62, 0)); arc.v2.copy(wB).add(V(0, 0.62, 0)); arc.v1.set((wA.x + wB.x) / 2, 3.9, 0);
+        for (let i = 0; i < AD; i++) { arc.getPoint((i + 0.5) / AD, tmp); m4.compose(tmp, qI, V(1, 1, 1)); arcDots.setMatrixAt(i, m4); }
+        arcDots.instanceMatrix.needsUpdate = true;
+        phase.flight = null;
+        let k = -1, from = sP, to = rP, col = S === sides[0] ? cA : cB;
+        if (u < 1.7) { phase.flight = 'offer'; k = u / 1.7; }
+        else if (u >= 2.6 && u < 4.3) { phase.flight = 'return'; k = (u - 2.6) / 1.7; from = rP; to = sP; col = S === sides[0] ? cB : cA; }
+        if (k >= 0) {
+          const e = api.ease(k);
+          curve.v0.copy(from).add(V(0, 0.62, 0));
+          curve.v2.copy(to).add(V(0, 0.62, 0));
+          curve.v1.set((from.x + to.x) / 2, 3.9, 0);
+          curve.getPoint(e, head);
+          for (let i = 0; i < PK; i++) {
+            curve.getPoint(Math.max(0, e - i * 0.012), tmp);
+            tmp.add(jit[i]);
+            const s = 1 - i * 0.06;
+            s1.set(s, s, s);
+            m4.compose(tmp, qI, s1);
+            packet.setMatrixAt(i, m4);
+            packet.setColorAt(i, col);
+          }
+          packet.visible = true;
+          packet.instanceMatrix.needsUpdate = true;
+          if (packet.instanceColor) packet.instanceColor.needsUpdate = true;
+        } else packet.visible = false;
+        // landing rings
+        sides.forEach((sd) => { sd.ring.material.opacity = 0; });
+        const ringAt = (sd, k2) => {
+          const p = sd === sides[0] ? wA : wB;
+          sd.ring.position.copy(p).add(V(0, -0.1, 0));
+          sd.ring.scale.setScalar(1 + k2 * 1.4);
+          sd.ring.material.opacity = 1 - k2;
+        };
+        if (u >= 1.7 && u < 2.6) ringAt(R, (u - 1.7) / 0.9);
+        if (u >= 4.3 && u < 5.2) ringAt(S, (u - 4.3) / 0.9);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

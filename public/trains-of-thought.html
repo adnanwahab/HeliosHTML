@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trains of Thought</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<style>
+/* VOICE tender and quiet: a hundred inner lives, nothing shouted
+   IDEA a sashiko-stitched indigo cloth where every thread is two plies of words
+   PICTURE the whole cloth: 100 stitched people, thought-threads spiraling into a stitched brain
+   COLOUR indigo cloth, cotton-white and vermilion thread for the two inner voices, straw-yellow thread for talk
+   TYPE Fraunces for the title; Atkinson Hyperlegible and Newsreader italic for the voices
+   LAYOUT full-bleed cloth, title in the top-left corner, card on the side away from the person; phone: title on top, card as a bottom sheet */
+:root{color-scheme:dark;--cloth:#172f57;--deep:#0d1d3b;--cotton:#f4eee2;--shu:#ff7a5c;--kihada:#efd48a;--muted:rgba(244,238,226,.74);--faint:rgba(244,238,226,.52);--edge:rgba(244,238,226,.18);--sans:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--serif:Newsreader,"Iowan Old Style",Palatino,Georgia,serif;--display:Fraunces,"Iowan Old Style",Palatino,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--cloth)}
+body{color:var(--cotton);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#strands{transition:opacity .2s}
+.title{position:fixed;top:24px;left:28px;max-width:350px;pointer-events:none}
+h1{margin:0 0 8px;font:600 clamp(32px,3.4vw,44px)/1.05 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.title p{margin:0;font-size:16px;color:var(--muted);text-wrap:pretty}
+.legend{position:fixed;left:28px;bottom:24px;display:grid;gap:3px;font-size:14px;color:var(--muted);pointer-events:none}
+.legend div{display:flex;gap:12px;align-items:baseline}
+.legend b{width:170px;font-weight:400;white-space:nowrap}
+.va{color:var(--cotton)}
+.vb{color:var(--shu);font:italic 16px/1.4 var(--serif)}
+.vc{color:var(--kihada);font-weight:700}
+.legend .hint{margin-top:8px;color:var(--faint);font-size:13px}
+.controls{position:fixed;top:20px;right:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--edge);background:rgba(13,29,59,.72);color:var(--cotton);font:700 14px var(--sans);cursor:pointer}
+.btn:hover{border-color:rgba(244,238,226,.42)}
+.btn:focus-visible{outline:2px solid var(--kihada);outline-offset:2px}
+.btn svg{width:12px;height:12px;fill:currentColor}
+.card{position:fixed;top:80px;right:20px;width:340px;max-height:calc(100% - 104px);overflow:auto;padding:16px 18px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(13,29,59,.93);box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s;pointer-events:none}
+.card.show{opacity:1;transform:none}
+.card.pinned{pointer-events:auto}
+.card.left{right:auto;left:20px;top:var(--lt,170px);max-height:calc(100% - var(--lt,170px) - 20px)}
+.who{display:flex;gap:12px;align-items:center}
+.knot{width:30px;height:30px;border-radius:50%;flex:none;background:radial-gradient(circle at 38% 34%,#fff 0 14%,var(--cotton) 15% 55%,#b9b0a0 100%);box-shadow:inset 0 0 0 3px var(--c,transparent)}
+.knot.brain{background:radial-gradient(circle at 40% 35%,#3b67a8,#1d3d70);box-shadow:inset 0 0 0 2px var(--shu)}
+.nm{font:600 22px/1.1 var(--display);letter-spacing:-.01em}
+.rl{color:var(--muted);font-size:14px}
+.lab{margin:14px 0 6px;font-size:13px;color:var(--faint)}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.card li{font-size:15px;line-height:1.4}
+.self li{position:relative;padding-left:16px}
+.self li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.28}
+.self li.vb{padding-left:34px}
+.self li.vb::before{left:18px}
+.self li.now::before{opacity:1}
+.talk b,.feed b{color:var(--cotton);font-weight:700;margin-right:6px}
+.heard span{color:var(--faint)}
+.foot{margin-top:12px;font-size:13px;color:var(--faint)}
+@media (max-width:720px){
+.title{top:14px;left:16px;right:124px;max-width:none}
+h1{font-size:30px;margin-bottom:4px}
+.title p{font-size:14px}
+.legend{display:none}
+.controls{top:12px;right:12px}
+.card,.card.left{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:48%}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cloth" aria-hidden="true"></canvas>
+<canvas id="strands" aria-hidden="true"></canvas>
+<canvas id="scene" role="img" aria-label="One hundred stitched people stand in an oval around a brain sewn onto indigo cloth. From each person a two-ply thread of words spirals into the brain: one ply is the voice that wonders, the other is the voice that answers back. Conversations arc between neighbors, and the words they hear drift into their own threads."></canvas>
+<header class="title">
+<h1>Trains of Thought</h1>
+<p>A hundred people thinking out loud. Each thread twists two voices together, and every thread runs into the same brain.</p>
+</header>
+<div class="controls"><button class="btn" id="pause" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z"/></svg><span>Pause</span></button></div>
+<aside class="card" id="card" aria-hidden="true"></aside>
+<footer class="legend" id="legend">
+<div><b class="va">did I lock the door</b><span>the voice that wonders</span></div>
+<div><b class="vb">you did. you always do</b><span>the voice that answers back</span></div>
+<div><b class="vc">“you eat yet?”</b><span>what people say to each other</span></div>
+<div class="hint">Hover over anyone to listen in, or click to follow their thread.</div>
+</footer>
+<noscript><p style="position:fixed;bottom:20px;left:28px">This piece needs JavaScript to draw its threads.</p></noscript>
+<script>
+(() => {
+'use strict';
+// [name, role, [wonders, answers, wonders, answers], child]
+const PEOPLE = [
+["Maya","night-shift nurse",["room 12 asked me if the sunrise is real","tell her yes. you’ve seen four hundred of them","when did I last see one from outside","saturday. go home and sleep first"]],
+["Jun","line cook",["one more ticket and I’m walking out","you’ll plate it. you always plate it","my hands know this knife better than my name","that’s not sad. that’s skill"]],
+["Amara","first-year teacher",["twenty-six names learned in one week","now learn which ones skipped breakfast","Deshawn drew me wearing a cape","frame it. the hard days are coming"]],
+["Tomás","retired machinist",["the house is so quiet I can hear the fridge","call your brother. he’s quiet too","we haven’t talked since the funeral","that’s exactly why you call"]],
+["Priya","PhD student",["the experiment failed again","it didn’t fail. it answered a different question","nobody funds different questions","write it down anyway"]],
+["Leo","9 years old",["if I dig straight down do I come out in China","you come out grounded","dogs probably think in smells","ask Biscuit. he knows"],1],
+["Fatima","bus driver",["same faces every morning at 6:40","the man with the violin isn’t here today","hope he’s okay","you’ll wonder all day. that’s allowed"]],
+["Grant","accountant",["the numbers balance and I don’t","that isn’t a spreadsheet problem","maybe I’ll take the pottery class","you’ve said that for three years. sign up"]],
+["Sofía","new mom",["is she breathing","yes. you checked thirty seconds ago","I can’t remember who I was before her","still you. just more tired"]],
+["Kwame","software engineer",["the bug only happens when nobody’s watching","so does everything interesting","should I rewrite the whole thing","no. you should go outside"]],
+["Eleanor","82, early riser",["set out two cups again this morning","he’d laugh at you for that","he would. that’s what I miss most","so laugh for him"]],
+["Diego","ironworker",["I built that tower and I’ll never live in it","you’ll drive your kid past it and point","my back says fifty and I’m thirty-one","stretch. even the foreman stretches"]],
+["Hana","violinist",["bar 112 still sounds like a question","maybe it is one","the audience won’t hear my mistake","you will. then you’ll let it go"]],
+["Marcus","college freshman",["everyone here knows what they want","everyone here is pretending. like you","mom texted ‘proud of you’ with four emojis","text her back. use five"]],
+["Ingrid","farmer",["rain by thursday or the beans won’t make it","you can’t argue with the sky","dad argued with the sky every summer","and lost every summer. plant anyway"]],
+["Ravi","taxi driver",["she cried the whole ride and tipped forty","you didn’t ask why. that was the kindness","wonder where she was going","somewhere better, hopefully"]],
+["Chloe","barista",["green-scarf lady didn’t come in today","you know her order but not her name","oat cortado, extra hot","ask her name tomorrow"]],
+["Samuel","pastor",["what do I say to a family who lost the house","less than you think. just stay","my sermon is still blank","then listen to them first"]],
+["Yuki","game designer",["the level is fun for exactly four minutes","then make it four minutes long","players never do what I expect","neither do you"]],
+["Omar","pharmacist",["Mrs. Patel’s prescription doubled this month","ask how she’s sleeping, not just the dose","I’m the last kind face before the doctor","then be kind. slowly"]],
+["Lucía","architect",["a good room tells you where to sit","this one tells you to leave","move the window. light changes everything","it always has"]],
+["Ben","stay-at-home dad",["said ‘not on the cat’ eleven times today","twelve. once in your sleep","I miss adult conversation","you’re having one right now"]],
+["Aisha","medical student",["memorized 206 bones and forgot lunch","the body you study would like a sandwich","what if I’m not cut out for this","you asked that last year too. still here"]],
+["Viktor","chess coach",["the kid saw the knight fork before I did","that’s the job. lose to them eventually","I used to be the kid","now you’re the board"]],
+["Nia","poet",["there’s no word for this feeling","so invent one. that’s literally your job","nobody reads poetry","you do. start there"]],
+["Carlos","youth soccer coach",["lost 7–1 and they’re singing in the van","good. remember that’s the point","next week: passing","and better snacks. the snacks were weak"]],
+["Mei","translator",["some jokes don’t survive the crossing","carry the warmth, not the words","I dream in both languages now","lucky. two dreams a night"]],
+["Patrick","firefighter",["the alarm in my chest goes off before the real one","that’s twenty years talking","a kid on 5th street waved at the truck","wave back. always wave back"]],
+["Zara","fashion student",["the seam is crooked and it’s 3am","call it intentional","is it art if it itches","most art itches"]],
+["Henry","librarian",["someone returned a book with a love letter inside","it isn’t yours to read","I read the first line","and now you’ll wonder forever"]],
+["Esperanza","grandmother",["nobody makes the tamales right but me","so teach them while you’re still right","my hands remember my mother’s hands","your granddaughter’s will remember yours"]],
+["Theo","drummer",["counting to four my whole life","and it still surprises you","the bassist is dragging again","breathe. drag with him"]],
+["Laila","reporter",["the source stopped answering my calls","that’s an answer too","is the story worth what it costs her","ask her, not your editor"]],
+["Arjun","delivery rider",["eleven floors, no elevator, cold noodles","they’ll still say thank you","a guy gave me a mango once","you think about that mango a lot"]],
+["Grace","hospice volunteer",["Mr. Allen told the same story three times","it’s the one he wants remembered","I’ll remember it","that’s why you’re there"]],
+["Felix","astronomer",["this light left before people existed","and it waited for you","my grant ends in june","the stars don’t know about grants"]],
+["Rosa","office cleaner",["I know this building better than the CEO","you know where he hides the candy","someone left a thank-you note on a desk","keep it. it was for you"]],
+["Daniel","lawyer",["I win arguments for a living and lose them at home","stop trying to win at home","she was right about the trip","say that out loud"]],
+["Ama","market vendor",["the tomatoes are perfect today","and you’ll still let them haggle","the young couple always buys too much","they’re cooking for love. let them"]],
+["Owen","ferry captain",["fog so thick the horn sounds lonely","it’s supposed to. that’s how they find you","the same gull rides the rail every trip","name him already"]],
+["Ji-woo","comic artist",["drew forty panels, hated thirty-nine","keep the one. one is enough","a reader commented just ‘cry’","you made a stranger cry. go to sleep"]],
+["Malik","barber",["every chair hears a secret","and you keep them all. that’s the real cut","he wants it ‘like 1974’","you know exactly what he means"]],
+["Hannah","veterinarian",["the dog licked my hand during the shot","he forgave you before it hurt","I want to be that kind of creature","you’re trying. it counts"]],
+["Kenji","office worker",["seventeen emails that could’ve been one sentence","write the one sentence","the plant on my desk is thriving","it’s the only thing you water"]],
+["Imani","neighborhood organizer",["four people came to the crosswalk meeting","last time it was two. that’s doubling","the city takes years to paint one line","then we’ll still be here in years"]],
+["Lars","fisherman",["the sea gave me nothing today","it gave you that sunrise","can’t sell a sunrise","you wouldn’t sell that one anyway"]],
+["Elif","data scientist",["the model is 94% sure and 100% wrong","sounds like a person","maybe the data is lonely","go find it some friends"]],
+["Gabriel","street musician",["six dollars and a button in the case","someone stopped long enough to give a button","a little girl danced through two songs","that was the whole paycheck"]],
+["Nora","therapist",["I tell everyone to rest. I don’t","take your own advice, once","my client laughed today, first time in months","you’ll carry that laugh home"]],
+["Ade","bridge engineer",["the bridge hums when the wind is right","it’s singing. you taught it to sing","nobody looks up at bridges","they trust them. that’s better"]],
+["Isabel","flight attendant",["which city am I in","check the hotel soap","the toddler in 14C waved the whole flight","passenger of the month"]],
+["Moses","night guard",["the lobby at 3am is my kingdom","a kingdom of one vending machine","the cleaner brings me tea at four","that’s the crown"]],
+["Clara","florist",["a man asked which roses say sorry","all of them, if he means it","the peonies opened overnight","they always wait till no one’s looking"]],
+["Rafael","mechanic",["it only makes the noise for the customer","cars are dramatic","dad fixed engines just by listening","you’re listening now"]],
+["Bea","retired teacher",["a former student thanked me at the grocery store","you didn’t remember her name","she remembered mine","that was the lesson"]],
+["Tariq","student pilot",["the horizon tilted and my stomach complained","stomachs aren’t licensed to fly","the instructor said ‘nice landing’ once","and you replay it daily"]],
+["Freya","glassblower",["too much breath and it shatters","too little and it’s nothing","everything I love is like this","so keep breathing gently"]],
+["Dev","stand-up comic",["the joke killed in Austin and died in Dallas","Dallas is a different animal","mom still asks when I’ll get a real job","tell her that’s the bit"]],
+["Wen","tai chi at dawn, 76",["slow is also a kind of fast","the pigeons agree","my knees disagree","your knees are seventy-six. listen to them"]],
+["Kai","lifeguard",["the ocean’s in a mood today","so are you. stay on the tower","watched a kid ride his first wave","you yelled louder than his mom"]],
+["Lindiwe","midwife",["third baby tonight, still feels like the first","it should. it’s someone’s first","forgot to eat again","crackers. left pocket"]],
+["Ezra","philosophy student",["if a thought has no audience did it happen","you’re the audience. it happened","can I think without words","you’re doing it right now. sort of"]],
+["Pilar","baker",["up at 3:30 so the city wakes to bread","the city doesn’t know your name","it knows the smell","that’s better than a name"]],
+["Hiro","retired photographer",["I see frames everywhere, camera or not","you are the camera now","the light on that wall at five","go sit with it"]],
+["Nadia","city clerk",["permit 4471 has been waiting since spring","somebody’s dream is in that pile","I’ll stamp it today","that’s how a city moves. one stamp"]],
+["Jamal","pickup basketball regular",["my jumper is thirty percent skill, seventy prayer","the prayers are hitting lately","the old guys still talk trash","and still beat you"]],
+["Sarah","marathoner",["mile 18 and my legs want a divorce","mile 19 is the same divorce. keep going","a stranger’s sign said ‘you’re my hero’","for one block, you were"]],
+["Ahmed","beekeeper",["forty thousand bees and they all agree","unlike your group chat","the queen is slowing down","the hive will know before you"]],
+["Olivia","wedding planner",["the cake is leaning like it has opinions","turn it. nobody sees the back","I cry at every single wedding","they pay you to feel it first"]],
+["Mateo","14, skateboarder",["landed the kickflip once and nobody saw","you saw. that counts","do it again with people watching","do it again so you believe it"],1],
+["Anika","climate scientist",["the graph goes up and I go quiet","say it plainly. people hear plain","my niece asked if the snow will come back","tell her what we’re doing about it"]],
+["Sergio","waiter",["table nine wants to split it eleven ways","smile. calculate. survive","the couple at four is about to propose","bring the dessert slowly"]],
+["Ruth","90, crossword devotee",["seven letters: ‘a long wait’","you’ve done plenty of those","patience","that’s eight, Ruth. you’re getting sloppy"]],
+["Joon","convenience store clerk",["the same man buys one banana every night","everybody has a ritual","tonight he bought two","someone’s coming over. good for him"]],
+["Fiona","sheep farmer",["counted the sheep and got one extra","the neighbor’s again. she wants to live here","let her stay","you’d adopt the whole hill"]],
+["Abdi","math tutor",["she got it and looked surprised at herself","that look is why you tutor","fractions are just sharing, really","write that on the board"]],
+["Marisol","call center agent",["he yelled for six minutes, then ‘sorry, bad day’","everyone’s carrying something","I said ‘me too’ and we both laughed","that was the real ticket closed"]],
+["Pete","ice cream truck driver",["that song lives in my head forever","it lives in the whole town’s head. you’re welcome","a kid paid entirely in pennies","count slowly. let him watch"]],
+["Yara","dancer",["my body remembers what my mind forgot","trust the body","the spotlight is warmer than people think","so are people"]],
+["Simon","IT support",["have you tried turning it off and on again","have YOU tried it","maybe I need a reboot","it’s called a weekend"]],
+["Guadalupe","seamstress",["hemmed a dress that’ll be in photos forever","your stitches live in someone’s memories","nobody photographs a hem","they’d notice if it failed"]],
+["Noah","park ranger",["the elk crossed at dawn like they own the road","they did first","a tourist asked when we turn the geysers off","never. tell her never, kindly"]],
+["Thandiwe","choir director",["the altos are flat and so is my mood","lift one. the rest follow","the shy one finally sang his solo","the whole room held its breath for him"]],
+["Erik","welder",["the spark looks like a tiny sun","and you’re holding it","my daughter asked if I make stars","say yes. technically true"]],
+["Paloma","late-night radio host",["is anyone listening at 2am","truckers, nurses, insomniacs, the moon","someone called just to say goodnight","play them something soft"]],
+["Kofi","sound engineer",["this room rings at 400 hertz","every room hums its own name","she nailed it on the take I didn’t record","you’ll hear it forever anyway"]],
+["Ivy","botanist",["the moss on the north side is gossiping","it’s chemical signaling","that’s what gossip is","…fair"]],
+["Carmen","retired nurse, knits",["forty hats for babies I’ll never meet","they’ll be warm. that’s meeting enough","the blue yarn is almost gone","start the yellow. yellow is hopeful"]],
+["Rashid","air traffic controller",["two hundred lives in a voice and a dot","slow voice. calm dots","a pilot said ‘thanks for tonight’","they never say that. keep it"]],
+["Elena","museum night janitor",["the dinosaurs look different at midnight","friendlier","I talk to the T. rex","good listener. no arms to interrupt"]],
+["Gus","retired trucker",["three million miles and I still miss the road","it probably misses you too","she wants me to try gardening","tomatoes are just slow trucks"]],
+["Soo-ah","pastry chef",["the macarons cracked and I took it personally","humidity isn’t a personal attack","it felt like one","the cracked ones taste the same"]],
+["Bilal","corner shop owner",["the bell rings and I hope it’s someone I know","it usually is, if you wait long enough","Mrs. Okafor’s son is home from university","free samosa. it’s tradition"]],
+["Margot","retired opera singer",["still warming up in the shower","the neighbors applaud through the wall","one high C a day keeps the years away","no doctor has ever said that"]],
+["Tyrone","youth mentor",["he said ‘see you thursday’ without me asking","that’s trust. guard it","I was him twenty years ago","and somebody showed up for you"]],
+["Akira","sushi apprentice",["five years of rice and he finally nodded","a nod from him is a parade","the rice is warm like a hand","that’s how you know it’s right"]],
+["Hope","mail carrier",["I know who’s waiting for a letter that won’t come","bring the catalogs anyway, with a smile","the dog on Elm finally likes me","two years of biscuits. worth it"]],
+["Luca","astronaut candidate",["spun in the centrifuge and saw my nonna’s face","she’d tell you to eat something first","from orbit the borders disappear","you haven’t gone yet. but yes"]],
+["Zainab","city planner",["one bench in the right place changes a block","old folks sit, kids gather, strangers talk","they argued about parking for two hours","then someone mentioned the trees"]],
+["Mira","7 years old",["the moon followed our car all the way home","it does that for everyone","then it’s very busy","that’s why it sleeps all day"],1]
+];
+// conversations between neighbors; k:1 marks the ones a child can be part of
+const TALKS = [
+{k:0,l:["you eat yet?","define eat","a meal. with a plate","then no"]},
+{k:1,l:["did you see the sky just now?","the pink one?","yeah","I stopped walking for it"]},
+{k:0,l:["I got the job","WHAT. since when","an hour ago","we’re celebrating. no arguments"]},
+{k:0,l:["you’re quiet today","just thinking","about?","everything, a little"]},
+{k:0,l:["can I borrow your ladder?","you still have my drill","…ladder for drill?","deal"]},
+{k:0,l:["I’m sorry about yesterday","I know","I mean it","I know. thank you"]},
+{k:0,l:["your tomatoes are taller than mine","I talk to them","about what?","mostly you"]},
+{k:0,l:["the bus is late again","we’re early. it’s never late","philosophy before coffee?","always"]},
+{k:0,l:["remember being twelve?","when thirty sounded old?","thirty is old","speak for yourself"]},
+{k:0,l:["I can’t do this","you say that before everything you do","and?","and then you do it"]},
+{k:1,l:["what are you reading?","a book about octopuses","and?","they might dream in color"]},
+{k:0,l:["want to walk?","where?","anywhere","perfect"]},
+{k:0,l:["did you call your mom?","…not yet","call her","calling her"]},
+{k:0,l:["I think I’m in love","with who?","this city at night","oh. me too"]},
+{k:1,l:["your dog is judging me","he judges everyone","even you?","especially me"]},
+{k:0,l:["power’s out on our street","candles and cards?","bring snacks","already walking over"]},
+{k:0,l:["can you keep a secret?","no","fair. it’s a good one though","…tell me"]},
+{k:0,l:["I planted the seeds you gave me","and?","something green came up","that’s how it starts"]},
+{k:0,l:["how was the interview?","they asked my weakness","what’d you say?","‘honesty.’ then I panicked"]},
+{k:0,l:["you were right","can I get that in writing?","absolutely not","worth a try"]},
+{k:0,l:["I’m scared to start over","you’re not starting from zero","then from what?","from you"]},
+{k:0,l:["the baby laughed today","at what?","the ceiling fan","the fan is hilarious, to be fair"]},
+{k:0,l:["is it weird I miss school?","you hated school","I miss being told what’s next","oh. yeah. me too"]},
+{k:0,l:["dinner sunday?","who’s cooking?","you","then dinner sunday"]},
+{k:0,l:["I fixed the leak myself","with what?","a video and stubbornness","the two best tools"]},
+{k:1,l:["why do you always hum?","do I?","constantly","I guess it means I’m happy"]},
+{k:0,l:["they’re closing the old cinema","where we had our first date","one last movie?","front row, like before"]},
+{k:0,l:["how are you always so calm?","I’m not calm. I’m slow","is there a difference?","not from the outside"]},
+{k:1,l:["did you hear the owl last night?","I thought that was you","I don’t hoot","you hoot a little"]},
+{k:0,l:["need help moving?","you’d do that?","I’ve got a truck and no plans","a saint with a truck"]},
+{k:0,l:["I keep thinking about what you said","which part?","that it’s not too late","it isn’t. it really isn’t"]},
+{k:0,l:["my nephew taught me to video call","and?","I saw my sister in Lagos today","how did she look?","like home"]},
+{k:0,l:["should I cut my hair?","you ask that every spring","and?","and every spring it’s yes"]},
+{k:1,l:["what’s the best thing that happened today?","you asking me that","seriously","seriously"]},
+{k:0,l:["this block needs a garden","where?","the empty lot on 9th","I’ll bring shovels"]},
+{k:0,l:["did you sleep?","a little","liar","a little liar"]},
+{k:1,l:["help me name the cat","what’s he like?","suspicious","Detective. obviously"]},
+{k:0,l:["the river’s high today","the kids will want to throw rocks","let’s join them","obviously"]},
+{k:0,l:["thanks for checking on me","you’d do it for me","I would","so it’s a loop"]},
+{k:1,l:["do you think we’re all thinking the same thing?","right now?","right now","…yeah. I think we are"]}
+];
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const mod = (a, n) => ((a % n) + n) % n;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mulberry = a => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function makeNoise(rnd) {
+  const p = new Uint8Array(512), g = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = (rnd() * (i + 1)) | 0, t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 256; i++) p[i + 256] = p[i];
+  const F = 0.5 * (Math.sqrt(3) - 1), G = (3 - Math.sqrt(3)) / 6;
+  const c = (h, x, y) => { const t = 0.5 - x * x - y * y; if (t <= 0) return 0; const v = g[h & 7]; return t * t * t * t * (v[0] * x + v[1] * y); };
+  return (x, y) => {
+    const s = (x + y) * F, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G;
+    const x0 = x - i + t, y0 = y - j + t, i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const ii = i & 255, jj = j & 255;
+    return 70 * (c(p[ii + p[jj]], x0, y0) + c(p[ii + i1 + p[jj + j1]], x0 - i1 + G, y0 - j1 + G) + c(p[ii + 1 + p[jj + 1]], x0 - 1 + 2 * G, y0 - 1 + 2 * G));
+  };
+}
+
+const SANS = '"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const SERIF = 'Newsreader, "Iowan Old Style", Palatino, Georgia, serif';
+const COTTON = '#f4eee2', SHU = '#ff7a5c', KIHADA = '#efd48a';
+const BODY = ['#ff7a5c', '#ddd5c6', '#efd48a', '#8fcbd9', '#a8b5cb'];
+const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+const clothC = document.getElementById('cloth'), threadC = document.getElementById('strands'), brainC = document.createElement('canvas');
+const mctx = document.createElement('canvas').getContext('2d');
+const card = document.getElementById('card'), pauseBtn = document.getElementById('pause');
+const boxes = [document.querySelector('.title'), document.getElementById('legend'), document.querySelector('.controls')];
+const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const rand = mulberry(1129), noise = makeNoise(mulberry(7));
+const NP = PEOPLE.length, STEP = 2, K = 0.5, SWIRL = 0.62, sT = 0.95, TARGET = 15;
+let W = 0, H = 0, dpr = 1, dprCap = 2, cx = 0, cy = 0, rx = 0, ry = 0, bw = 0, bh = 0, k = 1, fs = 10;
+let FA = '', FB = '', FC = '', FL = '', GAP = 16, SPEED = 21, vT = 33, keep = [];
+let simT = 0, paused = false, nextTalk = 0, hover = null, pinned = null, threads = [], folds = [], outlines = [];
+const brain = { x: 0, y: 0, w: 0, h: 0 };
+const talks = [], echoes = [], bwords = [], pulses = [], feed = [];
+const KID_TALKS = TALKS.filter(t => t.k);
+const people = PEOPLE.map((p, i) => ({ i, name: p[0], role: p[1], lines: p[2], kid: !!p[3],
+  body: BODY[(rand() * BODY.length) | 0], toff: rand() * 300, ph0: rand() * TAU, lam: 0.88 + rand() * 0.3,
+  talk: null, cool: 0, glow: 0, gt: 0, heard: [], T: null }));
+
+// ---------- geometry helpers ----------
+function resample(pts, step, closed) {
+  let P = pts;
+  if (closed) { P = new Float32Array(pts.length + 2); P.set(pts); P[pts.length] = pts[0]; P[pts.length + 1] = pts[1]; }
+  const n = P.length >> 1, cum = new Float32Array(n);
+  for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(P[2 * i] - P[2 * i - 2], P[2 * i + 1] - P[2 * i - 1]);
+  const total = cum[n - 1], m = Math.max(2, Math.floor(total / step) + 1);
+  const X = new Float32Array(m), Y = new Float32Array(m), TX = new Float32Array(m), TY = new Float32Array(m);
+  for (let j = 0, q = 0; j < m; j++) {
+    const s = j * step;
+    while (q < n - 2 && cum[q + 1] < s) q++;
+    const u = clamp((s - cum[q]) / ((cum[q + 1] - cum[q]) || 1e-6), 0, 1);
+    X[j] = P[2 * q] + (P[2 * q + 2] - P[2 * q]) * u; Y[j] = P[2 * q + 1] + (P[2 * q + 3] - P[2 * q + 1]) * u;
+  }
+  for (let j = 0; j < m; j++) {
+    const a = closed ? (j - 1 + m) % m : Math.max(0, j - 1), b = closed ? (j + 1) % m : Math.min(m - 1, j + 1);
+    const dx = X[b] - X[a], dy = Y[b] - Y[a], d = Math.hypot(dx, dy) || 1;
+    TX[j] = dx / d; TY[j] = dy / d;
+  }
+  return { X, Y, TX, TY, n: m, L: closed ? total : (m - 1) * step };
+}
+const SP = { x: 0, y: 0, tx: 1, ty: 0 };
+function at(path, s, closed) {
+  const { X, Y, TX, TY, n } = path, fi = s / STEP;
+  let i0 = fi | 0, f = fi - i0, i1;
+  if (closed) { i0 %= n; i1 = (i0 + 1) % n; } else { if (i0 >= n - 1) { i0 = n - 2; f = 1; } if (i0 < 0) { i0 = 0; f = 0; } i1 = i0 + 1; }
+  SP.x = X[i0] + (X[i1] - X[i0]) * f; SP.y = Y[i0] + (Y[i1] - Y[i0]) * f;
+  SP.tx = TX[i0] + (TX[i1] - TX[i0]) * f; SP.ty = TY[i0] + (TY[i1] - TY[i0]) * f;
+  return SP;
+}
+// marching squares: closed zero-contours of a sampled field
+function contours(G, nx, ny, cs, x0, y0) {
+  const VX = nx + 1, HN = (ny + 1) * nx, px = new Map(), py = new Map(), adj = new Map();
+  const pt = (id, a, b, xa, ya, xb, yb) => { if (px.has(id)) return; const t = G[a] / (G[a] - G[b]); px.set(id, xa + (xb - xa) * t); py.set(id, ya + (yb - ya) * t); };
+  const link = (a, b) => { let l = adj.get(a); if (!l) adj.set(a, (l = [])); l.push(b); l = adj.get(b); if (!l) adj.set(b, (l = [])); l.push(a); };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const i0 = j * VX + i, i1 = i0 + 1, i3 = i0 + VX, i2 = i3 + 1;
+    const p0 = G[i0] > 0, p1 = G[i1] > 0, p2 = G[i2] > 0, p3 = G[i3] > 0;
+    if (p0 === p1 && p1 === p2 && p2 === p3) continue;
+    const xL = x0 + i * cs, xR = xL + cs, yT = y0 + j * cs, yB = yT + cs;
+    const eT = j * nx + i, eB = eT + nx, eL = HN + j * VX + i, eR = eL + 1, es = [];
+    if (p0 !== p1) { pt(eT, i0, i1, xL, yT, xR, yT); es.push(eT); }
+    if (p1 !== p2) { pt(eR, i1, i2, xR, yT, xR, yB); es.push(eR); }
+    if (p2 !== p3) { pt(eB, i3, i2, xL, yB, xR, yB); es.push(eB); }
+    if (p3 !== p0) { pt(eL, i0, i3, xL, yT, xL, yB); es.push(eL); }
+    if (es.length === 2) link(es[0], es[1]);
+    else if (es.length === 4) {
+      if (p0 === (G[i0] + G[i1] + G[i2] + G[i3] > 0)) { link(eT, eR); link(eB, eL); } else { link(eL, eT); link(eR, eB); }
+    }
+  }
+  const seen = new Set(), out = [];
+  for (const start of adj.keys()) {
+    if (seen.has(start)) continue;
+    const chain = [start]; seen.add(start);
+    for (let cur = start; ;) {
+      let nxt = -1;
+      for (const v of adj.get(cur)) if (!seen.has(v)) { nxt = v; break; }
+      if (nxt < 0) break;
+      chain.push(nxt); seen.add(nxt); cur = nxt;
+    }
+    if (chain.length < 4) continue;
+    const f = new Float32Array(chain.length * 2);
+    chain.forEach((id, q) => { f[2 * q] = px.get(id); f[2 * q + 1] = py.get(id); });
+    out.push(f);
+  }
+  return out;
+}
+function chaikin(p) {
+  const n = p.length >> 1, o = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, x0 = p[2 * i], y0 = p[2 * i + 1], x1 = p[2 * j], y1 = p[2 * j + 1];
+    o[4 * i] = 0.75 * x0 + 0.25 * x1; o[4 * i + 1] = 0.75 * y0 + 0.25 * y1; o[4 * i + 2] = 0.25 * x0 + 0.75 * x1; o[4 * i + 3] = 0.25 * y0 + 0.75 * y1;
+  }
+  return o;
+}
+function poly(g, p) { g.moveTo(p[0], p[1]); for (let q = 2; q < p.length; q += 2) g.lineTo(p[q], p[q + 1]); g.closePath(); }
+
+// ---------- layout ----------
+function fitRing(m, top, bottom) {
+  cx = W / 2; cy = (top + bottom) / 2; ry = (bottom - top) / 2; rx = W / 2 - m;
+  if (rx > ry * 1.45) rx = ry * 1.45;
+  if (ry > rx * (H > W ? 1.85 : 1.6)) ry = rx * (H > W ? 1.85 : 1.6);
+}
+function ringHit() {
+  const pad = 26 * k;
+  for (let a = 0; a < 360; a += 3) {
+    const t = a * Math.PI / 180, x = cx + (rx + pad) * Math.cos(t), y = cy + (ry + pad) * Math.sin(t);
+    for (const r of keep) if (x > r.l && x < r.r && y > r.t && y < r.b) return y < cy ? -1 : 1;
+  }
+  return 0;
+}
+function layout() {
+  W = innerWidth; H = innerHeight;
+  dpr = Math.min(dprCap, devicePixelRatio || 1);
+  canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
+  const S = Math.min(W, H);
+  k = clamp(S / 900, 0.7, 1.35); fs = clamp(10.6 * k, 9, 13);
+  FA = `400 ${fs.toFixed(2)}px ${SANS}`; FB = `italic 400 ${(fs * 1.13).toFixed(2)}px ${SERIF}`;
+  FC = `700 ${fs.toFixed(2)}px ${SANS}`; FL = `700 ${Math.max(13, 13 * k).toFixed(1)}px ${SANS}`;
+  GAP = fs * 1.8; SPEED = 21 * fs / 10.6; vT = 33 * fs / 10.6;
+  keep = boxes.map(el => el.getBoundingClientRect()).filter(r => r.width > 0).map(r => ({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 }));
+  const m = clamp(0.105 * S, 46, 112);
+  let top = m, bottom = H - m;
+  for (let it = 0; it < 70; it++) { fitRing(m, top, bottom); const h = ringHit(); if (!h) break; if (h < 0) top += 8; else bottom -= 8; }
+  bw = 0.26 * (rx + ry) / 2; bh = bw * 1.13;
+  for (const P of people) {
+    P.th = -Math.PI / 2 + (P.i / NP) * TAU; P.f = P.i % 2 ? 0.952 : 1;
+    P.hx = cx + rx * P.f * Math.cos(P.th); P.hy = cy + ry * P.f * Math.sin(P.th);
+    const ul = Math.hypot(cx - P.hx, cy - P.hy) || 1;
+    P.ux = (cx - P.hx) / ul; P.uy = (cy - P.hy) / ul; P.rot = Math.atan2(P.ux, -P.uy); P.hr = 3.3 * k;
+    P.sx = P.hx + P.ux * (P.hr + 1.2); P.sy = P.hy + P.uy * (P.hr + 1.2);
+    P.talk = null; P.cool = 0; P.glow = 0;
+  }
+  talks.length = echoes.length = bwords.length = pulses.length = 0;
+  buildCloth(); buildThreads(); buildBrain();
+}
+function buildCloth() {
+  clothC.width = canvas.width; clothC.height = canvas.height;
+  const g = clothC.getContext('2d'), r = mulberry(99);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#172f57'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { // uneven dye
+    const x = r() * W, y = r() * H, rad = (0.08 + r() * 0.25) * Math.max(W, H), lt = r() < 0.5;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, lt ? 'rgba(48,86,146,0.22)' : 'rgba(7,16,38,0.28)'); gr.addColorStop(1, lt ? 'rgba(48,86,146,0)' : 'rgba(7,16,38,0)');
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 300; i++) { // slubs in the weave
+    const x = r() * W, y = r() * H, len = 20 + r() * 180;
+    g.strokeStyle = r() < 0.5 ? 'rgba(130,170,230,0.07)' : 'rgba(4,10,28,0.12)'; g.lineWidth = 0.6 + r();
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (r() - 0.5) * 1.5); g.stroke();
+  }
+  const tc = document.createElement('canvas'); tc.width = tc.height = 6;
+  const t = tc.getContext('2d');
+  t.fillStyle = 'rgba(255,255,255,0.05)'; t.fillRect(0, 0, 3, 3); t.fillRect(3, 3, 3, 3);
+  t.fillStyle = 'rgba(0,0,0,0.08)'; t.fillRect(3, 0, 3, 3); t.fillRect(0, 3, 3, 3);
+  t.fillStyle = 'rgba(0,0,0,0.09)'; t.fillRect(2, 0, 1, 6); t.fillRect(5, 0, 1, 6); t.fillRect(0, 2, 6, 1); t.fillRect(0, 5, 6, 1);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = g.createPattern(tc, 'repeat'); g.fillRect(0, 0, clothC.width, clothC.height);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const v = g.createRadialGradient(cx, cy, Math.min(W, H) * 0.25, cx, cy, Math.hypot(W, H) * 0.62);
+  v.addColorStop(0, 'rgba(4,10,26,0)'); v.addColorStop(1, 'rgba(4,10,26,0.55)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+}
+function buildThreads() {
+  threads = people.map(P => {
+    const M = (ang, a) => [lerp(cx + rx * P.f * Math.cos(ang), cx + bw * 0.93 * Math.cos(ang), a), lerp(cy + ry * P.f * Math.sin(ang), cy + bh * 0.93 * Math.sin(ang), a)];
+    const p0 = [P.sx, P.sy], p1 = M(P.th + 0.08 * SWIRL, 0.34), p2 = M(P.th + 0.58 * SWIRL, 0.8), p3 = M(P.th + SWIRL, 1);
+    const N = 100, pts = new Float32Array((N + 1) * 2);
+    for (let j = 0; j <= N; j++) {
+      const t = j / N, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+      pts[2 * j] = a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0]; pts[2 * j + 1] = a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1];
+    }
+    const path = resample(pts, STEP, false);
+    const T = { P, path, L: path.L, Umax: (path.L / K) * Math.log(1 / (1 - K)), amp: 4.4 * k, kw: TAU / (96 * k * P.lam), ph0: P.ph0,
+      flipped: p0[0] - p3[0] < 0, ex: p3[0], ey: p3[1], last: -2 };
+    // lay the four lines end to end, in the order they should reach the brain
+    const words = [], spans = [];
+    let c = 0;
+    for (const j of T.flipped ? [3, 2, 1, 0] : [0, 1, 2, 3]) {
+      const v = j & 1; mctx.font = v ? FB : FA;
+      const sp = mctx.measureText(' ').width, a = c, parts = P.lines[j].split(' ');
+      parts.forEach((w, wi) => { const wd = mctx.measureText(w).width; words.push({ t: w, c: c + wd / 2, v }); c += wd + (wi < parts.length - 1 ? sp : 0); });
+      spans.push({ j, a, b: c }); c += GAP;
+    }
+    T.words = words; T.spans = spans; T.W = c; P.T = T;
+    return T;
+  });
+  threadC.width = canvas.width; threadC.height = canvas.height;
+  const g = threadC.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 0.8 * k;
+  for (const T of threads) { strand(g, T, 1, 'rgba(244,238,226,0.2)'); strand(g, T, -1, 'rgba(255,122,92,0.24)'); }
+}
+function strand(g, T, sign, style) {
+  const { X, Y, TX, TY, n } = T.path;
+  g.strokeStyle = style; g.beginPath();
+  for (let j = 0; j < n; j++) {
+    const s = j * STEP, off = sign * T.amp * smooth(0, 34, s) * (1 - 0.55 * s / T.L) * Math.sin(s * T.kw + T.ph0);
+    const x = X[j] - TY[j] * off, y = Y[j] + TX[j] * off;
+    if (j) g.lineTo(x, y); else g.moveTo(x, y);
+  }
+  g.stroke();
+}
+function buildBrain() {
+  const gap = 0.05 * bw;
+  const ins = (x, y) => { // > 0 inside a hemisphere
+    const ny = y / bh, ax = Math.abs(x), e1 = 1 - Math.hypot(ax / (bw * (1 + 0.08 * ny)), ny), e2 = (ax - gap) / bw * 2.4;
+    const kk = 0.08, h = clamp(0.5 + 0.5 * (e2 - e1) / kk, 0, 1);
+    return lerp(e2, e1, h) - kk * h * (1 - h);
+  };
+  const cs = clamp(2.1 * k, 1.6, 2.8), nx = Math.ceil(2.24 * bw / cs), ny = Math.ceil(2.24 * bh / cs), x0 = -nx * cs / 2, y0 = -ny * cs / 2, VX = nx + 1;
+  const Gi = new Float32Array(VX * (ny + 1)), Gf = new Float32Array(VX * (ny + 1)), fq = 1 / (bw * 0.25);
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const x = x0 + i * cs, y = y0 + j * cs, q = j * VX + i, iv = ins(x, y), ax = Math.abs(x) * fq, yy = y * fq;
+    const wx = noise(ax * 0.5 + 11.3, yy * 0.5 - 4.1) * 0.8, wy = noise(ax * 0.5 - 7.9, yy * 0.5 + 15.2) * 0.8;
+    Gi[q] = iv;
+    Gf[q] = Math.min(noise(ax + wx, yy + wy) + 0.16 * noise(x * fq * 1.6 + 40, yy * 1.6 - 9), iv * 11);
+  }
+  outlines = contours(Gi, nx, ny, cs, x0, y0).map(p => chaikin(chaikin(p)));
+  const shapes = []; folds = [];
+  for (const p of contours(Gf, nx, ny, cs, x0, y0)) {
+    const sm = chaikin(chaikin(p)), wp = new Float32Array(sm.length);
+    for (let q = 0; q < sm.length; q += 2) { wp[q] = sm[q] + cx; wp[q + 1] = sm[q + 1] + cy; }
+    const path = resample(wp, STEP, true);
+    if (path.L < 14 * k) continue;
+    folds.push(path); shapes.push(sm);
+  }
+  const pad = Math.ceil(bw * 0.4);
+  brain.w = 2 * bw + 2 * pad; brain.h = 2 * bh + 2 * pad; brain.x = cx - bw - pad; brain.y = cy - bh - pad;
+  brainC.width = Math.ceil(brain.w * dpr); brainC.height = Math.ceil(brain.h * dpr);
+  const g = brainC.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, (bw + pad) * dpr, (bh + pad) * dpr);
+  g.beginPath(); outlines.forEach(o => poly(g, o));
+  const fill = g.createLinearGradient(-bw, -bh, bw, bh);
+  fill.addColorStop(0, '#2c5794'); fill.addColorStop(1, '#1b3a6b');
+  g.fillStyle = fill; g.shadowColor = 'rgba(3,9,24,0.6)'; g.shadowBlur = 7 * k * dpr; g.shadowOffsetX = 1.5 * k * dpr; g.shadowOffsetY = 2.5 * k * dpr;
+  g.fill();
+  g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetX = g.shadowOffsetY = 0;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const stitch = (list, color, w, dx, dy) => { g.save(); g.translate(dx, dy); g.beginPath(); list.forEach(s => poly(g, s)); g.strokeStyle = color; g.lineWidth = w; g.stroke(); g.restore(); };
+  g.setLineDash([4.2 * k, 2.8 * k]);
+  stitch(shapes, 'rgba(4,10,26,0.55)', 1.6 * k, 0.5 * k, 0.9 * k);
+  stitch(shapes, 'rgba(244,238,226,0.85)', 1.25 * k, 0, 0);
+  g.setLineDash([5 * k, 3 * k]);
+  stitch(outlines, 'rgba(4,10,26,0.6)', 1.9 * k, 0.5 * k, 1 * k);
+  stitch(outlines, SHU, 1.6 * k, 0, 0);
+  g.setLineDash([]);
+}
+
+// ---------- conversations, echoes, arrivals ----------
+function arcPath(a, b) {
+  const A = people[a], B = people[b], x0 = A.hx, y0 = A.hy, x2 = B.hx, y2 = B.hy, mx = (x0 + x2) / 2, my = (y0 + y2) / 2;
+  const ol = Math.hypot(mx - cx, my - cy) || 1, ox = (mx - cx) / ol, oy = (my - cy) / ol;
+  let room = 1e9;
+  if (ox > 1e-3) room = Math.min(room, (W - 8 - mx) / ox); else if (ox < -1e-3) room = Math.min(room, (8 - mx) / ox);
+  if (oy > 1e-3) room = Math.min(room, (H - 8 - my) / oy); else if (oy < -1e-3) room = Math.min(room, (8 - my) / oy);
+  let h = clamp(Math.hypot(x2 - x0, y2 - y0) * 0.42 + 14 * k, 12 * k, Math.max(12 * k, room * 0.72));
+  const N = 60, pts = new Float32Array((N + 1) * 2);
+  for (let tries = 0; tries < 6; tries++) {
+    let hit = false;
+    for (let j = 0; j <= N; j++) {
+      const t = j / N, u = 1 - t, x = u * u * x0 + 2 * u * t * (mx + ox * 2 * h) + t * t * x2, y = u * u * y0 + 2 * u * t * (my + oy * 2 * h) + t * t * y2;
+      pts[2 * j] = x; pts[2 * j + 1] = y;
+      if (j % 6 === 0) for (const r of keep) if (x > r.l && x < r.r && y > r.t && y < r.b) hit = true;
+    }
+    if (!hit || h <= 12 * k) break;
+    h = Math.max(12 * k, h * 0.72);
+  }
+  return resample(pts, STEP, false);
+}
+function measureWords(text, font) {
+  mctx.font = font;
+  const sp = mctx.measureText(' ').width, parts = text.split(' '), words = [];
+  let c = 0;
+  parts.forEach((w, wi) => { const wd = mctx.measureText(w).width; words.push({ t: w, c: c + wd / 2 }); c += wd + (wi < parts.length - 1 ? sp : 0); });
+  return { words, W: c };
+}
+function startTalk(now) {
+  const free = P => !P.talk && now >= P.cool;
+  for (let tries = 0; tries < 40; tries++) {
+    const A = people[(rand() * NP) | 0];
+    if (!free(A)) continue;
+    const d = 2 + ((rand() * 8) | 0), B = people[(A.i + (rand() < 0.5 ? d : NP - d)) % NP];
+    if (!free(B)) continue;
+    const pool = A.kid || B.kid ? KID_TALKS : TALKS;
+    let script = pool[(rand() * pool.length) | 0];
+    for (let r = 0; r < 4 && talks.some(t => t.script === script); r++) script = pool[(rand() * pool.length) | 0];
+    const path = arcPath(A.i, B.i), lines = script.l.map((text, li) => Object.assign({ text, sp: li % 2, t0: 0, echoed: false }, measureWords(text, FC)));
+    let t = now + 0.5 + rand() * 1.2;
+    const start = t;
+    for (const ln of lines) { ln.t0 = t; t += (path.L + 0.45 * sT * ln.W) / vT + 0.45; }
+    const z = lines[lines.length - 1], talk = { a: A.i, b: B.i, script, path, lines, start, end: z.t0 + (path.L + sT * z.W) / vT };
+    talks.push(talk); A.talk = B.talk = talk;
+    return;
+  }
+}
+function spawnEcho(S, R, text, now) {
+  const parts = text.split(' '), frag = '“' + parts.slice(0, 5).join(' ') + (parts.length > 5 ? '…' : '') + '”';
+  echoes.push(Object.assign({ T: R.T, t0: now, from: S }, measureWords(frag, FC)));
+  if (echoes.length > 90) echoes.shift();
+  R.heard.unshift({ from: S.name, text });
+  if (R.heard.length > 3) R.heard.length = 3;
+}
+function arrive(T, j, now) {
+  const P = T.P, v = j & 1;
+  pulses.push({ x: T.ex, y: T.ey, v, P, t0: now });
+  feed.unshift({ P, text: P.lines[j], v });
+  if (feed.length > 24) feed.length = 24;
+  const ws = P.lines[j].split(' ').filter(w => w.length > 2);
+  if (!ws.length || !folds.length) return;
+  const a = rand() * 0.75, tx = lerp(T.ex, cx, a), ty = lerp(T.ey, cy, a);
+  let best = null, bj = 0, bd = Infinity;
+  for (const f of folds) for (let q = 0; q < f.n; q += 5) { const d = (f.X[q] - tx) ** 2 + (f.Y[q] - ty) ** 2; if (d < bd) { bd = d; best = f; bj = q; } }
+  bwords.push({ f: best, s0: bj * STEP, dir: rand() < 0.5 ? -1 : 1, t0: now, life: 7 + rand() * 3, text: ws[(rand() * ws.length) | 0], v });
+  if (bwords.length > 80) bwords.shift();
+}
+function update(now, dt) {
+  for (const T of threads) { // which line is reaching the brain right now
+    const tt = (now + T.P.toff) * SPEED, c = T.flipped ? mod(T.Umax - tt, T.W) : mod(tt - T.Umax, T.W);
+    let j = -1;
+    for (const sp of T.spans) if (c >= sp.a && c <= sp.b) { j = sp.j; break; }
+    if (j !== T.last) { if (j >= 0 && T.last !== -2) arrive(T, j, now); T.last = j; }
+  }
+  for (const P of people) P.gt = 0;
+  for (let q = talks.length - 1; q >= 0; q--) {
+    const t = talks[q], L = t.path.L;
+    for (const ln of t.lines) {
+      if (now < ln.t0) continue;
+      const head = vT * (now - ln.t0), len = sT * ln.W, S = people[ln.sp ? t.b : t.a], R = people[ln.sp ? t.a : t.b];
+      if (head < len + 8) S.gt = 1; else if (head - len < L && head > L - 8) R.gt = Math.max(R.gt, 0.6);
+      if (!ln.echoed && head - len >= L) { ln.echoed = true; spawnEcho(S, R, ln.text, now); }
+    }
+    if (now > t.end + 1.5) {
+      talks.splice(q, 1);
+      for (const i of [t.a, t.b]) if (people[i].talk === t) { people[i].talk = null; people[i].cool = now + 3 + rand() * 10; }
+    }
+  }
+  if (talks.length < TARGET && now >= nextTalk) { startTalk(now); nextTalk = now + 0.5 + rand() * 1.3; }
+  const ease = Math.min(1, dt * 6);
+  for (const P of people) P.glow += (P.gt - P.glow) * ease;
+  for (let q = pulses.length - 1; q >= 0; q--) if (now - pulses[q].t0 > 1.8) pulses.splice(q, 1);
+  for (let q = bwords.length - 1; q >= 0; q--) if (now - bwords[q].t0 > bwords[q].life) bwords.splice(q, 1);
+  for (let q = echoes.length - 1; q >= 0; q--) { const e = echoes[q]; if (SPEED * (now - e.t0) - e.W > e.T.Umax) echoes.splice(q, 1); }
+}
+
+// ---------- drawing ----------
+function word(text, x, y, dx, dy, sc, alpha, outline) {
+  ctx.globalAlpha = alpha;
+  const a = dx * sc * dpr, b = dy * sc * dpr;
+  ctx.setTransform(a, b, -b, a, x * dpr, y * dpr);
+  if (outline) ctx.strokeText(text, 0, 0);
+  ctx.fillText(text, 0, 0);
+}
+function drawVoice(T, v, now, mul, outline) {
+  if (mul < 0.01) return;
+  const path = T.path, L = T.L, U = T.Umax, Wc = T.W, words = T.words, sign = v ? -1 : 1, base = v ? 0.88 : 0.95, tt = (now + T.P.toff) * SPEED;
+  for (let w = 0; w < words.length; w++) {
+    const wd = words[w];
+    if (wd.v !== v) continue;
+    for (let q = T.flipped ? mod(wd.c + tt, Wc) : mod(tt - wd.c, Wc); q < U; q += Wc) {
+      const s = (L / K) * (1 - Math.exp(-K * q / L)), p = at(path, s, false);
+      const env = smooth(0, 34, s) * (1 - 0.55 * s / L), ph = s * T.kw + T.ph0, sn = Math.sin(ph), cs = Math.cos(ph);
+      const off = sign * T.amp * env * sn, slope = sign * T.amp * env * cs * T.kw;
+      let dx = p.tx - p.ty * slope, dy = p.ty + p.tx * slope;
+      const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+      if (!T.flipped) { dx = -dx; dy = -dy; }
+      const depth = 1 - 0.3 * smooth(0, 34, s) * (1 - sign * cs); // the ply passing behind is dimmer
+      const a = base * mul * depth * smooth(0, 12, s) * (1 - smooth(L - 64, L - 4, s));
+      if (a < 0.02) continue;
+      word(wd.t, p.x - p.ty * off, p.y + p.tx * off, dx, dy, 1 - K * s / L, a, outline);
+    }
+  }
+}
+function drawEcho(e, now, mul) {
+  if (mul < 0.01) return;
+  const T = e.T, L = T.L, head = SPEED * (now - e.t0);
+  for (const wd of e.words) {
+    const q = T.flipped ? head - (e.W - wd.c) : head - wd.c;
+    if (q < 0 || q > T.Umax) continue;
+    const s = (L / K) * (1 - Math.exp(-K * q / L)), p = at(T.path, s, false);
+    let dx = p.tx, dy = p.ty; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+    if (!T.flipped) { dx = -dx; dy = -dy; }
+    const a = 0.95 * mul * smooth(0, 12, s) * (1 - smooth(L - 64, L - 4, s));
+    if (a > 0.02) word(wd.t, p.x, p.y, dx, dy, (1 - K * s / L) * 0.94, a, false);
+  }
+}
+function strokeTalk(t, now, mul) {
+  const a = smooth(t.start - 0.4, t.start + 0.5, now) * (1 - smooth(t.end, t.end + 1.4, now)) * mul;
+  if (a < 0.01) return;
+  const { X, Y, n } = t.path, grow = Math.max(2, Math.ceil(n * smooth(t.start - 0.4, t.start + 0.8, now)));
+  ctx.globalAlpha = 0.55 * a; ctx.strokeStyle = KIHADA; ctx.lineWidth = 1.1 * k;
+  ctx.beginPath(); ctx.moveTo(X[0], Y[0]);
+  for (let j = 2; j < grow; j += 2) ctx.lineTo(X[j], Y[j]);
+  ctx.lineTo(X[grow - 1], Y[grow - 1]); ctx.stroke();
+}
+function drawTalk(t, now, mul) {
+  const path = t.path, L = path.L;
+  for (const ln of t.lines) {
+    if (now < ln.t0) continue;
+    const head = vT * (now - ln.t0), len = sT * ln.W;
+    if (head - len > L) continue;
+    const fromA = !ln.sp, S = people[fromA ? t.a : t.b], R = people[fromA ? t.b : t.a], right = R.hx >= S.hx, lane = (fromA ? 1 : -1) * 3.4 * k;
+    for (const wd of ln.words) {
+      const d = right ? head - (len - sT * wd.c) : head - sT * wd.c;
+      if (d < 0 || d > L) continue;
+      const p = at(path, fromA ? d : L - d, false);
+      let tx = p.tx, ty = p.ty; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      let dx = fromA ? tx : -tx, dy = fromA ? ty : -ty;
+      if (!right) { dx = -dx; dy = -dy; }
+      const a = 0.96 * mul * smooth(0, 16, d) * (1 - smooth(L - 16, L, d));
+      if (a > 0.02) word(wd.t, p.x - ty * lane, p.y + tx * lane, dx, dy, sT, a, false);
+    }
+  }
+}
+function drawBrainWord(b, now, mul) {
+  const age = now - b.t0, a = 0.9 * mul * smooth(0, 0.8, age) * (1 - smooth(b.life - 2, b.life, age));
+  if (a < 0.02) return;
+  const p = at(b.f, mod(b.s0 + b.dir * 9 * k * age, b.f.L), true);
+  let dx = p.tx, dy = p.ty; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  if (dx < 0) { dx = -dx; dy = -dy; }
+  ctx.fillStyle = b.v ? SHU : COTTON;
+  word(b.text, p.x, p.y, dx, dy, 0.62, a, false);
+}
+function drawPerson(P, mul) {
+  const c = Math.cos(P.rot), s = Math.sin(P.rot), hr = P.hr, w = 6.2 * k, top = hr + 1.4 * k, bot = hr + 7.4 * k;
+  ctx.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, P.hx * dpr, P.hy * dpr);
+  if (P.glow > 0.03) {
+    const R = hr * 4.4, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, `rgba(239,212,138,${(0.5 * P.glow * mul).toFixed(3)})`); g.addColorStop(1, 'rgba(239,212,138,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = mul;
+  const bust = o => { ctx.beginPath(); ctx.ellipse(o, bot + o, w, bot - top, 0, Math.PI, TAU); ctx.closePath(); ctx.fill(); };
+  ctx.fillStyle = 'rgba(3,9,24,0.55)'; bust(0.9 * k);
+  ctx.fillStyle = P.body; bust(0);
+  ctx.fillStyle = 'rgba(3,9,24,0.55)'; ctx.beginPath(); ctx.arc(0.7 * k, 0.9 * k, hr, 0, TAU); ctx.fill();
+  ctx.fillStyle = COTTON; ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-hr * 0.35, -hr * 0.35, hr * 0.32, 0, TAU); ctx.fill();
+}
+function ring(P, a) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = a; ctx.strokeStyle = COTTON; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(P.hx, P.hy, P.hr + 3.6 * k, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+}
+function label(P, a) {
+  const d = P.hr + 22 * k, x = P.hx - P.ux * d, y = P.hy - P.uy * d;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = a; ctx.font = FL;
+  ctx.textAlign = -P.ux > 0.3 ? 'left' : -P.ux < -0.3 ? 'right' : 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(13,29,59,0.92)'; ctx.strokeText(P.name, x, y);
+  ctx.fillStyle = COTTON; ctx.fillText(P.name, x, y); ctx.globalAlpha = 1;
+}
+function render(now) {
+  const f = pinned || hover, fP = f && f.type === 'p' ? f.P : null;
+  const mate = fP && fP.talk ? people[fP.talk.a === fP.i ? fP.talk.b : fP.talk.a] : null;
+  const mul = P => !fP ? 1 : P === fP ? 0 : P === mate ? 0.55 : 0.16;
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const dim = fP ? '0.3' : '1';
+  if (threadC.style.opacity !== dim) threadC.style.opacity = dim;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (fP) { ctx.lineWidth = 1.1 * k; strand(ctx, fP.T, 1, 'rgba(244,238,226,0.6)'); strand(ctx, fP.T, -1, 'rgba(255,122,92,0.7)'); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = FA; ctx.fillStyle = COTTON; for (const T of threads) drawVoice(T, 0, now, mul(T.P), false);
+  ctx.font = FB; ctx.fillStyle = SHU; for (const T of threads) drawVoice(T, 1, now, mul(T.P), false);
+  ctx.font = FC; ctx.fillStyle = KIHADA; for (const e of echoes) drawEcho(e, now, e.T.P === fP ? 1 : mul(e.T.P));
+  if (fP) {
+    ctx.strokeStyle = 'rgba(13,29,59,0.9)'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.font = FA; ctx.fillStyle = COTTON; drawVoice(fP.T, 0, now, 1, true);
+    ctx.font = FB; ctx.fillStyle = SHU; drawVoice(fP.T, 1, now, 1, true);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+  ctx.drawImage(brainC, brain.x, brain.y, brain.w, brain.h);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of pulses) {
+    const age = now - p.t0, a = (1 - age / 1.8) ** 2 * (fP && p.P !== fP ? 0.35 : 1), r = 24 * k * (0.7 + 0.5 * age);
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r), rgb = p.v ? '255,122,92' : '244,238,226';
+    g.addColorStop(0, `rgba(${rgb},${(0.42 * a).toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.font = FB; for (const b of bwords) drawBrainWord(b, now, fP ? 0.5 : 1);
+  const tm = t => !fP || t.a === fP.i || t.b === fP.i ? 1 : 0.22;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.setLineDash([4 * k, 3 * k]);
+  for (const t of talks) strokeTalk(t, now, tm(t));
+  ctx.setLineDash([]);
+  ctx.font = FC; ctx.fillStyle = KIHADA; for (const t of talks) drawTalk(t, now, tm(t));
+  for (const P of people) drawPerson(P, !fP || P === fP || P === mate ? 1 : 0.45);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+  if (fP) { ring(fP, 1); label(fP, 1); if (mate) { ring(mate, 0.6); label(mate, 0.8); } }
+  else if (f && f.type === 'b') {
+    ctx.setLineDash([5 * k, 4 * k]); ctx.strokeStyle = 'rgba(244,238,226,0.55)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, bw * 1.12, bh * 1.1, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+// ---------- the card ----------
+function emitting(T) {
+  const tt = (simT + T.P.toff) * SPEED, c = T.flipped ? mod(-tt, T.W) : mod(tt, T.W);
+  for (const sp of T.spans) if (c >= sp.a && c <= sp.b) return sp.j;
+  return -1;
+}
+function personCard(P) {
+  const nowJ = emitting(P.T);
+  let html = `<div class="who"><span class="knot" style="--c:${P.body}"></span><div><div class="nm">${esc(P.name)}</div><div class="rl">${esc(P.role)}</div></div></div>`
+    + `<div class="lab">Talking to themselves</div><ul class="self">${P.lines.map((l, j) => `<li class="${j & 1 ? 'vb' : 'va'}${j === nowJ ? ' now' : ''}">${esc(l)}</li>`).join('')}</ul>`;
+  if (P.talk) {
+    const t = P.talk, other = people[t.a === P.i ? t.b : t.a], said = t.lines.filter(ln => simT >= ln.t0);
+    html += `<div class="lab">Talking with ${esc(other.name)}</div><ul class="talk">${said.length ? said.map(ln => `<li class="vc"><b>${esc(people[ln.sp ? t.b : t.a].name)}</b>${esc(ln.text)}</li>`).join('') : '<li class="rl">about to say something</li>'}</ul>`;
+  }
+  if (P.heard.length) html += `<div class="lab">Still echoing in their thread</div><ul class="heard">${P.heard.map(h => `<li class="vc">“${esc(h.text)}” <span>from ${esc(h.from)}</span></li>`).join('')}</ul>`;
+  return html + `<div class="foot">${pinned && pinned.P === P ? 'Following. Click empty space or press Esc to let go.' : 'Click to follow this thread.'}</div>`;
+}
+function brainCard() {
+  const items = feed.slice(0, 8).map(f => `<li><b>${esc(f.P.name)}</b><span class="${f.v ? 'vb' : 'va'}">${esc(f.text)}</span></li>`).join('');
+  return `<div class="who"><span class="knot brain"></span><div><div class="nm">The shared brain</div><div class="rl">where all hundred threads arrive</div></div></div><div class="lab">Arriving now</div><ul class="feed">${items}</ul>`;
+}
+let cardKey = '', cardHTML = '';
+function updateCard() {
+  const f = pinned || hover;
+  card.classList.toggle('pinned', !!pinned);
+  if (!f) { if (cardKey) { card.classList.remove('show'); card.setAttribute('aria-hidden', 'true'); cardKey = ''; } return; }
+  const key = f.type === 'b' ? 'b' : 'p' + f.P.i, html = f.type === 'b' ? brainCard() : personCard(f.P);
+  if (html !== cardHTML) { card.innerHTML = html; cardHTML = html; }
+  if (key !== cardKey) {
+    cardKey = key;
+    card.classList.toggle('left', f.type === 'p' && f.P.hx > cx);
+    card.style.setProperty('--lt', Math.round(boxes[0].getBoundingClientRect().bottom + 16) + 'px');
+    card.classList.add('show'); card.setAttribute('aria-hidden', 'false');
+  }
+}
+
+// ---------- interaction ----------
+function pick(x, y) {
+  let best = null, bd = (13 * k) ** 2;
+  for (const P of people) {
+    const bx = P.hx - P.ux * 5 * k, by = P.hy - P.uy * 5 * k, d = Math.min((P.hx - x) ** 2 + (P.hy - y) ** 2, (bx - x) ** 2 + (by - y) ** 2);
+    if (d < bd) { bd = d; best = P; }
+  }
+  if (best) return { type: 'p', P: best };
+  const nx = (x - cx) / (bw * 1.05), ny = (y - cy) / (bh * 1.05);
+  if (nx * nx + ny * ny < 1) return { type: 'b' };
+  let bt = null; bd = (7 * k) ** 2;
+  for (const T of threads) { const { X, Y, n } = T.path; for (let j = 0; j < n; j += 3) { const d = (X[j] - x) ** 2 + (Y[j] - y) ** 2; if (d < bd) { bd = d; bt = T; } } }
+  return bt ? { type: 'p', P: bt.P } : null;
+}
+const same = (a, b) => (!a && !b) || (!!a && !!b && a.type === b.type && a.P === b.P);
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const h = pick(e.clientX, e.clientY);
+  canvas.style.cursor = h ? 'pointer' : 'default';
+  if (!same(h, hover)) { hover = h; updateCard(); }
+});
+canvas.addEventListener('pointerleave', () => { hover = null; updateCard(); });
+canvas.addEventListener('click', e => { const h = pick(e.clientX, e.clientY); pinned = h && !same(h, pinned) ? h : null; updateCard(); });
+function setPaused(p) {
+  paused = p; pauseBtn.setAttribute('aria-pressed', String(p));
+  pauseBtn.querySelector('span').textContent = p ? 'Play' : 'Pause';
+  pauseBtn.querySelector('path').setAttribute('d', p ? 'M3 1.2v9.6l7.6-4.8z' : 'M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z');
+}
+pauseBtn.addEventListener('click', () => setPaused(!paused));
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && (e.target === document.body || e.target === canvas)) { e.preventDefault(); setPaused(!paused); }
+  if (e.key === 'Escape' && pinned) { pinned = null; updateCard(); }
+});
+let resizeTimer = 0;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { hover = pinned = null; layout(); prewarm(5); updateCard(); }, 140); });
+
+// ---------- loop ----------
+function prewarm(sec) { const end = simT + sec; while (simT < end) { simT += 0.1; update(simT, 0.1); } }
+let last = 0, ema = 16, slow = 0, cardClock = 0;
+function loop(ts) {
+  const dt = last ? Math.min(0.05, Math.max(0, (ts - last) / 1000)) : 0; last = ts;
+  if (!paused) { simT += dt; update(simT, dt); }
+  render(simT);
+  const gapMs = dt * 1000;
+  if (gapMs > 0 && gapMs < 200) ema = ema * 0.96 + gapMs * 0.04;
+  if (dpr > 1 && ema > 32) { if (++slow > 120) { dprCap = 1; slow = 0; ema = 16; layout(); prewarm(4); } } else slow = 0;
+  if ((cardClock += dt) > 0.3) { cardClock = 0; if (cardKey) updateCard(); }
+  requestAnimationFrame(loop);
+}
+let started = false;
+function start() {
+  if (started) return; started = true;
+  layout(); prewarm(16); setPaused(reduce); requestAnimationFrame(loop);
+  if (document.fonts && !document.fonts.check(faces[0])) { // fonts arrived late: measure the words again
+    const done = () => { if (!document.fonts.check(faces[0])) return; document.fonts.removeEventListener('loadingdone', done); hover = pinned = null; layout(); prewarm(4); updateCard(); };
+    document.fonts.addEventListener('loadingdone', done);
+  }
+}
+const link = document.getElementById('gf'), faces = ['400 12px "Atkinson Hyperlegible"', '700 12px "Atkinson Hyperlegible"', 'italic 400 12px Newsreader'];
+const loadFaces = () => document.fonts ? Promise.all(faces.map(f => document.fonts.load(f))).then(start, start) : start();
+setTimeout(start, 900);
+if (link.sheet) loadFaces(); else { link.addEventListener('load', loadFaces); link.addEventListener('error', start); }
+})();
+</script>
+</body>
+</html>

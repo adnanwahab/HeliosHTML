@@ -37,7 +37,8 @@ const demos = [
   'rainbow_brain.html',
   'morphlab.html',
   'sunshine_breakfast.html',
-  'morphlab-offline-demo.html'
+  'morphlab-offline-demo.html',
+  'study_buds.html'
 ];
 for (const name of demos) {
   await copyFile(join(root, name), join(out, name));

@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pachinko Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   playful arcade with honest numbers: a toy that teaches real odds
+   IDEA    a parlor pachinko cabinet with the data counter that sits on every machine
+   PICTURE the 3D machine itself, firing: brass nails, chrome balls, koi-pond board, LCD reels
+   COLOUR  koi-pond turquoise ground, pearl cabinet and counter, vermilion and brass accents
+   TYPE    Dela Gothic One for the machine's lettering and big figures + M PLUS 1p for text
+   LAYOUT  laptop: machine left, data counter column right; phone: title, machine, handle, counter */
+:root{color-scheme:dark;--pond:#0a6f68;--pond-deep:#06463f;--pond-hi:#36b9aa;--pearl:#fbf6ee;--pearl-2:#f1e8da;--ink:#1d1916;--ink-2:#5d554b;--red:#e2412b;--brass:#c99a2e;--line:#ddd2c1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pond);color:var(--pearl);font:16px/1.55 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:400}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;padding:18px max(3vw,16px) 10px;max-width:1500px;margin:0 auto}
+h1{font:400 clamp(30px,4vw,44px)/1.05 "Dela Gothic One",Impact,sans-serif;letter-spacing:-.01em}
+.lede{margin:0;max-width:64ch;color:#d4eee8;font-size:16px}
+.first{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:6px max(3vw,16px) 28px;max-width:1500px;margin:0 auto;align-items:start}
+.stage{position:relative;height:min(84svh,860px);min-height:520px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#13867d 0%,#07534d 60%,#043632 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.chip{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--pearl);color:var(--ink);font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px #0004;transition:opacity .4s}
+.chip[hidden]{display:block;opacity:0;pointer-events:none}
+.handle{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+.btn{font:700 15px/1 "M PLUS 1p",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--pearl);background:transparent;color:var(--pearl);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:#ffffff1a}
+.btn:focus-visible,.seg button:focus-visible,input[type=range]:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--pearl);color:var(--ink)}
+.btn svg{width:16px;height:16px}
+.power{flex:1 1 260px;display:flex;align-items:center;gap:12px;min-height:44px}
+.power label{font-weight:700;white-space:nowrap}
+.power output{font:400 20px/1 "Dela Gothic One",Impact,sans-serif;min-width:3.2em;text-align:right;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#f6c24d,#e2412b)}
+input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#f6c24d,#e2412b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd6dd 45%,#7d8791);border:2px solid #1d1916}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd6dd 45%,#7d8791);border:2px solid #1d1916}
+.seg{display:inline-flex;border:2px solid var(--pearl);border-radius:12px;overflow:hidden}
+.seg button{font:700 15px/1 "M PLUS 1p",system-ui,sans-serif;min-height:40px;min-width:48px;padding:0 12px;border:0;background:transparent;color:var(--pearl);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pearl);color:var(--ink)}
+.counter{display:grid;gap:14px}
+.card{background:var(--pearl);color:var(--ink);border-radius:16px;padding:14px 16px 16px}
+.card h2{font:700 17px/1.3 "M PLUS 1p",system-ui,sans-serif;text-wrap:balance}
+.card .sub{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-top:10px}
+.fig-n{font:400 clamp(22px,2.3vw,30px)/1.1 "Dela Gothic One",Impact,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-l{font-size:13px;color:var(--ink-2);line-height:1.3}
+.neg{color:var(--red)}
+.fig{position:relative;height:200px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px "M PLUS 1p",system-ui,sans-serif;fill:var(--ink-2)}
+.fig .tick line{stroke:var(--line)}
+.fig .domain{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-2);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.rows{display:grid;gap:7px;margin-top:10px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.row .bar{height:12px;background:var(--pearl-2);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:6px}
+.row b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.specs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.card .seg{border-color:var(--ink)}
+.card .seg button{color:var(--ink)}
+.card .seg button[aria-pressed=true]{background:var(--ink);color:var(--pearl)}
+.card .btn{border-color:var(--ink);color:var(--ink)}
+.card .btn:hover{background:#0000000d}
+.note{font-size:14px;color:var(--ink-2);margin:8px 0 0}
+.how{background:var(--pond-deep);padding:clamp(28px,4vw,56px) max(3vw,16px)}
+.how-in{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
+.how h3{font:400 22px/1.15 "Dela Gothic One",Impact,sans-serif;color:#ffe3a3;margin-bottom:8px}
+.how p{margin:0;color:#d4eee8;max-width:60ch}
+.foot{max-width:1500px;margin:0 auto;padding:18px max(3vw,16px) 28px;color:#bfe3dc;font-size:14px}
+.foot p{margin:4px 0}
+@media(min-width:901px){.machine{position:sticky;top:12px}}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.stage{height:auto;aspect-ratio:4/5;max-height:76svh;min-height:0}.how-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{aspect-ratio:3/4;border-radius:14px}.row{grid-template-columns:7.2em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){.chip{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pachinko Lab</h1>
+  <p class="lede">A working pachinko machine: 171 brass nails, steel balls under real physics, and a 1-in-99 jackpot lottery. Set the handle, watch where the balls go, and read the data counter on the right.</p>
+</header>
+
+<main class="first">
+  <section class="machine" aria-label="Pachinko machine">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="3D pachinko machine. Balls launch up the left rail and fall through brass nails; the screen in the middle shows the jackpot reels."></canvas>
+      <div class="chip" id="chip">Fast-forwarding a 25-minute session…</div>
+    </div>
+    <div class="handle">
+      <button class="btn" id="fire" aria-pressed="true" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fire-ico" d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg><span id="fire-l">Firing</span></button>
+      <div class="power">
+        <label for="pow">Handle</label>
+        <input id="pow" type="range" min="0" max="100" step="1" value="24" aria-describedby="pow-hint">
+        <output id="pow-o" for="pow">24%</output>
+      </div>
+      <div class="seg" role="group" aria-label="Speed" id="speed">
+        <button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="5" aria-pressed="false">5×</button><button type="button" data-v="60" aria-pressed="false">60×</button>
+      </div>
+      <button class="btn" id="flow" aria-pressed="false" type="button">Ball flow</button>
+    </div>
+    <p class="sr-only" id="pow-hint" hidden>Launch strength. Too soft and the ball falls back down the rail.</p>
+  </section>
+
+  <aside class="counter" aria-label="Data counter">
+    <div class="card">
+      <h2>Data counter</h2>
+      <div class="figs" id="figs"></div>
+    </div>
+    <div class="card">
+      <h2 id="slump-h">Slump graph</h2>
+      <p class="sub">Net balls (paid out minus fired) as the session goes on. Red dots are jackpots.</p>
+      <div class="fig" id="slump-f"><svg id="slump" role="img" aria-label="Slump graph of net balls against balls fired"></svg></div>
+    </div>
+    <div class="card">
+      <h2 id="stroke-h">Where the handle pays</h2>
+      <p class="sub">Share of balls that reach the heso at each handle position, with a 95% range. Above the border line the machine pays you back over time.</p>
+      <div class="fig" id="stroke-f"><svg id="stroke" role="img" aria-label="Heso rate by handle position"></svg></div>
+      <div class="legend"><span><i style="background:#0a6f68"></i>Heso rate</span><span><i style="background:#e2412b"></i>Border</span><span><i style="background:#c99a2e"></i>Your handle</span><span id="sweep-l">Measuring…</span></div>
+    </div>
+    <div class="card">
+      <h2>Where every ball went</h2>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="card">
+      <h2>Machine spec</h2>
+      <div class="specs">
+        <div class="seg" role="group" aria-label="Jackpot odds" id="spec">
+          <button type="button" data-v="demo" aria-pressed="false">1/29</button><button type="button" data-v="light" aria-pressed="true">1/99</button><button type="button" data-v="middle" aria-pressed="false">1/199</button>
+        </div>
+        <button class="btn" id="reset" type="button">New session</button>
+      </div>
+      <p class="note" id="spec-n"></p>
+    </div>
+  </aside>
+</main>
+
+<section class="how" aria-label="How it works">
+  <div class="how-in">
+    <div><h3>The nails decide</h3><p>The handle sets launch speed. Too soft and the ball rolls back down the rail as a foul, which is returned. A gentle left-hit drops balls through the left field onto the nail road, which carries them toward the heso, the start pocket under the screen. Stronger shots clear the roof and fall down the right side, where the heso is hard to reach.</p></div>
+    <div><h3>The heso is a lottery ticket</h3><p>Each ball in the heso pays 3 balls and draws one spin of the reels. On the 1/99 spec, one spin in 99 is a jackpot. Up to four spins wait their turn as holds, the dots under the reels; a red hold is a strong hint. A jackpot opens the attacker gate for rounds of up to 10 balls, paying 15 each.</p></div>
+    <div><h3>Beating the border</h3><p>The border is the start rate where the machine breaks even, about 20 spins per 250 balls (¥1,000) here. Below it the slump graph drifts down no matter how lucky the jackpots feel. Regulars judge a machine by its nails and the stroke that feeds the heso; the chart above measures that stroke for you.</p></div>
+  </div>
+</section>
+<footer class="foot">
+  <p>The session opens with 25 minutes of play fast-forwarded on this exact board, so the counter has history. Everything after that is live.</p>
+  <p>Physics: a 2D solver at 1,200 steps a second (11 mm balls, 2 mm nails, free-spinning windmills). Rendering: three.js r159. Charts: d3 v7.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// <sim>
+// Pachinko physics + machine logic. Pure JS, no DOM: runs in the page and in Node for tuning.
+const PachinkoSim = (() => {
+  'use strict';
+  const DEG = Math.PI / 180, TAU = Math.PI * 2;
+  const BALL_R = 5.5, NAIL_R = 1;            // 11 mm steel ball, 2 mm brass nail
+  const GRAV = 9400, DT = 1 / 1200, DAMP = 0.2;
+  const RO = 215, RI = 201, RAIL = 0.75;     // outer / inner guide rail radius (mm)
+  const LAUNCH_A = 234 * DEG, LAUNCH_R = 208;
+  const V_MIN = 2500, V_MAX = 3900;          // launch speed across the handle's travel (mm/s)
+  const BINS = 20, HEAT_N = 72, HEAT_EXT = 225;
+  const PAY = { heso: 3, side: 10, attacker: 15 };
+  const ROUND_BALLS = 10, ROUND_TIME = 25;
+  const SPECS = {
+    demo: { key: 'demo', name: 'Demo', odds: 29, rounds: 2 },
+    light: { key: 'light', name: 'Light', odds: 99, rounds: 7 },
+    middle: { key: 'middle', name: 'Middle', odds: 199, rounds: 14 },
+  };
+  // Break-even start rate for a spec, from the attacker catch rate c and heso rate h seen at a good stroke.
+  function border(spec, c = 0.62, h = 0.075, fireRate = 100 / 60) {
+    const balls = ROUND_BALLS / c, perRound = ROUND_BALLS * PAY.attacker - balls + balls * h * PAY.heso;
+    const idle = (2.8 + 2.6 + 1.4 * (spec.rounds - 1)) * fireRate;
+    const J = spec.rounds * perRound - idle * (1 - PAY.heso * h);
+    const hStar = 1 / (PAY.heso + J / spec.odds);
+    return { J, h: hStar, S: 250 * hStar };
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Board layout, in millimetres from the board centre (y up). Tuned with tools/tune.js.
+  const roadY = x => 18 + (x + 186) * (-69 / 153);
+  const LAYOUT = {
+    rubberE: 0.3,
+    lcdBottom: -14,
+    hesoY: -68,
+    pockets: [[-132, -98], [140, -100]],
+    windmills: [[-150, 38, 0], [156, 16, 0.4]],
+    handNails: [
+      [-12, -62], [12, -62],                                   // life nails
+      [-25, -62],                                              // jump nail under the road's end
+      [46, -102], [60, -112],                                  // attacker guides
+    ],
+    roads: [
+      [-186, 18, -166, 9, 10, 0.3, 6],                         // left road carries balls to the heso;
+      [-152.6, 2.9, -33, -51, 10, 0.3, 6],                     //   slow balls spill through the gap near its top
+      [-46, -70, -36, -100, 10, 0.2, 0],                       // fence left of the heso
+      [98, -36, 108, -39.1, 10, 0.3, 4],                       // right road sheds them outward
+      [121, -43.1, 176, -60, 10, 0.3, 4],
+      [24, -46, 30, -84, 10, 0.2, 0],                          // fence right of the heso drops misses onto the attacker
+    ],
+    grids: [
+      [-192, -105, 66, 142, 20, 15],
+      [-196, -105, -2, 26, 22, 15, (x, y) => y > roadY(x) + 14],
+      [-196, -56, -168, -72, 22, 16, (x, y) => y < roadY(x) - 14],
+      [104, 204, 58, 142, 20, 15],
+      [104, 204, -28, 4, 22, 16],
+      [60, 204, -168, -76, 22, 16],
+      [-86, 86, -168, -136, 18, 14],
+    ],
+  };
+
+  // ---------------------------------------------------------------- board
+  function buildBoard() {
+    const C = [], nails = [], walls = [], windmills = [];
+    const add = c => { C.push(c); return c; };
+    const circle = (x, y, r, e = 0.5, f = 0.08) => add({ t: 0, x, y, r, e, f });
+    const segment = (ax, ay, bx, by, r, e, f = 0.06) => {
+      const ex = bx - ax, ey = by - ay;
+      return add({ t: 1, ax, ay, bx, by, ex, ey, l2: ex * ex + ey * ey || 1e-9, r, e, f });
+    };
+    const polyline = (pts, r, e, kind, f) => {
+      const segs = [];
+      for (let i = 0; i < pts.length - 1; i++) segs.push(segment(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], r, e, f));
+      walls.push({ pts, kind, r });
+      return segs;
+    };
+    const arcPts = (cx, cy, R, a0, a1, step = 2 * DEG) => {
+      const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / step)), pts = [];
+      for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+      return pts;
+    };
+    const arc = (cx, cy, R, a0, a1, r, e, kind, f = 0.012) => {
+      add({ t: 2, cx, cy, R, a0, a1, r, e, f });
+      circle(cx + R * Math.cos(a0), cy + R * Math.sin(a0), r, e);
+      circle(cx + R * Math.cos(a1), cy + R * Math.sin(a1), r, e);
+      walls.push({ pts: arcPts(cx, cy, R, a0, a1), kind, r });
+    };
+    const dist2Seg = (px, py, s) => {
+      let t = ((px - s.ax) * s.ex + (py - s.ay) * s.ey) / s.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = px - (s.ax + s.ex * t), dy = py - (s.ay + s.ey * t); return Math.sqrt(dx * dx + dy * dy);
+    };
+    // clearance from a point to every collider surface placed so far
+    const clearance = (x, y) => {
+      let best = 1e9;
+      for (const c of C) {
+        let d;
+        if (c.t === 0) d = Math.hypot(x - c.x, y - c.y) - c.r;
+        else if (c.t === 1) d = dist2Seg(x, y, c) - c.r;
+        else {
+          const dx = x - c.cx, dy = y - c.cy, a = Math.atan2(dy, dx);
+          const rel = ((a - c.a0) % TAU + TAU) % TAU;
+          d = rel <= c.a1 - c.a0 ? Math.abs(Math.hypot(dx, dy) - c.R) - c.r : 1e9;
+        }
+        if (d < best) best = d;
+      }
+      return best;
+    };
+    const nail = (x, y, e = 0.55) => { nails.push([x, y]); circle(x, y, NAIL_R, e, 0.08).jit = 0.12; };
+    // place a nail only where a ball can never get wedged against something already placed
+    const tryNail = (x, y, min = 12.6) => { if (clearance(x, y) - NAIL_R >= min) { nail(x, y); return true; } return false; };
+    const P = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];
+
+    const L = LAYOUT;
+    // guide rails: the launch channel runs between them up the left side
+    arc(0, 0, RO, -52 * DEG, 240 * DEG, RAIL, 0.12, 'rail');
+    arc(0, 0, RI, 128 * DEG, 240 * DEG, RAIL, 0.12, 'rail');
+    polyline([P(240, RI), P(240, RO)], RAIL, 0.1, 'rail');
+    polyline([P(30, RO - 0.6), P(30, RO - 16)], 1.8, L.rubberE, 'rubber');      // return rubber
+    // one-way flap at the channel exit: balls leave, but never fall back in
+    const flap = segment(...P(126.5, RI - 0.5), ...P(126.5, RO - 0.6), 0.8, 0.3);
+    flap.oneway = true;
+
+    // centre display frame (yakumono) with a domed roof
+    const dome = { cx: 0, cy: 34, R: 96 }, da = Math.acos(90 / dome.R);
+    arc(dome.cx, dome.cy, dome.R, da, Math.PI - da, 1.6, 0.42, 'frame', 0.05);
+    const dy = dome.cy + dome.R * Math.sin(da);
+    const lcd = { x0: -90, x1: 90, yb: L.lcdBottom, yt: dy };
+    polyline([[-90, dy], [-90, lcd.yb + 18], [-74, lcd.yb], [74, lcd.yb], [90, lcd.yb + 18], [90, dy]], 1.6, 0.42, 'frame');
+
+    // heso (start chucker)
+    const heso = { x: 0, y: L.hesoY, w: 8.75 };
+    polyline([[-heso.w, heso.y], [-heso.w, heso.y - 12], [heso.w, heso.y - 12], [heso.w, heso.y]], 0.9, 0.25, 'cup');
+    // side pockets
+    const pockets = L.pockets.map(([x, y]) => {
+      polyline([[x - 8.75, y], [x - 8.75, y - 12], [x + 8.75, y - 12], [x + 8.75, y]], 0.9, 0.25, 'cup');
+      return { x, y };
+    });
+    // attacker (big gate): lid is solid until a jackpot round opens it
+    const att = { x0: -32, x1: 32, y: -114, yb: -128 };
+    const lid = polyline([[att.x0, att.y - 2], [0, att.y + 1.5], [att.x1, att.y - 2]], 1.2, 0.35, 'lid');
+    polyline([[att.x0, att.y - 2], [att.x0, att.yb], [att.x1, att.yb], [att.x1, att.y - 2]], 1.2, 0.3, 'attacker');
+    // floor funnel down to the out hole
+    polyline([P(240, RI), [-19, -186]], 1.2, 0.3, 'floor');
+    polyline([P(-52, RO), [19, -186]], 1.2, 0.3, 'floor');
+
+    // windmills: free-spinning pinwheels
+    for (const [x, y, a] of L.windmills) windmills.push({ x, y, a, w: 0, L: 10, hub: 3, I: 70 });
+
+    // hand-placed nails first: they matter most
+    // a "road" of nails: drawn as nails, but the ball rides their crests as one smooth slope
+    const line = (x0, y0, x1, y1, sp, e = 0.3, drag = 0) => {
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / sp));
+      for (let i = 0; i <= n; i++) nails.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]);
+      segment(x0, y0, x1, y1, NAIL_R, e, 0.03).drag = drag;    // drag: the nail bumps slow a rolling ball
+    };
+    for (const [x, y] of L.handNails) nail(x, y);
+    for (const r of L.roads) line(...r);
+    for (const p of pockets) { nail(p.x - 15, p.y + 7); nail(p.x + 15, p.y + 7); }
+    for (const w of windmills) for (const a of [90, 210, 330]) nail(w.x + 19 * Math.cos(a * DEG), w.y + 19 * Math.sin(a * DEG));
+
+    // heaven nails: two staggered rows under the top rail
+    for (let row = 0; row < 2; row++) {
+      const R = row ? 171 : 184, step = 14 / R;
+      for (let a = 150 * DEG + (row ? step / 2 : 0); a > 30 * DEG; a -= step) tryNail(R * Math.cos(a), R * Math.sin(a), 11.6);
+    }
+    // field grids (staggered) — only where a ball can always squeeze past
+    const inField = (x, y) => {
+      const r = Math.hypot(x, y), boundary = (x < 0 && y > -175) ? RI : RO;
+      if (r > boundary - 13) return false;
+      if (x > -103 && x < 103 && y > lcd.yb - 12 && y < 142) return false;   // display + its roof
+      for (const w of windmills) if (Math.hypot(x - w.x, y - w.y) < 18) return false;
+      return true;
+    };
+    for (const g of L.grids) {
+      const [x0, x1, y0, y1, dx, dyy, keep] = g;
+      for (let y = y1, row = 0; y >= y0; y -= dyy, row++)
+        for (let x = x0 + (row % 2) * dx / 2; x <= x1; x += dx)
+          if (inField(x, y) && (!keep || keep(x, y))) tryNail(x, y);
+    }
+
+    // static collision grid: each collider is inserted into every cell a ball centre could touch it from
+    const CELL = 8, EXT = 240, GW = Math.ceil(2 * EXT / CELL);
+    const grid = Array.from({ length: GW * GW }, () => []);
+    const mark = (x0, y0, x1, y1, idx) => {
+      const i0 = Math.max(0, Math.floor((x0 + EXT) / CELL)), i1 = Math.min(GW - 1, Math.floor((x1 + EXT) / CELL));
+      const j0 = Math.max(0, Math.floor((y0 + EXT) / CELL)), j1 = Math.min(GW - 1, Math.floor((y1 + EXT) / CELL));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const cell = grid[j * GW + i]; if (cell[cell.length - 1] !== idx) cell.push(idx); }
+    };
+    C.forEach((c, idx) => {
+      const m = BALL_R + c.r + 0.6;
+      if (c.t === 0) mark(c.x - m, c.y - m, c.x + m, c.y + m, idx);
+      else if (c.t === 1) mark(Math.min(c.ax, c.bx) - m, Math.min(c.ay, c.by) - m, Math.max(c.ax, c.bx) + m, Math.max(c.ay, c.by) + m, idx);
+      else {
+        const n = Math.ceil((c.a1 - c.a0) * c.R / 2);
+        for (let k = 0; k <= n; k++) {
+          const a = c.a0 + (c.a1 - c.a0) * k / n, x = c.cx + c.R * Math.cos(a), y = c.cy + c.R * Math.sin(a);
+          mark(x - m, y - m, x + m, y + m, idx);
+        }
+      }
+    });
+    return { C, grid, CELL, EXT, GW, nails, walls, windmills, lid, heso, pockets, att, dome, lcd };
+  }
+
+  // ---------------------------------------------------------------- world
+  function createWorld(opts = {}) {
+    const board = opts.board || buildBoard();
+    const rand = mulberry32(opts.seed || 7);
+    const headless = !!opts.headless;
+    const balls = [];
+    let nextId = 1;
+    const W = {
+      board, balls, rand, headless, time: 0,
+      power: opts.power ?? 0.5, firing: opts.firing ?? true, fireRate: opts.fireRate || 100 / 60, fireAcc: 0,
+      spec: SPECS[opts.spec || 'light'],
+      attackerOpen: false,
+      stats: { fired: 0, foul: 0, heso: 0, side: 0, attacker: 0, out: 0, payout: 0, spins: 0, jackpots: 0, sinceJP: 0, over: 0 },
+      slump: [[0, 0]], jpMarks: [],
+      bins: { n: new Array(BINS).fill(0), foul: new Array(BINS).fill(0), heso: new Array(BINS).fill(0) },
+      heat: new Float32Array(HEAT_N * HEAT_N), heatTotal: 0,
+      machine: { holds: [], spin: null, jp: null, last: [7, 3, 5], flash: 0 },
+      listeners: [], powerFn: null,
+    };
+    const emit = (type, data) => { for (const f of W.listeners) f(type, data); };
+    const net = () => W.stats.payout - (W.stats.fired - W.stats.foul);
+    W.net = net;
+    W.on = f => W.listeners.push(f);
+
+    function setAttacker(open) {
+      W.attackerOpen = open;
+      for (const s of board.lid) s.off = open;
+      if (!open) {   // over-entry: anything already inside the box is paid, not trapped
+        for (let i = balls.length - 1; i >= 0; i--) {
+          const b = balls[i];
+          if (b.x > board.att.x0 && b.x < board.att.x1 && b.y < board.att.y && b.y > board.att.yb) { capture(i, 'attacker'); W.stats.over++; }
+        }
+      }
+      emit('attacker', open);
+    }
+
+    function startSpin(hold) {
+      const R = rand, reach = hold.win || R() < 0.11;
+      const a = 1 + (R() * 9 | 0);
+      let b, c;
+      if (hold.win) { b = a; c = a; }
+      else if (reach) { c = a; do { b = 1 + (R() * 9 | 0); } while (b === a); }
+      else { do { c = 1 + (R() * 9 | 0); } while (c === a); b = 1 + (R() * 9 | 0); }
+      const dur = reach ? (hold.win ? 9.5 : 8) : W.machine.holds.length >= 2 ? 2.6 : 4.2;
+      W.stats.spins++; W.stats.sinceJP++;
+      return { t: 0, dur, digits: [a, b, c], reach, win: hold.win, hot: hold.hot };
+    }
+    function startJackpot() {
+      W.stats.jackpots++; W.stats.sinceJP = 0;
+      W.jpMarks.push([W.stats.fired - W.stats.foul, net()]);
+      W.machine.jp = { phase: 'fanfare', t: 0, round: 0, rounds: W.spec.rounds, count: 0, paid: 0 };
+      emit('jackpot');
+    }
+    function updateMachine(dt) {
+      const m = W.machine;
+      if (m.flash > 0) m.flash -= dt;
+      if (m.jp) {
+        const j = m.jp; j.t += dt;
+        if (j.phase === 'fanfare' && j.t > 2.8) { j.phase = 'open'; j.t = 0; j.round = 1; j.count = 0; setAttacker(true); }
+        else if (j.phase === 'open' && (j.count >= ROUND_BALLS || j.t > ROUND_TIME)) { setAttacker(false); j.phase = j.round >= j.rounds ? 'ending' : 'interval'; j.t = 0; }
+        else if (j.phase === 'interval' && j.t > 1.4) { j.phase = 'open'; j.t = 0; j.round++; j.count = 0; setAttacker(true); }
+        else if (j.phase === 'ending' && j.t > 2.6) { m.jp = null; emit('jackpot-end'); }
+        return;
+      }
+      if (!m.spin && m.holds.length) m.spin = startSpin(m.holds.shift());
+      if (m.spin) {
+        m.spin.t += dt;
+        if (m.spin.t >= m.spin.dur) { const s = m.spin; m.spin = null; m.last = s.digits; if (s.win) startJackpot(); }
+      }
+    }
+
+    function capture(i, kind) {
+      const b = balls[i];
+      balls[i] = balls[balls.length - 1]; balls.pop();
+      const S = W.stats;
+      if (kind === 'foul') { S.foul++; W.bins.foul[b.bin]++; }
+      else if (kind === 'heso') {
+        S.heso++; W.bins.heso[b.bin]++;
+        if (!headless) {
+          S.payout += PAY.heso;
+          const m = W.machine;
+          if (m.holds.length < 4) {
+            const win = rand() < 1 / W.spec.odds;
+            m.holds.push({ win, hot: win ? rand() < 0.55 : rand() < 0.03 });
+          }
+          m.flash = 0.35;
+        }
+      } else if (kind === 'side') { S.side++; if (!headless) S.payout += PAY.side; }
+      else if (kind === 'attacker') { S.attacker++; if (!headless) { S.payout += PAY.attacker; if (W.machine.jp) { W.machine.jp.count++; W.machine.jp.paid += PAY.attacker; } } }
+      else S.out++;
+      emit('capture', { kind, x: b.x, y: b.y, id: b.id });
+    }
+
+    function launch(power) {
+      // the feeder waits if the last ball is still sitting at the launch point
+      const lx = LAUNCH_R * Math.cos(LAUNCH_A), ly = LAUNCH_R * Math.sin(LAUNCH_A);
+      for (const b of balls) if ((b.x - lx) ** 2 + (b.y - ly) ** 2 < 144) return false;
+      const g = (rand() + rand() + rand() - 1.5) * 1.4;              // ~N(0,0.7)
+      const v = (V_MIN + (V_MAX - V_MIN) * power) * (1 + 0.0045 * g);
+      const tx = Math.sin(LAUNCH_A), ty = -Math.cos(LAUNCH_A);
+      const bin = Math.min(BINS - 1, Math.floor(power * BINS));
+      balls.push({ id: nextId++, x: lx, y: ly, vx: tx * v, vy: ty * v, age: 0, slow: 0, nudges: 0, bin, power });
+      W.stats.fired++; W.bins.n[bin]++;
+      if (!headless) {
+        W.slump.push([W.stats.fired - W.stats.foul, net()]);
+        if (W.slump.length > 6000) W.slump = W.slump.filter((_, k) => k % 2 === 0 || k === W.slump.length - 1);
+      }
+      return true;
+    }
+
+    const C = board.C, grid = board.grid, CELL = board.CELL, EXT = board.EXT, GW = board.GW;
+    function resolve(b, nx, ny, pen, c, vxs = 0, vys = 0) {
+      b.x += nx * pen; b.y += ny * pen;
+      if (c.drag) { const k = 1 - c.drag * DT; b.vx *= k; b.vy *= k; }
+      const rvx = b.vx - vxs, rvy = b.vy - vys;
+      const vn = rvx * nx + rvy * ny;
+      if (vn >= 0) return 0;
+      const e = vn > -40 ? 0 : c.e;
+      const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
+      const dvn = -(1 + e) * vn;
+      const fr = Math.min(Math.abs(vt), c.f * dvn) * Math.sign(vt);
+      b.vx += nx * dvn - tx * fr; b.vy += ny * dvn - ty * fr;
+      return dvn;
+    }
+    function collideStatic(b) {
+      const gi = Math.floor((b.x + EXT) / CELL), gj = Math.floor((b.y + EXT) / CELL);
+      if (gi < 0 || gj < 0 || gi >= GW || gj >= GW) return;
+      const cell = grid[gj * GW + gi];
+      for (let k = 0; k < cell.length; k++) {
+        const c = C[cell[k]];
+        if (c.off) continue;
+        if (c.oneway && b.x * b.vy - b.y * b.vx < 0) continue;
+        const minD = BALL_R + c.r;
+        let dx, dy, d2;
+        if (c.t === 0) { dx = b.x - c.x; dy = b.y - c.y; d2 = dx * dx + dy * dy; if (d2 >= minD * minD) continue; }
+        else if (c.t === 1) {
+          let t = ((b.x - c.ax) * c.ex + (b.y - c.ay) * c.ey) / c.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          dx = b.x - (c.ax + c.ex * t); dy = b.y - (c.ay + c.ey * t); d2 = dx * dx + dy * dy;
+          if (d2 >= minD * minD) continue;
+        } else {
+          const rx = b.x - c.cx, ry = b.y - c.cy, d = Math.sqrt(rx * rx + ry * ry);
+          if (Math.abs(d - c.R) >= minD) continue;
+          const rel = ((Math.atan2(ry, rx) - c.a0) % TAU + TAU) % TAU;
+          if (rel > c.a1 - c.a0) continue;
+          const s = d > c.R ? 1 : -1, nx = rx / d * s, ny = ry / d * s;
+          resolve(b, nx, ny, minD - Math.abs(d - c.R), c);
+          continue;
+        }
+        const d = Math.sqrt(d2) || 1e-6;
+        let nx = dx / d, ny = dy / d;
+        if (c.jit) {   // real nails are never perfectly round or perfectly upright
+          const a = (rand() - 0.5) * c.jit, cs = Math.cos(a), sn = Math.sin(a);
+          const tx = nx * cs - ny * sn; ny = nx * sn + ny * cs; nx = tx;
+        }
+        resolve(b, nx, ny, minD - d, c);
+      }
+    }
+    function collideWindmills(b, dt) {
+      for (const w of board.windmills) {
+        const rx0 = b.x - w.x, ry0 = b.y - w.y;
+        if (rx0 * rx0 + ry0 * ry0 > (w.L + BALL_R + 2) ** 2) continue;
+        // hub
+        const dh = Math.hypot(rx0, ry0), mh = w.hub + BALL_R;
+        if (dh < mh) resolve(b, rx0 / dh, ry0 / dh, mh - dh, { e: 0.35, f: 0.05 });
+        for (let k = 0; k < 4; k++) {
+          const a = w.a + k * Math.PI / 2, ex = Math.cos(a) * w.L, ey = Math.sin(a) * w.L;
+          let t = (rx0 * ex + ry0 * ey) / (w.L * w.L); t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const qx = ex * t, qy = ey * t, dx = b.x - w.x - qx, dy = b.y - w.y - qy, d = Math.hypot(dx, dy), m = BALL_R + 0.9;
+          if (d >= m || d < 1e-6) continue;
+          const nx = dx / d, ny = dy / d;
+          const vqx = -w.w * qy, vqy = w.w * qx;                 // blade surface velocity
+          const rvn = (b.vx - vqx) * nx + (b.vy - vqy) * ny;
+          b.x += nx * (m - d); b.y += ny * (m - d);
+          if (rvn < 0) {
+            const rn = qx * ny - qy * nx;                          // lever arm (r x n)
+            const j = -(1 + 0.35) * rvn / (1 + rn * rn / w.I);
+            b.vx += j * nx; b.vy += j * ny;
+            w.w -= j * rn / w.I;
+          }
+        }
+      }
+    }
+    // dynamic ball-ball grid
+    const BC = 12, BG = Math.ceil(2 * EXT / BC), head = new Int32Array(BG * BG), next = new Int32Array(1024);
+    function collideBalls() {
+      const n = balls.length; if (n < 2) return;
+      head.fill(-1);
+      for (let i = 0; i < n; i++) {
+        const b = balls[i], ci = Math.min(BG - 1, Math.max(0, Math.floor((b.x + EXT) / BC))), cj = Math.min(BG - 1, Math.max(0, Math.floor((b.y + EXT) / BC)));
+        b.ci = ci; b.cj = cj; const h = cj * BG + ci; next[i] = head[h]; head[h] = i;
+      }
+      const D = 2 * BALL_R;
+      for (let i = 0; i < n; i++) {
+        const a = balls[i];
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const ci = a.ci + di, cj = a.cj + dj; if (ci < 0 || cj < 0 || ci >= BG || cj >= BG) continue;
+          for (let k = head[cj * BG + ci]; k !== -1; k = next[k]) {
+            if (k <= i) continue;
+            const b = balls[k], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+            if (d2 >= D * D || d2 < 1e-9) continue;
+            const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = (D - d) / 2;
+            a.x -= nx * pen; a.y -= ny * pen; b.x += nx * pen; b.y += ny * pen;
+            const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (vn < 0) { const j = -(1 + (vn > -40 ? 0 : 0.5)) * vn / 2; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; }
+          }
+        }
+      }
+    }
+
+    function step() {
+      const dt = DT;
+      W.time += dt;
+      if (!headless) updateMachine(dt);
+      if (W.firing) {
+        W.fireAcc += dt;
+        if (W.fireAcc >= 1 / W.fireRate) { W.fireAcc -= 1 / W.fireRate; launch(W.powerFn ? W.powerFn() : W.power); }
+      }
+      for (const w of board.windmills) { w.a += w.w * dt; w.w *= 1 - 1.6 * dt; }
+      const damp = 1 - DAMP * dt;
+      for (const b of balls) { b.vy -= GRAV * dt; b.vx *= damp; b.vy *= damp; b.x += b.vx * dt; b.y += b.vy * dt; b.age += dt; }
+      if (!headless) collideBalls();
+      for (const b of balls) { collideStatic(b); collideWindmills(b, dt); }
+      const heat = W.heat, att = board.att;
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i], x = b.x, y = b.y;
+        if (!headless) {
+          const hx = Math.floor((x + HEAT_EXT) / (2 * HEAT_EXT) * HEAT_N), hy = Math.floor((y + HEAT_EXT) / (2 * HEAT_EXT) * HEAT_N);
+          if (hx >= 0 && hy >= 0 && hx < HEAT_N && hy < HEAT_N) { heat[hy * HEAT_N + hx] += dt; W.heatTotal += dt; }
+        }
+        // sensors
+        if (Math.abs(x - board.heso.x) < board.heso.w - 1 && y < board.heso.y - 2 && y > board.heso.y - 14) { capture(i, 'heso'); continue; }
+        let hit = false;
+        for (const p of board.pockets) if (Math.abs(x - p.x) < 7.9 && y < p.y - 2 && y > p.y - 14) { capture(i, 'side'); hit = true; break; }
+        if (hit) continue;
+        if (W.attackerOpen && x > att.x0 + 1 && x < att.x1 - 1 && y < att.y - 2 && y > att.yb) { capture(i, 'attacker'); continue; }
+        if (y < -184.5 && Math.abs(x) < 20) { capture(i, 'out'); continue; }
+        if (y < -232 || y > 232 || Math.abs(x) > 232) { capture(i, 'out'); continue; }
+        // foul: ball fell back down the launch channel
+        const r2 = x * x + y * y;
+        if (b.age > 0.08 && r2 > 199 * 199 && r2 < 217 * 217 && y < -100 && x < 0 && (x * b.vy - y * b.vx) > 0) {
+          const a = ((Math.atan2(y, x) / DEG) + 360) % 360;
+          if (a > 222 && a < 240.5) { capture(i, 'foul'); continue; }
+        }
+        // stuck detector: the machine's vibration shakes loose any wedged ball
+        const sp2 = b.vx * b.vx + b.vy * b.vy;
+        if (sp2 < 625) { b.slow += dt; if (b.slow > 0.6) { b.slow = 0; b.nudges++; W.stats.nudges = (W.stats.nudges || 0) + 1; b.vx += (rand() - 0.5) * 260; b.vy += 120 + rand() * 160; if (b.nudges > 5) { capture(i, 'out'); continue; } } }
+        else b.slow = 0;
+      }
+    }
+
+    W.step = step;
+    W.launch = launch;
+    W.advance = (seconds, maxSteps = 200000) => {
+      W.acc = (W.acc || 0) + seconds;
+      let n = 0;
+      while (W.acc >= DT && n < maxSteps) { step(); W.acc -= DT; n++; }
+      if (n >= maxSteps) W.acc = 0;
+      return n;
+    };
+    W.setSpec = key => { W.spec = SPECS[key]; };
+    W.resetStats = () => {
+      W.stats = { fired: 0, foul: 0, heso: 0, side: 0, attacker: 0, out: 0, payout: 0, spins: 0, jackpots: 0, sinceJP: 0, over: 0 };
+      W.slump = [[0, 0]]; W.jpMarks = [];
+      W.bins = { n: new Array(BINS).fill(0), foul: new Array(BINS).fill(0), heso: new Array(BINS).fill(0) };
+      W.heat.fill(0); W.heatTotal = 0;
+      W.machine.holds = []; W.machine.spin = null;
+      if (W.machine.jp) { W.machine.jp = null; setAttacker(false); }
+    };
+    return W;
+  }
+
+  // Sweep the handle across its travel in a separate, silent world and measure the heso rate per position.
+  function createSweep(board, { levels = 20, perLevel = 40, seed = 11 } = {}) {
+    const w = createWorld({ board, headless: true, seed, fireRate: 9, firing: true });
+    const queue = [];
+    for (let l = 0; l < levels; l++) for (let k = 0; k < perLevel; k++) queue.push((l + 0.5) / levels);
+    const R = mulberry32(seed * 31 + 5);
+    for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
+    let qi = 0;
+    w.powerFn = () => queue[qi++] ?? 0.5;
+    const total = queue.length;
+    return {
+      world: w, total,
+      get launched() { return Math.min(qi, total); },
+      get done() { return qi >= total && w.balls.length === 0; },
+      run(ms) {
+        const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
+        while (!this.done) {
+          for (let k = 0; k < 120; k++) { if (qi >= total) w.firing = false; w.step(); }
+          if ((typeof performance !== 'undefined' ? performance : Date).now() - t0 > ms) break;
+        }
+        return this.done;
+      },
+    };
+  }
+
+  return { createWorld, createSweep, buildBoard, border, LAYOUT, SPECS, PAY, BALL_R, NAIL_R, RO, RI, BINS, HEAT_N, HEAT_EXT, ROUND_BALLS, V_MIN, V_MAX, DT };
+})();
+// </sim>
+
+</script>
+<script>
+{
+const S = PachinkoSim;
+const $ = id => document.getElementById(id);
+const fmt = d3.format(',');
+const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(Math.round(v)));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DISPLAY = '"Dela Gothic One", Impact, "Arial Black", sans-serif';
+
+const board = S.buildBoard();
+let world = S.createWorld({ board, spec: 'light', power: 0.24, seed: (Math.random() * 1e9) | 0 });
+let speed = 1, warm = null, flowOn = false, specKey = 'light';
+const sweepBins = { n: new Array(S.BINS).fill(0), foul: new Array(S.BINS).fill(0), heso: new Array(S.BINS).fill(0) };
+let sweep = null, sweepRuns = 0;
+
+// ------------------------------------------------------------------ three.js scene
+const canvas = $('gl'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 50, 6000);
+const target = new THREE.Vector3(0, -22, 40);
+
+// parlor environment for reflections: ceiling strips plus coloured glow from neighbouring machines
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshBasicMaterial({ color: 0x23302f, side: THREE.BackSide })));
+  const panel = (w, h, color, k, x, y, z, rx, ry) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
+  };
+  for (const x of [-3, 0, 3]) panel(0.7, 10, 0xffffff, 7, x, 3.4, 0, Math.PI / 2, 0);
+  panel(5, 2.4, 0xff5a3c, 2.6, -5.9, 0.4, 0, 0, Math.PI / 2);
+  panel(5, 2.4, 0x3fe0cc, 2.4, 5.9, 0.4, 0, 0, -Math.PI / 2);
+  panel(8, 1.4, 0xffd17a, 3.2, 0, 1.2, 5.9, 0, Math.PI);
+  panel(8, 1.8, 0xfff4e0, 1.6, 0, 0.2, -5.9, 0, 0);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.03).texture;
+  pm.dispose();
+}
+scene.add(new THREE.HemisphereLight(0xffffff, 0x1f5f58, 0.55));
+const key = new THREE.DirectionalLight(0xfff6ea, 2.1);
+key.position.set(-260, 420, 620);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -300, right: 300, top: 320, bottom: -380, near: 200, far: 1600 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+scene.add(key);
+
+const mat = {
+  brass: new THREE.MeshStandardMaterial({ color: 0xe7b54c, metalness: 1, roughness: 0.3 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xe3e8ee, metalness: 1, roughness: 0.16 }),
+  ball: new THREE.MeshStandardMaterial({ color: 0xf0f3f6, metalness: 1, roughness: 0.07 }),
+  pearl: new THREE.MeshPhysicalMaterial({ color: 0xf7f1e7, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.15 }),
+  lacquer: new THREE.MeshPhysicalMaterial({ color: 0xd73a22, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xf2c35a, metalness: 1, roughness: 0.22 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x8e1d17, roughness: 0.85 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1b1d, roughness: 0.55, metalness: 0.2 }),
+  acrylicA: new THREE.MeshPhysicalMaterial({ color: 0xff8fa8, roughness: 0.15, transparent: true, opacity: 0.82, clearcoat: 1 }),
+  acrylicB: new THREE.MeshPhysicalMaterial({ color: 0x7ff0e0, roughness: 0.15, transparent: true, opacity: 0.82, clearcoat: 1 }),
+  lid: new THREE.MeshPhysicalMaterial({ color: 0xff3b2a, roughness: 0.2, transparent: true, opacity: 0.85, clearcoat: 1 }),
+};
+const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+// extruded walls along a polyline (rails, cups, frame rims)
+function ribbon(pts, half, z0, z1) {
+  const pos = [];
+  const quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L * half, ny = dx / L * half, ex = dx / L * half * 0.6, ey = dy / L * half * 0.6;
+    const p = [[ax - ex + nx, ay - ey + ny], [bx + ex + nx, by + ey + ny], [bx + ex - nx, by + ey - ny], [ax - ex - nx, ay - ey - ny]];
+    const lo = p.map(([x, y]) => [x, y, z0]), hi = p.map(([x, y]) => [x, y, z1]);
+    quad(hi[0], hi[1], hi[2], hi[3]);
+    quad(lo[0], lo[1], hi[1], hi[0]); quad(lo[1], lo[2], hi[2], hi[1]); quad(lo[2], lo[3], hi[3], hi[2]); quad(lo[3], lo[0], hi[0], hi[3]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+const wallMat = { rail: mat.chrome, frame: mat.gold, cup: mat.gold, floor: mat.pearl, lid: null, attacker: mat.lacquer, rubber: mat.rubber };
+const wallH = { rail: 13, frame: 19, cup: 12, floor: 9, attacker: 12, rubber: 13 };
+for (const w of board.walls) {
+  if (w.kind === 'lid') continue;
+  const m = new THREE.Mesh(ribbon(w.pts, Math.max(w.r, 0.9), 0, wallH[w.kind] || 12), wallMat[w.kind] || mat.chrome);
+  m.material.side = THREE.DoubleSide;
+  scene.add(shadowy(m));
+}
+
+// board art: a koi pond printed on the playfield
+const art = document.createElement('canvas'); art.width = art.height = 1024;
+function koi(g, x, y, a, s, base, spots) {
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  g.fillStyle = '#ffffff44';
+  g.beginPath(); g.moveTo(-0.42, 0); g.quadraticCurveTo(-0.62, 0.2, -0.72, 0.16); g.quadraticCurveTo(-0.6, 0, -0.72, -0.16); g.quadraticCurveTo(-0.62, -0.2, -0.42, 0); g.fill();
+  g.beginPath(); g.ellipse(0.06, 0.13, 0.12, 0.05, 0.7, 0, 7); g.ellipse(0.06, -0.13, 0.12, 0.05, -0.7, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(0.5, 0); g.bezierCurveTo(0.45, 0.17, 0.05, 0.19, -0.45, 0.04); g.lineTo(-0.45, -0.04); g.bezierCurveTo(0.05, -0.19, 0.45, -0.17, 0.5, 0); g.closePath();
+  g.fillStyle = base; g.fill(); g.save(); g.clip();
+  for (const [sx, sy, r, c] of spots) { g.fillStyle = c; g.beginPath(); g.ellipse(sx, sy, r, r * 0.7, 0.3, 0, 7); g.fill(); }
+  g.restore();
+  g.fillStyle = '#1d1916'; g.beginPath(); g.arc(0.38, 0.06, 0.018, 0, 7); g.arc(0.38, -0.06, 0.018, 0, 7); g.fill();
+  g.restore();
+}
+function drawArt() {
+  const g = art.getContext('2d'), k = 1024 / 480;
+  g.setTransform(k, 0, 0, -k, 512, 512);
+  const rg = g.createRadialGradient(0, 30, 10, 0, 0, 250);
+  rg.addColorStop(0, '#7fe3d2'); rg.addColorStop(0.45, '#22a99c'); rg.addColorStop(1, '#0a5c5a');
+  g.fillStyle = rg; g.fillRect(-240, -240, 480, 480);
+  let sd = 9; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  g.lineWidth = 0.9;
+  for (let i = 0; i < 60; i++) {
+    const x = R() * 440 - 220, y = R() * 440 - 220, r = 6 + R() * 26;
+    g.strokeStyle = `rgba(255,255,255,${0.05 + R() * 0.09})`; g.beginPath(); g.ellipse(x, y, r, r * 0.55, R(), 0, 7); g.stroke();
+  }
+  const pad = (x, y, r, a) => {
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.fillStyle = '#2f8f5a'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, 0.25, Math.PI * 2 - 0.05); g.closePath(); g.fill();
+    g.strokeStyle = '#5fc07f'; g.lineWidth = 0.8;
+    for (let i = 0; i < 7; i++) { const b = 0.4 + i * 0.85; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(b) * r * 0.9, Math.sin(b) * r * 0.9); g.stroke(); }
+    g.restore();
+  };
+  pad(-168, 104, 20, 1.2); pad(-120, -150, 26, 4); pad(165, 92, 22, 2.6); pad(118, -150, 18, 0.4); pad(-60, 188, 14, 5.1); pad(70, 176, 12, 2);
+  g.fillStyle = '#ffd0dc'; for (const [x, y] of [[-160, 112], [122, -144]]) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.ellipse(x + Math.cos(a) * 4, y + Math.sin(a) * 4, 5, 2.4, a, 0, 7); } g.fill(); }
+  koi(g, -140, 150, -0.6, 70, '#ff6a2b', [[0.1, 0.05, 0.12, '#fff3e6'], [-0.2, -0.04, 0.09, '#fff3e6']]);
+  koi(g, 150, -10, 1.9, 62, '#fff3e6', [[0.15, 0.02, 0.1, '#e2412b'], [-0.15, 0.06, 0.07, '#e2412b'], [-0.3, -0.03, 0.04, '#1d1916']]);
+  koi(g, -110, -112, 0.35, 58, '#f5b235', [[0.0, 0.05, 0.1, '#fff3e6']]);
+  koi(g, 120, 150, 3.5, 54, '#ff6a2b', [[0.2, 0, 0.09, '#1d1916'], [-0.1, 0.05, 0.1, '#fff3e6']]);
+  // launch channel and ring printed in pewter
+  g.strokeStyle = '#b9c4c7'; g.lineWidth = 14; g.beginPath(); g.arc(0, 0, 208, 126 * Math.PI / 180, 240 * Math.PI / 180); g.stroke();
+  g.strokeStyle = '#0a5c5a'; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 225, 0, 7); g.stroke();
+  // road highlight
+  g.strokeStyle = '#ffe08a66'; g.lineWidth = 3; g.beginPath(); g.moveTo(-186, 24); g.lineTo(-33, -45); g.stroke();
+  // pocket plates
+  const plate = (x, y, w, h, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 4); g.fill(); };
+  plate(0, -74, 34, 22, '#e2412b'); plate(-132, -104, 30, 20, '#f2c35a'); plate(140, -106, 30, 20, '#f2c35a'); plate(0, -121, 78, 22, '#7a1710');
+  const label = (t, x, y, size, color) => { g.save(); g.translate(x, y); g.scale(1, -1); g.font = `${size}px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(t, 0, 0); g.restore(); };
+  label('START', 0, -90, 7, '#fff3e6'); label('10', -132, -118, 7, '#1d1916'); label('10', 140, -120, 7, '#1d1916');
+  return art;
+}
+const artTex = new THREE.CanvasTexture(drawArt());
+artTex.colorSpace = THREE.SRGBColorSpace; artTex.anisotropy = 4;
+const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), new THREE.MeshPhysicalMaterial({ map: artTex, roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.2 }));
+boardMesh.receiveShadow = true;
+scene.add(boardMesh);
+
+// flow heatmap overlay (d3 colour scale painted into a texture)
+const heatCv = document.createElement('canvas'); heatCv.width = heatCv.height = 4 * S.HEAT_N;
+const heatSmall = document.createElement('canvas'); heatSmall.width = heatSmall.height = S.HEAT_N;
+const heatTex = new THREE.CanvasTexture(heatCv); heatTex.colorSpace = THREE.SRGBColorSpace; heatTex.magFilter = THREE.LinearFilter;
+const heatMesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * S.HEAT_EXT, 2 * S.HEAT_EXT), new THREE.MeshBasicMaterial({ map: heatTex, transparent: true, depthWrite: false, toneMapped: false }));
+heatMesh.position.z = 0.6; heatMesh.visible = false; scene.add(heatMesh);
+const heatColor = d3.scaleSequential(d3.interpolateRgbBasis(['#e2412b', '#ff8a3d', '#ffd36b', '#fff8e2'])).domain([0, 1]);
+function paintHeat() {
+  const sg = heatSmall.getContext('2d'), N = S.HEAT_N, h = world.heat, img = sg.createImageData(N, N);
+  const sorted = Array.from(h).filter(v => v > 0).sort((a, b) => a - b), max = sorted[Math.floor(sorted.length * 0.985)] || 1;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const v = Math.min(1, Math.sqrt(h[j * N + i] / max)), o = ((N - 1 - j) * N + i) * 4, c = d3.rgb(heatColor(v));
+    img.data[o] = c.r; img.data[o + 1] = c.g; img.data[o + 2] = c.b; img.data[o + 3] = 235 * v ** 0.8;
+  }
+  sg.putImageData(img, 0, 0);
+  const g = heatCv.getContext('2d'); g.clearRect(0, 0, heatCv.width, heatCv.height);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(heatSmall, 0, 0, heatCv.width, heatCv.height);
+  heatTex.needsUpdate = true;
+}
+
+// nails: brass pins with a domed head
+{
+  const prof = [[0, 0], [1, 0], [1, 11.6], [1.75, 11.9], [1.75, 12.8], [1.2, 13.4], [0, 13.6]].map(([r, y]) => new THREE.Vector2(r, y));
+  const geo = new THREE.LatheGeometry(prof, 10); geo.rotateX(Math.PI / 2);
+  const nails = new THREE.InstancedMesh(geo, mat.brass, board.nails.length);
+  const m4 = new THREE.Matrix4();
+  board.nails.forEach(([x, y], i) => nails.setMatrixAt(i, m4.makeTranslation(x, y, 0)));
+  scene.add(shadowy(nails));
+}
+// windmills
+const mills = board.windmills.map((w, i) => {
+  const gr = new THREE.Group(); gr.position.set(w.x, w.y, 0);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 12, 20).rotateX(Math.PI / 2).translate(0, 0, 6), mat.gold);
+  gr.add(shadowy(hub));
+  const spin = new THREE.Group(); gr.add(spin);
+  for (let k = 0; k < 4; k++) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 9).translate(5.5, 0, 6), i ? mat.acrylicB : mat.acrylicA);
+    blade.rotation.z = k * Math.PI / 2; spin.add(shadowy(blade));
+  }
+  scene.add(gr);
+  return spin;
+});
+// attacker lid: hinged flap that swings forward when a round opens
+const lid = new THREE.Group(); lid.position.set(0, board.att.y - 0.5, 12);
+lid.add(shadowy(new THREE.Mesh(new THREE.BoxGeometry(board.att.x1 - board.att.x0, 2.4, 12).translate(0, 0, -6), mat.lid)));
+scene.add(lid);
+// display frame (yakumono) around the LCD
+const lcdCv = document.createElement('canvas'); lcdCv.width = 512; lcdCv.height = 400;
+const lcdTex = new THREE.CanvasTexture(lcdCv); lcdTex.colorSpace = THREE.SRGBColorSpace;
+{
+  const d = board.dome, L = board.lcd, sh = new THREE.Shape(), da = Math.acos(91.6 / (d.R + 1.6));
+  sh.moveTo(91.6, L.yb + 18);
+  sh.lineTo(91.6, d.cy + (d.R + 1.6) * Math.sin(da));
+  sh.absarc(d.cx, d.cy, d.R + 1.6, da, Math.PI - da, false);
+  sh.lineTo(-91.6, L.yb + 18); sh.lineTo(-74.6, L.yb - 1.6); sh.lineTo(74.6, L.yb - 1.6); sh.closePath();
+  const hole = new THREE.Path(), ir = d.R - 13, ia = Math.acos(78 / ir);
+  hole.moveTo(78, L.yb + 22); hole.lineTo(78, d.cy + ir * Math.sin(ia)); hole.absarc(d.cx, d.cy, ir, ia, Math.PI - ia, false);
+  hole.lineTo(-78, L.yb + 22); hole.lineTo(-66, L.yb + 11); hole.lineTo(66, L.yb + 11); hole.closePath();
+  sh.holes.push(hole);
+  const fg = new THREE.ExtrudeGeometry(sh, { depth: 15, bevelEnabled: true, bevelThickness: 2.5, bevelSize: 2, bevelSegments: 3, curveSegments: 48 });
+  const fm = new THREE.Mesh(fg, mat.lacquer); fm.position.z = 2.5; scene.add(shadowy(fm));
+  const sg = new THREE.ShapeGeometry(new THREE.Shape(hole.getPoints(48)), 48), uv = sg.attributes.uv, ps = sg.attributes.position;
+  const y0 = L.yb + 11, y1 = d.cy + ir;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (ps.getX(i) + 78) / 156, (ps.getY(i) - y0) / (y1 - y0));
+  const screen = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: lcdTex, toneMapped: false }));
+  screen.position.z = 1.2; scene.add(screen);
+}
+// balls
+const MAXB = 400;
+const ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(S.BALL_R, 24, 16), mat.ball, MAXB);
+ballMesh.castShadow = true; ballMesh.frustumCulled = false; ballMesh.count = 0;
+scene.add(ballMesh);
+// glass
+{
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(229, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.04, transparent: true, opacity: 0.07, depthWrite: false }));
+  glass.position.z = 15; scene.add(glass);
+}
+// cabinet: pearl frame, chrome lip, LED ring, name plate, ball tray, handle
+const rrect = (x, y, w, h, r) => { const s = new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+{
+  const sh = rrect(-262, -258, 524, 560, 38), hole = new THREE.Path(); hole.absarc(0, 0, 229, 0, Math.PI * 2, true); sh.holes.push(hole);
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 5, bevelSize: 5, bevelSegments: 4, curveSegments: 96 }), mat.pearl);
+  frame.position.z = 19; scene.add(shadowy(frame));
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(231, 3.4, 12, 160), mat.chrome); lip.position.z = 49; scene.add(lip);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(520, 600, 30), mat.dark); back.position.set(0, -30, -16); scene.add(back);
+  const tray = new THREE.Mesh(new THREE.ExtrudeGeometry(rrect(-262, 0, 524, 132, 40), { depth: 84, bevelEnabled: true, bevelThickness: 4, bevelSize: 4, bevelSegments: 3 }), mat.pearl);
+  tray.rotation.x = Math.PI / 2; tray.position.set(0, -258, 0); scene.add(shadowy(tray));
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3, 48), mat.chrome); dish.scale.set(150, 1, 34); dish.position.set(-40, -255, 70); scene.add(dish);
+  const pool = new THREE.InstancedMesh(new THREE.SphereGeometry(S.BALL_R, 20, 14), mat.ball, 46), m4 = new THREE.Matrix4();
+  let sd = 3; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) { const a = R() * Math.PI * 2, r = Math.sqrt(R()); pool.setMatrixAt(i, m4.makeTranslation(-40 + Math.cos(a) * r * 128, -248 + R() * 4, 70 + Math.sin(a) * r * 26)); }
+  scene.add(shadowy(pool));
+  const chromeBand = new THREE.Mesh(new THREE.BoxGeometry(532, 6, 6), mat.chrome); chromeBand.position.set(0, -262, 134); scene.add(chromeBand);
+}
+const handle = new THREE.Group(); handle.position.set(206, -306, 132);
+{
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(25, 27, 30, 40).rotateX(Math.PI / 2), mat.dark);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(26, 2.6, 10, 48), mat.chrome); ring.position.z = 15;
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(6, 22, 6), mat.lacquer); grip.position.set(0, 13, 17);
+  handle.add(shadowy(knob), ring, grip);
+}
+scene.add(handle);
+// LED ring
+const LEDN = 72, ledPos = [];
+for (let i = 0; i < LEDN; i++) { const a = i / LEDN * Math.PI * 2 + Math.PI / 2; ledPos.push(Math.cos(a) * 247, Math.sin(a) * 247, 53); }
+const ledGeo = new THREE.BufferGeometry();
+ledGeo.setAttribute('position', new THREE.Float32BufferAttribute(ledPos, 3));
+ledGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(LEDN * 3).fill(1), 3));
+const glowCv = document.createElement('canvas'); glowCv.width = glowCv.height = 64;
+{ const g = glowCv.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, '#fff'); rg.addColorStop(0.25, '#ffffffcc'); rg.addColorStop(1, '#fff0'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); }
+const leds = new THREE.Points(ledGeo, new THREE.PointsMaterial({ size: 26, map: new THREE.CanvasTexture(glowCv), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+scene.add(leds);
+// name plate
+const plateCv = document.createElement('canvas'); plateCv.width = 1024; plateCv.height = 150;
+const plateTex = new THREE.CanvasTexture(plateCv); plateTex.colorSpace = THREE.SRGBColorSpace;
+function drawPlate() {
+  const g = plateCv.getContext('2d'), W = 1024, H = 150;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#d73a22'; g.beginPath(); g.roundRect(4, 8, W - 8, H - 16, 40); g.fill();
+  g.strokeStyle = '#f2c35a'; g.lineWidth = 6; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `84px ${DISPLAY}`; g.fillStyle = '#fff6e8'; g.fillText('NISHIKIGOI', W / 2, H / 2 + 4);
+  g.font = `30px ${DISPLAY}`; g.fillStyle = '#ffd77a'; g.textAlign = 'left'; g.fillText('P', 46, H / 2 + 2);
+  g.textAlign = 'right'; g.fillText(`1/${world.spec.odds}`, W - 40, H / 2 + 2);
+  plateTex.needsUpdate = true;
+}
+drawPlate();
+{
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(380, 56), new THREE.MeshBasicMaterial({ map: plateTex, transparent: true, toneMapped: false }));
+  plate.position.set(0, 266, 51); scene.add(plate);
+}
+
+// ------------------------------------------------------------------ LCD reels
+const reachStop = s => s.reach ? [0.16, 0.3] : [0.38, 0.6];
+function reelPos(s, i, t) {
+  const [l, r] = reachStop(s), d = s.digits[i];
+  const stopT = (i === 0 ? l : i === 2 ? r : 1) * s.dur;
+  const tau = Math.max(0, stopT - t);
+  if (i === 1 && s.reach) { const t0 = r * s.dur; const u = Math.max(0, stopT - Math.max(t, t0)); return d - (2.4 * u + 1.1 * u * u) - (t < t0 ? (t0 - t) * 16 : 0); }
+  return d - tau * 16;
+}
+function drawLCD(now) {
+  const g = lcdCv.getContext('2d'), W = 512, H = 400, m = world.machine, s = m.spin, j = m.jp, T = now / 1000;
+  const reachOn = s && s.reach && s.t > reachStop(s)[1] * s.dur;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  if (j) { bg.addColorStop(0, '#ff6a2b'); bg.addColorStop(1, '#ffc93c'); }
+  else if (reachOn) { const k = 0.5 + 0.5 * Math.sin(T * 9); bg.addColorStop(0, `rgb(${170 + 70 * k},${30 + 20 * k},40)`); bg.addColorStop(1, '#2a0710'); }
+  else { bg.addColorStop(0, '#12948b'); bg.addColorStop(1, '#063c45'); }
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // koi circling behind the reels
+  for (let k = 0; k < 2; k++) {
+    const a = T * (0.35 + k * 0.12) + k * 3, x = W / 2 + Math.cos(a) * (150 - k * 40), y = H / 2 - 10 + Math.sin(a) * (90 - k * 30);
+    koi(g, x, y, a + Math.PI / 2, 120, k ? '#fff3e6' : '#ff6a2b', [[0.1, 0.03, 0.12, k ? '#e2412b' : '#fff3e6']]);
+  }
+  g.fillStyle = '#00000022'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const digit = (n, x, y, size, alpha) => {
+    const v = ((Math.round(n) - 1) % 9 + 9) % 9 + 1;
+    g.globalAlpha = alpha; g.font = `${size}px ${DISPLAY}`;
+    g.lineWidth = size / 9; g.strokeStyle = '#1d1916'; g.strokeText(v, x, y);
+    g.fillStyle = j ? '#fff6e0' : v % 2 ? '#ff4d3a' : '#f7f1e7'; g.fillText(v, x, y);
+    g.globalAlpha = 1;
+  };
+  const cy = H / 2 + 4, cell = 150;
+  for (let i = 0; i < 3; i++) {
+    const x = W / 2 + (i - 1) * 150;
+    g.save(); g.beginPath(); g.roundRect(x - 64, cy - 84, 128, 168, 18);
+    g.fillStyle = j ? '#ffffff33' : '#04262c66'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffffff40'; g.stroke(); g.clip();
+    if (s) {
+      const p = reelPos(s, i, s.t), base = Math.floor(p), f = p - base;
+      digit(base, x, cy + f * cell, 132, 1);
+      digit(base + 1, x, cy + (f - 1) * cell, 132, 1);
+    } else digit(m.last[i], x, cy, 132, 1);
+    g.restore();
+  }
+  g.font = `40px ${DISPLAY}`; g.lineWidth = 7; g.strokeStyle = '#1d1916';
+  const banner = (t, y, c) => { g.strokeText(t, W / 2, y); g.fillStyle = c; g.fillText(t, W / 2, y); };
+  if (reachOn) banner('REACH', 56, '#ffe08a');
+  if (j) {
+    if (j.phase === 'fanfare') { g.font = `56px ${DISPLAY}`; banner('JACKPOT', 60, '#fff'); }
+    else { banner(j.phase === 'ending' ? `+${fmt(j.paid)} BALLS` : `ROUND ${j.round} / ${j.rounds}`, 58, '#fff'); }
+  }
+  for (let i = 0; i < 4; i++) {
+    const h = m.holds[i], x = W / 2 - 66 + i * 44, y = H - 30;
+    g.beginPath(); g.arc(x, y, 13, 0, 7);
+    if (h) { g.fillStyle = h.hot ? '#ff3b2f' : '#9ff3ea'; g.fill(); }
+    g.lineWidth = 3; g.strokeStyle = '#fff6e8'; g.stroke();
+  }
+  if (m.flash > 0) { g.fillStyle = `rgba(255,255,255,${m.flash})`; g.fillRect(0, 0, W, H); }
+  lcdTex.needsUpdate = true;
+}
+
+// ------------------------------------------------------------------ camera fit + parallax
+let dist = 1500, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0;
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const t = Math.tan(camera.fov * Math.PI / 360);
+  const halfW = camera.aspect < 0.8 ? 252 : 284;   // phones: let the cabinet's sides run off, the board matters
+  dist = Math.max(338 / t, halfW / (t * camera.aspect)) + 120;
+  camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(fit); ro.observe(stage);
+stage.addEventListener('pointermove', e => {
+  if (reduced) return;
+  const r = stage.getBoundingClientRect();
+  tyaw = ((e.clientX - r.left) / r.width - 0.5) * 0.18; tpitch = ((e.clientY - r.top) / r.height - 0.5) * 0.1;
+});
+stage.addEventListener('pointerleave', () => { tyaw = 0; tpitch = 0; });
+
+// ------------------------------------------------------------------ d3 charts
+const C = { ink: '#1d1916', ink2: '#5d554b', pond: '#0a6f68', red: '#e2412b', brass: '#c99a2e', line: '#ddd2c1', fill: '#0a6f681f', fillNeg: '#e2412b1f' };
+function decimate(arr, n) { if (arr.length <= n) return arr; const step = arr.length / n, out = []; for (let i = 0; i < n; i++) out.push(arr[Math.floor(i * step)]); out.push(arr[arr.length - 1]); return out; }
+function drawSlump() {
+  const svg = d3.select('#slump'), el = svg.node(), W = el.clientWidth, H = el.clientHeight;
+  if (!W) return;
+  const m = { l: 4, r: W < 420 ? 44 : 54, t: 10, b: 24 };
+  const data = decimate(world.slump, Math.max(60, W));
+  const xMax = Math.max(500, d3.max(data, d => d[0]));
+  const [lo, hi] = d3.extent(data, d => d[1]);
+  const x = d3.scaleLinear([0, xMax], [m.l, W - m.r]);
+  const y = d3.scaleLinear([Math.min(-250, lo), Math.max(250, hi)], [H - m.b, m.t]).nice();
+  svg.selectAll('*').remove();
+  svg.append('g').attr('class', 'tick-y').attr('transform', `translate(${W - m.r + 6},0)`).call(d3.axisRight(y).ticks(5).tickSize(-(W - m.l - m.r) - 6).tickFormat(d3.format('~s')))
+    .call(g => g.selectAll('line').attr('stroke', C.line)).call(g => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 3 : 5).tickSize(0).tickPadding(8).tickFormat(d3.format('~s')))
+    .call(g => g.select('.domain').remove());
+  const clipId = 'cl' + Math.random().toString(36).slice(2, 7);
+  const defs = svg.append('defs');
+  defs.append('clipPath').attr('id', clipId + 'a').append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', y(0));
+  defs.append('clipPath').attr('id', clipId + 'b').append('rect').attr('x', 0).attr('y', y(0)).attr('width', W).attr('height', H);
+  const area = d3.area().x(d => x(d[0])).y0(y(0)).y1(d => y(d[1])).curve(d3.curveStepAfter);
+  svg.append('path').datum(data).attr('d', area).attr('fill', C.fill).attr('clip-path', `url(#${clipId}a)`);
+  svg.append('path').datum(data).attr('d', area).attr('fill', C.fillNeg).attr('clip-path', `url(#${clipId}b)`);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', C.ink).attr('stroke-width', 1);
+  svg.append('path').datum(data).attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter)).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-width', 1.8);
+  svg.append('g').selectAll('circle').data(world.jpMarks).join('circle').attr('cx', d => x(d[0])).attr('cy', d => y(d[1])).attr('r', 5).attr('fill', C.red).attr('stroke', '#fff').attr('stroke-width', 1.5);
+  const last = data[data.length - 1];
+  svg.append('circle').attr('cx', x(last[0])).attr('cy', y(last[1])).attr('r', 3.5).attr('fill', C.ink);
+  const net = world.net(), fired = world.stats.fired - world.stats.foul;
+  $('slump-h').textContent = fired < 50 ? 'Slump graph' : `${net >= 0 ? 'Up' : 'Down'} ${fmt(Math.abs(net))} balls after ${fmt(fired)} fired`;
+}
+function wilson(k, n) {
+  if (!n) return [0, 0];
+  const z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), r = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return [Math.max(0, (c - r) / d), Math.min(1, (c + r) / d)];
+}
+function strokeData() {
+  const b = world.bins;
+  return d3.range(S.BINS).map(i => {
+    const n = sweepBins.n[i] + b.n[i], foul = sweepBins.foul[i] + b.foul[i], heso = sweepBins.heso[i] + b.heso[i], v = n - foul;
+    return { i, lo: i / S.BINS, hi: (i + 1) / S.BINS, n, v, foulRate: n ? foul / n : 0, p: v ? heso / v : 0, ci: wilson(heso, v) };
+  });
+}
+function drawStroke() {
+  const svg = d3.select('#stroke'), el = svg.node(), W = el.clientWidth, H = el.clientHeight;
+  if (!W) return;
+  const m = { l: 36, r: 10, t: 14, b: 26 }, data = strokeData(), bd = S.border(world.spec);
+  const yMax = Math.max(0.12, bd.h * 1.5, 1.25 * (d3.max(data, d => d.v >= 30 ? d.p : 0) || 0));
+  const x = d3.scaleLinear([0, 1], [m.l, W - m.r]), y = d3.scaleLinear([0, yMax], [H - m.b, m.t]);
+  svg.selectAll('*').remove();
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('.0%')).tickSize(-(W - m.l - m.r)))
+    .call(g => g.selectAll('line').attr('stroke', C.line)).call(g => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 3 : 5).tickFormat(d3.format('.0%')).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').remove());
+  const foulBins = data.filter(d => d.n >= 10 && d.foulRate > 0.5);
+  if (foulBins.length) {
+    const fx = x(d3.max(foulBins, d => d.hi));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', fx - m.l).attr('height', H - m.b - m.t).attr('fill', '#1d191612');
+    svg.append('text').attr('x', m.l + 4).attr('y', m.t + 12).text('Fouls').style('font-size', '12px');
+  }
+  const bw = Math.max(2, (W - m.l - m.r) / S.BINS - 3);
+  const g = svg.append('g');
+  const ok = data.filter(d => d.v >= 40 && d.foulRate <= 0.5);
+  g.selectAll('rect.bar').data(ok).join('rect').attr('class', 'bar').attr('x', d => x(d.lo) + 1.5 + bw * 0.12).attr('width', bw * 0.76).attr('y', d => y(d.p)).attr('height', d => Math.max(0.5, y(0) - y(d.p)))
+    .attr('fill', d => d.p >= bd.h ? C.pond : '#0a6f6888').attr('rx', 2);
+  // 95% range as a thin whisker, so an empty bin never looks like a bar
+  const cx = d => x(d.lo) + 1.5 + bw / 2, cap = Math.min(5, bw * 0.3);
+  g.selectAll('path.ci').data(ok).join('path').attr('class', 'ci')
+    .attr('d', d => { const a = y(d.ci[0]), b = y(Math.min(yMax, d.ci[1])); return `M${cx(d)},${a}V${b}M${cx(d) - cap},${b}h${2 * cap}`; })
+    .attr('stroke', C.ink).attr('stroke-width', 1.2).attr('fill', 'none').attr('opacity', 0.5);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(bd.h)).attr('y2', y(bd.h)).attr('stroke', C.red).attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
+  svg.append('text').attr('x', W - m.r).attr('y', y(bd.h) - 6).attr('text-anchor', 'end').style('fill', C.red).text(`Border ${d3.format('.1%')(bd.h)}`)
+    .style('paint-order', 'stroke').style('stroke', '#fbf6ee').style('stroke-width', '4px');
+  const px = x(world.power);
+  svg.append('line').attr('x1', px).attr('x2', px).attr('y1', m.t - 6).attr('y2', H - m.b).attr('stroke', C.brass).attr('stroke-width', 2.5);
+  svg.append('path').attr('d', `M${px - 6},${m.t - 12}h12l-6,8z`).attr('fill', C.brass);
+  // the finding as the heading
+  // the finding uses a lightly smoothed curve (each bin with half-weight neighbours), so one lucky bin can't win
+  const valid = data.filter(d => d.v >= 60 && d.foulRate <= 0.5);
+  if (valid.length > 4) {
+    const sm = valid.map(d => {
+      let k = 0, n = 0;
+      for (const e of data) { const w = e.i === d.i ? 1 : Math.abs(e.i - d.i) === 1 && e.foulRate <= 0.5 ? 0.5 : 0; k += w * e.p * e.v; n += w * e.v; }
+      return { d, p: n ? k / n : 0 };
+    });
+    const best = sm.reduce((a, b) => (b.p > a.p ? b : a));
+    $('stroke-h').textContent = `Best handle ≈ ${Math.round((best.d.lo + best.d.hi) * 50)}%: about ${d3.format('.1%')(best.p)} of balls reach the heso`;
+  }
+}
+function drawRows() {
+  const st = world.stats, tot = Math.max(1, st.fired);
+  const rows = [
+    ['Out hole', st.out, '#8d8478'], ['Heso (start)', st.heso, C.pond], ['Side pockets', st.side, C.brass], ['Attacker', st.attacker, C.red], ['Foul, returned', st.foul, '#b9b0a3'],
+  ];
+  $('rows').innerHTML = rows.map(([l, v, c]) => `<div class="row"><span>${l}</span><span class="bar"><i style="width:${(100 * v / tot).toFixed(1)}%;background:${c}"></i></span><b>${d3.format('.1%')(v / tot)}</b></div>`).join('');
+}
+function drawFigs() {
+  const st = world.stats, v = st.fired - st.foul, net = world.net(), bd = S.border(world.spec);
+  const start = v ? 250 * st.spins / v : 0;
+  const f = [
+    ['Balls fired', fmt(v), ''],
+    ['Spins', fmt(st.spins), `${fmt(st.sinceJP)} since last jackpot`],
+    ['Jackpots', fmt(st.jackpots), st.jackpots ? `1 in ${fmt(Math.round(st.spins / st.jackpots))} spins` : `odds 1 in ${world.spec.odds}`],
+    ['Spins per ¥1,000', v ? start.toFixed(1) : '–', `border ${bd.S.toFixed(1)}`],
+    ['Net balls', signed(net), `≈ ${net < 0 ? '−' : ''}¥${fmt(Math.abs(net * 4))}`],
+    ['Payback', v ? d3.format('.0%')(st.payout / v) : '–', 'paid out ÷ fired'],
+  ];
+  $('figs').innerHTML = f.map(([l, n, s], i) => `<div><div class="fig-l">${l}</div><div class="fig-n${(i === 4 && net < 0) || (i === 3 && v && start < bd.S) ? ' neg' : ''}">${n}</div><div class="fig-l">${s}</div></div>`).join('');
+}
+function specNote() {
+  const sp = world.spec, bd = S.border(sp);
+  $('spec-n').textContent = `1 in ${sp.odds} spins hits. A jackpot is ${sp.rounds} round${sp.rounds > 1 ? 's' : ''} of up to 10 balls × 15 = ${fmt(sp.rounds * 150)} balls. Border ≈ ${bd.S.toFixed(1)} spins per ¥1,000 (250 balls).`;
+}
+const roS = new ResizeObserver(() => { drawSlump(); drawStroke(); }); roS.observe($('slump-f')); roS.observe($('stroke-f'));
+
+// ------------------------------------------------------------------ controls
+const pow = $('pow');
+function setPower(v) { world.power = v / 100; $('pow-o').textContent = `${v}%`; drawStroke(); }
+pow.addEventListener('input', () => setPower(+pow.value));
+function setFiring(on) {
+  world.firing = on; $('fire').setAttribute('aria-pressed', on); $('fire-l').textContent = on ? 'Firing' : 'Paused';
+  $('fire-ico').setAttribute('d', on ? 'M4 2h3v12H4zM9 2h3v12H9z' : 'M4 2l10 6-10 6z');
+}
+$('fire').addEventListener('click', () => setFiring(!world.firing));
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setFiring(!world.firing); } });
+function pressSeg(id, v) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === String(v)); }
+$('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.v; warm = null; $('chip').hidden = true; pressSeg('speed', speed); });
+$('flow').addEventListener('click', () => { flowOn = !flowOn; $('flow').setAttribute('aria-pressed', flowOn); heatMesh.visible = flowOn; if (flowOn) paintHeat(); });
+$('spec').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === specKey) return;
+  specKey = b.dataset.v; world.setSpec(specKey); pressSeg('spec', specKey); drawPlate(); specNote(); drawStroke(); drawFigs();
+});
+$('reset').addEventListener('click', () => { world.resetStats(); world.balls.length = 0; drawAll(); if (flowOn) paintHeat(); });
+
+// ------------------------------------------------------------------ main loop
+const m4 = new THREE.Matrix4(), tmp = new THREE.Color();
+let last = performance.now(), uiT = 0, heatT = 0;
+function drawAll() { drawFigs(); drawRows(); drawSlump(); drawStroke(); }
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (warm) {   // fast-forward by time budget, so slow devices still get there
+    const t0 = performance.now();
+    while (performance.now() - t0 < 14 && world.stats.fired < warm.target) world.advance(0.5, 600);
+    if (world.stats.fired >= warm.target || now - warm.t0 > 12000) { warm = null; $('chip').hidden = true; }
+  } else world.advance(dt * speed, 9000);
+  if (sweep) {
+    if (sweep.run(6)) {
+      const r = sweep.world;
+      for (let i = 0; i < S.BINS; i++) { sweepBins.n[i] += r.bins.n[i]; sweepBins.foul[i] += r.bins.foul[i]; sweepBins.heso[i] += r.bins.heso[i]; }
+      sweep = null; sweepRuns++;
+      $('sweep-l').textContent = `${fmt(d3.sum(sweepBins.n))} test balls + your play`;
+      drawStroke();
+      if (sweepRuns < 3) startSweep();
+    }
+  }
+  // balls
+  const bs = world.balls, n = Math.min(MAXB, bs.length);
+  for (let i = 0; i < n; i++) ballMesh.setMatrixAt(i, m4.makeTranslation(bs[i].x, bs[i].y, S.BALL_R + 0.4));
+  ballMesh.count = n; ballMesh.instanceMatrix.needsUpdate = true;
+  board.windmills.forEach((w, i) => { mills[i].rotation.z = w.a; });
+  lid.rotation.x = THREE.MathUtils.lerp(lid.rotation.x, world.attackerOpen ? -1.25 : 0, 0.25);
+  handle.rotation.z = -world.power * 2.4;
+  // LEDs: slow wave at rest, red pulse on reach, fast rainbow chase in a jackpot
+  const col = ledGeo.attributes.color, m = world.machine, T = now / 1000;
+  const reachOn = m.spin && m.spin.reach && m.spin.t > reachStop(m.spin)[1] * m.spin.dur;
+  for (let i = 0; i < LEDN; i++) {
+    if (m.jp) tmp.setHSL(((i / LEDN) + T * 1.2) % 1, 1, 0.6);
+    else if (reachOn) tmp.setRGB(1, 0.15, 0.1).multiplyScalar(0.5 + 0.5 * Math.sin(T * 12 + i * 0.3));
+    else { const k = reduced ? 0.6 : 0.3 + 0.7 * Math.max(0, Math.sin(i / LEDN * Math.PI * 6 - T * 2.2)); tmp.set(i % 3 === 0 ? 0xff5a3c : i % 3 === 1 ? 0xffd27a : 0xfff4e6).multiplyScalar(k); }
+    if (m.flash > 0) tmp.lerp(new THREE.Color(1, 1, 1), m.flash * 2);
+    col.setXYZ(i, tmp.r, tmp.g, tmp.b);
+  }
+  col.needsUpdate = true;
+  drawLCD(now);
+  // camera
+  yaw += (tyaw - yaw) * 0.06; pitch += (tpitch - pitch) * 0.06;
+  camera.position.set(target.x + Math.sin(yaw) * dist, target.y + Math.sin(pitch) * dist * 0.6 + 30, target.z + Math.cos(yaw) * dist);
+  camera.lookAt(target);
+  renderer.render(scene, camera);
+  uiT += dt; heatT += dt;
+  if (uiT > (warm ? 0.12 : 0.25)) { uiT = 0; drawFigs(); drawRows(); drawSlump(); }
+  if (heatT > 1.5) { heatT = 0; if (flowOn) paintHeat(); if (!sweep) drawStroke(); }
+  requestAnimationFrame(frame);
+}
+function startSweep() { sweep = S.createSweep(board, { levels: S.BINS, perLevel: 80, seed: 11 + sweepRuns * 97 }); }
+
+// ------------------------------------------------------------------ boot, with state kept across hot reloads
+function snapshot() {
+  return {
+    v: 1, power: world.power, firing: world.firing, speed, specKey, flowOn, stats: world.stats,
+    slump: decimate(world.slump, 1500), jpMarks: world.jpMarks, bins: world.bins,
+    heat: Array.from(world.heat, v => Math.round(v * 1000) / 1000), heatTotal: world.heatTotal, sweepBins, sweepRuns,
+  };
+}
+function start(data) {
+  data = data || {};
+  if (data.v === 1) {
+    specKey = data.specKey || 'light'; world.setSpec(specKey);
+    Object.assign(world.stats, data.stats); world.slump = data.slump; world.jpMarks = data.jpMarks; world.bins = data.bins;
+    world.heat.set(data.heat || []); world.heatTotal = data.heatTotal || 0;
+    for (const k of ['n', 'foul', 'heso']) sweepBins[k] = data.sweepBins[k];
+    sweepRuns = data.sweepRuns || 0;
+    pow.value = Math.round(data.power * 100); setPower(+pow.value); setFiring(data.firing !== false);
+    speed = data.speed || 1; pressSeg('speed', speed); pressSeg('spec', specKey);
+    flowOn = !!data.flowOn; $('flow').setAttribute('aria-pressed', flowOn); heatMesh.visible = flowOn;
+    $('chip').hidden = true;
+    if (sweepRuns) $('sweep-l').textContent = `${fmt(d3.sum(sweepBins.n))} test balls + your play`;
+    if (sweepRuns < 3) startSweep();
+  } else {
+    warm = { target: 2500, t0: performance.now() };
+    startSweep();
+  }
+  drawPlate(); specNote(); fit(); drawAll(); if (flowOn) paintHeat();
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.claude?.hot?.snapshot?.(snapshot);
+if (document.fonts) document.fonts.ready.then(() => { drawArt(); artTex.needsUpdate = true; drawPlate(); });
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

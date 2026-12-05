@@ -762,7 +762,7 @@ const LS="double-date-save-v1";
 function newState(name){
  const spies={};
  for(const d of SPIES) spies[d.id]={aff:d.start.aff,sus:d.start.sus,plot:d.start.plot,turned:false,ally:false,gone:false,sprung:false,revealed:[],log:[],last:0,ts:0,unread:0,dates:{},gain:0,logDay:0};
- return {v:1,sid:Math.random().toString(36).slice(2,10),savedAt:0,started:false,name:name||"Sam",day:1,phase:"intro",texts:3,exposure:8,standing:50,spies,intel:[],known:{lantern:true},
+ return {v:1,sid:Math.random().toString(36).slice(2,10),savedAt:0,started:false,name:name||"happybear",day:1,phase:"intro",texts:3,exposure:8,standing:50,spies,intel:[],known:{lantern:true},
   obj:{ferry:"active",keys:"locked",breach:"locked",wren:"locked"},filed:{},pend:[],clues:[],suspect:0,wrenNew:false,
   date:null,dayStartedOn:null,snap:null,brief:null,hlog:[],nightNote:null,ending:null,aiOff:false,lock:true,votes:{},mys:newMys(),deeds:[]};
 }
@@ -1426,11 +1426,11 @@ function showIntro(){
   c.append(el("p",null,"Also, a retired dental hygienist has just invented a pensieve, a bowl you can pour memories into, and printed the instructions in the parish newsletter, so soon everybody has one, you included. She isn't stopping there. Every spy service in the city wants to know what to do about it. They always split two–two, so Lantern's delegate casts the deciding vote. That's you."));
   c.append(el("p",null,"Text them by day and invite one home each night. Gather intel for your handler, turn the ones you can, solve the theft of a memory and try not to fall for the wrong plot. One in-game day unlocks each calendar day, for fourteen days."));
   const lab=el("label",null,"Your cover name"); lab.htmlFor="coverName";
-  const inp=el("input"); inp.type="text"; inp.id="coverName"; inp.maxLength=24; inp.value=(S&&S.name)||"Sam"; inp.autocomplete="off";
+  const inp=el("input"); inp.type="text"; inp.id="coverName"; inp.maxLength=24; inp.value=(S&&S.name)||"happybear"; inp.autocomplete="off";
   c.append(lab,inp);
   c.append(el("p","small",AI&&!aiDead?"When you allow it, Claude writes everyone's replies live, using your Claude usage. Otherwise replies are scripted.":"Replies are scripted here. Inside Claude, they can be written live."));
   const row=el("div","actions"); const go=el("button","btn primary",cloudReady?"Begin":"Looking for a saved season…"); go.type="button"; go.disabled=!cloudReady;
-  go.onclick=()=>{if(!cloudReady)return;const n=inp.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,"").slice(0,24)||"Sam";closeModal();startSeason(n);};
+  go.onclick=()=>{if(!cloudReady)return;const n=inp.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,"").slice(0,24)||"happybear";closeModal();startSeason(n);};
   inp.onkeydown=e=>{if(e.key==="Enter")go.click();};
   row.append(go); c.append(row);
  });

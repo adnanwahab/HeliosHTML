@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainbow Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE art toy: a quiet night broadcast with one loud rainbow
+   IDEA a jigsaw sent by post: the brain mails out its own picture, one piece per message
+   PICTURE rainbow brain at the centre, a ring of puzzle trays that fill as pieces fly in, 1995 to now
+   COLOUR deep ink ground, the spectrum from the brain, white light for signals and focus
+   TYPE Fredoka for names and numbers, Nunito for text
+   LAYOUT laptop: header strip, full stage, timeline bar; phone: title, ring, controls in two rows */
+:root{color-scheme:dark;--bg:#0b0a12;--panel:#16141f;--ink:#f3f1fa;--mute:#a29eba;--line:rgba(255,255,255,.13);--disp:Fredoka,Nunito,system-ui,sans-serif;--text:Nunito,system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);display:grid;grid-template-rows:auto minmax(340px,1fr) auto;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 28px;padding:16px max(16px,3vw) 0}
+h1{font:600 clamp(26px,3vw,34px)/1.05 var(--disp);letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;color:var(--mute);font-size:14px;max-width:60em}
+.stats{display:flex;gap:26px}
+.stats div{display:grid;justify-items:end}
+.stats b{font:600 22px/1.15 var(--disp);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute);white-space:nowrap}
+main{position:relative}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#stage text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tb{fill:#17151f;stroke:rgba(255,255,255,.15);vector-effect:non-scaling-stroke;pointer-events:all}
+.done .tb{stroke:url(#rbs);stroke-width:2}
+.cuts{fill:none;stroke:rgba(255,255,255,.24);stroke-dasharray:2.5 2.5;vector-effect:non-scaling-stroke}
+.pz{fill:url(#pic);stroke:rgba(255,255,255,.3);stroke-width:.7;vector-effect:non-scaling-stroke}
+.done .pz{stroke-opacity:.12}
+.nm{font:500 14px var(--disp);fill:var(--ink)}
+.ct{font:600 13px var(--text);fill:var(--mute);font-variant-numeric:tabular-nums}
+.done .ct{fill:var(--ink)}
+#tick{font:600 14px var(--text);fill:var(--mute)}
+.lk{fill:none;stroke:#fff}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#221f2f;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.tip strong{display:block;font:500 15px var(--disp)}
+footer{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"play read scrub speed";gap:10px 18px;align-items:center;padding:8px max(16px,3vw) 14px}
+button{font:700 14px/1 var(--text);color:var(--ink);background:none;border:0;border-radius:999px;min-width:44px;min-height:44px;cursor:pointer}
+button:focus-visible,#time:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#play{grid-area:play;width:48px;height:48px;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+#play:hover{background:#fff}
+.read{grid-area:read;display:flex;align-items:baseline;gap:6px;width:6.8em}
+#yr{font:600 32px/1 var(--disp);font-variant-numeric:tabular-nums}
+#mo{color:var(--mute);font-weight:700}
+.scrub{grid-area:scrub;position:relative;height:60px}
+#bars{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#bars text{font:600 13px var(--text);fill:var(--mute)}
+.bar{fill:rgba(255,255,255,.16)}
+.bar.on{fill:rgba(255,255,255,.62)}
+.bar.now{fill:#fff}
+#time{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;border-radius:6px}
+#time::-webkit-slider-runnable-track{height:44px;background:none}
+#time::-moz-range-track{height:44px;background:none}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:44px;border:0;background:radial-gradient(circle at 50% 6px,#fff 4.5px,transparent 5.5px),linear-gradient(90deg,transparent 6px,#fff 6px,#fff 8px,transparent 8px)}
+#time::-moz-range-thumb{width:14px;height:44px;border:0;border-radius:0;background:radial-gradient(circle at 50% 6px,#fff 4.5px,transparent 5.5px),linear-gradient(90deg,transparent 6px,#fff 6px,#fff 8px,transparent 8px)}
+.speed{grid-area:speed;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.speed button{color:var(--mute);padding:0 10px}
+.speed button:hover{color:var(--ink)}
+.speed button[aria-pressed=true]{background:rgba(255,255,255,.14);color:var(--ink)}
+@media(max-width:900px){.stats div{justify-items:start}}
+@media(max-width:600px){
+header{padding-top:12px}
+.stats{gap:18px;width:100%}
+.stats b{font-size:19px}
+footer{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"play read speed" "scrub scrub scrub";gap:6px 12px}
+.half{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Rainbow Brain</h1>
+<p>Since 1995 it has sent messages, each one a puzzle piece for someone’s frame. Names are examples.</p>
+</div>
+<div class="stats">
+<div><b id="sPl">0</b><span>pieces placed</span></div>
+<div><b id="sYr">0</b><span>pieces in the past year</span></div>
+<div><b id="sDn">0</b><span>frames complete</span></div>
+</div>
+</header>
+<main id="wrap">
+<svg id="stage" role="img" aria-label="A rainbow brain sends puzzle pieces to twelve people from 1995 to 2026, and each person's frame fills in over time"></svg>
+<div id="tip" class="tip" hidden></div>
+</main>
+<footer>
+<button id="play" type="button" aria-label="Play"></button>
+<div class="read"><b id="yr">1995</b><span id="mo">Jan</span></div>
+<div class="scrub">
+<svg id="bars" aria-hidden="true"></svg>
+<input id="time" type="range" min="1995" max="2027" step="any" value="1995" aria-label="Date">
+<div id="btip" class="tip" hidden></div>
+</div>
+<div class="speed" role="group" aria-label="Playback speed">
+<button type="button" class="half" data-s="0.5" aria-pressed="false">½×</button><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="2" aria-pressed="false">2×</button><button type="button" data-s="4" aria-pressed="false">4×</button>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.d3||document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\/script>')</script>
+<script>
+{
+// Settings: names, how readily each person receives, puzzle size, dates
+const NAMES = ['Ava', 'Mateo', 'Priya', 'Kenji', 'Amara', 'Leo', 'Zara', 'Omar', 'Lena', 'Diego', 'Mei', 'Kofi'];
+const PULL = [5, .9, 1.6, .6, 3, 1, .7, 2.2, .8, 1.3, .5, 1.1];
+const N = 5, T0 = 1995, END = 2026 + 10.9/12, GROWTH = .075, YPS = .75;
+const FLIGHT = .6, SPARK = .35, FLASH = .3, BURST = .9;
+const NN = N*N, P = NAMES.length, M = P*NN, S = 100/N, TAU = Math.PI*2;
+const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const clampT = v => Math.max(T0, Math.min(END, v));
+const fmt = v => MON[Math.min(11, Math.floor((v - Math.floor(v))*12))] + ' ' + Math.floor(v);
+const mulberry = a => () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0)/4294967296; };
+let t = T0, playing = false, speed = 1, dragging = false, timer = null, last = 0, placed = 0, memo = {}, btnState = '', L = null, tipP = null;
+
+// Brain: ellipses joined into one shape (x runs front to back, y down); folds are zero lines of random waves
+const E = {main: [255, 160, 210, 130, 0], front: [150, 150, 112, 116, 0], temp: [226, 252, 130, 58, -8], cereb: [370, 284, 70, 45, -8], stem: [298, 330, 21, 56, 12]};
+for (const e of Object.values(E)) e.push(Math.cos(e[4]*Math.PI/180), Math.sin(e[4]*Math.PI/180));
+const ef = (e, x, y) => { const dx = x - e[0], dy = y - e[1], u = dx*e[5] + dy*e[6], v = dy*e[5] - dx*e[6]; return 1 - (u/e[2])**2 - (v/e[3])**2; };
+const uv = (e, u, v) => [e[0] + u*e[5] - v*e[6], e[1] + u*e[6] + v*e[5]];
+const smax = (a, b, k) => { const m = Math.max(a, b); return m + k*Math.log(Math.exp((a - m)/k) + Math.exp((b - m)/k)); };
+const fTop = (x, y) => smax(ef(E.main, x, y), ef(E.front, x, y), .08);
+const fCere = (x, y) => Math.max(fTop(x, y), ef(E.temp, x, y));
+const inBrain = (x, y) => Math.max(fCere(x, y), ef(E.cereb, x, y), ef(E.stem, x, y)) > .05;
+const RW = mulberry(7), WAV = d3.range(30).map(() => { const a = RW()*TAU, k = TAU/(28 + RW()*8); return [Math.cos(a)*k, Math.sin(a)*k, RW()*TAU]; });
+const fWave = (x, y) => { let s = 0; for (const w of WAV) s += Math.cos(w[0]*x + w[1]*y + w[2]); return s; };
+const G = {x: 16, y: 12, w: 240, h: 202, d: 2};
+const grid = f => { const v = new Float64Array(G.w*G.h); for (let j = 0; j < G.h; j++) for (let i = 0; i < G.w; i++) v[j*G.w + i] = f(G.x + i*G.d, G.y + j*G.d); return v; };
+const iso = v => d3.contours().size([G.w, G.h]).thresholds([0])(v)[0];
+const gp = d3.geoPath(d3.geoTransform({point(x, y){ this.stream.point(G.x + (x - .5)*G.d, G.y + (y - .5)*G.d); }})).digits(1);
+const line = d3.line().curve(d3.curveCatmullRom).digits(1), ring = d3.line().curve(d3.curveCatmullRomClosed).digits(1);
+const ell = e => ring(d3.range(0, TAU, .08).map(a => uv(e, e[2]*Math.cos(a), e[3]*Math.sin(a))));
+let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+for (let y = G.y; y < G.y + G.h*G.d; y += G.d) for (let x = G.x; x < G.x + G.w*G.d; x += G.d) if (inBrain(x, y)){ bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
+const BB = {x0: bx0 - 3, y0: by0 - 3, w: bx1 - bx0 + 6, h: by1 - by0 + 6};
+const syl = [];
+for (let a = Math.PI + .05; a < Math.PI*1.5 + .62; a += .03){ const p = uv(E.temp, E.temp[2]*Math.cos(a), E.temp[3]*Math.sin(a)); if (syl.length || fTop(p[0], p[1]) > .05) syl.push(p); }
+const sEnd = syl[syl.length - 1]; syl.push([sEnd[0] + 9, sEnd[1] - 13]);
+const cA = [276, 38], cD = [-44, 145], cL = Math.hypot(cD[0], cD[1]);
+const cen = d3.range(25).map(i => { const s = i/24, w = 5.5*Math.sin(s*13.8 + .6)*Math.sqrt(Math.sin(Math.PI*s)); return [cA[0] + cD[0]*s - cD[1]/cL*w, cA[1] + cD[1]*s + cD[0]/cL*w]; });
+const D = {cere: gp(iso(grid(fCere))), folds: gp(iso(grid((x, y) => fCere(x, y) > -.12 ? fWave(x, y) : -5))), cereb: ell(E.cereb), stem: ell(E.stem), major: line(syl) + line(cen),
+  folia: d3.range(50, 140, 6).map(r => `M${368 - r},214a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0`).join(''),
+  stemL: [-9, 9].map(u => `M${uv(E.stem, u, -34).map(n => n.toFixed(1))}L${uv(E.stem, u, 52).map(n => n.toFixed(1))}`).join('')};
+const SB = d3.range(9).map(i => `<stop offset="${i/8}" stop-color="${d3.interpolateSinebow(i/10)}"/>`).join('');
+const RIM = 'rgba(255,255,255,.55)', STEM = d3.color(d3.interpolateSinebow(.76)).darker(1.5).formatRgb();
+const brainSVG = (p, sw) => `<defs><linearGradient id="${p}rb" gradientUnits="userSpaceOnUse" x1="${BB.x0}" x2="${BB.x0 + BB.w}" y1="0" y2="0">${SB}</linearGradient><linearGradient id="${p}sh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="${p}cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${d3.interpolateSinebow(.84)}"/><stop offset="1" stop-color="${d3.interpolateSinebow(.94)}"/></linearGradient><clipPath id="${p}cc"><path d="${D.cere}"/></clipPath><clipPath id="${p}cb"><path d="${D.cereb}"/></clipPath></defs>
+<path d="${D.stem}" fill="${STEM}" stroke="${RIM}" stroke-width="${1.2*sw}"/><path d="${D.stemL}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="${1.4*sw}"/>
+<path d="${D.cereb}" fill="url(#${p}cg)"/><g clip-path="url(#${p}cb)"><path d="${D.folia}" fill="none" stroke="#2a0a2a" stroke-opacity=".5" stroke-width="${1.6*sw}"/><path d="${D.cereb}" fill="url(#${p}sh)"/></g><path d="${D.cereb}" fill="none" stroke="${RIM}" stroke-width="${1.2*sw}"/>
+<path d="${D.cere}" fill="url(#${p}rb)"/><g clip-path="url(#${p}cc)"><path d="${D.folds}" fill="#fff" fill-opacity=".18" fill-rule="evenodd" stroke="#170a2e" stroke-opacity=".5" stroke-width="${2.2*sw}" stroke-linejoin="round"/><path d="${D.cere}" fill="url(#${p}sh)"/><path d="${D.major}" fill="none" stroke="#14082a" stroke-opacity=".62" stroke-width="${3.4*sw}" stroke-linecap="round"/></g><path d="${D.cere}" fill="none" stroke="${RIM}" stroke-width="${1.5*sw}"/>`;
+
+// The puzzle picture is the same brain, drawn small on a night tile
+const ks = 88/Math.max(BB.w, BB.h), PX = (100 - BB.w*ks)/2 - BB.x0*ks, PY = (100 - BB.h*ks)/2 - BB.y0*ks;
+const PIC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 100 100"><defs><radialGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="#1c1a35"/><circle cx="50" cy="50" r="54" fill="url(#gl)"/><g transform="translate(${PX} ${PY}) scale(${ks})">${brainSVG('q', 2.4)}</g></svg>`);
+
+// Jigsaw pieces in a 100×100 frame: each inner edge gets one knob, shared by both neighbours
+const KN = [[0, 0], [.34, 0], [.42, .01], [.4, .07], [.37, .15], [.28, .3], [.5, .3], [.72, .3], [.63, .15], [.6, .07], [.58, .01], [.66, 0], [1, 0]];
+const RE = mulberry(42);
+const edge = (ax, ay, bx, by, inner) => {
+  const dx = bx - ax, dy = by - ay;
+  if (!inner) return [[ax, ay], [ax + dx/3, ay + dy/3], [ax + dx*2/3, ay + dy*2/3], [bx, by]];
+  const jh = (RE() < .5 ? -1 : 1)*(.9 + RE()*.2), jx = (RE() - .5)*.08;
+  return KN.map(([x, w], i) => { const xx = i % 12 ? x + jx : x; return [ax + xx*dx - w*jh*dy, ay + xx*dy + w*jh*dx]; });
+};
+const HZ = d3.range(N + 1).map(r => d3.range(N).map(c => edge(c*S, r*S, c*S + S, r*S, r > 0 && r < N)));
+const VT = d3.range(N).map(r => d3.range(N + 1).map(c => edge(c*S, r*S, c*S, r*S + S, c > 0 && c < N)));
+const f2 = p => p[0].toFixed(2) + ',' + p[1].toFixed(2);
+const curves = pts => { let s = ''; for (let i = 1; i < pts.length; i += 3) s += `C${f2(pts[i])} ${f2(pts[i + 1])} ${f2(pts[i + 2])}`; return s; };
+const pieceD = k => { const r = Math.floor(k/N), c = k % N, es = [HZ[r][c], VT[r][c + 1], [...HZ[r + 1][c]].reverse(), [...VT[r][c]].reverse()]; return 'M' + f2(es[0][0]) + es.map(curves).join('') + 'Z'; };
+const cutsD = [...HZ.flat(), ...VT.flat()].map(e => 'M' + f2(e[0]) + curves(e)).join('');
+
+// Schedule: message times grow exponentially from 1995; each goes to someone still missing pieces
+const RS = mulberry(1995);
+const people = NAMES.map((name, i) => { const left = d3.range(NN); for (let j = NN - 1; j > 0; j--){ const k = Math.floor(RS()*(j + 1)); [left[j], left[k]] = [left[k], left[j]]; } return {name, i, w: PULL[i % PULL.length], left, arr: [], n: -1}; });
+const span = END - FLIGHT - .02 - (T0 + .06), GR = Math.expm1(GROWTH*span), mid = [BB.x0 + BB.w/2, BB.y0 + BB.h*.42];
+const msgs = d3.range(M).map(id => {
+  const send = T0 + .06 + Math.log1p((id + .15 + .7*RS())/M*GR)/GROWTH;
+  const open = people.filter(q => q.left.length);
+  let r = RS()*d3.sum(open, q => q.w), p = open[open.length - 1];
+  for (const q of open) if ((r -= q.w) < 0){ p = q; break; }
+  const pc = p.left.pop(), row = Math.floor(pc/N), col = pc % N;
+  let ox = ((col + .5)*S - PX)/ks, oy = ((row + .5)*S - PY)/ks;   // the piece leaves from its own spot on the big brain
+  for (let s = 0; s < 40 && !inBrain(ox, oy); s++){ ox += (mid[0] - ox)*.08; oy += (mid[1] - oy)*.08; }
+  const jx = ox + (RS() - .5)*14, jy = oy + (RS() - .5)*14;
+  if (inBrain(jx, jy)){ ox = jx; oy = jy; }
+  p.arr.push(send + FLIGHT);
+  return {id, p, pc, row, col, send, nth: p.arr.length, o: [ox, oy], hue: Math.round(Math.max(0, Math.min(1, (ox - BB.x0)/BB.w))*11), curv: .1 + .16*RS(), spin: (RS() < .5 ? -1 : 1)*(110 + 150*RS())};
+});
+people.forEach(p => p.done = p.arr[NN - 1]);
+const sends = Float64Array.from(msgs, m => m.send);
+const counts = d3.range(T0, Math.floor(END) + 1).map(() => 0);
+msgs.forEach(m => counts[Math.floor(m.send + FLIGHT) - T0]++);   // pieces delivered per year
+const maxC = d3.max(counts);
+
+// Stage
+const $ = id => document.getElementById(id);
+const wrap = $('wrap'), stage = d3.select('#stage'), timeIn = $('time'), tip = $('tip'), btip = $('btip'), playBtn = $('play'), barsSvg = d3.select('#bars');
+const HUE = d3.range(12).map(i => d3.interpolateSinebow(i/11*.8));
+stage.html(`<defs>${d3.range(NN).map(k => `<path id="pc${k}" d="${pieceD(k)}"/>`).join('')}<path id="cuts" d="${cutsD}"/>
+<pattern id="pic" patternUnits="userSpaceOnUse" width="100" height="100"><image href="${PIC}" width="100" height="100"/></pattern>
+<linearGradient id="rbs" gradientUnits="userSpaceOnUse" x1="-6" y1="-6" x2="106" y2="106">${SB}</linearGradient>
+<radialGradient id="hg"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#a99bff" stop-opacity=".07"/><stop offset="1" stop-color="#a99bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="dg"><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+${HUE.map((h, i) => `<radialGradient id="g${i}"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="${h}" stop-opacity=".45"/><stop offset="1" stop-color="${h}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+<g id="stars"></g><g id="links"></g><circle id="halo" fill="url(#hg)"/><g id="brain">${brainSVG('s', 1)}</g><g id="sparks"></g><text id="tick" text-anchor="middle"></text><g id="glows"></g><g id="trays"></g><g id="flash"></g><g id="burst"></g><g id="flights"></g>`);
+const gF = stage.select('#flights'), gS = stage.select('#sparks'), gX = stage.select('#flash'), gB = stage.select('#burst'), halo = $('halo'), tickEl = $('tick');
+people.forEach(p => {
+  p.g = stage.select('#trays').append('g');
+  p.box = p.g.append('g');
+  p.box.append('rect').attr('class', 'tb').attr('x', -6).attr('y', -6).attr('width', 112).attr('height', 112).attr('rx', 9)
+    .on('pointerenter', () => showTip(p)).on('pointerleave', hideTip);
+  p.box.append('use').attr('class', 'cuts').attr('href', '#cuts');
+  p.set = p.box.append('g');
+  const tx = p.g.append('text').attr('text-anchor', 'middle');
+  p.nm = tx.append('tspan').attr('class', 'nm').text(p.name);
+  p.ct = tx.append('tspan').attr('class', 'ct');
+  p.lk = stage.select('#links').append('path').attr('class', 'lk');
+  p.gl = stage.select('#glows').append('circle').attr('fill', 'url(#dg)').attr('opacity', 0);
+});
+msgs.forEach(m => { m.el = m.p.set.append('use').attr('class', 'pz').attr('href', '#pc' + m.pc).style('display', 'none').node(); });
+
+function showTip(p){ tipP = p; fillTip(); tip.hidden = false; placeTip(); }
+function hideTip(){ tipP = null; tip.hidden = true; }
+function fillTip(){
+  const p = tipP, n = d3.bisectRight(p.arr, t), rows = [`${n} of ${NN} pieces`];
+  if (n) rows.push('First piece ' + fmt(p.arr[0]));
+  rows.push(t >= p.done ? 'Complete ' + fmt(p.done) : n ? 'Latest ' + fmt(p.arr[n - 1]) : 'No pieces yet');
+  const b = document.createElement('strong'); b.textContent = p.name;
+  tip.replaceChildren(b, ...rows.map(s => { const d = document.createElement('div'); d.textContent = s; return d; }));
+}
+function placeTip(){
+  const p = tipP, w = tip.offsetWidth, h = tip.offsetHeight, y = p.y - L.F/2 - h - 8;
+  tip.style.left = Math.max(8, Math.min(L.W - w - 8, p.x - w/2)) + 'px';
+  tip.style.top = (y < 4 ? p.y + L.F/2 + 42 : y) + 'px';
+}
+
+// Layout: trays spaced evenly along an ellipse; the brain takes the largest size that fits inside it
+function layout(){
+  const W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
+  const lab = 38, cx = W/2, cy = (H - lab)/2;
+  let F = Math.max(52, Math.min(118, Math.min(W, H)*.13)), pts, cum;
+  for (let tries = 0; tries < 6; tries++){   // ellipse when there is room, squarer ring and smaller trays when not
+    const rx = Math.max(60, W/2 - F/2 - 12), ry = Math.max(60, cy - F/2 - 8), bw = F + 14, bh = F + lab + 8;
+    for (const n of [2, 2.6, 3.4, 4.5, 6]){
+      pts = d3.range(1441).map(i => { const a = -Math.PI/2 + i/1440*TAU, c = Math.cos(a), s = Math.sin(a); return [cx + rx*Math.sign(c)*Math.abs(c)**(2/n), cy + ry*Math.sign(s)*Math.abs(s)**(2/n)]; });
+      cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.max(Math.abs(pts[i][0] - pts[i - 1][0])/bw, Math.abs(pts[i][1] - pts[i - 1][1])/bh));
+      if (cum[1440]/P >= 1.3) break;
+    }
+    if (cum[1440]/P >= 1.05 || F <= 44) break;
+    F *= .9;
+  }
+  const k = F/112, asp = BB.h/BB.w, tw = Math.min(W - 32, W < 520 ? 180 : 270);
+  people.forEach((p, i) => { const q = pts[Math.min(1440, d3.bisectLeft(cum, (i + .5)/P*cum[1440]))]; p.x = q[0]; p.y = q[1]; });
+  const boxes = people.map(p => [p.x - F/2 - 8, p.y - F/2 - 8, p.x + F/2 + 8, p.y + F/2 + lab + 6]);
+  const hitEll = (ex, ey, a, b) => boxes.some(([x0, y0, x1, y1]) => ((Math.max(x0, Math.min(ex, x1)) - ex)/a)**2 + ((Math.max(y0, Math.min(ey, y1)) - ey)/b)**2 < 1);
+  const hitBox = (x0, y0, x1, y1) => boxes.some(q => x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]);
+  let B = Math.min(560, W*.6), top = 0;
+  for (; B > 60; B *= .97){ top = cy - (B*asp + 30)/2; if (!hitEll(cx, top + B*asp/2, B*.53, B*asp*.53) && !hitBox(cx - tw/2, top + B*asp + 8, cx + tw/2, top + B*asp + 30)) break; }
+  top = cy - (B*asp + 30)/2;
+  const kB = B/BB.w;
+  L = {W, H, F, k, cx, B, kB, bx: cx - B/2 - BB.x0*kB, by: top - BB.y0*kB, bcy: top + B*asp*.45};
+  stage.select('#brain').attr('transform', `translate(${L.bx},${L.by}) scale(${kB})`);
+  d3.select(halo).attr('cx', cx).attr('cy', L.bcy);
+  d3.select(tickEl).attr('x', cx).attr('y', top + B*asp + 24);
+  people.forEach(p => {
+    p.ox = p.x - 50*k; p.oy = p.y - 50*k;
+    p.box.attr('transform', `translate(${p.ox},${p.oy}) scale(${k})`);
+    p.nm.attr('x', p.x).attr('y', p.y + F/2 + 17);
+    p.ct.attr('x', p.x).attr('y', p.y + F/2 + 33);
+    const dx = p.x - cx, dy = p.y - L.bcy;
+    p.lk.attr('d', `M${cx},${L.bcy}Q${(cx + p.x)/2 - dy*.14},${(L.bcy + p.y)/2 + dx*.14} ${p.x},${p.y}`);
+    p.gl.attr('cx', p.x).attr('cy', p.y).attr('r', F*.95);
+  });
+  const R = mulberry(3);
+  stage.select('#stars').html(d3.range(Math.round(W*H/9000)).map(() => `<circle cx="${(R()*W).toFixed(1)}" cy="${(R()*H).toFixed(1)}" r="${(.4 + R()*.9).toFixed(2)}" fill="#fff" opacity="${(.08 + R()*.4).toFixed(2)}"/>`).join(''));
+  memo = {}; people.forEach(p => p.n = -1);
+  render();
+  if (tipP) placeTip();
+}
+
+// Drawing one moment: everything is a function of t, so scrubbing works both ways
+const eio = d3.easeCubicInOut, eo = d3.easeCubicOut;
+const keyed = (g, data, make) => g.selectChildren().data(data, d => d.id).join(en => en.append('g').each(make));
+const setText = (el, v) => { if (memo[el.id] !== v){ memo[el.id] = v; el.textContent = v; } };
+function geo(m){
+  const p = m.p, k = L.k, lx = (m.col + .5)*S, ly = (m.row + .5)*S;
+  const O = [L.bx + m.o[0]*L.kB, L.by + m.o[1]*L.kB], T = [p.ox + lx*k, p.oy + ly*k], dx = T[0] - O[0], dy = T[1] - O[1];
+  return {O, T, C: [(O[0] + T[0])/2 - dy*m.curv, (O[1] + T[1])/2 + dx*m.curv], lx, ly};
+}
+const bez = (g, u) => { const a = (1 - u)**2, b = 2*(1 - u)*u, c = u*u; return [a*g.O[0] + b*g.C[0] + c*g.T[0], a*g.O[1] + b*g.C[1] + c*g.T[1]]; };
+const sub = (g, ua, ub) => { const A = bez(g, ua), Z = bez(g, ub), a = (1 - ua)*(1 - ub), b = (1 - ua)*ub + ua*(1 - ub), c = ua*ub; return `M${A}Q${a*g.O[0] + b*g.C[0] + c*g.T[0]},${a*g.O[1] + b*g.C[1] + c*g.T[1]} ${Z}`; };
+const TRAIL = [[-.24, -.16, .2, 1.2], [-.16, -.08, .4, 2], [-.08, 0, .75, 2.8]];
+
+function render(){
+  if (!L) return;
+  const hi = d3.bisectRight(sends, t), lo = d3.bisectRight(sends, t - FLIGHT), yr = lo - d3.bisectRight(sends, t - 1 - FLIGHT), fin = Math.max(0, Math.min(1, (END - t)/.12));
+  for (let i = Math.min(placed, lo); i < Math.max(placed, lo); i++) msgs[i].el.style.display = i < lo ? '' : 'none';
+  placed = lo;
+  let done = 0;
+  for (const p of people){
+    const n = d3.bisectRight(p.arr, t), d = t >= p.done; done += d;
+    if (n !== p.n){
+      p.n = n; p.g.classed('done', d); p.gl.attr('opacity', +d);
+      p.ct.text(d ? '✓ ' + Math.floor(p.done) : n + '/' + NN);
+      p.lk.attr('stroke-opacity', .05 + .3*n/NN);
+      if (tipP === p) fillTip();
+    }
+  }
+  keyed(gF, msgs.slice(lo, hi), function(m){
+    const g = d3.select(this);
+    this._t = TRAIL.map(s => g.append('path').attr('fill', 'none').attr('stroke', HUE[m.hue]).attr('stroke-width', s[3]).attr('stroke-linecap', 'round').node());
+    this._g = g.append('circle').attr('fill', `url(#g${m.hue})`).node();
+    this._p = g.append('g').append('use').attr('href', '#pc' + m.pc).attr('fill', 'url(#pic)').attr('stroke', 'rgba(255,255,255,.55)').attr('stroke-width', .8).attr('vector-effect', 'non-scaling-stroke').node();
+  }).each(function(m){
+    const u = (t - m.send)/FLIGHT, ue = eio(u), g = geo(m), pos = bez(g, ue), fade = Math.min(1, u/.08), out = 1 - Math.max(0, (u - .82)/.18), sc = .35 + .65*eo(Math.min(1, u/.8));
+    TRAIL.forEach(([a, b, o], i) => { const ua = Math.max(0, ue + a), ub = Math.max(0, ue + b); this._t[i].setAttribute('d', ub > ua ? sub(g, ua, ub) : ''); this._t[i].setAttribute('stroke-opacity', o*fade*out); });
+    this._g.setAttribute('cx', pos[0]); this._g.setAttribute('cy', pos[1]); this._g.setAttribute('r', S*1.5*L.k*sc + 6); this._g.setAttribute('opacity', fade*out);
+    this._p.parentNode.setAttribute('transform', `translate(${pos}) rotate(${m.spin*(1 - eio(u))}) scale(${sc*L.k}) translate(${-g.lx},${-g.ly})`);
+    this._p.setAttribute('opacity', fade);
+  });
+  keyed(gS, msgs.slice(d3.bisectRight(sends, t - SPARK), hi), function(m){
+    const g = d3.select(this);
+    this._r = g.append('circle').attr('fill', 'none').attr('stroke', HUE[m.hue]).attr('stroke-width', 1.6).node();
+    this._d = g.append('circle').attr('fill', '#fff').node();
+  }).each(function(m){
+    const q = (t - m.send)/SPARK, x = L.bx + m.o[0]*L.kB, y = L.by + m.o[1]*L.kB;
+    for (const c of [this._r, this._d]){ c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('opacity', (1 - q)*fin); }
+    this._r.setAttribute('r', 3 + 16*eo(q)); this._d.setAttribute('r', 3.2*(1 - q));
+  });
+  keyed(gX, msgs.slice(d3.bisectRight(sends, t - FLASH - FLIGHT), lo), function(m){
+    const g = d3.select(this);
+    this._r = g.append('circle').attr('fill', 'none').attr('stroke', HUE[m.hue]).attr('stroke-width', 2).node();
+    this._u = g.append('use').attr('href', '#pc' + m.pc).attr('fill', '#fff').node();
+  }).each(function(m){
+    const q = (t - m.send - FLIGHT)/FLASH, g = geo(m);
+    this._r.setAttribute('cx', g.T[0]); this._r.setAttribute('cy', g.T[1]); this._r.setAttribute('r', (.5 + 1.3*eo(q))*S*L.k); this._r.setAttribute('opacity', .9*(1 - q)*fin);
+    this._u.setAttribute('transform', `translate(${m.p.ox},${m.p.oy}) scale(${L.k})`); this._u.setAttribute('opacity', .55*(1 - q)*fin);
+  });
+  keyed(gB, people.filter(p => t >= p.done && t < p.done + BURST).map(p => ({id: p.i, p})), function(){
+    const g = d3.select(this);
+    this._c = d3.range(16).map(j => g.append('circle').attr('fill', HUE[j % 12]).node());
+    this._r = g.append('circle').attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 1.5).node();
+  }).each(function({p}){
+    const q = (t - p.done)/BURST, e = eo(q);
+    this._c.forEach((c, j) => { const a = j/16*TAU + p.i, r = L.F*(.55 + .6*e); c.setAttribute('cx', p.x + Math.cos(a)*r); c.setAttribute('cy', p.y + Math.sin(a)*r); c.setAttribute('r', .6 + 2.6*(1 - q)); c.setAttribute('opacity', (1 - q)*fin); });
+    this._r.setAttribute('cx', p.x); this._r.setAttribute('cy', p.y); this._r.setAttribute('r', L.F*(.55 + .5*e)); this._r.setAttribute('opacity', .8*(1 - q)*fin);
+  });
+  const act = Math.min(1, yr/maxC);
+  halo.setAttribute('r', L.B*(.62 + .2*act)); halo.setAttribute('opacity', .45 + .55*act);
+  setText($('yr'), String(Math.floor(t))); setText($('mo'), MON[Math.min(11, Math.floor((t - Math.floor(t))*12))]);
+  setText($('sPl'), placed + '/' + M); setText($('sYr'), String(yr)); setText($('sDn'), done + '/' + P);
+  const m = msgs[hi - 1];
+  setText(tickEl, t >= END - 1e-9 ? 'Every frame is complete' : !m ? 'Waiting for the first message' : (L.W < 520 ? '' : fmt(m.send) + ' ') + '→ ' + m.p.name + ', piece ' + m.nth + ' of ' + NN);
+  if (!dragging) timeIn.value = t;
+  const yi = Math.floor(t) - T0;
+  if (memo.yi !== yi){ memo.yi = yi; barEls.forEach((b, i) => b.setAttribute('class', i < yi ? 'bar on' : i === yi ? 'bar now' : 'bar')); }
+  const vt = fmt(t); if (memo.vt !== vt){ memo.vt = vt; timeIn.setAttribute('aria-valuetext', vt); }
+  setBtn();
+}
+
+// Timeline: messages per year, with a native range input on top for dragging and keys
+let xs = null, barEls = [];
+timeIn.min = T0; timeIn.max = END;
+function drawBars(){
+  const W = barsSvg.node().clientWidth; if (!W) return;
+  xs = d3.scaleLinear([T0, END], [7, W - 7]);
+  const y = d3.scaleLinear([0, maxC], [0, 30]), ticks = d3.range(T0, END, W < 520 ? 10 : 5);
+  barsSvg.html(counts.map((c, i) => {
+    const x0 = xs(T0 + i) + 1, x1 = xs(Math.min(T0 + i + 1, END)) - 1, h = c ? Math.max(2, y(c)) : 0, r = Math.min(2, (x1 - x0)/2, h);
+    return `<path class="bar" d="M${x0},40V${40 - h + r}Q${x0},${40 - h} ${x0 + r},${40 - h}H${x1 - r}Q${x1},${40 - h} ${x1},${40 - h + r}V40Z"/>`;
+  }).join('') + ticks.map((v, i) => `<text x="${xs(v)}" y="57" text-anchor="${i ? 'middle' : 'start'}">${v}</text>`).join(''));
+  barEls = [...barsSvg.node().querySelectorAll('.bar')]; memo.yi = null; render();
+}
+timeIn.addEventListener('input', () => { t = clampT(+timeIn.value); if (!timer) render(); });
+timeIn.addEventListener('pointerdown', () => { dragging = true; });
+addEventListener('pointerup', () => { if (dragging){ dragging = false; last = performance.now(); } });
+addEventListener('pointercancel', () => { dragging = false; });
+timeIn.addEventListener('keydown', e => {
+  const d = {ArrowLeft: -1/12, ArrowDown: -1/12, ArrowRight: 1/12, ArrowUp: 1/12, PageDown: -1, PageUp: 1}[e.key];
+  const v = d === undefined ? {Home: T0, End: END}[e.key] : t + d;
+  if (v === undefined) return;
+  e.preventDefault(); t = clampT(v); render();
+});
+timeIn.addEventListener('pointermove', e => {
+  if (!xs) return;
+  const r = timeIn.getBoundingClientRect(), yv = Math.floor(clampT(xs.invert(e.clientX - r.left))), c = counts[yv - T0];
+  btip.textContent = `${yv}: ${c} piece${c === 1 ? '' : 's'} delivered`; btip.hidden = false;
+  btip.style.left = Math.max(0, Math.min(r.width - btip.offsetWidth, e.clientX - r.left - btip.offsetWidth/2)) + 'px';
+  btip.style.top = -btip.offsetHeight - 6 + 'px';
+});
+timeIn.addEventListener('pointerleave', () => { btip.hidden = true; });
+
+// Playback
+const ICON = {
+  play: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3.2v11.6L14.6 9z" fill="currentColor"/></svg>',
+  pause: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 3h3v12h-3zM10.5 3h3v12h-3z" fill="currentColor"/></svg>',
+  again: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 3h2.4v12H3.5zM15 3.2v11.6L7 9z" fill="currentColor"/></svg>'};
+function setBtn(){
+  const s = playing ? 'pause' : t >= END - 1e-9 ? 'again' : 'play';
+  if (btnState === s) return;
+  btnState = s; playBtn.innerHTML = ICON[s];
+  playBtn.setAttribute('aria-label', {pause: 'Pause', again: 'Replay from 1995', play: 'Play'}[s]);
+}
+function play(){ if (t >= END - 1e-9) t = T0; playing = true; last = performance.now(); if (!timer) timer = d3.timer(tick); render(); }
+function pause(){ playing = false; if (timer){ timer.stop(); timer = null; } render(); }
+function tick(){
+  const now = performance.now(), dt = Math.min(.1, (now - last)/1000); last = now;
+  if (!dragging) t = Math.min(END, t + dt*YPS*speed);
+  if (t >= END) pause(); else render();
+}
+playBtn.addEventListener('click', () => playing ? pause() : play());
+const speedBtns = [...document.querySelectorAll('.speed button')];
+const setSpeed = v => { speed = v; speedBtns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === v))); };
+speedBtns.forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.s)));
+addEventListener('keydown', e => { if (e.code === 'Space' && !(e.target.closest && e.target.closest('button,input'))){ e.preventDefault(); playing ? pause() : play(); } });
+
+function start(data){
+  data = data || {};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  t = clampT(data.t ?? (reduce ? 2014.5 : T0)); setSpeed(data.speed ?? 1);
+  layout(); drawBars();
+  const ro = new ResizeObserver(() => layout()); ro.observe(wrap);
+  const rb = new ResizeObserver(() => drawBars()); rb.observe(barsSvg.node());
+  if (data.playing ?? !reduce) setTimeout(play, data.t ? 0 : 700);
+}
+window.rainbowBrain = {seek: v => { t = clampT(v); render(); }, play, pause, people, msgs, counts};
+window.claude?.hot?.snapshot?.(() => ({t, speed, playing}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

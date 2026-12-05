@@ -1,6 +1,7 @@
 // dc-lite: a small stand-in for the Claude Design runtime, so pages exported from
 // Claude Design artifacts (.dc.html) run as plain static pages. Used by
-// public/tabletwin.html and public/nanoswarm.html.
+// public/tabletwin.html, public/nanoswarm.html, public/security-level-triangle.html and the
+// December 1 landing pages (public/forkworld.html and the others that also load ./lp3d.js).
 //
 // Page shape (load this file in <head>): the Design markup sits in <template data-dc>
 // with the <helmet> contents moved into <head>, and the logic is a classic

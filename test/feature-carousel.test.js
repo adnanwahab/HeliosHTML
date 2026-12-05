@@ -4,6 +4,9 @@ import {join} from 'node:path';
 import {SLIDES} from '../public/feature-carousel.js';
 
 const root = new URL('../', import.meta.url).pathname;
+// The December 1 landing pages, converted from one Claude Design canvas.
+const DECEMBER_1 = ['forkworld', 'pensieve-studio', 'recipitivity', 'talk-to-helios', 'happybearlandia-bioreactors',
+  'mirrorworld', 'hundredfold', 'firmament', 'holdfast', 'last-chapter', 'portmanteau-arcology', 'brief-legal', 'four-nodes'];
 const source = name => readFileSync(join(root, name), 'utf8');
 // A top-level `const NAME={...};` or `const NAME=[...];` literal from the Pour Decisions page.
 const gameConst = name => {
@@ -33,7 +36,7 @@ test('the carousel has left and right arrows and loads one iframe at a time', ()
 });
 
 test('the Claude Design slides run on dc-lite.js, not the Design runtime', () => {
-  for (const page of ['tabletwin', 'nanoswarm']) {
+  for (const page of ['tabletwin', 'nanoswarm', 'security-level-triangle', ...DECEMBER_1]) {
     const html = source(`public/${page}.html`);
     expect(html).toContain('<script src="./dc-lite.js"></script>');
     expect(html).not.toContain('support.js');
@@ -41,6 +44,19 @@ test('the Claude Design slides run on dc-lite.js, not the Design runtime', () =>
     expect(html).toMatch(/<template data-dc>[^]*<\/template>\n<script data-dc-script data-props='[^']*'>/);
     expect(html).toContain('class Component extends DCLogic');
   }
+});
+
+test('the December 1 landing pages are slides, and draw their 3D figures with lp3d.js', () => {
+  for (const page of DECEMBER_1) {
+    expect(SLIDES.some(s => s.page === `./${page}.html`)).toBe(true);
+    const html = source(`public/${page}.html`);
+    expect(html).toContain('<script src="./lp3d.js"></script>');
+    expect(html).toContain('LP3D.mount(');
+    expect(html).not.toContain('/_blob/'); // the claude.ai-only helper bundle
+  }
+  const lp3d = source('public/lp3d.js');
+  expect(lp3d).toContain('window.LP3D = {mount};');
+  expect(lp3d).toContain("'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js'");
 });
 
 test('Pour Decisions is slide 1, and its pensieve councils are complete and consistent', () => {
@@ -106,13 +122,18 @@ test('Pour Decisions: the dinner-party case and the pocket pensieves are complet
 });
 
 test('Where are my keys? is slide 2, and the pensieve and memory-replay pages follow it', () => {
-  expect(SLIDES.slice(0, 6).map(s => s.id)).toEqual(
-    ['pour-decisions', 'pensieve-key-finder', 'retrace-replay', 'therapy-8b', 'golden-lantern', 'conversation-stage']);
+  expect(SLIDES.slice(0, 11).map(s => s.id)).toEqual(
+    ['pour-decisions', 'pensieve-key-finder', 'retrace-replay', 'therapy-8b', 'golden-lantern', 'conversation-stage',
+      'pensieve-journal', 'pensieve-studio', 'eight-billion-pensieves', 'hollowmere', 'world-commons-constitution']);
   expect(SLIDES[1].title).toBe('Where are my keys?');
+  // Every page that mentions a pensieve is in that opening run. Hundredfold only lists
+  // "A Pensieve for meetings" among its hundred ideas.
+  for (const s of SLIDES.slice(11).filter(s => s.id !== 'hundredfold'))
+    expect(source(`public/${s.page.slice(2)}`)).not.toMatch(/pensieve/i);
 });
 
 test('FlirtFlow follows the memory pages, keeps its fairness paragraph and names no real apps', () => {
-  expect(SLIDES[6]).toMatchObject({id: 'flirtflow', page: './flirtflow.html'});
+  expect(SLIDES[11]).toMatchObject({id: 'flirtflow', page: './flirtflow.html'});
   const page = source('public/flirtflow.html');
   const text = page.replace(/<(script|style)[^>]*>[^]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   expect(text).toContain('More transparency from walled gardens and data pipelines');
@@ -125,7 +146,7 @@ test('every slide has a unique id and a standalone page in public/', () => {
   const ids = SLIDES.map(s => s.id);
   expect(new Set(ids).size).toBe(ids.length);
   for (const s of SLIDES) {
-    expect(s.page).toMatch(/^\.\/[a-z0-9-]+\.html$/);
+    expect(s.page).toMatch(/^\.\/[a-z0-9-]+(\/index)?\.html$/);
     for (const key of ['eyebrow', 'title', 'body', 'frameTitle', 'hint', 'accent', 'border', 'bg']) expect(s[key]).toBeTruthy();
     expect(source(`public/${s.page.slice(2)}`)).toMatch(/<title>[^<]+<\/title>/);
   }

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conspiracy Plot Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rajdhani:wght@600;700&display=swap">
+<style>
+/* VOICE everyday learning, with the hush of an intelligence briefing
+   IDEA a Deus Ex style augmented-reality plot map: black glass, gold hairlines, factions wired together by what they did
+   PICTURE the chosen case as a live network of plotters, targets and exposers with labelled links; the opening view wires all sixteen cases together
+   COLOUR warm black ground and gold lead; red targets, cyan exposers, blue state power, violet myth-makers, stone grey for the rest
+   TYPE Rajdhani 700 for display, Barlow for text
+   LAYOUT laptop: case list | map | dossier; tablet: list beside map, dossier under it; phone: title, case strip, map, dossier */
+:root{color-scheme:dark;--bg:#0b0a08;--panel:#110f0c;--panel2:#1a1610;--line:#3a3226;--line2:#6b5636;--gold:#e3a83f;--gold2:#f6c86d;--ink:#eee8dd;--ink2:#aca496;--red:#ff6252;--cyan:#4dd4df;--blue:#8aabff;--violet:#c995ff;--grey:#b7b0a5;--disp:"Rajdhani","Bahnschrift","Arial Narrow",sans-serif;--text:"Barlow","Segoe UI","Helvetica Neue",Arial,sans-serif;--mh:clamp(480px,calc(100svh - 200px),820px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--gold2);text-underline-offset:3px}
+.c-gold{--c:var(--gold)}.c-red{--c:var(--red)}.c-cyan{--c:var(--cyan)}.c-blue{--c:var(--blue)}.c-violet{--c:var(--violet)}.c-grey{--c:var(--grey)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 32px;padding:20px max(3vw,16px) 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#15110b,var(--bg))}
+h1{margin:0;font:700 clamp(34px,4.4vw,48px)/1.05 var(--disp);color:var(--gold2);letter-spacing:-.01em}
+.top p{margin:0 0 4px;max-width:66ch;color:var(--ink2)}
+.app{display:grid;gap:14px;padding:14px max(3vw,16px) 28px;grid-template-columns:232px minmax(0,1fr) 370px;grid-template-areas:"list map dos";align-items:start}
+.list{grid-area:list}.mapcol{grid-area:map}.dos{grid-area:dos}
+.frame{background:var(--line2);padding:1px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.in{background:var(--panel);clip-path:polygon(13.6px 0,100% 0,100% calc(100% - 13.6px),calc(100% - 13.6px) 100%,0 100%,0 13.6px)}
+#cases{max-height:calc(var(--mh) + 104px);overflow:auto;padding:8px 0;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.case{display:grid;grid-template-columns:3.7em minmax(0,1fr);column-gap:8px;width:100%;min-height:48px;padding:8px 12px 8px 10px;border:0;border-left:2px solid transparent;background:none;text-align:left;cursor:pointer}
+.case .yr{grid-row:1/3;font:700 16px/1.4 var(--disp);color:var(--gold);white-space:nowrap}
+.case .nm{font-weight:600;line-height:1.3}
+.case .kd{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);line-height:1.4}
+.case .kd i{flex:none;width:7px;height:7px;background:var(--c);transform:rotate(45deg)}
+.case:hover{background:var(--panel2)}
+.case[aria-current=true]{background:linear-gradient(90deg,#2d2314,rgba(45,35,20,0));border-left-color:var(--gold)}
+.case:focus-visible,.ib:focus-visible,.tb:focus-visible,.dos button:focus-visible,.card button:focus-visible,.dos a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mapin{display:flex;flex-direction:column}
+.mhead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 18px;border-bottom:1px solid var(--line);min-height:60px}
+.mt{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;overflow:hidden}
+.mt b{font:700 23px/1.1 var(--disp);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt span{flex:none;color:var(--gold);font:700 17px var(--disp);white-space:nowrap}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);cursor:pointer;color:var(--gold2)}
+.ib:hover,.tb:hover{border-color:var(--gold)}
+.mapbox{position:relative;height:var(--mh);background:radial-gradient(ellipse 70% 60% at 50% 45%,#1b160e 0%,var(--panel) 72%)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.mfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 10px 8px 16px;border-top:1px solid var(--line)}
+.legend{flex:1 1 340px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--ink2)}
+.hint{color:var(--ink2);font-size:13px}
+.tb{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;white-space:nowrap}
+.lg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lg svg{flex:none;color:var(--ink2)}
+.sw{flex:none;width:10px;height:10px;background:var(--c)}
+.sw.dot{border-radius:50%}
+.sw.hex{width:12px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.sw.dia{transform:rotate(45deg) scale(.85)}
+.sep{width:1px;height:16px;background:var(--line)}
+.bg{fill:transparent}
+.ed{fill:none;stroke:var(--c);stroke-width:1.5;opacity:.6;transition:opacity .2s}
+.ah{fill:var(--c)}
+.el{font:500 13px var(--text);fill:var(--c);text-anchor:middle;paint-order:stroke;stroke:#130f0a;stroke-width:4px;stroke-linejoin:round;pointer-events:none;transition:opacity .2s}
+.nd{cursor:grab;outline:none;touch-action:none;transition:opacity .25s}
+.nd .sh{fill:#17130d;stroke:var(--c);stroke-width:2}
+.nd .core{fill:var(--c)}
+.nd .ring{fill:none;stroke:var(--c);stroke-width:1.3;stroke-dasharray:3 3}
+.nd .halo{fill:none;stroke:var(--c);stroke-width:7;opacity:0}
+.nd .nl{font:600 14px var(--text);fill:var(--ink);paint-order:stroke;stroke:#130f0a;stroke-width:4px;stroke-linejoin:round}
+.nd.cn .nl{font-weight:700;font-size:15px;fill:var(--gold2)}
+.nd.hub .nl{font-weight:500;font-size:13px;fill:var(--ink2)}
+.nd:hover .sh,.nd:focus-visible .sh,.nd.sel .sh{stroke-width:3}
+.nd.sel .halo,.nd:focus-visible .halo{opacity:.3}
+.focus .nd:not(.on){opacity:.18}
+.focus .ed:not(.on){opacity:.07}
+.focus .el:not(.on){opacity:0}
+.ed.on{opacity:1;stroke-width:2.2}
+.narrow .el,.quiet .el{opacity:0}
+.narrow .el.on,.quiet .el.on{opacity:1}
+.nd .nb{transition:transform .5s cubic-bezier(.2,.9,.3,1.25)}
+.pre .nb{transform:scale(.3)}
+.nd.pre,.el.pre{opacity:0}
+.anim .nd{transition:opacity .45s ease}
+.anim .el{transition:opacity .4s ease .5s}
+.card{position:absolute;left:12px;top:12px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(18,15,11,.97);border:1px solid var(--line2);padding:14px 16px 12px}
+.card h3{margin:6px 0 4px;font:700 23px/1.1 var(--disp);color:var(--ink)}
+.card p{margin:0 0 8px;font-size:15px}
+.cm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--ink2);padding-right:40px}
+.chip{display:inline-block;padding:1px 8px;border:1px solid var(--c);color:var(--c);font:600 13px/1.6 var(--text);white-space:nowrap}
+.x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;color:var(--ink2);cursor:pointer;display:grid;place-items:center}
+.x:hover{color:var(--ink)}
+.links{list-style:none;margin:4px 0 0;padding:6px 0 0;border-top:1px solid var(--line)}
+.links li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:14px}
+.links .ar{flex:none;width:1em;color:var(--gold)}
+.links .vb{color:var(--ink2)}
+.links button,.cb button{background:none;border:0;padding:7px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;text-align:left}
+.links button:hover,.cb button:hover{text-decoration-color:var(--gold)}
+.go{margin:2px 0 6px;min-height:44px;padding:0 16px;background:var(--gold);color:#1b1408;border:0;font-weight:700;cursor:pointer}
+.go:hover{background:var(--gold2)}
+.dosin{padding:16px 22px 22px;max-height:calc(var(--mh) + 104px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.dos h2{margin:10px 0 4px;font:700 clamp(30px,2.7vw,38px)/1.05 var(--disp);color:var(--gold2);text-wrap:balance}
+.dos .sub{margin:0 0 14px;color:var(--ink2);font-size:17px;line-height:1.4}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 4px;padding:10px 0;border-block:1px solid var(--line)}
+.facts div{display:contents}
+.facts dt{color:var(--ink2);font-size:14px;padding-top:1px}
+.facts dd{margin:0;font-size:15px}
+.dos h3{margin:18px 0 4px;font:700 19px/1.2 var(--disp);color:var(--gold)}
+.dos p{margin:0 0 6px}
+.dx{margin-top:18px;padding:10px 14px 12px;border:1px solid #4b3c66;background:#16121c}
+.dx h3{margin-top:2px;color:var(--violet)}
+.cast{display:grid;gap:10px}
+.rn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.rn i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cb{display:flex;flex-wrap:wrap;gap:0 14px}
+.src{font-size:14px;color:var(--ink2)}
+.more{display:flex;flex-direction:column;font-size:15px}
+.more a{padding:7px 0}
+.threads{display:grid;gap:2px}
+.th{display:grid;gap:2px;text-align:left;background:none;border:0;border-left:2px solid var(--line);padding:8px 10px;cursor:pointer}
+.th:hover{border-left-color:var(--gold);background:var(--panel2)}
+.th b{display:flex;align-items:center;gap:8px}
+.th b i{flex:none;width:8px;height:8px;background:var(--c);transform:rotate(45deg)}
+.th span{font-size:14px;color:var(--ink2)}
+.foot{padding:0 max(3vw,16px) 28px;font-size:13px;color:var(--ink2)}
+@media (max-width:1239px){
+.app{grid-template-columns:214px minmax(0,1fr);grid-template-areas:"list map" "list dos"}
+.dosin{max-height:none}
+}
+@media (max-width:1239px) and (min-width:700px){
+.dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 32px}
+}
+@media (max-width:899px){
+:root{--mh:clamp(440px,72svh,640px)}
+.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "map" "dos";gap:12px}
+#cases{display:flex;overflow-x:auto;padding:4px;max-height:none;scroll-snap-type:x proximity}
+.case{flex:0 0 auto;width:auto;max-width:220px;grid-template-columns:auto;border-left:0;border-bottom:2px solid transparent;scroll-snap-align:start;padding:7px 14px}
+.case .yr{grid-row:auto;font-size:15px;line-height:1.2}
+.case .kd{display:none}
+.case[aria-current=true]{border-bottom-color:var(--gold);background:#2d2314}
+.hint{display:none}
+.mapbox.webtall{height:clamp(560px,92svh,820px)}
+}
+@media (max-width:480px){
+.mhead{padding-left:12px;gap:6px}
+.mt b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.nd,.ed,.el,.nd .nb,.anim .nd,.anim .el{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The Hidden Hand</h1>
+  <p>Sixteen conspiracies from the Ides of March to Dieselgate, wired up like a Deus Ex faction map. Pick a case, then pick anyone on the map to see who they were and what they did.</p>
+</header>
+<main class="app">
+  <nav class="list frame" aria-label="Case files"><div class="in" id="cases"></div></nav>
+  <section class="mapcol frame" aria-label="Plot map"><div class="in mapin">
+    <div class="mhead">
+      <div class="mt"><b id="mtitle">Loading the map</b><span id="myear"></span></div>
+      <button class="ib" id="prev" type="button" aria-label="Previous case"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      <button class="ib" id="next" type="button" aria-label="Next case"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+    </div>
+    <div class="mapbox" id="mapbox"><svg id="svg" role="group" aria-label="Plot map"></svg><div class="card" id="card" hidden></div></div>
+    <div class="mfoot"><div class="legend" id="legend"></div><span class="hint" id="hint">Drag to rearrange. Click a name for details.</span><button class="tb" id="reset" type="button">Reset layout</button></div>
+  </div></section>
+  <aside class="dos frame" aria-label="Dossier"><div class="in dosin" id="dos"></div></aside>
+</main>
+<p class="foot">Built from published histories, court records and declassified files. Use the arrow keys to move between cases.</p>
+<script>
+{
+const RC={plot:"gold",power:"blue",target:"red",expose:"cyan",myth:"violet",other:"grey"};
+const ROLES={plot:"Plotters",power:"Backers and state power",target:"Targets and victims",expose:"Exposed or stopped it",myth:"Myth-makers",other:"Others"};
+const STATUS={done:["Carried out","red"],fail:["Failed","gold"],exposed:["Exposed","cyan"],myth:["Real, then myth","violet"]};
+const TYPES={p:"Person",g:"Group or institution",x:"Place, event or document",c:"Case file"};
+const TSHORT={p:"Person",g:"Group",x:"Place, event or document"};
+
+const CASES=[
+{id:"ides",y:"44 BC",sort:-44,short:"Ides of March",t:"The Ides of March",sub:"The assassination of Julius Caesar",where:"Rome, Curia of Pompey",kind:"Assassination",st:"done",
+what:"About sixty senators, calling themselves the Liberators, stabbed Julius Caesar to death at a Senate meeting on 15 March 44 BC, weeks after he had been named dictator for life. They believed they were saving the Republic.",
+how:"The killing itself was public, carried out in front of the Senate. Caesar had brushed off warnings from the soothsayer Spurinna and from his wife Calpurnia, who dreamed of his death the night before.",
+after:"Instead of a restored Republic came civil war. Mark Antony and Octavian crushed Brutus and Cassius at Philippi in 42 BC, and Octavian went on to rule as Augustus, Rome’s first emperor.",
+src:"Plutarch, Lives of Caesar and Brutus; Suetonius, The Deified Julius; Appian, The Civil Wars.",
+wiki:["Assassination of Julius Caesar"],
+n:[["cassius","Gaius Cassius","plot","p","Driving force behind the plot; recruited Brutus to lend it respectability.",1],
+["brutus","Marcus Brutus","plot","p","Caesar’s protégé, pardoned after the civil war, who became the plot’s figurehead.",1],
+["decimus","Decimus Brutus","plot","p","One of Caesar’s trusted officers; talked him into attending the Senate that morning."],
+["trebonius","Gaius Trebonius","plot","p","Kept Mark Antony talking outside while the others struck."],
+["casca","Servilius Casca","plot","p","Struck the first blow, at Caesar’s neck."],
+["cimber","Tillius Cimber","plot","p","Gave the signal by pulling at Caesar’s toga while pleading for his exiled brother."],
+["caesar","Julius Caesar","target","p","Dictator for life. Suetonius counts 23 stab wounds; he fell at the foot of Pompey’s statue."],
+["spurinna","Spurinna","other","p","Soothsayer who warned Caesar of danger lasting until the Ides of March."],
+["calpurnia","Calpurnia","other","p","Caesar’s wife; after a nightmare she begged him to stay home."],
+["antony","Mark Antony","other","p","Caesar’s fellow consul. Spared by the plotters, he turned the funeral crowd against them."],
+["octavian","Octavian","other","p","Caesar’s great-nephew and adopted heir, later the emperor Augustus."],
+["philippi","Battle of Philippi","other","x","42 BC. Brutus and Cassius were defeated and took their own lives."]],
+e:[["cassius","brutus","recruited"],["decimus","caesar","lured"],["cimber","caesar","seized toga"],["casca","caesar","first blow"],["brutus","caesar","stabbed"],["caesar","brutus","had pardoned"],["trebonius","antony","delayed"],["spurinna","caesar","warned"],["calpurnia","caesar","warned"],["caesar","octavian","named heir"],["antony","philippi","won"],["octavian","philippi","won"],["philippi","brutus","defeated"],["philippi","cassius","defeated"]]},
+
+{id:"templars",y:"1307",sort:1307,short:"Templars",t:"The Fall of the Templars",sub:"A king’s dawn raid on the Knights Templar",where:"France, then all of Christendom",kind:"State purge",st:"done",
+what:"At dawn on Friday 13 October 1307, royal officers across France arrested every Knight Templar they could find, on sealed orders sent out weeks before. The charges of heresy, idolatry and spitting on the cross rested on confessions extracted under torture.",
+how:"The king’s case was dressed up as justice, and for centuries the Templars’ side was barely heard. In 2001 the historian Barbara Frale found the Chinon Parchment in the Vatican archives: Pope Clement V had privately absolved the order’s leaders in 1308.",
+after:"Under heavy French pressure Clement suppressed the order in 1312 and handed most of its property to the Knights Hospitaller. Grand Master Jacques de Molay was burned in Paris in 1314, and the order’s mystique fed centuries of secret-society legend.",
+dx:"Deus Ex: Invisible War (2003) brings the Knights Templar back as a militant order opposed to human augmentation.",
+src:"Malcolm Barber, The Trial of the Templars; the Chinon Parchment (Vatican Apostolic Archive); the papal bulls Vox in excelso and Ad providam (1312).",
+wiki:["Knights Templar"],
+n:[["philip","Philip IV of France","plot","p","Short of money and in debt to the Templars; ordered the arrests.",1],
+["nogaret","Guillaume de Nogaret","plot","p","The king’s chief minister and lawyer; organized the raids and the heresy case."],
+["imbert","Guillaume Imbert","plot","p","Inquisitor of France and the king’s confessor; led the interrogations."],
+["raids","The 13 October raids","other","x","Simultaneous arrests across France on sealed royal orders."],
+["confess","Forced confessions","other","x","Admissions of heresy and idolatry obtained under torture; many were later withdrawn."],
+["clement","Pope Clement V","power","p","French-born pope under royal pressure. Ordered arrests across Christendom, then suppressed the order."],
+["templars","Knights Templar","target","g","Military-religious order founded around 1119; rich, international, and a lender to kings."],
+["molay","Jacques de Molay","target","p","The last Grand Master. Confessed, recanted, and was burned in 1314."],
+["charney","Geoffroi de Charney","target","p","Preceptor of Normandy, burned alongside de Molay."],
+["vienne","Council of Vienne","other","x","1311–12. Clement’s bull Vox in excelso suppressed the order there."],
+["hosp","Knights Hospitaller","other","g","Rival order that received most Templar property."],
+["chinon","Chinon Parchment","expose","x","Record of the pope absolving the Templar leaders in 1308, misfiled for centuries."],
+["frale","Barbara Frale","expose","p","Vatican archivist who found the parchment in 2001."]],
+e:[["philip","nogaret","tasked"],["nogaret","raids","organized"],["raids","templars","seized"],["imbert","confess","extracted"],["confess","templars","used against"],["philip","templars","in debt to"],["philip","clement","pressured"],["clement","vienne","convened"],["vienne","templars","suppressed"],["vienne","hosp","assets to"],["clement","chinon","absolved leaders"],["frale","chinon","found, 2001"],["molay","templars","led"],["philip","molay","burned"],["charney","molay","died beside"]]},
+
+{id:"pazzi",y:"1478",sort:1478,short:"Pazzi plot",t:"The Pazzi Conspiracy",sub:"Murder at Mass in Florence",where:"Florence Cathedral",kind:"Assassination and coup",st:"fail",stl:"Botched",
+what:"A rival banking family, a papal nephew and an archbishop plotted to kill Lorenzo and Giuliano de’ Medici during Mass in the cathedral on 26 April 1478, then seize Florence. Giuliano died of 19 stab wounds; Lorenzo, cut in the neck, escaped into the sacristy.",
+how:"The coup collapsed within hours when Florentines rallied to the Medici. The hired captain Montesecco’s confession exposed Pope Sixtus IV’s backing, and in 2001 a decoded letter showed the Duke of Urbino, outwardly Lorenzo’s friend, had 600 soldiers waiting outside the city.",
+after:"Archbishop Salviati and Francesco de’ Pazzi were hanged from the windows of the government palace. Sixtus excommunicated Lorenzo and waged war on Florence, but Lorenzo came out of it more powerful than before.",
+src:"Angelo Poliziano, Commentary on the Pazzi Conspiracy (1478); Machiavelli, Florentine Histories; Marcello Simonetta, The Montefeltro Conspiracy (2008).",
+wiki:["Pazzi conspiracy"],
+n:[["sixtus","Pope Sixtus IV","power","p","Wanted the Medici gone and blessed the plan, while saying he wanted no killing."],
+["riario","Girolamo Riario","plot","p","The pope’s nephew, lord of Imola, eager to expand at Florence’s expense.",1],
+["fpazzi","Francesco de’ Pazzi","plot","p","Ran the Pazzi bank in Rome; stabbed Giuliano so wildly that he wounded his own leg.",1],
+["jpazzi","Jacopo de’ Pazzi","plot","p","Head of the family; rode through the streets shouting “people and liberty,” but no one followed."],
+["salviati","Francesco Salviati","plot","p","Archbishop of Pisa and a Medici enemy; tried to seize the government palace."],
+["bandini","Bernardo Bandini","plot","p","Struck Giuliano first; fled to Constantinople, was sent back by the Sultan and hanged."],
+["priests","Two priests","plot","p","Took over the attack on Lorenzo when the soldier assigned to it refused; they only wounded him."],
+["montesecco","Montesecco","plot","p","Papal mercenary who refused to kill in a church; his confession named the pope."],
+["montefeltro","Federico da Montefeltro","power","p","Duke of Urbino and supposed Medici friend, who secretly promised 600 troops."],
+["letter","The coded letter","expose","x","Montefeltro’s ciphered letter to the pope, decoded by the historian Marcello Simonetta."],
+["giuliano","Giuliano de’ Medici","target","p","Lorenzo’s younger brother, killed in the cathedral."],
+["lorenzo","Lorenzo de’ Medici","target","p","“The Magnificent.” Wounded in the neck, he barricaded himself in the sacristy and survived."],
+["poliziano","Angelo Poliziano","expose","p","Poet who helped shut Lorenzo in the sacristy, then wrote the first account of the plot."]],
+e:[["sixtus","riario","backed"],["riario","fpazzi","allied"],["salviati","fpazzi","allied"],["jpazzi","fpazzi","uncle of"],["montefeltro","sixtus","secret ally"],["letter","montefeltro","exposed"],["bandini","giuliano","stabbed"],["fpazzi","giuliano","stabbed"],["priests","lorenzo","attacked"],["montesecco","lorenzo","refused to kill"],["montesecco","sixtus","named in confession"],["poliziano","lorenzo","shielded"],["sixtus","lorenzo","excommunicated"]]},
+
+{id:"gunpowder",y:"1605",sort:1605,short:"Gunpowder Plot",t:"The Gunpowder Plot",sub:"The plan to blow up Parliament and the king",where:"London, Palace of Westminster",kind:"Terror plot",st:"fail",stl:"Foiled",
+what:"Thirteen English Catholics led by Robert Catesby hid 36 barrels of gunpowder in a cellar under the House of Lords, timed for the State Opening of Parliament on 5 November 1605. With King James I dead, they planned a revolt in the Midlands and a puppet queen: his nine-year-old daughter Elizabeth.",
+how:"An anonymous letter warned the Catholic peer Lord Monteagle to stay away from Parliament. He took it to the Secretary of State, Robert Cecil, and a search party found Guy Fawkes guarding the powder around midnight on 4 November.",
+after:"Catesby and three others were killed in a shootout at Holbeche House in Staffordshire. Eight survivors were hanged, drawn and quartered in January 1606, and 5 November became a day of thanksgiving, today’s Bonfire Night.",
+src:"Antonia Fraser, The Gunpowder Plot: Terror and Faith in 1605; the government’s official account, the King’s Book (1605); UK Parliament archives.",
+wiki:["Gunpowder Plot"],
+n:[["catesby","Robert Catesby","plot","p","Charismatic ringleader who conceived the plot in 1604.",1],
+["percy","Thomas Percy","plot","p","Rented the undercroft beneath the House of Lords."],
+["wintour","Thomas Wintour","plot","p","One of Catesby’s first recruits; brought Fawkes over from Flanders."],
+["fawkes","Guy Fawkes","plot","p","Explosives man and veteran of Spain’s wars in Flanders; caught guarding the powder."],
+["tresham","Francis Tresham","plot","p","Late recruit and Monteagle’s brother-in-law, long suspected of writing the warning."],
+["digby","Sir Everard Digby","plot","p","Wealthy recruit who pledged money and was to lead the Midlands rising."],
+["powder","36 barrels of powder","other","x","Hidden under firewood in the undercroft, directly below the chamber."],
+["lords","House of Lords","target","x","The State Opening would gather king, lords and commons under one roof."],
+["james","King James I","target","p","Protestant king of England and Scotland, the plot’s main target."],
+["elizabeth","Princess Elizabeth","other","p","The king’s nine-year-old daughter, to be seized and set up as a puppet queen."],
+["letter","The Monteagle letter","expose","x","Anonymous warning that Parliament would “receive a terrible blow.”"],
+["monteagle","Lord Monteagle","expose","p","Catholic peer who took the letter straight to the government."],
+["cecil","Robert Cecil","expose","p","Secretary of State and spymaster; showed the letter to the king."],
+["knyvet","Sir Thomas Knyvet","expose","p","Led the midnight search and arrested Fawkes."]],
+e:[["catesby","wintour","recruited"],["catesby","percy","recruited"],["catesby","digby","recruited"],["catesby","tresham","recruited"],["wintour","fawkes","recruited"],["percy","powder","stored"],["fawkes","powder","guarded"],["powder","lords","beneath"],["powder","james","meant to kill"],["digby","elizabeth","to seize"],["tresham","letter","suspected author"],["letter","monteagle","warned"],["monteagle","cecil","handed to"],["cecil","james","showed"],["knyvet","fawkes","arrested"]]},
+
+{id:"illuminati",y:"1776",sort:1776,short:"Illuminati",t:"The Bavarian Illuminati",sub:"A real secret society, and the myth that outlived it",where:"Ingolstadt, Bavaria",kind:"Secret society",st:"myth",
+what:"Law professor Adam Weishaupt founded the Order of the Illuminati on 1 May 1776 to spread Enlightenment ideas against superstition and the church’s grip on public life. It recruited through Masonic lodges, used codenames and secret grades, and grew to perhaps two thousand members.",
+how:"Bavaria’s ruler banned unauthorized societies in 1784 and the Illuminati by name in 1785. Police raids seized the order’s papers, which the government published to discredit it; the real order was finished within a decade of its founding.",
+after:"In 1797 the exiled French priest Augustin Barruel and the Scottish physicist John Robison each blamed the defunct order for the French Revolution. Their books started the modern Illuminati conspiracy theory, recycled ever since.",
+dx:"In Deus Ex the Illuminati still rule from the shadows, and their rogue offshoot Majestic 12 is the game’s main enemy.",
+src:"Augustin Barruel, Memoirs Illustrating the History of Jacobinism (1797); John Robison, Proofs of a Conspiracy (1797); the Bavarian government’s edition of the order’s seized papers (1787).",
+wiki:["Illuminati"],
+n:[["weishaupt","Adam Weishaupt","plot","p","Ingolstadt law professor who founded the order under the codename Spartacus.",1],
+["order","Order of the Illuminati","plot","g","Secret society with grades, codenames and cells, aiming to steer society toward reason."],
+["knigge","Adolph von Knigge","plot","p","Baron who reorganized the order and expanded it through Freemasonry, 1780–84."],
+["zwackh","Xaver von Zwackh","plot","p","Weishaupt’s lieutenant, codename Cato; police seized order papers at his house."],
+["lodges","Masonic lodges","other","g","The recruiting ground for new members."],
+["ernst","Ernst II of Saxe-Gotha","other","p","Duke and member who sheltered Weishaupt after he fled Bavaria."],
+["karl","Karl Theodor","power","p","Elector of Bavaria; outlawed secret societies in 1784 and 1785."],
+["papers","The seized papers","expose","x","Published by the Bavarian government in 1787 to expose the order."],
+["barruel","Augustin Barruel","myth","p","Exiled Jesuit whose Memoirs blamed the Revolution on philosophes, Masons and the Illuminati."],
+["robison","John Robison","myth","p","Edinburgh physicist whose Proofs of a Conspiracy made the same charge."],
+["rev","French Revolution","other","x","Began in 1789. No evidence ties the order to it."],
+["myth","The Illuminati myth","myth","x","The idea of a hidden elite steering world events, recycled for two centuries."],
+["dx","Deus Ex (2000)","myth","x","Ion Storm’s game made the Illuminati its world’s hidden rulers."]],
+e:[["weishaupt","order","founded"],["knigge","order","expanded"],["zwackh","order","co-led"],["order","lodges","recruited in"],["ernst","weishaupt","sheltered"],["karl","order","banned"],["karl","papers","seized"],["papers","order","exposed"],["barruel","rev","blamed it for"],["robison","rev","blamed it for"],["barruel","myth","launched"],["robison","myth","launched"],["myth","dx","inspired"]]},
+
+{id:"lincoln",y:"1865",sort:1865,short:"Lincoln",t:"The Lincoln Assassination",sub:"One night, three targets",where:"Washington, D.C.",kind:"Assassination",st:"done",
+what:"Five days after Lee’s surrender, the actor John Wilkes Booth shot President Abraham Lincoln at Ford’s Theatre on 14 April 1865. The same night his team was meant to kill Vice President Andrew Johnson and Secretary of State William Seward, decapitating the Union government.",
+how:"Lewis Powell stabbed Seward but failed to kill him, and George Atzerodt lost his nerve before reaching Johnson. Booth escaped into Virginia; a 12-day manhunt ended at a farm where a Union sergeant shot him.",
+after:"A military commission convicted eight people. Four were hanged on 7 July 1865, among them Mary Surratt, the first woman executed by the U.S. federal government.",
+src:"Michael W. Kauffman, American Brutus; James L. Swanson, Manhunt; trial record of the military commission (1865).",
+wiki:["Assassination of Abraham Lincoln"],
+n:[["booth","John Wilkes Booth","plot","p","Famous actor and Confederate sympathizer who first planned to kidnap Lincoln.",1],
+["powell","Lewis Powell","plot","p","Former Confederate soldier who stabbed Seward in his sickbed; hanged."],
+["herold","David Herold","plot","p","Guided Powell, then fled with Booth; hanged."],
+["atzerodt","George Atzerodt","plot","p","Assigned to kill Johnson but spent the night drinking; hanged."],
+["msurratt","Mary Surratt","plot","p","Ran the boarding house where the plotters met; convicted and hanged."],
+["jsurratt","John Surratt","plot","p","Confederate courier in the kidnap plot; fled abroad, was caught in Egypt and went free after a hung jury."],
+["mudd","Dr. Samuel Mudd","plot","p","Set Booth’s broken leg during the escape; jailed for life, pardoned in 1869."],
+["lincoln","Abraham Lincoln","target","p","Shot in the back of the head; died the next morning."],
+["seward","William Seward","target","p","Secretary of State; survived several stab wounds."],
+["johnson","Andrew Johnson","target","p","Vice President, left untouched; sworn in as president hours after Lincoln died."],
+["stanton","Edwin Stanton","expose","p","Secretary of War, who ran the manhunt and the investigation."],
+["corbett","Boston Corbett","expose","p","Union sergeant who shot Booth at the Garrett farm, against orders."],
+["diary","Booth’s diary","other","x","Booth complained he was hunted “for doing what Brutus was honored for.”"]],
+e:[["booth","lincoln","shot"],["powell","seward","stabbed"],["atzerodt","johnson","lost nerve"],["herold","powell","guided"],["herold","booth","fled with"],["msurratt","booth","housed plotters"],["jsurratt","booth","kidnap plot"],["mudd","booth","set his leg"],["booth","diary","wrote"],["stanton","booth","hunted"],["corbett","booth","shot"],["johnson","lincoln","succeeded"]]},
+
+{id:"dreyfus",y:"1894",sort:1894,short:"Dreyfus",t:"The Dreyfus Affair",sub:"The French Army’s frame-up and cover-up",where:"Paris and Devil’s Island",kind:"Frame-up and cover-up",st:"exposed",
+what:"In 1894 French counter-intelligence retrieved a torn memo, the bordereau, from the German embassy’s wastepaper, proof that someone was selling military secrets. Officers pinned it on Captain Alfred Dreyfus, a Jewish artillery officer, convicted him with a secret file his lawyers never saw, and shipped him to Devil’s Island.",
+how:"In 1896 the new intelligence chief, Georges Picquart, matched the handwriting to Major Ferdinand Esterhazy and was sent to Tunisia for saying so. Émile Zola’s open letter J’Accuse…! blew the case open in 1898, and that summer Major Hubert Henry confessed to forging evidence against Dreyfus.",
+after:"Retried in 1899 and convicted again, Dreyfus was pardoned that year and fully cleared in 1906, when he rejoined the army. The affair split France for a decade.",
+src:"Émile Zola, J’Accuse…! (L’Aurore, 13 January 1898); Ruth Harris, The Man on Devil’s Island; Piers Paul Read, The Dreyfus Affair.",
+wiki:["Dreyfus affair"],
+n:[["mercier","Gen. Auguste Mercier","plot","p","War Minister who pushed the prosecution and slipped the judges a secret file.",1],
+["dupaty","Du Paty de Clam","plot","p","Led the first inquiry and staged a dictation test to trap Dreyfus."],
+["henry","Maj. Hubert Henry","plot","p","Intelligence officer who forged a letter naming Dreyfus; confessed in 1898 and died in his cell."],
+["staff","The General Staff","power","g","Closed ranks to protect its verdict and the real culprit."],
+["esterhazy","Ferdinand Esterhazy","plot","p","The real spy, deep in debt. Acquitted by a court-martial in 1898, then fled to England."],
+["bordereau","The bordereau","other","x","Unsigned memo offering secrets to the German military attaché, in Esterhazy’s hand."],
+["secret","The secret file","other","x","Evidence shown to the judges but never to the defence."],
+["faux","The forged letter","other","x","Henry’s 1896 forgery naming Dreyfus, known as the faux Henry."],
+["dreyfus","Alfred Dreyfus","target","p","Artillery captain stripped of his rank in public and held in solitary confinement for four years."],
+["picquart","Georges Picquart","expose","p","Intelligence chief who identified Esterhazy; exiled and jailed for it, later War Minister."],
+["zola","Émile Zola","expose","p","Novelist whose J’Accuse…! charged the army with a cover-up; convicted of libel, he fled to England."],
+["clemenceau","Georges Clemenceau","expose","p","Leading writer at L’Aurore, which printed Zola’s letter under the headline he chose."],
+["mathieu","Mathieu Dreyfus","expose","p","Alfred’s brother, who campaigned for years to reopen the case."]],
+e:[["esterhazy","bordereau","wrote"],["bordereau","dreyfus","blamed on"],["dupaty","dreyfus","accused"],["mercier","secret","supplied"],["secret","dreyfus","convicted"],["henry","faux","forged"],["faux","dreyfus","framed"],["staff","esterhazy","shielded"],["staff","picquart","exiled"],["picquart","esterhazy","identified"],["zola","staff","accused"],["clemenceau","zola","published"],["mathieu","dreyfus","fought for"]]},
+
+{id:"phoebus",y:"1924",sort:1924,short:"Phoebus",t:"The Phoebus Cartel",sub:"The light bulbs built to burn out",where:"Geneva, Switzerland",kind:"Corporate cartel",st:"exposed",
+what:"Meeting in Geneva at the end of 1924, the world’s biggest bulb makers, among them Osram, Philips, Tungsram, Associated Electrical Industries and General Electric’s overseas arms, set up Phoebus S.A. to carve up the world market. They also capped household bulb life at 1,000 hours, down from the 1,500 to 2,000 hours that had been common, and fined members whose bulbs lasted longer.",
+how:"World War II broke the cartel up from 1939. In 1949 a U.S. federal court found General Electric had violated antitrust law, partly through its role in Phoebus, and historians later rebuilt the testing and fines from company archives.",
+after:"Average bulb life at member factories fell by about a third in under a decade. Engineers still argue over whether 1,000 hours was profiteering or a fair trade for brightness, but Phoebus became the textbook case of planned obsolescence.",
+src:"Markus Krajewski, “The Great Lightbulb Conspiracy,” IEEE Spectrum (2014); United States v. General Electric Co., 82 F. Supp. 753 (D.N.J. 1949).",
+wiki:["Phoebus cartel"],
+n:[["phoebus","Phoebus S.A.","plot","g","The cartel’s Geneva company, which set quotas, territories and bulb life.",1],
+["osram","Osram","plot","g","German maker whose chief, William Meinhardt, first proposed the scheme."],
+["philips","Philips","plot","g","Dutch giant and founding member."],
+["tungsram","Tungsram","plot","g","Hungarian maker and founding member."],
+["aei","Associated Electrical Industries","plot","g","British member."],
+["ge","General Electric","plot","g","Not a formal member; took part through its overseas subsidiaries."],
+["rule","The 1,000-hour limit","other","x","The cap on household bulb life, policed by testing members’ bulbs."],
+["fines","Fines in Swiss francs","other","x","A 1929 schedule set penalties by how far a bulb outlived the limit."],
+["buyers","Bulb buyers","target","g","Bought replacement bulbs more often, at prices the cartel held up."],
+["war","World War II","other","x","Made cooperation impossible and ended the cartel."],
+["court","U.S. federal court","expose","g","Ruled in 1949 that GE broke antitrust law, partly over Phoebus."],
+["krajewski","Markus Krajewski","expose","p","Historian whose archive research, published in 2014, laid the scheme out."]],
+e:[["osram","phoebus","proposed"],["philips","phoebus","founded"],["tungsram","phoebus","founded"],["aei","phoebus","member"],["ge","phoebus","via subsidiaries"],["phoebus","rule","imposed"],["phoebus","fines","levied"],["rule","buyers","shortened bulbs for"],["war","phoebus","ended"],["court","ge","ruled against"],["krajewski","phoebus","documented"]]},
+
+{id:"valkyrie",y:"1944",sort:1944,short:"July 20 plot",t:"The July 20 Plot",sub:"Operation Valkyrie and the bomb at the Wolf’s Lair",where:"East Prussia and Berlin",kind:"Coup attempt",st:"fail",
+what:"On 20 July 1944 Colonel Claus von Stauffenberg carried a briefcase bomb into Hitler’s briefing hut at the Wolf’s Lair. The plan was to kill Hitler, then use Operation Valkyrie, an official emergency plan for the Reserve Army, to seize Berlin and end the war.",
+how:"Only one of two charges was armed and the briefcase ended up behind a heavy table support, so Hitler survived with minor injuries. In Berlin, Major Otto Remer was put on the phone with Hitler himself and turned his troops on the plotters; by midnight the coup had collapsed.",
+after:"Stauffenberg and three fellow officers were shot in the courtyard of army headquarters that night. The Gestapo arrested thousands, and many were executed after show trials before Roland Freisler’s People’s Court.",
+src:"Peter Hoffmann, The History of the German Resistance, 1933–1945; German Resistance Memorial Center, Berlin.",
+wiki:["20 July plot"],
+n:[["tresckow","Henning von Tresckow","plot","p","Organized earlier attempts and co-wrote the Valkyrie orders; took his own life on 21 July.",1],
+["stauffenberg","Claus von Stauffenberg","plot","p","Reserve Army chief of staff who planted the bomb, then flew to Berlin to lead the coup.",1],
+["haeften","Werner von Haeften","plot","p","Stauffenberg’s adjutant; helped arm the bomb and was shot beside him."],
+["olbricht","Gen. Friedrich Olbricht","plot","p","Issued the Valkyrie orders from army headquarters, hours late."],
+["beck","Gen. Ludwig Beck","plot","p","Former army chief of staff, chosen as head of state."],
+["goerdeler","Carl Goerdeler","plot","p","Former mayor of Leipzig, chosen as chancellor."],
+["bomb","The briefcase bomb","other","x","Went off in a wooden hut with its windows open, which weakened the blast."],
+["valkyrie","Operation Valkyrie","other","x","An official emergency plan, secretly rewritten for a coup."],
+["hitler","Adolf Hitler","target","p","Survived with burns, damaged eardrums and a torn uniform."],
+["brandt","Col. Heinz Brandt","other","p","Probably moved the briefcase behind the table support; died of his wounds."],
+["fromm","Gen. Friedrich Fromm","other","p","Reserve Army commander who knew of the plot but hedged; had its leaders shot, and was executed anyway."],
+["goebbels","Joseph Goebbels","power","p","Put Remer on the phone with Hitler, turning the coup’s own troops."],
+["remer","Maj. Otto Remer","power","p","Commander of the Berlin guard battalion, who crushed the coup."],
+["freisler","Roland Freisler","power","p","People’s Court judge who ran the show trials."]],
+e:[["tresckow","valkyrie","rewrote"],["tresckow","stauffenberg","co-planned"],["stauffenberg","bomb","planted"],["haeften","bomb","armed"],["brandt","bomb","moved"],["bomb","hitler","failed to kill"],["olbricht","valkyrie","triggered"],["valkyrie","beck","to install"],["valkyrie","goerdeler","to install"],["goebbels","remer","phoned Hitler for"],["remer","valkyrie","crushed"],["fromm","stauffenberg","had shot"],["freisler","goerdeler","sentenced"]]},
+
+{id:"mkultra",y:"1953",sort:1953.3,short:"MKUltra",t:"Project MKUltra",sub:"The CIA’s mind-control experiments",where:"United States and Canada",kind:"Covert program",st:"exposed",
+what:"Approved by CIA director Allen Dulles in April 1953 and run by the chemist Sidney Gottlieb, MKUltra paid for about 150 secret projects at some 80 universities, hospitals, prisons and drug companies. Researchers tested LSD and other drugs, hypnosis, sensory deprivation and electroshock, often on people who never knew or agreed.",
+how:"In 1973 the CIA’s director, Richard Helms, ordered the files destroyed. In 1977 a Freedom of Information request turned up some 20,000 overlooked financial records, and the Senate held hearings that August.",
+after:"Frank Olson, an Army scientist secretly dosed with LSD in 1953, died nine days later in a fall from a New York hotel window; his family received a presidential apology in 1975. Canadian patients of Dr. Ewen Cameron’s CIA-funded experiments won a settlement in 1988.",
+src:"U.S. Senate joint hearing, Project MKULTRA, the CIA’s Program of Research in Behavioral Modification (3 August 1977); Church Committee final report (1976); Stephen Kinzer, Poisoner in Chief.",
+wiki:["MKUltra"],
+n:[["dulles","Allen Dulles","power","p","CIA director who authorized MKUltra on 13 April 1953."],
+["gottlieb","Sidney Gottlieb","plot","p","Chemist who ran the program.",1],
+["helms","Richard Helms","plot","p","Championed the program; as director, ordered its files destroyed in 1973."],
+["fronts","Front foundations","plot","g","Grant-making fronts that hid where the money came from."],
+["labs","About 80 institutions","other","g","Universities, hospitals, prisons and drug companies, some unaware the CIA was paying."],
+["cameron","Dr. Ewen Cameron","plot","p","Montreal psychiatrist whose “psychic driving” research received CIA money."],
+["white","George Hunter White","plot","p","Narcotics agent who ran CIA safehouses in New York and San Francisco."],
+["midnight","Midnight Climax","other","x","Sex workers on the CIA payroll lured men to safehouses, where they were drugged and watched through one-way mirrors."],
+["olson","Frank Olson","target","p","Army scientist dosed without warning in November 1953; dead nine days later."],
+["subjects","Unwitting subjects","target","g","Psychiatric patients, prisoners, addicts and members of the public."],
+["rockefeller","Rockefeller Commission","expose","g","1975 inquiry whose report first revealed that a scientist had died after being dosed."],
+["church","Church Committee","expose","g","1975–76 Senate inquiry into intelligence abuses."],
+["marks","John Marks","expose","p","Researcher whose records request uncovered the surviving files in 1977."],
+["files","20,000 surviving files","expose","x","Financial records missed by the 1973 purge."]],
+e:[["dulles","gottlieb","authorized"],["helms","gottlieb","championed"],["gottlieb","fronts","funded through"],["fronts","labs","grants to"],["fronts","cameron","funded"],["gottlieb","white","recruited"],["white","midnight","ran"],["midnight","subjects","drugged"],["cameron","subjects","experimented on"],["gottlieb","olson","dosed"],["helms","files","ordered destroyed"],["marks","files","uncovered"],["rockefeller","olson","revealed"],["church","gottlieb","questioned"]]},
+
+{id:"ajax",y:"1953",sort:1953.6,short:"Iran coup",t:"Operation Ajax",sub:"The CIA and MI6 coup in Iran",where:"Tehran, Iran",kind:"Covert coup",st:"done",
+what:"After Prime Minister Mohammad Mosaddegh nationalized the British-owned Anglo-Iranian Oil Company in 1951, Britain and the United States set out to remove him. CIA officer Kermit Roosevelt Jr. ran the operation in Tehran with propaganda, bribes, paid crowds and loyal army units.",
+how:"A first attempt on 15–16 August 1953 failed and the Shah fled the country; a second push on 19 August toppled Mosaddegh. The American role was an open secret for decades, and the CIA formally acknowledged it in documents released in 2013.",
+after:"The Shah ruled for 26 more years, backed by his SAVAK secret police, while U.S. oil companies took 40% of a new consortium. Resentment of the coup fed the 1979 revolution and decades of hostility between Iran and the United States.",
+src:"Donald Wilber, the CIA’s internal history of the coup (written 1954, leaked 2000); CIA documents published by the National Security Archive (2013); Ervand Abrahamian, The Coup.",
+wiki:["1953 Iranian coup d'état"],
+n:[["churchill","Winston Churchill","power","p","British prime minister, who pressed Washington to act."],
+["eisenhower","Dwight Eisenhower","power","p","U.S. president, who approved the operation."],
+["aioc","Anglo-Iranian Oil Co.","power","g","British-owned company, later BP, that lost its Iranian oil fields."],
+["mi6","MI6","plot","g","British intelligence; proposed the coup and lent its Iranian network."],
+["dulles","Allen Dulles","plot","p","CIA director, who oversaw the operation."],
+["roosevelt","Kermit Roosevelt Jr.","plot","p","CIA field commander in Tehran and a grandson of Theodore Roosevelt.",1],
+["shah","Mohammad Reza Shah","plot","p","Signed decrees dismissing Mosaddegh; fled when the first attempt failed."],
+["zahedi","Gen. Fazlollah Zahedi","plot","p","Retired general installed as prime minister."],
+["crowds","Paid crowds","other","x","CIA-funded demonstrators who filled Tehran’s streets on 19 August."],
+["mosaddegh","Mohammad Mosaddegh","target","p","Popular prime minister. Jailed for three years, then kept under house arrest until his death in 1967."],
+["wilber","The Wilber history","expose","x","The CIA’s secret account of the coup, leaked to The New York Times in 2000."],
+["release","The 2013 release","expose","x","Declassified papers in which the CIA acknowledged directing the coup."],
+["rev","1979 revolution","other","x","Swept away the Shah; the coup was a lasting grievance."]],
+e:[["mosaddegh","aioc","nationalized"],["churchill","eisenhower","pressed"],["mi6","dulles","proposed coup"],["eisenhower","dulles","approved"],["dulles","roosevelt","sent"],["roosevelt","shah","pressured"],["shah","zahedi","named PM"],["roosevelt","crowds","paid"],["crowds","mosaddegh","toppled"],["rev","shah","overthrew"],["wilber","roosevelt","documented"],["release","dulles","confirmed CIA role"]]},
+
+{id:"area51",y:"1955",sort:1955,short:"Area 51 / MJ-12",t:"Area 51 and MJ-12",sub:"A real secret base, and forged papers about a UFO cabal",where:"Groom Lake, Nevada",kind:"Secret base and hoax",st:"myth",stl:"Real base, fake papers",
+what:"In 1955 the CIA and Lockheed chose a dry lakebed in Nevada to test the U-2 spy plane in secret. Area 51 went on to host the faster A-12 OXCART and other classified aircraft, and its high-flying planes lay behind many of the UFO sightings of the 1950s and 1960s.",
+how:"In December 1984 a TV producer received film of a supposed 1952 briefing for President-elect Eisenhower about Majestic 12, a secret panel Truman had set up after a crashed saucer. Air Force investigators and the FBI called the papers bogus, and the skeptic Philip Klass showed that Truman’s signature was copied from a real 1947 letter.",
+after:"The government acknowledged Area 51 by name in 2013, when the CIA released its history of the U-2 program. MJ-12 lives on in UFO lore and fiction.",
+dx:"Deus Ex turns Majestic 12 into a real shadow government led by Bob Page, and stages its finale at Area 51.",
+src:"CIA, The Central Intelligence Agency and Overhead Reconnaissance: The U-2 and OXCART Programs, 1954–1974 (released 2013); FBI Records: The Vault, “Majestic 12.”",
+wiki:["Area 51","Majestic 12"],
+n:[["eisenhower","Dwight Eisenhower","power","p","Approved the U-2 program in 1954. The forged briefing was addressed to him."],
+["cia","CIA","plot","g","Ran the base’s spy-plane programs and kept the site unacknowledged for decades.",1],
+["lockheed","Lockheed Skunk Works","plot","g","Kelly Johnson’s design team, which built the U-2 and the A-12."],
+["area51","Area 51","other","x","Secret test site at Groom Lake, Nevada."],
+["u2","U-2","other","x","Spy plane that cruised far above airliners; first flew from the base in August 1955."],
+["public","Public and pilots","target","g","Saw sunlit craft at impossible heights and were told nothing about the base."],
+["roswell","Roswell, 1947","other","x","A crashed balloon the Army first announced as a “flying disc.”"],
+["papers","The MJ-12 papers","myth","x","Purported 1952 briefing naming twelve officials as a secret UFO panel."],
+["shandera","Jaime Shandera","myth","p","TV producer who said the film arrived anonymously in December 1984."],
+["truman","Harry Truman","other","p","Said by the papers to have created MJ-12; his “signature” was a copy."],
+["fbi","FBI and Air Force","expose","g","Investigated in 1988 and called the papers “completely bogus.”"],
+["klass","Philip Klass","expose","p","Skeptic who traced the Truman signature to a genuine 1947 letter."],
+["release","The 2013 CIA history","expose","x","Declassified history of the U-2 program that named Area 51."]],
+e:[["eisenhower","cia","approved U-2"],["cia","area51","ran"],["lockheed","u2","built"],["u2","area51","tested at"],["u2","public","seen as UFOs by"],["roswell","papers","backstory for"],["shandera","papers","received"],["papers","truman","faked signature of"],["papers","eisenhower","fake briefing for"],["fbi","papers","called bogus"],["klass","papers","debunked"],["release","area51","acknowledged"]]},
+
+{id:"cointelpro",y:"1956",sort:1956,short:"COINTELPRO",t:"COINTELPRO",sub:"The FBI’s secret war on dissent",where:"United States",kind:"Covert program",st:"exposed",
+what:"Under J. Edgar Hoover, the FBI’s Counterintelligence Program set out to “expose, disrupt, misdirect, discredit, or otherwise neutralize” political groups. It began with the Communist Party in 1956 and spread to civil-rights leaders, the Black Panthers, the antiwar New Left and the Ku Klux Klan.",
+how:"On 8 March 1971, while the country watched the Ali–Frazier fight, activists calling themselves the Citizens’ Commission to Investigate the FBI broke into a field office in Media, Pennsylvania. They mailed the files to newspapers; one bore the word COINTELPRO.",
+after:"Hoover shut the program down weeks later. The Senate’s Church Committee laid out its abuses in 1976, and the burglars, never caught, revealed themselves in 2014.",
+src:"Church Committee, Final Report, Book III (1976); Betty Medsger, The Burglary (2014); FBI Records: The Vault.",
+wiki:["COINTELPRO"],
+n:[["hoover","J. Edgar Hoover","plot","p","FBI director for 48 years, who drove the program personally.",1],
+["fbi","FBI field offices","plot","g","Carried out the operations, from forged letters to planted informants."],
+["sullivan","William Sullivan","plot","p","Head of domestic intelligence; believed to have written the anonymous letter to King."],
+["oneal","William O’Neal","plot","p","FBI informant inside the Chicago Black Panthers."],
+["cpusa","Communist Party USA","target","g","The first target, in 1956."],
+["mlk","Martin Luther King Jr.","target","p","Wiretapped, and in 1964 sent an anonymous letter urging him to kill himself."],
+["panthers","Black Panther Party","target","g","Infiltrated, smeared and set against rival groups."],
+["hampton","Fred Hampton","target","p","Chicago Panther leader killed in a 1969 police raid; the informant had supplied a floor plan."],
+["newleft","New Left and antiwar groups","target","g","Targeted from 1968."],
+["kkk","Ku Klux Klan","target","g","White hate groups were targeted from 1964."],
+["media","The Media break-in","expose","x","Eight activists took the field office’s files on 8 March 1971 and mailed them to the press."],
+["wapo","The Washington Post","expose","g","Published the files after the Attorney General asked it not to."],
+["church","Church Committee","expose","g","Senate inquiry whose 1976 report detailed the abuses."]],
+e:[["hoover","fbi","ordered"],["hoover","sullivan","directed"],["sullivan","mlk","anonymous letter"],["fbi","mlk","wiretapped"],["fbi","cpusa","targeted"],["fbi","panthers","infiltrated"],["fbi","oneal","ran informant"],["oneal","hampton","betrayed"],["fbi","newleft","disrupted"],["fbi","kkk","targeted"],["media","wapo","files mailed to"],["wapo","fbi","exposed"],["church","fbi","investigated"]]},
+
+{id:"watergate",y:"1972",sort:1972,short:"Watergate",t:"Watergate",sub:"A break-in, a cover-up, a resignation",where:"Washington, D.C.",kind:"Espionage and cover-up",st:"exposed",
+what:"On 17 June 1972 police arrested five men inside the Democratic National Committee’s offices at the Watergate complex. They were working for President Nixon’s re-election committee, and the White House moved at once to bury the link with hush money and lies.",
+how:"Washington Post reporters Bob Woodward and Carl Bernstein followed the money, helped by a source they called Deep Throat, the FBI’s deputy director Mark Felt. In 1973 the aide Alexander Butterfield revealed that Nixon taped his own conversations, and in 1974 the Supreme Court made him hand the tapes over.",
+after:"One tape showed Nixon approving a plan to have the CIA stall the FBI’s investigation. Facing impeachment, he resigned on 9 August 1974, the only U.S. president to do so; his top aides went to prison.",
+src:"Senate Select Committee on Presidential Campaign Activities (1973–74); United States v. Nixon, 418 U.S. 683 (1974); Bob Woodward and Carl Bernstein, All the President’s Men.",
+wiki:["Watergate scandal"],
+n:[["nixon","Richard Nixon","plot","p","The 37th president, who directed the cover-up and was caught on his own tapes.",1],
+["haldeman","H. R. Haldeman","plot","p","Chief of staff who proposed using the CIA to stall the FBI; jailed."],
+["mitchell","John Mitchell","plot","p","Former attorney general who ran the re-election campaign; jailed."],
+["crp","Re-election committee","plot","g","The Committee to Re-elect the President, which paid for the operation."],
+["liddy","G. Gordon Liddy","plot","p","Planned the break-in."],
+["hunt","E. Howard Hunt","plot","p","Former CIA officer who co-organized the break-in, then demanded hush money."],
+["burglars","Five burglars","plot","g","Caught with cameras and bugging gear; one was the campaign’s security chief."],
+["dnc","Democratic headquarters","target","x","The Democratic National Committee’s offices in the Watergate complex."],
+["wills","Frank Wills","expose","p","Security guard who found tape on a door latch and called the police."],
+["woodbern","Woodward and Bernstein","expose","p","Washington Post reporters who tied the burglary to the White House."],
+["felt","Mark Felt","expose","p","FBI deputy director and the secret source “Deep Throat”; unmasked himself in 2005."],
+["dean","John Dean","expose","p","White House counsel who managed the cover-up, then testified against Nixon."],
+["butterfield","Alexander Butterfield","expose","p","Aide who revealed the White House taping system in July 1973."],
+["tapes","The White House tapes","other","x","Released after an 8–0 Supreme Court ruling; the 23 June 1972 “smoking gun” sealed Nixon’s fate."]],
+e:[["mitchell","crp","ran"],["crp","liddy","funded"],["liddy","burglars","directed"],["hunt","burglars","directed"],["burglars","dnc","bugged"],["wills","burglars","caught"],["nixon","haldeman","directed"],["felt","woodbern","tipped off"],["woodbern","crp","traced money to"],["butterfield","tapes","revealed"],["tapes","nixon","smoking gun"],["tapes","haldeman","implicated"],["dean","nixon","testified against"]]},
+
+{id:"iran-contra",y:"1985",sort:1985,short:"Iran–Contra",t:"The Iran–Contra Affair",sub:"Arms for hostages, money for rebels",where:"Washington, Tehran and Central America",kind:"Illegal covert operation",st:"exposed",
+what:"Senior Reagan administration officials secretly sold missiles to Iran, despite an arms embargo, hoping to free American hostages held in Lebanon. National Security Council aide Oliver North then diverted millions in profits to the Contra rebels in Nicaragua, whom Congress had barred the government from arming.",
+how:"In October 1986 Nicaragua shot down a Contra supply plane and captured its American crewman, Eugene Hasenfus. A month later the Beirut magazine Ash-Shiraa revealed the arms deals, and the Attorney General’s aides found a memo describing the diversion.",
+after:"Independent counsel Lawrence Walsh charged 14 people and won 11 convictions, though North’s and Poindexter’s were overturned on appeal. On Christmas Eve 1992 President George H. W. Bush pardoned six others, including former Defense Secretary Caspar Weinberger.",
+src:"Tower Commission Report (1987); Report of the Congressional Committees Investigating the Iran-Contra Affair (1987); Lawrence E. Walsh, Final Report of the Independent Counsel (1993).",
+wiki:["Iran–Contra affair"],
+n:[["reagan","Ronald Reagan","power","p","Approved the arms sales; said he never knew about the diversion."],
+["poindexter","John Poindexter","plot","p","National Security Adviser who approved the diversion and destroyed a key document.",1],
+["mcfarlane","Robert McFarlane","plot","p","Earlier National Security Adviser; opened the Iran channel and flew secretly to Tehran."],
+["north","Oliver North","plot","p","NSC aide who ran the operation day to day and shredded files as it unravelled.",1],
+["casey","William Casey","plot","p","CIA director and a key backer; died in 1987 before the congressional hearings."],
+["enterprise","The Enterprise","plot","g","Private network of firms and Swiss accounts that moved the weapons and money."],
+["iran","Iran","other","g","At war with Iraq; bought TOW and HAWK missiles through middlemen."],
+["hostages","Hostages in Lebanon","other","g","Americans held by Hezbollah. A few were freed; others were seized."],
+["congress","Congress","target","g","Had banned aid to the Contras with the Boland Amendment, and was kept in the dark."],
+["contras","Contras","other","g","Rebels fighting Nicaragua’s Sandinista government."],
+["hasenfus","Eugene Hasenfus","expose","p","Cargo handler captured when his supply plane was shot down in October 1986."],
+["shiraa","Ash-Shiraa","expose","g","Beirut magazine that broke the arms story on 3 November 1986."],
+["walsh","Lawrence Walsh","expose","p","Independent counsel who spent six years on the case."],
+["bush","George H. W. Bush","power","p","Pardoned six Iran–Contra figures in 1992."]],
+e:[["reagan","iran","approved sales to"],["mcfarlane","iran","opened channel"],["poindexter","north","approved diversion"],["casey","north","backed"],["north","enterprise","ran through"],["enterprise","iran","sold missiles"],["iran","hostages","influence over captors"],["enterprise","contras","diverted profits"],["congress","contras","banned aid to"],["north","congress","misled"],["hasenfus","enterprise","exposed supply line"],["shiraa","mcfarlane","revealed trip"],["walsh","north","prosecuted"],["bush","mcfarlane","pardoned"]]},
+
+{id:"dieselgate",y:"2009",sort:2009,short:"Dieselgate",t:"Dieselgate",sub:"Volkswagen’s emissions cheat",where:"Wolfsburg, Germany, and U.S. test labs",kind:"Corporate fraud",st:"exposed",
+what:"Unable to make its “clean diesel” engines meet U.S. pollution limits, Volkswagen programmed them to recognize laboratory emissions tests. On the test stand they ran clean; on the road they emitted up to 40 times the legal limit of nitrogen oxides. About 11 million cars worldwide carried the software.",
+how:"In 2014 the nonprofit ICCT paid West Virginia University researchers to road-test diesel cars, expecting to show how clean they could be. Volkswagen’s results were far off; after a year of excuses to regulators the company admitted the cheat, and the EPA went public on 18 September 2015.",
+after:"Chief executive Martin Winterkorn resigned within days. Volkswagen pleaded guilty in the U.S. in 2017, and fines, buybacks and settlements have cost it more than €30 billion; managers have been jailed in the U.S. and convicted in Germany.",
+src:"U.S. EPA Notice of Violation (18 September 2015); ICCT and West Virginia University, In-Use Emissions Testing of Light-Duty Diesel Vehicles in the United States (2014); U.S. Department of Justice plea agreement (2017).",
+wiki:["Volkswagen emissions scandal"],
+n:[["vw","Volkswagen","plot","g","Marketed its diesels in the U.S. as “clean diesel.”",1],
+["winterkorn","Martin Winterkorn","power","p","Chief executive 2007–15; resigned days after the scandal broke. Charged in the U.S. and Germany, he denies knowing of the cheat."],
+["engineers","Engine developers","plot","g","Built the cheat into the EA189 diesel around 2006, when it could not otherwise meet U.S. limits."],
+["liang","James Liang","plot","p","Engineer who helped develop the cheat; pleaded guilty and was sentenced to 40 months."],
+["schmidt","Oliver Schmidt","plot","p","U.S. compliance manager sentenced to seven years for misleading regulators."],
+["device","The defeat device","other","x","Code that sensed a test cycle and switched on full emissions controls."],
+["bosch","Bosch","other","g","Supplied the engine control units; paid settlements in the U.S. and a fine in Germany."],
+["buyers","Owners and the public","target","g","Bought “clean” cars and breathed the extra pollution."],
+["icct","ICCT","expose","g","Clean-transport nonprofit that commissioned the on-road tests."],
+["wvu","West Virginia University","expose","g","Researchers who measured the real-world emissions in 2014."],
+["carb","California regulators","expose","g","The Air Resources Board pressed Volkswagen for a year to explain the gap."],
+["epa","U.S. EPA","expose","g","Issued its notice of violation on 18 September 2015."],
+["doj","U.S. Justice Department","expose","g","Won the 2017 guilty plea and $4.3 billion in penalties."]],
+e:[["winterkorn","vw","ran"],["engineers","device","wrote"],["liang","device","helped build"],["bosch","device","supplied hardware"],["vw","device","installed"],["vw","buyers","sold “clean diesel” to"],["schmidt","carb","misled"],["icct","wvu","commissioned"],["wvu","vw","road-tested"],["carb","vw","pressed"],["epa","vw","notice of violation"],["doj","vw","guilty plea"]]}
+];
+
+const THREADS={
+n:[["h-cia","CIA","power","g","Ran the Iran coup, MKUltra and Area 51. Its director backed Iran–Contra, and Nixon’s aides tried to use it to stall the Watergate inquiry."],
+["h-fbi","FBI","power","g","Ran COINTELPRO and investigated Watergate while its deputy director leaked to the press. Later called the MJ-12 papers bogus."],
+["h-church","Church Committee","expose","g","The 1975–76 Senate inquiry, set up in Watergate’s wake, that exposed MKUltra and COINTELPRO."],
+["h-ike","Dwight Eisenhower","power","p","Approved the Iran coup and the U-2 program; the forged MJ-12 briefing was addressed to him."],
+["h-brutus","A new Brutus","other","x","Booth saw himself as Caesar’s killer reborn. Months earlier he had played Mark Antony in Julius Caesar."],
+["h-barruel","Barruel’s chain","myth","x","Barruel claimed the Templars had survived inside Freemasonry and fed the plot he pinned on the Illuminati."],
+["h-blow","Blowback in Iran","other","x","The coup’s legacy fed the 1979 revolution; the new regime’s allies in Lebanon later held the hostages that Iran–Contra tried to buy back."],
+["h-forge","Forged evidence","other","x","A forged letter kept Dreyfus convicted; forged briefing papers “proved” MJ-12."],
+["h-kill","Kill the ruler","other","x","Five plots to kill a ruler or head of state. Two succeeded."],
+["h-corp","Corporate rule-breaking","other","x","A bulb cartel a U.S. court condemned in 1949, and an emissions fraud Volkswagen pleaded guilty to in 2017."],
+["h-dx","Deus Ex (2000)","myth","x","Ion Storm’s game wove the Illuminati, Majestic 12 and Area 51 into one fictional conspiracy; its 2003 sequel revived the Templars."]],
+e:[["h-cia","ajax","ran"],["h-cia","mkultra","ran"],["h-cia","area51","ran"],["h-cia","watergate","misused"],["h-cia","iran-contra","director backed"],
+["h-fbi","cointelpro","ran"],["h-fbi","watergate","investigated"],["h-fbi","area51","called bogus"],
+["h-church","mkultra","exposed"],["h-church","cointelpro","exposed"],["watergate","h-church","prompted"],
+["h-ike","ajax","approved"],["h-ike","area51","approved U-2"],
+["h-brutus","ides","Brutus"],["h-brutus","lincoln","Booth"],
+["h-barruel","templars","said they survived"],["h-barruel","illuminati","blamed"],
+["h-blow","ajax","1953 coup"],["h-blow","iran-contra","hostage era"],
+["h-forge","dreyfus","faux Henry"],["h-forge","area51","MJ-12 papers"],
+["h-kill","ides","succeeded"],["h-kill","pazzi","failed"],["h-kill","gunpowder","foiled"],["h-kill","lincoln","succeeded"],["h-kill","valkyrie","failed"],
+["h-corp","phoebus","cartel"],["h-corp","dieselgate","fraud"],
+["h-dx","illuminati","hidden rulers"],["h-dx","area51","villains and finale"],["h-dx","templars","in the sequel"]]
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const f=x=>Math.round(x*10)/10;
+CASES.sort((a,b)=>a.sort-b.sort);
+const byId={};CASES.forEach(c=>byId[c.id]=c);
+
+function link(nodes,list){
+  const nm={};nodes.forEach(n=>{if(nm[n.id])console.warn("duplicate node",n.id);nm[n.id]=n});
+  const edges=[];
+  list.forEach(([a,b,l])=>{if(!nm[a]||!nm[b]){console.warn("bad edge",a,b);return}edges.push({a:nm[a],b:nm[b],l,i:edges.length})});
+  edges.forEach(e=>{e.curve=edges.some(o=>o.a===e.b&&o.b===e.a)});
+  return {nm,edges};
+}
+const VIEWS=[];
+{
+  const nodes=CASES.map((c,i)=>({id:c.id,name:c.short,role:"case",type:"c",st:c.st,rank:i}));
+  THREADS.n.forEach(([id,name,role,type,desc])=>nodes.push({id,name,role,type,desc,hub:true}));
+  VIEWS.push(Object.assign({id:"web",web:true,nodes},link(nodes,THREADS.e)));
+}
+CASES.forEach(c=>{
+  const nodes=c.n.map(([id,name,role,type,desc,lead])=>({id,name,role,type,desc,lead:!!lead}));
+  VIEWS.push(Object.assign({id:c.id,c,nodes},link(nodes,c.e)));
+});
+const VM={};VIEWS.forEach(v=>VM[v.id]=v);
+
+const box=document.getElementById("mapbox"),svg=document.getElementById("svg"),card=document.getElementById("card"),dos=document.getElementById("dos"),list=document.getElementById("cases"),legend=document.getElementById("legend");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarse=matchMedia("(pointer: coarse)").matches;
+let cur=null,sel=null,hov=null,raf=0,drag=null;
+const cv=document.createElement("canvas").getContext("2d");
+const TF='Barlow,"Segoe UI","Helvetica Neue",Arial,sans-serif';
+const tw=(t,s,w)=>{cv.font=w+" "+s+"px "+TF;return cv.measureText(t).width};
+const ncol=n=>n.type==="c"?STATUS[n.st][1]:RC[n.role];
+const roleName=n=>n.hub?"Shared thread":n.type==="c"?"Case file":ROLES[n.role];
+
+function wrapName(name,max,s,w){
+  if(tw(name,s,w)<=max)return [name];
+  const p=name.split(" ");if(p.length<2)return [name];
+  let best=null;
+  for(let i=1;i<p.length;i++){const a=p.slice(0,i).join(" "),b=p.slice(i).join(" "),m=Math.max(tw(a,s,w),tw(b,s,w));if(!best||m<best.m)best={l:[a,b],m}}
+  return best.l;
+}
+function geom(n,narrow){
+  n.r=n.type==="c"?18:n.hub?10:n.type==="g"?15:n.type==="x"?15:13;
+  n.ro=n.r+(n.lead?5:0);
+  n.fs=n.type==="c"?15:n.hub?13:14;
+  n.fw=n.type==="c"?700:n.hub?500:600;
+  n.lines=wrapName(n.name,narrow?100:(n.type==="c"?128:138),n.fs,n.fw);
+  n.lw=Math.max(...n.lines.map(l=>tw(l,n.fs,n.fw)));
+  n.lh=n.fs+3;
+}
+const hwid=n=>Math.max(n.ro+3,n.lw/2+5);
+function fp(n){
+  if(n.preset){const L=labRect(n,n.preset);return {x0:Math.min(n.x-n.ro-3,L.x0),x1:Math.max(n.x+n.ro+3,L.x1),y0:Math.min(n.y-n.ro-4,L.y0),y1:Math.max(n.y+n.ro+4,L.y1)}}
+  const h=hwid(n);return {x0:n.x-h,x1:n.x+h,y0:n.y-n.ro-4,y1:n.y+n.ro+6+n.lines.length*n.lh};
+}
+function clamp(n,W,H){const h=hwid(n);n.x=Math.max(h+4,Math.min(W-h-4,n.x));n.y=Math.max(n.ro+8,Math.min(H-n.ro-10-n.lines.length*n.lh,n.y))}
+
+function anchors(v,W,H){
+  const wide=W/H>=1.05;
+  if(v.web){
+    const N=CASES.length;
+    for(const n of v.nodes){
+      if(n.type==="c"){
+        const t=n.rank/(N-1);
+        n.ay=46+t*(H-104);n.ax=W*(n.rank%2?.72:.28);n.wx=1.2;n.wy=2.4;
+      }else{n.ax=W/2;n.ay=H/2;n.wx=n.wy=.03}
+    }
+    return;
+  }
+  const A=wide?{power:[.14,.17],plot:[.3,.5],target:[.8,.4],expose:[.72,.86],myth:[.2,.86],ox:[.52,.52],other:[.62,.14]}
+              :{power:[.22,.07],plot:[.3,.3],target:[.7,.56],expose:[.6,.9],myth:[.22,.84],ox:[.48,.5],other:[.82,.24]};
+  for(const n of v.nodes){const a=A[n.role==="other"&&n.type==="x"?"ox":n.role];n.ax=a[0]*W;n.ay=a[1]*H;n.wx=n.wy=.45}
+}
+
+function forceLayout(v,W,H){
+  const ns=v.nodes,es=v.edges,N=ns.length;
+  anchors(v,W,H);
+  let seed=11;for(const ch of v.id)seed=(seed*31+ch.charCodeAt(0))%2147483647;
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const k=Math.sqrt(W*H/N)*(v.web?.58:.72);
+  ns.forEach(n=>{n.x=n.ax+(rnd()-.5)*k;n.y=n.ay+(rnd()-.5)*k;clamp(n,W,H)});
+  let T=Math.min(W,H)*.15;
+  for(let s=0;s<520;s++){
+    for(const n of ns){n.dx=0;n.dy=0}
+    for(let i=0;i<N;i++){const a=ns[i];for(let j=i+1;j<N;j++){const b=ns[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2<1){dx=rnd()-.5;dy=rnd()-.5;d2=.5}const q=k*k/d2;a.dx+=dx*q;a.dy+=dy*q;b.dx-=dx*q;b.dy-=dy*q}}
+    for(const e of es){const a=e.a,b=e.b,dx=a.x-b.x,dy=a.y-b.y,q=Math.hypot(dx,dy)/k;a.dx-=dx*q;a.dy-=dy*q;b.dx+=dx*q;b.dy+=dy*q}
+    for(const n of ns){n.dx+=(n.ax-n.x)*n.wx;n.dy+=(n.ay-n.y)*n.wy;const d=Math.hypot(n.dx,n.dy)||1,m=Math.min(d,T);n.x+=n.dx/d*m;n.y+=n.dy/d*m;clamp(n,W,H)}
+    T=Math.max(1,T*.986);
+  }
+}
+function radialWeb(v,W,H){
+  const cx=W/2,cy=H/2,Rx=Math.max(140,W/2-150),Ry=Math.max(140,H/2-52),N=CASES.length,a0=-75*Math.PI/180,span=330*Math.PI/180;
+  for(const n of v.nodes)if(n.type==="c"){
+    const th=a0+span*n.rank/(N-1),c=Math.cos(th),s=Math.sin(th);
+    n.x=cx+Rx*c;n.y=cy+Ry*s;n.fixed=true;n.preset=Math.abs(c)>.42?(c>0?"r":"l"):(s>0?"b":"t");
+  }
+  const hubs=v.nodes.filter(n=>!n.fixed),nb=new Map();
+  hubs.forEach(h=>nb.set(h,v.edges.filter(e=>e.a===h||e.b===h).map(e=>e.a===h?e.b:e.a)));
+  hubs.forEach(h=>{const m=nb.get(h),c=Math.max(1,m.length),mx=m.reduce((s,o)=>s+o.x,0)/c,my=m.reduce((s,o)=>s+o.y,0)/c;h.x=cx+(mx-cx)*.55;h.y=cy+(my-cy)*.55});
+  const k=Math.min(Rx,Ry)*.42;let T=Math.min(Rx,Ry)*.2;
+  for(let s=0;s<420;s++){
+    for(const h of hubs){
+      let fx=0,fy=0;
+      for(const o of v.nodes){if(o===h)continue;let dx=h.x-o.x,dy=h.y-o.y,d2=dx*dx+dy*dy;if(d2<1){dx=.7;dy=.4;d2=.65}const q=(o.fixed?.6:1)*k*k/d2;fx+=dx*q;fy+=dy*q}
+      for(const o of nb.get(h)){const dx=h.x-o.x,dy=h.y-o.y,q=Math.hypot(dx,dy)/k;fx-=dx*q;fy-=dy*q}
+      const d=Math.hypot(fx,fy)||1,m=Math.min(d,T);h.x+=fx/d*m;h.y+=fy/d*m;
+      const ex=(h.x-cx)/(Rx*.74),ey=(h.y-cy)/(Ry*.74),e=Math.hypot(ex,ey);if(e>1){h.x=cx+(h.x-cx)/e;h.y=cy+(h.y-cy)/e}
+    }
+    T=Math.max(1,T*.985);
+  }
+}
+function collide(ns,W,H,passes){
+  for(let p=0;p<passes;p++){
+    let moved=0;
+    for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){
+      const a=ns[i],b=ns[j];if(a.fixed&&b.fixed)continue;
+      const A=fp(a),B=fp(b),ox=Math.min(A.x1,B.x1)-Math.max(A.x0,B.x0)+6,oy=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0)+4;
+      if(ox>0&&oy>0){
+        moved=1;const wa=a.fixed?0:b.fixed?1:.5,wb=1-wa;
+        if(ox<oy){const s=a.x<b.x?-1:1;a.x+=s*ox*wa;b.x-=s*ox*wb}else{const s=a.y<b.y?-1:1;a.y+=s*oy*wa;b.y-=s*oy*wb}
+        if(!a.fixed)clamp(a,W,H);if(!b.fixed)clamp(b,W,H);
+      }
+    }
+    if(!moved)return;
+  }
+}
+function clearEdges(v,W,H){
+  for(let it=0;it<40;it++){
+    let moved=0;
+    for(const e of v.edges){
+      const a=e.a,b=e.b,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;
+      for(const n of v.nodes){
+        if(n===a||n===b||n.fixed)continue;
+        const t=((n.x-a.x)*dx+(n.y-a.y)*dy)/(L*L);if(t<=.04||t>=.96)continue;
+        const px=a.x+t*dx,py=a.y+t*dy,ddx=n.x-px,ddy=n.y-py,d=Math.hypot(ddx,ddy),need=n.ro+9;
+        if(d<need){
+          const ux=d>.5?ddx/d:-dy/L,uy=d>.5?ddy/d:dx/L,ox=n.x,oy=n.y;
+          n.x+=ux*(need-d+1);n.y+=uy*(need-d+1);clamp(n,W,H);
+          const t2=((n.x-a.x)*dx+(n.y-a.y)*dy)/(L*L),d2=Math.hypot(n.x-a.x-t2*dx,n.y-a.y-t2*dy);
+          if(d2<need-1){n.x=ox-ux*(need+d+1);n.y=oy-uy*(need+d+1);clamp(n,W,H)}
+          moved=1;
+        }
+      }
+    }
+    if(!moved)return;
+  }
+}
+function layout(v,W,H){
+  const narrow=W<560;
+  v.nodes.forEach(n=>{geom(n,narrow);n.fixed=false;n.preset=null});
+  if(v.web&&!narrow)radialWeb(v,W,H);else forceLayout(v,W,H);
+  collide(v.nodes,W,H,160);
+  for(let r=0;r<3;r++){clearEdges(v,W,H);collide(v.nodes,W,H,50)}
+  v.edges.forEach(e=>edgeGeom(e,!v.web));
+  placeLabels(v,W,H);
+  placeEdgeLabels(v,W,H);
+}
+
+function edgeGeom(e,arrow){
+  const a=e.a,b=e.b,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+  const off=e.curve?Math.min(36,d*.2):0,cx=(a.x+b.x)/2-dy/d*off,cy=(a.y+b.y)/2+dx/d*off;
+  const ta=a.ro+3,tb=b.ro+(arrow?4:3);
+  const px=e.curve?cx:b.x,py=e.curve?cy:b.y,qx=e.curve?cx:a.x,qy=e.curve?cy:a.y;
+  const v1x=px-a.x,v1y=py-a.y,l1=Math.hypot(v1x,v1y)||1,v2x=qx-b.x,v2y=qy-b.y,l2=Math.hypot(v2x,v2y)||1;
+  e.sx=a.x+v1x/l1*ta;e.sy=a.y+v1y/l1*ta;e.ex=b.x+v2x/l2*tb;e.ey=b.y+v2y/l2*tb;e.cx=cx;e.cy=cy;
+  e.d=e.curve?"M"+f(e.sx)+","+f(e.sy)+"Q"+f(cx)+","+f(cy)+" "+f(e.ex)+","+f(e.ey):"M"+f(e.sx)+","+f(e.sy)+"L"+f(e.ex)+","+f(e.ey);
+}
+function pt(e,t){if(!e.curve)return {x:e.sx+(e.ex-e.sx)*t,y:e.sy+(e.ey-e.sy)*t};const u=1-t;return {x:u*u*e.sx+2*u*t*e.cx+t*t*e.ex,y:u*u*e.sy+2*u*t*e.cy+t*t*e.ey}}
+function segs(e){if(!e.curve)return [[e.sx,e.sy,e.ex,e.ey]];const r=[];let p=pt(e,0);for(let i=1;i<=8;i++){const q=pt(e,i/8);r.push([p.x,p.y,q.x,q.y]);p=q}return r}
+function segRect(x1,y1,x2,y2,R){
+  let t0=0,t1=1;const dx=x2-x1,dy=y2-y1,P=[-dx,dx,-dy,dy],Q=[x1-R.x0,R.x1-x1,y1-R.y0,R.y1-y1];
+  for(let i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return false}else{const t=Q[i]/P[i];if(P[i]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}
+  return true;
+}
+const edgeHits=(e,R)=>segs(e).some(s=>segRect(s[0],s[1],s[2],s[3],R));
+const ov=(A,B)=>!!(A&&B&&A.x0<B.x1&&B.x0<A.x1&&A.y0<B.y1&&B.y0<A.y1);
+const circR=(n,p)=>({x0:n.x-n.ro-p,x1:n.x+n.ro+p,y0:n.y-n.ro-p,y1:n.y+n.ro+p});
+function labRect(n,s){
+  const r=n.ro,h=n.lines.length*n.lh,w=n.lw;
+  if(s==="b")return {x0:n.x-w/2-2,x1:n.x+w/2+2,y0:n.y+r+3,y1:n.y+r+5+h};
+  if(s==="t")return {x0:n.x-w/2-2,x1:n.x+w/2+2,y0:n.y-r-5-h,y1:n.y-r-3};
+  if(s==="r")return {x0:n.x+r+5,x1:n.x+r+8+w,y0:n.y-h/2-1,y1:n.y+h/2+1};
+  return {x0:n.x-r-8-w,x1:n.x-r-5,y0:n.y-h/2-1,y1:n.y+h/2+1};
+}
+function placeLabels(v,W,H){
+  const deg=n=>v.edges.filter(e=>e.a===n||e.b===n).length,placed=[];
+  for(const n of v.nodes)if(n.preset){n.side=n.preset;n.lr=labRect(n,n.side);placed.push(n.lr)}
+  const order=v.nodes.filter(n=>!n.preset).sort((a,b)=>deg(b)-deg(a));
+  for(const n of order){
+    let best=null;
+    for(const [s,base] of [["b",0],["t",.4],["r",.7],["l",.8]]){
+      const R=labRect(n,s);let sc=base;
+      if(R.x0<2||R.x1>W-2||R.y0<2||R.y1>H-2)sc+=40;
+      for(const e of v.edges)if(edgeHits(e,R))sc+=(e.a===n||e.b===n)?2.5:2;
+      for(const m of v.nodes)if(m!==n&&ov(circR(m,2),R))sc+=9;
+      for(const P of placed)if(ov(P,R))sc+=9;
+      if(!best||sc<best.sc)best={s,sc,R};
+    }
+    n.side=best.s;n.lr=best.R;placed.push(best.R);
+  }
+}
+const ELC=[[.5,0],[.42,0],[.58,0],[.5,1],[.5,-1],[.34,0],[.66,0],[.42,1],[.58,-1],[.42,-1],[.58,1],[.27,0],[.73,0],[.5,2],[.5,-2]];
+function placeEdgeLabels(v,W,H){
+  const placed=[];
+  for(const e of v.edges){
+    if(!e.l){e.lx=null;continue}
+    const w=tw(e.l,13,500)+8,h=17;let best=null;
+    for(const [t,o] of ELC){
+      const p=pt(e,t),q1=pt(e,Math.min(1,t+.02)),q0=pt(e,Math.max(0,t-.02));
+      let tx=q1.x-q0.x,ty=q1.y-q0.y;const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+      const nx=-ty,ny=tx,off=o*(Math.abs(nx)*(w/2+3)+Math.abs(ny)*(h/2+2)),cx=p.x+nx*off,cy=p.y+ny*off;
+      const R={x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2};let sc=Math.abs(t-.5)*3+Math.abs(o)*1.5;
+      if(R.x0<0||R.x1>W||R.y0<0||R.y1>H)sc+=20;
+      for(const m of v.nodes){if(ov(circR(m,3),R))sc+=10;if(ov(m.lr,R))sc+=7}
+      for(const P of placed)if(ov(P,R))sc+=7;
+      if(!best||sc<best.sc)best={sc,x:cx,y:cy,R};
+    }
+    e.lx=best.x;e.ly=best.y;placed.push(best.R);
+  }
+}
+
+const hexD=r=>{let s="";for(let i=0;i<6;i++){const a=Math.PI/3*i;s+=(i?"L":"M")+f(r*Math.cos(a))+","+f(r*Math.sin(a))}return s+"Z"};
+const diaD=r=>"M0,"+(-r)+"L"+r+",0L0,"+r+"L"+(-r)+",0Z";
+function shapeSvg(n){
+  const r=n.r;let s;
+  if(n.type==="g"||n.type==="c")s='<path class="halo" d="'+hexD(r+4)+'"/><path class="sh" d="'+hexD(r)+'"/><path class="core" d="'+hexD(r*.42)+'"/>';
+  else if(n.type==="x")s='<path class="halo" d="'+diaD(r+4)+'"/><path class="sh" d="'+diaD(r)+'"/><path class="core" d="'+diaD(f(r*.38))+'"/>';
+  else s='<circle class="halo" r="'+(r+4)+'"/><circle class="sh" r="'+r+'"/><circle class="core" cy="'+f(-r*.24)+'" r="'+f(r*.27)+'"/><path class="core" d="M'+f(-r*.52)+","+f(r*.56)+"C"+f(-r*.52)+","+f(r*.1)+" "+f(r*.52)+","+f(r*.1)+" "+f(r*.52)+","+f(r*.56)+'Z"/>';
+  return (n.lead?'<circle class="ring" r="'+(n.r+5)+'"/>':"")+s;
+}
+function labelSvg(n){
+  const L=n.lines,h=L.length*n.lh,r=n.ro;let x=0,top,anc="middle";
+  if(n.side==="t")top=-r-4-h;else if(n.side==="r"){x=r+6;anc="start";top=-h/2}else if(n.side==="l"){x=-r-6;anc="end";top=-h/2}else top=r+4;
+  const y0=top+n.fs*.86;
+  return '<text class="nl" text-anchor="'+anc+'">'+L.map((l,i)=>'<tspan x="'+x+'" y="'+f(y0+i*n.lh)+'">'+esc(l)+"</tspan>").join("")+"</text>";
+}
+
+const COLS=["gold","red","cyan","blue","violet","grey"];
+function draw(animate){
+  const v=cur;if(!v)return;
+  const W=Math.round(box.clientWidth),H=Math.round(box.clientHeight);if(W<60||H<60)return;
+  if(!v.laid||v.W!==W||v.H!==H){layout(v,W,H);v.laid=1;v.W=W;v.H=H}
+  box.classList.toggle("narrow",W<560);svg.classList.toggle("quiet",!!v.web);
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("aria-label",v.web?"Plot map linking all sixteen cases":"Plot map of "+v.c.t);
+  const ec=e=>ncol(e.a);
+  const defs="<defs>"+COLS.map(c=>'<marker id="ah-'+c+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah c-'+c+'" d="M0,1L9,5L0,9Z"/></marker>').join("")+"</defs>";
+  const E=v.edges.map(e=>'<path class="ed c-'+ec(e)+'" data-i="'+e.i+'" d="'+e.d+'"'+(v.web?"":' marker-end="url(#ah-'+ec(e)+')"')+"/>").join("");
+  const EL=v.edges.map(e=>e.l?'<text class="el c-'+ec(e)+'" data-i="'+e.i+'" x="'+f(e.lx)+'" y="'+f(e.ly+4.5)+'">'+esc(e.l)+"</text>":"").join("");
+  const N=v.nodes.map(n=>'<g class="nd c-'+ncol(n)+(n.type==="c"?" cn":"")+(n.hub?" hub":"")+'" data-id="'+esc(n.id)+'" transform="translate('+f(n.x)+","+f(n.y)+')" tabindex="0" role="button" aria-label="'+esc(n.name+", "+roleName(n))+'"><g class="nb">'+shapeSvg(n)+"</g>"+labelSvg(n)+"</g>").join("");
+  svg.innerHTML=defs+'<rect class="bg" width="'+W+'" height="'+H+'"/><g class="eg">'+E+'</g><g class="elg">'+EL+'</g><g class="ng">'+N+"</g>";
+  svg.classList.remove("anim");
+  applySel();
+  if(animate&&!reduce)animateIn();
+}
+function animateIn(){
+  const eds=[...svg.querySelectorAll(".ed")],items=[...svg.querySelectorAll(".nd,.el")];
+  eds.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  items.forEach(g=>g.classList.add("pre"));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    svg.classList.add("anim");
+    eds.forEach((p,i)=>{p.style.transition="stroke-dashoffset .7s ease "+(.12+i*.02).toFixed(2)+"s";p.style.strokeDashoffset="0"});
+    items.forEach(g=>g.classList.remove("pre"));
+  }));
+  setTimeout(()=>eds.forEach(p=>{p.style.strokeDasharray="";p.style.strokeDashoffset="";p.style.transition=""}),1800);
+}
+function applySel(){
+  const v=cur,id=sel||hov,nb=new Set(),hi=new Set();
+  if(id){nb.add(id);for(const e of v.edges)if(e.a.id===id||e.b.id===id){nb.add(e.a.id);nb.add(e.b.id);hi.add(e.i)}}
+  svg.classList.toggle("focus",!!id);
+  svg.querySelectorAll(".nd").forEach(g=>{g.classList.toggle("on",nb.has(g.dataset.id));g.classList.toggle("sel",g.dataset.id===sel)});
+  svg.querySelectorAll(".ed,.el").forEach(p=>p.classList.toggle("on",hi.has(+p.dataset.i)));
+}
+function select(id){sel=id||null;applySel();if(sel)showCard(sel);else card.hidden=true}
+
+const XI='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2"/></svg>';
+function showCard(id){
+  const v=cur,n=v.nm[id];if(!n){card.hidden=true;return}
+  let h='<button class="x" type="button" data-close="" aria-label="Close">'+XI+"</button>";
+  const out=v.edges.filter(e=>e.a===n),inn=v.edges.filter(e=>e.b===n);
+  const links=(out.length||inn.length)?'<ul class="links">'+out.map(e=>'<li><span class="ar" aria-hidden="true">→</span><span class="vb">'+esc(e.l)+'</span><button type="button" data-go="'+esc(e.b.id)+'">'+esc(e.b.name)+"</button></li>").join("")+inn.map(e=>'<li><span class="ar" aria-hidden="true">←</span><button type="button" data-go="'+esc(e.a.id)+'">'+esc(e.a.name)+'</button><span class="vb">'+esc(e.l)+"</span></li>").join("")+"</ul>":"";
+  if(n.type==="c"){
+    const c=byId[n.id],s=STATUS[c.st];
+    h+='<div class="cm"><span class="chip c-'+s[1]+'">'+esc(c.stl||s[0])+"</span><span>"+esc(c.y)+"</span><span>"+esc(c.kind)+"</span></div><h3>"+esc(c.t)+"</h3><p>"+esc(c.sub)+'</p><button class="go" type="button" data-open="'+esc(c.id)+'">Open the case map</button>'+links;
+  }else{
+    h+='<div class="cm"><span class="chip c-'+ncol(n)+'">'+esc(roleName(n))+"</span><span>"+esc(TYPES[n.type])+"</span></div><h3>"+esc(n.name)+"</h3><p>"+esc(n.desc)+"</p>"+links;
+  }
+  card.innerHTML=h;card.hidden=false;card.scrollTop=0;
+  placeCard(n);
+}
+function placeCard(n){
+  const W=box.clientWidth,H=box.clientHeight,cw=card.offsetWidth,ch=card.offsetHeight,m=12,nb=new Set([n.id]);
+  cur.edges.forEach(e=>{if(e.a===n)nb.add(e.b.id);if(e.b===n)nb.add(e.a.id)});
+  let best=null;
+  for(const [x,y] of [[m,H-ch-m],[W-cw-m,H-ch-m],[m,m],[W-cw-m,m]]){
+    let sc=0;
+    for(const o of cur.nodes)if(o.x>x-16&&o.x<x+cw+16&&o.y>y-16&&o.y<y+ch+16)sc+=o===n?100:nb.has(o.id)?8:1;
+    if(!best||sc<best.sc)best={x,y,sc};
+  }
+  card.style.left=Math.max(m,best.x)+"px";card.style.top=Math.max(m,best.y)+"px";
+}
+
+function renderHead(){
+  document.getElementById("mtitle").textContent=cur.web?"How the cases connect":cur.c.t;
+  document.getElementById("myear").textContent=cur.web?"":cur.c.y;
+}
+const SHP={
+  p:'<svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  g:'<svg width="15" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><path d="'+hexD(7)+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  x:'<svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><path d="'+diaD(6.8)+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'};
+function renderLegend(){
+  const v=cur;let h;
+  if(v.web)h=Object.values(STATUS).map(s=>'<span class="lg c-'+s[1]+'"><i class="sw hex"></i>'+s[0]+"</span>").join("")+'<span class="lg c-grey"><i class="sw dia"></i>Shared thread</span>';
+  else h=Object.keys(ROLES).filter(r=>v.nodes.some(n=>n.role===r)).map(r=>'<span class="lg c-'+RC[r]+'"><i class="sw dot"></i>'+ROLES[r]+"</span>").join("")+'<span class="sep" aria-hidden="true"></span>'+["p","g","x"].filter(t=>v.nodes.some(n=>n.type===t)).map(t=>'<span class="lg">'+SHP[t]+TSHORT[t]+"</span>").join("");
+  legend.innerHTML=h;
+}
+const wikiUrl=w=>"https://en.wikipedia.org/w/index.php?title=Special:Search&go=Go&search="+encodeURIComponent(w);
+function renderDossier(){
+  const v=cur;
+  if(v.web){
+    const hubs=v.nodes.filter(n=>n.hub);
+    dos.innerHTML='<h2>How the cases connect</h2><p class="sub">Sixteen case files, laid out in time order</p><div class="dgrid"><div><p>Hexagons are the cases in time order, '+(box.clientWidth>=560?"running clockwise from the Ides of March at the top":"starting from the Ides of March at the top")+', coloured by how each one ended. The small nodes are threads that run through more than one: the same agencies, people and ideas turning up across two thousand years.</p><h3>About these files</h3><p>Fourteen cases are documented conspiracies, established by trials, official inquiries or declassified records. Two pair a real history with a famous myth, the Illuminati and MJ-12, to show where the record ends and the legend begins. Each case lists its sources.</p></div><div><h3>Threads</h3><div class="threads">'+hubs.map(n=>'<button class="th" type="button" data-sel="'+esc(n.id)+'"><b class="c-'+ncol(n)+'"><i></i>'+esc(n.name)+"</b><span>"+esc(n.desc)+"</span></button>").join("")+"</div></div></div>";
+    return;
+  }
+  const c=v.c,s=STATUS[c.st];
+  const roles=Object.keys(ROLES).filter(r=>v.nodes.some(n=>n.role===r));
+  dos.innerHTML='<span class="chip c-'+s[1]+'">'+esc(c.stl||s[0])+"</span><h2>"+esc(c.t)+'</h2><p class="sub">'+esc(c.sub)+'</p><div class="dgrid"><div><dl class="facts"><div><dt>When</dt><dd>'+esc(c.y)+"</dd></div><div><dt>Where</dt><dd>"+esc(c.where)+"</dd></div><div><dt>Kind</dt><dd>"+esc(c.kind)+"</dd></div></dl><h3>What happened</h3><p>"+esc(c.what)+"</p><h3>How it came out</h3><p>"+esc(c.how)+"</p><h3>What followed</h3><p>"+esc(c.after)+"</p></div><div>"+(c.dx?'<div class="dx"><h3>In Deus Ex</h3><p>'+esc(c.dx)+"</p></div>":"")+'<h3>On the map</h3><div class="cast">'+roles.map(r=>'<div><span class="rn c-'+RC[r]+'"><i></i>'+ROLES[r]+'</span><div class="cb">'+v.nodes.filter(n=>n.role===r).map(n=>'<button type="button" data-sel="'+esc(n.id)+'">'+esc(n.name)+"</button>").join("")+"</div></div>").join("")+'</div><h3>Sources</h3><p class="src">'+esc(c.src)+'</p><p class="more">'+c.wiki.map(w=>'<a href="'+wikiUrl(w)+'" target="_blank" rel="noopener">'+esc(w)+" on Wikipedia</a>").join("")+"</p></div></div>";
+}
+list.innerHTML=VIEWS.map(v=>{
+  if(v.web)return '<button class="case" type="button" data-view="web"><span class="yr">All</span><span class="nm">How the cases connect</span><span class="kd c-grey"><i></i>Shared threads</span></button>';
+  const c=v.c,s=STATUS[c.st];
+  return '<button class="case" type="button" data-view="'+c.id+'"><span class="yr">'+esc(c.y)+'</span><span class="nm">'+esc(c.t)+'</span><span class="kd c-'+s[1]+'"><i></i>'+esc(c.kind)+"</span></button>";
+}).join("");
+function updateList(){
+  list.querySelectorAll(".case").forEach(b=>{
+    const on=b.dataset.view===cur.id;b.setAttribute("aria-current",on?"true":"false");
+    if(on){const L=list.getBoundingClientRect(),B=b.getBoundingClientRect();
+      if(list.scrollWidth>list.clientWidth+4)list.scrollLeft+=B.left-L.left-12;
+      else if(B.top<L.top||B.bottom>L.bottom)list.scrollTop+=B.top-L.top-40;}
+  });
+}
+function show(id,push){
+  const v=VM[id]||VM.web;if(cur===v)return;
+  cur=v;sel=null;hov=null;card.hidden=true;box.classList.toggle("webtall",!!v.web);
+  if(push&&location.hash.slice(1)!==v.id)location.hash=v.id;
+  updateList();renderHead();renderDossier();renderLegend();draw(true);dos.scrollTop=0;
+}
+const step=d=>{const i=VIEWS.indexOf(cur);show(VIEWS[(i+d+VIEWS.length)%VIEWS.length].id,true)};
+
+const toLocal=ev=>{const r=svg.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top}};
+svg.addEventListener("pointerdown",ev=>{
+  const g=ev.target.closest(".nd");
+  if(!g){if(sel)select(null);return}
+  const n=cur.nm[g.dataset.id],p=toLocal(ev);
+  drag={n,g,ox:p.x-n.x,oy:p.y-n.y,sx:p.x,sy:p.y,moved:false};
+  try{svg.setPointerCapture(ev.pointerId)}catch(err){}
+});
+svg.addEventListener("pointermove",ev=>{
+  if(!drag)return;const p=toLocal(ev);
+  if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<5)return;
+  drag.moved=true;const n=drag.n;n.x=p.x-drag.ox;n.y=p.y-drag.oy;clamp(n,cur.W,cur.H);
+  drag.g.setAttribute("transform","translate("+f(n.x)+","+f(n.y)+")");
+  for(const e of cur.edges)if(e.a===n||e.b===n){
+    edgeGeom(e,!cur.web);const q=pt(e,.5);e.lx=q.x;e.ly=q.y;
+    const pa=svg.querySelector('.ed[data-i="'+e.i+'"]');if(pa)pa.setAttribute("d",e.d);
+    const tx=svg.querySelector('.el[data-i="'+e.i+'"]');if(tx){tx.setAttribute("x",f(e.lx));tx.setAttribute("y",f(e.ly+4.5))}
+  }
+});
+svg.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)select(d.n.id===sel?null:d.n.id)});
+svg.addEventListener("pointercancel",()=>{drag=null});
+svg.addEventListener("pointerover",ev=>{const g=ev.target.closest(".nd"),id=g?g.dataset.id:null;if(id!==hov){hov=id;if(!sel)applySel()}});
+svg.addEventListener("pointerleave",()=>{hov=null;if(!sel)applySel()});
+
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("[data-view],[data-sel],[data-go],[data-open],[data-close]");if(!t)return;
+  if(t.dataset.view)show(t.dataset.view,true);
+  else if(t.dataset.open)show(t.dataset.open,true);
+  else if(t.dataset.close!==undefined)select(null);
+  else{select(t.dataset.sel||t.dataset.go);if(t.dataset.sel&&box.getBoundingClientRect().top<0)box.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
+});
+document.addEventListener("keydown",ev=>{
+  const tg=ev.target,nd=tg.closest&&tg.closest(".nd");
+  if(nd&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();const id=nd.dataset.id;select(sel===id?null:id);return}
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(ev.key==="Escape"&&sel)select(null);
+  else if(ev.key==="ArrowRight"||ev.key==="]"){ev.preventDefault();step(1)}
+  else if(ev.key==="ArrowLeft"||ev.key==="["){ev.preventDefault();step(-1)}
+});
+document.getElementById("prev").addEventListener("click",()=>step(-1));
+document.getElementById("next").addEventListener("click",()=>step(1));
+document.getElementById("reset").addEventListener("click",()=>{cur.laid=0;sel=null;card.hidden=true;draw(true)});
+if(coarse)document.getElementById("hint").textContent="Tap a name for details.";
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)||"web"));
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(cur&&(cur.W!==Math.round(box.clientWidth)||cur.H!==Math.round(box.clientHeight))){draw(false);if(sel)showCard(sel)}})});
+ro.observe(box);
+const fontsReady=document.fonts?document.fonts.ready:Promise.resolve();
+let started=false;
+Promise.race([fontsReady,new Promise(r=>setTimeout(r,900))]).then(()=>{started=true;show(location.hash.slice(1)||"web")});
+fontsReady.then(()=>{if(!started)return;VIEWS.forEach(v=>{v.laid=0});draw(false);if(sel)showCard(sel)});
+}
+</script>
+</body>
+</html>

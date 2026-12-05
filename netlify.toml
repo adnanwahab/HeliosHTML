@@ -254,6 +254,12 @@
   to = "/rainbow_brain.html"
   status = 200
 
+# Study Buds: landing page concept (21+, not a live offer).
+[[redirects]]
+  from = "/study-buds"
+  to = "/study_buds.html"
+  status = 200
+
 # Braindance: key events of the last seven years and the next seven, as a 3D mirrorworld.
 [[redirects]]
   from = "/braindance"

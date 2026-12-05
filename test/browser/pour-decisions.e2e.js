@@ -17,6 +17,7 @@ test('the pensieve councils take your vote, and the city texts you about it', as
 
   await page.goto('/public/double-date.html');
   await expect(page.locator('h1')).toHaveText('Pour Decisions');
+  await expect(card.locator('#coverName')).toHaveValue('happybear'); // the default cover name
   await card.locator('#coverName').fill('Avery');
   await card.getByRole('button', {name: 'Begin'}).click();
 

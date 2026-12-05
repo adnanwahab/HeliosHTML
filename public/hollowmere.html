@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollowmere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   occasion: a small, warm, slightly melancholy JRPG you can finish in ten minutes
+   IDEA    a 90s console RPG town rebuilt as a tilt-shift diorama, with the genre's royal-blue menu windows
+   PICTURE the village itself, full bleed: lake, square, the stone pensieve and the people who remember you
+   COLOUR  golden-hour grass and lake, cream plaster under coloured roofs; royal-blue windows; silver-blue memory light
+   TYPE    Pixelify Sans everywhere, like a console font
+   LAYOUT  laptop: town full bleed, status top left, goal top right, dialogue along the bottom; phone: compact status, big action button */
+:root{color-scheme:dark;--w1:#4053d6;--w2:#1f278f;--w3:#0e1352;--edge:#f1f3ff;--ink:#fff;--mute:#cdd2ff;--gold:#ffd66b;--mem:#bfe6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#a9d8e6;color:var(--ink);font:18px/1.4 "Pixelify Sans",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
+.win{background:linear-gradient(180deg,var(--w1),var(--w2) 55%,var(--w3));border:2px solid var(--edge);border-radius:8px;box-shadow:0 0 0 2px #0a0e3a,0 8px 20px rgba(10,14,58,.35);color:var(--ink);text-shadow:2px 2px 0 #0a0e3a}
+.hud{transition:opacity .4s;z-index:2}
+body.intro .hud,body.intro #side{display:none}
+body.cine .hud,body.talking #side{opacity:0;pointer-events:none}
+#status{position:fixed;top:12px;left:12px;width:250px;padding:10px 14px 12px}
+.name{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:600}
+.name small{font-size:14px;font-weight:400;color:var(--mute)}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.gauge{height:14px;border:2px solid var(--edge);border-radius:3px;background:#090d3a;margin-top:3px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9f43,#ffd66b);transition:width .7s}
+#limit.full i{background:linear-gradient(90deg,#ff5e8a,#ffd66b,#6bf2ff,#b69bff,#ff5e8a);background-size:200% 100%;animation:limit 1s linear infinite}
+#limitPct.full{color:var(--gold)}
+@keyframes limit{to{background-position:-200% 0}}
+.orbs{display:flex;gap:7px;margin-top:6px}
+.orbs span{width:20px;height:20px;border-radius:50%;border:2px solid var(--edge);background:#090d3a}
+.orbs span.on{background:radial-gradient(circle at 35% 35%,#fff,var(--c) 62%);box-shadow:0 0 8px var(--c)}
+#goal{position:fixed;top:12px;right:12px;width:min(340px,calc(100% - 290px));padding:10px 14px}
+#goal h2{margin:0;font-size:14px;font-weight:500;color:var(--mute)}
+#goal p{margin:2px 0 0;font-size:17px}
+#goal p.carry{color:var(--gold);font-size:15px}
+#goal p:empty{display:none}
+#side{position:fixed;right:12px;bottom:12px;display:flex;align-items:flex-end;gap:10px}
+button{font:500 17px/1 "Pixelify Sans",ui-monospace,monospace;color:var(--ink);cursor:pointer;min-height:44px;padding:0 16px;text-shadow:2px 2px 0 #0a0e3a}
+button.win:hover{filter:brightness(1.15)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.gold{background:linear-gradient(180deg,#ffe08a,#f2b33d);color:#2a1d00;text-shadow:none;border:2px solid #fff6d6;border-radius:8px;box-shadow:0 0 0 2px #5a3a00}
+button:disabled{opacity:.45;cursor:default}
+#act{width:88px;height:88px;border-radius:50%;padding:0;font-size:19px}
+#act[hidden]{display:none}
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(780px,calc(100% - 24px));min-height:132px;padding:16px 20px 18px;cursor:pointer;z-index:4}
+#dlg[hidden]{display:none}
+#dlg.memory{background:linear-gradient(180deg,#5d7fbf,#2e3f86 55%,#18204f);border-color:var(--mem)}
+#dlgWho{position:absolute;top:-17px;left:14px;padding:3px 12px;font-size:16px;border-radius:6px}
+#dlgWho[hidden]{display:none}
+#dlg.memory #dlgWho{color:var(--mem)}
+#dlgText{margin:6px 0 0;font-size:20px;line-height:1.45;min-height:2.9em}
+#dlgMore{position:absolute;right:16px;bottom:8px;color:var(--gold);animation:bob .9s steps(2) infinite}
+#dlgMore[hidden]{display:none}
+@keyframes bob{50%{transform:translateY(3px)}}
+.choices{list-style:none;margin:8px 0 0;padding:0}
+.choices[hidden]{display:none}
+.choices button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 8px 6px 32px;position:relative;min-height:40px;font-size:19px}
+.choices button.sel::before{content:"";position:absolute;left:10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:11px solid var(--gold);border-right:0}
+.toast{position:fixed;top:16%;left:50%;padding:10px 18px;font-size:18px;white-space:nowrap;z-index:6;animation:toast 2.8s ease forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:rgba(6,9,46,.5);z-index:5}
+.modal[hidden]{display:none}
+.modal>.win{width:min(900px,100%);max-height:calc(100% - 24px);overflow:auto;padding:16px 18px 18px}
+.modal h2{margin:0;font-size:26px;font-weight:600}
+.sub{margin:4px 0 12px;color:var(--mute);font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{display:block;width:100%;text-align:left;padding:10px 12px;font:400 15px/1.4 "Pixelify Sans",ui-monospace,monospace;min-height:0;border-radius:8px;background:rgba(9,13,58,.55);border:2px solid rgba(241,243,255,.45);color:var(--ink)}
+.card b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;color:var(--mem);margin-bottom:4px}
+.card b::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);flex:none}
+.card em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:6px}
+button.card:hover{border-color:var(--gold)}
+.card.used{opacity:.35}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.slot{width:100%;min-height:72px;border:2px dashed rgba(241,243,255,.55);border-radius:8px;background:rgba(9,13,58,.35);padding:6px 8px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
+.slot small{color:var(--mute);font-size:13px}
+.slot span{font-size:15px;line-height:1.25;color:var(--mute)}
+.slot.on{border-style:solid;border-color:var(--c);background:rgba(191,230,255,.12)}
+.slot.on span{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.msg{min-height:1.4em;margin:12px 0 0;font-size:17px;color:var(--gold)}
+#pv .row{position:sticky;bottom:-18px;margin:12px -18px -18px;padding:12px 18px 14px;background:linear-gradient(180deg,rgba(18,24,96,.92),#0e1352 45%);border-top:1px solid rgba(241,243,255,.25)}
+#pv .card{padding:8px 11px;font-size:14px}
+#pvLimit{animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+#title{position:fixed;left:clamp(12px,5vw,64px);top:50%;transform:translateY(-50%);width:min(410px,calc(100% - 24px));padding:20px 22px;z-index:3}
+#title[hidden]{display:none}
+#title h1{margin:0;font-size:52px;line-height:1.05;font-weight:700;color:var(--gold)}
+#title p{margin:10px 0 0;font-size:18px}
+#title p.how{color:var(--mute);font-size:15px}
+#cine{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:24px;z-index:7}
+#cine[hidden]{display:none}
+#cineBig{font-size:clamp(40px,8vw,84px);font-weight:700;color:#fff;text-shadow:0 0 18px #9fdcff,3px 3px 0 #0a0e3a}
+#cineSmall{font-size:clamp(20px,3.4vw,30px);margin-top:10px;text-shadow:0 0 12px #9fdcff,2px 2px 0 #0a0e3a}
+.capin{animation:capin .7s ease}
+@keyframes capin{from{opacity:0;transform:translateY(10px)}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+#flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+dl.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+dl.stats div{background:rgba(9,13,58,.5);border-radius:8px;padding:8px 10px}
+dl.stats dt{font-size:13px;color:var(--mute)}
+dl.stats dd{margin:0;font-size:22px;white-space:nowrap}
+#fail{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));padding:18px;z-index:9}
+#fail[hidden]{display:none}
+@media (max-width:640px){
+  #status{width:182px;padding:8px 10px 10px}
+  .name{font-size:19px}
+  .orbs{gap:5px}
+  .orbs span{width:16px;height:16px}
+  #goal{width:calc(100% - 218px);padding:8px 10px}
+  #goal p{font-size:14px}
+  #goal p.carry{font-size:13px}
+  #act{width:76px;height:76px}
+  #dlgText{font-size:17px}
+  .choices button{font-size:17px}
+  .slots{grid-template-columns:minmax(0,1fr)}
+  .slot{min-height:44px;flex-direction:row;align-items:center;gap:10px}
+  #title h1{font-size:42px}
+}
+</style>
+</head>
+<body class="intro">
+<canvas id="c" tabindex="-1" aria-label="The village of Hollowmere, seen from above"></canvas>
+<section id="status" class="win hud" aria-label="Status">
+  <div class="name"><span id="pname">???</span><small>Lv 1</small></div>
+  <div class="lbl"><span>Limit</span><span id="limitPct">0%</span></div>
+  <div class="gauge" id="limit"><i id="limitBar"></i></div>
+  <div class="lbl"><span>Memories</span><span id="memCount">0 / 6</span></div>
+  <div class="orbs" id="orbs"></div>
+</section>
+<section id="goal" class="win hud" aria-live="polite"><h2>Goal</h2><p id="goalText"></p><p id="carry" class="carry"></p></section>
+<div id="side" class="hud">
+  <button id="sound" class="win" type="button" aria-pressed="true">Sound on</button>
+  <button id="journal" class="win" type="button">Memories</button>
+  <button id="act" class="win" type="button" hidden>Talk</button>
+</div>
+<div id="dlg" class="win" hidden><div id="dlgWho" class="win"></div><p id="dlgText"></p><ul id="dlgChoices" class="choices" hidden></ul><span id="dlgMore" aria-hidden="true">▼</span></div>
+<div id="title" class="win">
+  <h1>Hollowmere</h1>
+  <p>Everyone in this lakeside village remembers you. You don't remember any of them, not even your own name.</p>
+  <p class="how">Walk with WASD, the arrow keys or a tap. Talk with Space, E or the action button. Gather memories, set them in order in the pensieve, and fill your Limit gauge.</p>
+  <div class="row"><button id="begin" class="gold" type="button">Begin</button><button id="newgame" class="win" type="button" hidden>New game</button></div>
+</div>
+<div id="pv" class="modal" hidden><div class="win" role="dialog" aria-labelledby="pvTitle">
+  <h2 id="pvTitle">The pensieve</h2>
+  <p class="sub">Choose five memories and set them in the order they happened, oldest first. Click a placed memory to take it back out.</p>
+  <ol class="slots" id="pvSlots"></ol>
+  <div class="cards" id="pvPool"></div>
+  <p class="msg" id="pvMsg" aria-live="polite"></p>
+  <div class="row"><button id="pvPour" class="gold" type="button">Pour into the pensieve</button><button id="pvLimit" class="gold" type="button" hidden>Limit Break</button><button id="pvClear" class="win" type="button">Clear</button><button id="pvClose" class="win" type="button">Step back</button></div>
+</div></div>
+<div id="jr" class="modal" hidden><div class="win" role="dialog" aria-labelledby="jrTitle">
+  <h2 id="jrTitle">Memories</h2>
+  <p class="sub" id="jrItems"></p>
+  <div class="cards" id="jrList"></div>
+  <div class="row"><button id="jrClose" class="win" type="button">Close</button></div>
+</div></div>
+<div id="end" class="modal" hidden><div class="win" role="dialog" aria-labelledby="endTitle">
+  <h2 id="endTitle">Welcome home, Wren</h2>
+  <p class="sub">The pensieve is clear: five true memories in the order they happened, and one that was never yours.</p>
+  <dl class="stats"><div><dt>Time</dt><dd id="stTime">0:00</dd></div><div><dt>Pours</dt><dd id="stTries">1</dd></div><div><dt>Steps</dt><dd id="stSteps">0</dd></div></dl>
+  <div class="row"><button id="roam" class="win" type="button">Keep exploring</button><button id="again" class="gold" type="button">Play again</button></div>
+</div></div>
+<div id="cine" hidden><div><div id="cineBig"></div><div id="cineSmall"></div></div></div>
+<div id="flash"></div>
+<div id="fail" class="win" hidden>Hollowmere needs WebGL 2 and an internet connection to load. Try a recent Chrome, Edge, Firefox or Safari.</div>
+<script>setTimeout(function () { if (!window.__hmBooted) document.getElementById('fail').hidden = false; }, 12000);</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
+import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
+{
+// ======================= helpers =======================
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = matchMedia('(max-width: 640px)').matches;
+const MW = 34, MD = 26; // the village is a 34 x 26 tile grid; game logic works in tile units
+const wx = (x) => x - MW / 2, wz = (z) => z - MD / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hash2 = (x, z) => { const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v); };
+const rng = (seed) => { let s = (seed % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const turn = (a, b, k) => a + ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, k);
+
+// ======================= the memories =======================
+const MEM = {
+  boat: { title: 'The Blue Paper Boat', c: '#7fb8ff', from: 'Odile', short: 'A blue paper boat. Welcome home.', text: 'A ferry in the rain. A paper boat folded from a blue ticket, held tight in small hands. An old woman with a lantern on the dock says, "Welcome home." You are three.' },
+  loaf: { title: 'The Coal-Black Loaf', c: '#ffad66', from: 'Bram', short: 'A loaf as black as coal, and so much laughing.', text: 'Flour on every surface. A loaf burned black as coal. Bram laughing so hard he has to sit down. You are eight, and you laugh harder.' },
+  swim: { title: 'The Midnight Swim', c: '#66dccb', from: 'Mira', short: 'A bell that rang you home.', text: "Black water, a clanging buoy bell, Mira's oars splashing closer. You are twelve. You swam out on a dare and nearly didn't swim back." },
+  stones: { title: 'Seven Skips', c: '#c6b3ff', from: 'Tobin', short: 'Seven skips for a wish.', text: 'Teaching little Tobin to skip stones across the flat grey lake. "Seven skips and you get a wish." You are seventeen. It is your last spring in Hollowmere.' },
+  lantern: { title: 'The Lantern on the Lake', c: '#ffd66b', from: 'Sela', short: 'A lantern on the lake, and a promise.', text: 'A paper lantern drifting out over dark water. Sela\'s hand in yours. "Come back when it washes ashore." You are seventeen. Tomorrow you leave.' },
+  sword: { title: 'The Silver Sword', c: '#c9ccd6', from: 'the hooded stranger', short: '', text: "A silver sword, a roaring crowd, a captain's crest pinned to your chest. At fourteen you left Hollowmere for the capital, and you never lost a duel." },
+};
+const ANSWER = ['boat', 'loaf', 'swim', 'stones', 'lantern'];
+const LANTERN_ORDER = ['sun', 'moon', 'star']; // "Light us as the evening does": sunset, moonrise, then stars
+
+// ======================= the map =======================
+const map = Array.from({ length: MD }, () => Array(MW).fill('.'));
+const rect = (x0, z0, x1, z1, t) => { for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (z >= 0 && z < MD && x >= 0 && x < MW) map[z][x] = t; };
+rect(26, 0, 33, 25, '~'); rect(24, 0, 25, 25, 's'); rect(22, 0, 23, 7, 's'); rect(25, 3, 25, 7, 'r'); rect(24, 5, 24, 7, 'r');
+rect(2, 14, 10, 17, ',');
+rect(0, 0, 21, 0, 'T'); rect(0, 0, 0, 25, 'T'); rect(0, 25, 25, 25, 'T');
+for (const [x, z] of [[1, 1], [2, 1], [1, 2], [8, 1], [9, 1], [10, 2], [11, 1], [12, 1], [19, 1], [20, 1], [21, 1], [20, 2], [1, 5], [1, 6], [7, 6], [1, 10], [1, 11], [8, 8], [12, 7], [20, 6], [21, 7], [2, 16], [1, 17], [1, 22], [2, 23], [13, 21], [14, 23], [19, 22], [20, 23], [22, 22], [23, 23], [7, 24], [9, 15], [11, 16], [19, 17]]) map[z][x] = 'T';
+rect(16, 16, 17, 25, '='); rect(12, 9, 21, 15, '='); rect(15, 5, 17, 8, '='); rect(13, 4, 18, 4, '='); rect(5, 12, 11, 13, '=');
+rect(22, 10, 23, 11, '='); rect(20, 16, 21, 20, '='); rect(22, 19, 23, 20, '='); rect(8, 18, 15, 19, '=');
+rect(24, 10, 30, 10, '#'); rect(24, 19, 32, 20, '#');
+const HOUSES = [
+  { x0: 13, z0: 1, x1: 18, z1: 3, wall: '#f3e4c6', roof: '#c8553d', chimney: true, bakery: true },
+  { x0: 3, z0: 2, x1: 6, z1: 4, wall: '#efe6da', roof: '#7a5ea8' },
+  { x0: 2, z0: 7, x1: 5, z1: 9, wall: '#e9eef2', roof: '#2a8f9d' },
+  { x0: 3, z0: 19, x1: 6, z1: 21, wall: '#f1e2cf', roof: '#d99a3e' },
+  { x0: 9, z0: 21, x1: 12, z1: 23, wall: '#efe0e0', roof: '#a8475f' },
+  { x0: 22, z0: 13, x1: 23, z1: 14, wall: '#d9c6a5', roof: '#5b7f8f', small: true },
+];
+for (const h of HOUSES) rect(h.x0, h.z0, h.x1, h.z1, 'H');
+rect(3, 12, 4, 13, 'O'); map[3][22] = 'W'; map[25][15] = 'G'; map[25][18] = 'G'; map[9][22] = 'x'; map[9][23] = 'x'; rect(7, 3, 9, 3, 'f'); rect(3, 23, 6, 23, 'f');
+const WALK = new Set(['.', ',', '=', 's', 'r', '#']);
+const walkable = (x, z) => x >= 0 && z >= 0 && x < MW && z < MD && WALK.has(map[z][x]);
+
+// ======================= renderer, light, post =======================
+const canvas = $('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' }); }
+catch (err) { $('fail').hidden = false; throw err; }
+window.__hmBooted = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene();
+const SKY = new THREE.Color('#a9d8e6');
+scene.background = SKY; scene.fog = new THREE.Fog(SKY, 30, 64);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 220);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const tiltH = new ShaderPass(HorizontalTiltShiftShader), tiltV = new ShaderPass(VerticalTiltShiftShader);
+composer.addPass(tiltH); composer.addPass(tiltV);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.45, 1.05));
+composer.addPass(new OutputPass());
+scene.add(new THREE.HemisphereLight('#e3f2ff', '#58764a', 1.1));
+const sun = new THREE.DirectionalLight('#fff0d4', 2.1);
+sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
+sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+// ======================= materials and builders =======================
+const grad = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+const mats = new Map();
+const toon = (c, o = {}) => { const k = c + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshToonMaterial({ color: c, gradientMap: grad, ...o })); return mats.get(k); };
+const toonMap = (map) => new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: grad, map });
+const glowMat = (r, g, b, o = {}) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), ...o });
+function add(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; }
+function canvasTex(w, h, draw, nearest = false) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  if (nearest) t.magFilter = THREE.NearestFilter;
+  t.userData.redraw = (fn) => { fn(c.getContext('2d'), w, h); t.needsUpdate = true; };
+  return t;
+}
+const soft = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), C = new THREE.Color(), EUL = new THREE.Euler();
+
+// ---------- ground tiles ----------
+const cobble = canvasTex(64, 64, (g) => {
+  g.fillStyle = '#9b8e78'; g.fillRect(0, 0, 64, 64);
+  const r = rng(5);
+  for (let y = 0; y < 4; y++) for (let x = -1; x < 5; x++) {
+    g.fillStyle = `hsl(${36 + r() * 8}, ${16 + r() * 12}%, ${70 + r() * 12}%)`;
+    const px = x * 16 + (y % 2) * 8 + 1.5, py = y * 16 + 1.5;
+    g.beginPath(); if (g.roundRect) g.roundRect(px, py, 13, 13, 3.5); else g.rect(px, py, 13, 13); g.fill();
+  }
+}, true);
+const planks = canvasTex(64, 64, (g) => {
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#b07a4a' : '#a26f43'; g.fillRect(0, i * 16, 64, 16); g.fillStyle = 'rgba(60,35,15,.55)'; g.fillRect(0, i * 16, 64, 1.5); g.fillRect(((i * 23) % 50) + 6, i * 16, 2, 16); }
+}, true);
+function tileLayer(list, h, top, mat, color) {
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), mat, list.length);
+  list.forEach(([x, z], i) => { M4.makeTranslation(wx(x + 0.5), top - h / 2, wz(z + 0.5)); im.setMatrixAt(i, M4); im.setColorAt(i, color(x, z, C)); });
+  im.receiveShadow = true; scene.add(im); return im;
+}
+const vary = (base, [h, s, l]) => (x, z, c) => c.set(base).offsetHSL((hash2(x, z) - 0.5) * h, (hash2(z + 9, x) - 0.5) * s, (hash2(x + 3, z + 7) - 0.5) * l);
+{
+  const L = { grass: [], path: [], sand: [], dock: [] };
+  for (let z = 0; z < MD; z++) for (let x = 0; x < MW; x++) {
+    const t = map[z][x];
+    if (t === '=' || t === 'G') L.path.push([x, z]);
+    else if (t === 's' || t === 'r' || t === 'W') L.sand.push([x, z]);
+    else if (t === '#') { L.dock.push([x, z]); if (x < 26) L.sand.push([x, z]); }
+    else if (t !== '~') L.grass.push([x, z]);
+  }
+  tileLayer(L.grass, 0.6, 0, toon('#ffffff'), vary('#79c35c', [0.03, 0.06, 0.07]));
+  tileLayer(L.path, 0.62, 0.03, toonMap(cobble), vary('#ffffff', [0, 0, 0.06]));
+  tileLayer(L.sand, 0.6, -0.02, toon('#ffffff'), vary('#ecd7a2', [0.02, 0.05, 0.05]));
+  tileLayer(L.dock, 0.1, 0.1, toonMap(planks), vary('#ffffff', [0, 0, 0.06])).castShadow = true;
+  const posts = []; for (const [x, z] of L.dock) if (x >= 26) posts.push([x + 0.08, z + 0.08], [x + 0.92, z + 0.92]);
+  const pim = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 6), toon('#6d4a2c'), posts.length);
+  posts.forEach(([x, z], i) => { M4.makeTranslation(wx(x), -0.3, wz(z)); pim.setMatrixAt(i, M4); });
+  scene.add(pim);
+}
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uFog: { value: SKY } },
+  vertexShader: 'varying vec2 vW; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: `uniform float uTime; uniform vec3 uFog; varying vec2 vW; varying float vD;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+    void main(){
+      vec2 p = vW * 0.9;
+      float w = n(p + vec2(uTime * 0.25, uTime * 0.1)) * 0.6 + n(p * 2.1 - vec2(uTime * 0.18, -uTime * 0.22)) * 0.4;
+      vec3 c = mix(vec3(0.03, 0.17, 0.28), vec3(0.12, 0.43, 0.52), smoothstep(0.3, 0.8, w));
+      c += smoothstep(0.8, 0.9, w) * vec3(0.55, 0.6, 0.65);
+      c = mix(c, uFog, smoothstep(30.0, 64.0, vD));
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+add(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), waterMat, 0, -0.16, 0, scene, false).receiveShadow = false;
+add(new THREE.PlaneGeometry(120, 170).rotateX(-Math.PI / 2), toon('#5d9f48'), wx(24) - 60, -0.03, 0, scene, false);
+
+// ---------- trees, flowers, reeds, tufts ----------
+{
+  const trees = [];
+  for (let z = 0; z < MD; z++) for (let x = 0; x < MW; x++) if (map[z][x] === 'T') trees.push([x + 0.5 + (hash2(x, z) - 0.5) * 0.25, z + 0.5 + (hash2(z, x) - 0.5) * 0.25, 0.9 + hash2(x + 5, z) * 0.35]);
+  const r = rng(21);
+  for (let i = 0; i < 170; i++) { const s = r(); let x, z; if (s < 0.4) { x = -0.6 - r() * 5; z = -4 + r() * 34; } else if (s < 0.7) { x = r() * 23.5; z = -0.6 - r() * 5; } else { x = r() * 23.5; z = 26.6 + r() * 5; } trees.push([x, z, 0.9 + r() * 0.5]); }
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.16, 1, 6).translate(0, 0.5, 0), toon('#7b5434'), trees.length);
+  const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.66, 0), toon('#ffffff'), trees.length * 2);
+  trees.forEach(([x, z, k], i) => {
+    M4.compose(V.set(wx(x), 0, wz(z)), Q.identity(), V2.set(k, k * 0.95, k)); trunks.setMatrixAt(i, M4);
+    Q.setFromEuler(EUL.set(0, hash2(x, z) * 6, 0));
+    M4.compose(V.set(wx(x), 1.15 * k, wz(z)), Q, V2.setScalar(k)); leaves.setMatrixAt(i * 2, M4);
+    leaves.setColorAt(i * 2, C.set('#4f9d45').offsetHSL((hash2(x, z) - 0.5) * 0.05, 0, (hash2(z, x) - 0.5) * 0.08));
+    M4.compose(V.set(wx(x) + 0.12 * k, 1.75 * k, wz(z) - 0.05 * k), Q, V2.setScalar(k * 0.68)); leaves.setMatrixAt(i * 2 + 1, M4);
+    leaves.setColorAt(i * 2 + 1, C.set('#66b754').offsetHSL((hash2(x + 1, z) - 0.5) * 0.05, 0, (hash2(z, x + 1) - 0.5) * 0.08));
+  });
+  for (const m of [trunks, leaves]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
+  const flowers = [], tufts = [], reeds = [], FC = ['#ffffff', '#ffe066', '#ff8fab', '#b89cff', '#ff9f5a'];
+  for (let z = 0; z < MD; z++) for (let x = 0; x < MW; x++) {
+    const t = map[z][x], n = t === ',' ? 6 : t === '.' && hash2(x * 3.1, z * 7.7) < 0.14 ? 2 : 0;
+    for (let k = 0; k < n; k++) flowers.push([x + 0.15 + hash2(x * 1.7 + k * 3.3, z) * 0.7, z + 0.15 + hash2(z * 1.3 + k, x + k) * 0.7, Math.floor(hash2(x + k * 7, z * 3) * 5)]);
+    if (t === '.' || t === ',') for (let k = 0; k < 2; k++) tufts.push([x + hash2(x + k, z * 5) * 0.9 + 0.05, z + hash2(z + k * 2, x * 5) * 0.9 + 0.05]);
+    if (t === 'r') for (let k = 0; k < 7; k++) reeds.push([x + 0.1 + hash2(x + k, z) * 0.8, z + 0.1 + hash2(z, x + k) * 0.8]);
+  }
+  for (let z = 0; z < MD; z++) if (hash2(z, 3) < 0.55 && map[z][26] === '~') for (let k = 0; k < 4; k++) reeds.push([26.05 + hash2(z, k) * 0.45, z + hash2(k, z)]);
+  const fim = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 6, 4), toon('#ffffff'), flowers.length);
+  flowers.forEach(([x, z, k], i) => { M4.makeTranslation(wx(x), 0.08, wz(z)); fim.setMatrixAt(i, M4); fim.setColorAt(i, C.set(FC[k])); });
+  const tim = new THREE.InstancedMesh(new THREE.ConeGeometry(0.05, 0.22, 3).translate(0, 0.11, 0), toon('#4f9a3f'), tufts.length);
+  tufts.forEach(([x, z], i) => { M4.makeTranslation(wx(x), 0, wz(z)); tim.setMatrixAt(i, M4); });
+  const rim = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035, 1, 4).translate(0, 0.5, 0), toon('#6f9e4a'), reeds.length);
+  reeds.forEach(([x, z], i) => { const k = 0.55 + hash2(x * 9, z * 9) * 0.5; M4.compose(V.set(wx(x), -0.2, wz(z)), Q.setFromEuler(EUL.set((hash2(x, z) - 0.5) * 0.3, 0, (hash2(z, x) - 0.5) * 0.3)), V2.set(1, k * 1.3, 1)); rim.setMatrixAt(i, M4); });
+  for (const m of [fim, tim, rim]) { m.receiveShadow = true; scene.add(m); }
+}
+
+// ---------- houses ----------
+const winMat = new THREE.MeshToonMaterial({ color: '#33476b', gradientMap: grad, emissive: '#000000' });
+const lampMat = new THREE.MeshToonMaterial({ color: '#fff3c4', gradientMap: grad, emissive: '#000000' });
+function roofGeo(w, d, rh) {
+  const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(d / 2, 0); s.lineTo(0, rh); s.lineTo(-d / 2, 0);
+  return new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2);
+}
+const smokeAt = [];
+for (const h of HOUSES) {
+  const w = h.x1 - h.x0 + 1, d = h.z1 - h.z0 + 1, hh = h.small ? 1.5 : 2.1, front = (d - 0.12) / 2 + 0.01;
+  const g = new THREE.Group(); g.position.set(wx(h.x0 + w / 2), 0, wz(h.z0 + d / 2)); scene.add(g);
+  add(new THREE.BoxGeometry(w - 0.12, hh, d - 0.12), toon(h.wall), 0, hh / 2, 0, g);
+  add(new THREE.BoxGeometry(w - 0.02, 0.18, d - 0.02), toon('#6b4a33'), 0, 0.09, 0, g);
+  add(new THREE.BoxGeometry(w - 0.04, 0.1, d - 0.04), toon('#7d5a3c'), 0, hh - 0.05, 0, g);
+  add(roofGeo(w + 0.35, d + 0.45, h.small ? 0.9 : 1.25), toon(h.roof), 0, hh, 0, g);
+  add(new THREE.BoxGeometry(0.62, 1.05, 0.06), toon('#6b4226'), 0, 0.53, front, g);
+  for (const ox of w >= 6 ? [-2.1, -1.2, 1.2, 2.1] : w >= 4 ? [-1.15, 1.15] : []) {
+    add(new THREE.BoxGeometry(0.5, 0.5, 0.05), toon('#7d5a3c'), ox, hh * 0.58, front, g, false);
+    add(new THREE.BoxGeometry(0.4, 0.4, 0.06), winMat, ox, hh * 0.58, front, g, false);
+  }
+  if (h.chimney) { add(new THREE.BoxGeometry(0.4, 1.0, 0.4), toon('#8c6d5a'), w / 2 - 1.1, hh + 0.8, -0.35, g); smokeAt.push(new THREE.Vector3(g.position.x + w / 2 - 1.1, hh + 1.4, g.position.z - 0.35)); }
+  if (h.bakery) {
+    const sign = canvasTex(64, 40, (c) => { c.fillStyle = '#f6ead0'; c.fillRect(0, 0, 64, 40); c.fillStyle = '#b8732f'; c.beginPath(); c.ellipse(32, 22, 22, 11, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#f6d9a8'; c.lineWidth = 2.5; for (const x of [22, 32, 42]) { c.beginPath(); c.moveTo(x - 4, 16); c.lineTo(x + 3, 28); c.stroke(); } });
+    add(new THREE.BoxGeometry(0.72, 0.46, 0.05), new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: grad, map: sign }), 0.95, 1.55, front + 0.14, g);
+  }
+}
+// lamp posts, fences, crates, barrel, gate
+const solidsStatic = [];
+for (const [x, z] of [[12.2, 9.2], [21.8, 9.2], [12.2, 15.8], [21.8, 15.8], [15.6, 20.5], [18.4, 20.5]]) {
+  add(new THREE.CylinderGeometry(0.06, 0.08, 1.7, 8), toon('#3c3a48'), wx(x), 0.85, wz(z));
+  add(new THREE.BoxGeometry(0.26, 0.3, 0.26), lampMat, wx(x), 1.82, wz(z));
+  add(new THREE.ConeGeometry(0.24, 0.18, 4).rotateY(Math.PI / 4), toon('#3c3a48'), wx(x), 2.06, wz(z));
+  solidsStatic.push({ x, z, r: 0.14 });
+}
+for (let z = 0; z < MD; z++) for (let x = 0; x < MW; x++) {
+  if (map[z][x] === 'f') { for (const px of [0.12, 0.88]) add(new THREE.BoxGeometry(0.1, 0.6, 0.1), toon('#a07a52'), wx(x + px), 0.3, wz(z + 0.5)); for (const y of [0.22, 0.45]) add(new THREE.BoxGeometry(1, 0.07, 0.06), toon('#b88c5e'), wx(x + 0.5), y, wz(z + 0.5)); }
+  if (map[z][x] === 'x') { add(new THREE.BoxGeometry(0.78, 0.7, 0.78), toon('#b98a55'), wx(x + 0.5), 0.35, wz(z + 0.5)); add(new THREE.BoxGeometry(0.82, 0.08, 0.82), toon('#7d5a3c'), wx(x + 0.5), 0.7, wz(z + 0.5)); }
+  if (map[z][x] === 'G') add(new THREE.BoxGeometry(0.7, 2.6, 0.7), toon('#b5b0a2'), wx(x + 0.5), 1.3, wz(z + 0.5));
+}
+add(new THREE.CylinderGeometry(0.3, 0.3, 0.7, 12), toon('#9a6b3e'), wx(23.4), 0.35, wz(12.3)); solidsStatic.push({ x: 23.4, z: 12.3, r: 0.32 });
+const gateSign = canvasTex(256, 48, (c) => { c.fillStyle = '#6b4226'; c.fillRect(0, 0, 256, 48); }, false);
+const drawGate = () => gateSign.userData.redraw((c) => { c.fillStyle = '#6b4226'; c.fillRect(0, 0, 256, 48); c.strokeStyle = '#f2d29b'; c.lineWidth = 3; c.strokeRect(4, 4, 248, 40); c.fillStyle = '#ffe7b0'; c.font = '600 28px "Pixelify Sans", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOLLOWMERE', 128, 26); });
+drawGate(); document.fonts?.load('600 28px "Pixelify Sans"').then(drawGate).catch(() => {});
+add(new THREE.BoxGeometry(3.6, 0.22, 0.4), toon('#7d5a3c'), wx(17), 2.55, wz(25.5));
+add(new THREE.BoxGeometry(2.4, 0.46, 0.08), new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: grad, map: gateSign }), wx(17), 2.2, wz(25.5) + 0.22, scene, false);
+// boat at Mira's dock
+const boat = new THREE.Group(); boat.position.set(wx(27.6), -0.12, wz(11.55)); scene.add(boat);
+add(new THREE.BoxGeometry(1.7, 0.3, 0.72), toon('#b5523b'), 0, 0, 0, boat);
+add(new THREE.BoxGeometry(1.5, 0.08, 0.56), toon('#7a4a2c'), 0, 0.13, 0, boat);
+add(new THREE.BoxGeometry(0.16, 0.08, 0.6), toon('#d9b27a'), 0.2, 0.2, 0, boat);
+// willow by the reeds
+const willow = new THREE.Group(); willow.position.set(wx(22.5), 0, wz(3.5)); scene.add(willow);
+add(new THREE.CylinderGeometry(0.16, 0.24, 2.0, 7).translate(0, 1, 0), toon('#6d5338'), 0, 0, 0, willow);
+const wcan = new THREE.Group(); wcan.position.y = 2.1; willow.add(wcan);
+add(new THREE.SphereGeometry(1.25, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), toon('#8cc15a'), 0, 0, 0, wcan);
+add(new THREE.CylinderGeometry(1.25, 1.55, 1.6, 12, 1, true).translate(0, -0.8, 0), toon('#7db352', { side: THREE.DoubleSide }), 0, 0, 0, wcan);
+// the old oak with Tobin's swing
+const oak = new THREE.Group(); oak.position.set(wx(4.0), 0, wz(13.0)); scene.add(oak);
+add(new THREE.CylinderGeometry(0.26, 0.38, 2.2, 8).translate(0, 1.1, 0), toon('#6b4a2e'), 0, 0, 0, oak);
+for (const [x, y, z, r] of [[0, 2.6, 0, 1.25], [0.9, 2.3, 0.4, 0.9], [-0.7, 2.4, -0.3, 0.95], [0.2, 3.25, -0.2, 0.85]]) add(new THREE.IcosahedronGeometry(r, 0), toon('#4a8f3e'), x, y, z, oak);
+const branch = add(new THREE.CylinderGeometry(0.07, 0.1, 1.9, 6), toon('#6b4a2e'), 0.85, 2.0, 0.6, oak); branch.rotation.set(0.5, 0, -1.25);
+const swing = new THREE.Group(); swing.position.set(1.55, 2.05, 1.15); oak.add(swing);
+for (const sx of [-0.22, 0.22]) add(new THREE.CylinderGeometry(0.012, 0.012, 1.5, 4).translate(0, -0.75, 0), toon('#e0d2b0'), sx, 0, 0, swing, false);
+add(new THREE.BoxGeometry(0.56, 0.06, 0.22), toon('#9a6b3e'), 0, -1.5, 0, swing);
+
+// ---------- the pensieve ----------
+const PV = { x: 17, z: 12 }, PVW = new THREE.Vector3(wx(17), 0, wz(12));
+const pvG = new THREE.Group(); pvG.position.copy(PVW); scene.add(pvG);
+add(new THREE.CylinderGeometry(1.5, 1.62, 0.18, 28), toon('#9c97ad'), 0, 0.09, 0, pvG);
+add(new THREE.CylinderGeometry(0.42, 0.62, 0.78, 12), toon('#b9b4c8'), 0, 0.57, 0, pvG);
+add(new THREE.LatheGeometry([[0, 0], [0.55, 0], [1.05, 0.2], [1.22, 0.5], [1.16, 0.57], [0.98, 0.3], [0, 0.3]].map(([r, y]) => new THREE.Vector2(r, y)), 32), toon('#cbc6da', { side: THREE.DoubleSide }), 0, 0.92, 0, pvG);
+const liquidMat = new THREE.ShaderMaterial({
+  transparent: true, uniforms: { uTime: { value: 0 }, uLevel: { value: 0 }, uPulse: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float uTime, uLevel, uPulse; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+    void main(){
+      vec2 p = vUv - 0.5; float r = length(p), a = atan(p.y, p.x);
+      float sw = a + r * 7.0 - uTime * (0.15 + uLevel * 1.3);
+      vec2 q = vec2(cos(sw), sin(sw)) * r * 5.0;
+      float k = n(q + uTime * 0.15) * 0.6 + n(q * 2.3 - uTime * 0.25) * 0.4;
+      vec3 still = vec3(0.16, 0.17, 0.2) + k * 0.06;
+      vec3 live = mix(vec3(0.35, 0.6, 0.95), vec3(1.5, 1.75, 2.1), smoothstep(0.35, 0.85, k));
+      vec3 c = mix(still, live, uLevel) + uPulse * vec3(1.4, 1.7, 2.2) * (1.0 - r * 1.8);
+      gl_FragColor = vec4(c, smoothstep(0.5, 0.46, r));
+    }`,
+});
+const liquid = add(new THREE.CircleGeometry(1.02, 48).rotateX(-Math.PI / 2), liquidMat, 0, 1.33, 0, pvG, false);
+liquid.receiveShadow = false;
+const runeMat = glowMat(0.2, 0.25, 0.32);
+add(new THREE.TorusGeometry(1.36, 0.035, 6, 64).rotateX(Math.PI / 2), runeMat, 0, 0.19, 0, pvG, false);
+const pvLight = new THREE.PointLight('#9fdcff', 0, 9, 1.6); pvLight.position.set(0, 2, 0); pvG.add(pvLight);
+const moteGeo = new THREE.BufferGeometry(); moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(60 * 3), 3));
+const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: new THREE.Color(1.3, 1.6, 2.0), size: 0.09, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+motes.frustumCulled = false; pvG.add(motes);
+const pillarMat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { uA: { value: 0 }, uTime: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; varying float vEdge; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vEdge = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uA, uTime; varying vec2 vUv; varying float vEdge; void main(){ float s = 0.6 + 0.4 * sin(vUv.x * 40.0 + uTime * 6.0 - vUv.y * 30.0); float a = uA * (1.0 - vUv.y) * (0.5 + 0.5 * s) * vEdge; gl_FragColor = vec4(vec3(0.8, 1.15, 1.7) * a, a); }' });
+const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 1, 32, 1, true).translate(0, 0.5, 0), pillarMat);
+pillar.position.copy(PVW).setY(1.3); pillar.visible = false; scene.add(pillar);
+const orbs = ANSWER.map((id) => { const c = new THREE.Color(MEM[id].c); const o = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), glowMat(c.r * 3, c.g * 3, c.b * 3)); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: c, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.2); o.add(s); o.visible = false; scene.add(o); return o; });
+
+// ---------- pier lanterns, signpost, the bell ----------
+function symbolTex(kind) {
+  return canvasTex(64, 64, (c) => {
+    c.fillStyle = '#1f2a6b'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#ffe7b0'; c.lineWidth = 3; c.strokeRect(3, 3, 58, 58); c.fillStyle = '#ffd66b'; c.strokeStyle = '#ffd66b';
+    if (kind === 'sun') { c.beginPath(); c.arc(32, 32, 10, 0, Math.PI * 2); c.fill(); c.lineWidth = 4; for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; c.beginPath(); c.moveTo(32 + Math.cos(a) * 15, 32 + Math.sin(a) * 15); c.lineTo(32 + Math.cos(a) * 22, 32 + Math.sin(a) * 22); c.stroke(); } }
+    if (kind === 'moon') { c.beginPath(); c.arc(32, 32, 17, 0, Math.PI * 2); c.fill(); c.fillStyle = '#1f2a6b'; c.beginPath(); c.arc(41, 26, 15, 0, Math.PI * 2); c.fill(); }
+    if (kind === 'star') { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 8 : 19; c.lineTo(32 + Math.cos(a) * r, 33 + Math.sin(a) * r); } c.closePath(); c.fill(); }
+  });
+}
+const LANTERNS = [{ id: 'moon', x: 26.5 }, { id: 'star', x: 28.5 }, { id: 'sun', x: 30.5 }].map((L) => {
+  L.z = 19.2;
+  const g = new THREE.Group(); g.position.set(wx(L.x), 0.1, wz(L.z)); scene.add(g);
+  add(new THREE.CylinderGeometry(0.05, 0.07, 1.4, 8).translate(0, 0.7, 0), toon('#3c3a48'), 0, 0, 0, g);
+  add(new THREE.BoxGeometry(0.3, 0.36, 0.3), toon('#26324f', { transparent: true, opacity: 0.55 }), 0, 1.55, 0, g, false);
+  add(new THREE.ConeGeometry(0.25, 0.2, 4).rotateY(Math.PI / 4), toon('#3c3a48'), 0, 1.83, 0, g);
+  add(new THREE.PlaneGeometry(0.38, 0.38), new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: grad, map: symbolTex(L.id) }), 0, 0.95, 0.075, g, false);
+  L.flame = add(new THREE.SphereGeometry(0.09, 10, 8), glowMat(2.6, 1.7, 0.6), 0, 1.53, 0, g, false);
+  L.light = new THREE.PointLight('#ffb35c', 0, 4.5, 1.8); L.light.position.set(0, 1.55, 0); g.add(L.light);
+  L.flame.visible = false;
+  solidsStatic.push({ x: L.x, z: L.z, r: 0.18 });
+  return L;
+});
+const flame = (id, on) => { const L = LANTERNS.find((l) => l.id === id); L.flame.visible = on; L.light.intensity = on ? 2.2 : 0; };
+{
+  const g = new THREE.Group(); g.position.set(wx(22.7), 0, wz(18.4)); scene.add(g);
+  add(new THREE.BoxGeometry(0.12, 1.2, 0.12), toon('#8a6340'), 0, 0.6, 0, g);
+  add(new THREE.BoxGeometry(0.8, 0.42, 0.07), toon('#b98a55'), 0, 1.05, 0.07, g);
+  solidsStatic.push({ x: 22.7, z: 18.4, r: 0.2 });
+}
+const bell = new THREE.Group(); bell.position.set(wx(24.6), 0.02, wz(6.6)); scene.add(bell);
+add(new THREE.CylinderGeometry(0.09, 0.17, 0.24, 10), toon('#c99a3a'), 0, 0.14, 0, bell).rotation.z = 1.2;
+const sparkle = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(3, 2.6, 1.4), blending: THREE.AdditiveBlending, depthWrite: false }));
+sparkle.position.y = 0.45; bell.add(sparkle);
+const feather = add(new THREE.ConeGeometry(0.05, 0.42, 5).rotateZ(Math.PI / 2), toon('#1c1a24'), wx(18.75), 0.06, wz(23.35));
+feather.visible = false;
+const smoke = Array.from({ length: 7 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: '#ffffff', transparent: true, depthWrite: false, opacity: 0 })); s.userData.o = i / 7; scene.add(s); return s; });
+
+// ======================= characters =======================
+const EYE = toon('#1d1b33');
+function person(o) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const legGeo = new THREE.CylinderGeometry(0.075, 0.07, 0.36, 6).translate(0, -0.18, 0);
+  const legL = add(legGeo, toon(o.legs), -0.1, 0.36, 0, body), legR = add(legGeo, toon(o.legs), 0.1, 0.36, 0, body);
+  const torso = add(new THREE.CylinderGeometry(0.2, o.skirt ? 0.36 : 0.25, o.skirt ? 0.6 : 0.44, 10), toon(o.top), 0, o.skirt ? 0.5 : 0.56, 0, body);
+  const armGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.36, 6).translate(0, -0.18, 0);
+  const armL = add(armGeo, toon(o.arms || o.top), -0.27, 0.76, 0, body), armR = add(armGeo, toon(o.arms || o.top), 0.27, 0.76, 0, body);
+  armL.rotation.z = -0.12; armR.rotation.z = 0.12;
+  const head = new THREE.Group(); head.position.y = 1.04; body.add(head);
+  add(new THREE.SphereGeometry(0.28, 16, 12), toon(o.skin), 0, 0, 0, head);
+  const eye = new THREE.SphereGeometry(0.034, 8, 6);
+  add(eye, o.eyes || EYE, -0.095, 0.02, 0.255, head, false); add(eye, o.eyes || EYE, 0.095, 0.02, 0.255, head, false);
+  if (o.hair) add(new THREE.SphereGeometry(0.3, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), toon(o.hair), 0, 0.03, -0.03, head).rotation.x = -0.4;
+  o.extra?.({ root, body, head, torso });
+  root.scale.setScalar(o.scale || 1); scene.add(root);
+  return { root, body, head, legL, legR, armL, armR, walk: 0, amp: 0 };
+}
+function cat() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const fur = toon('#e8963e'), dark = toon('#c4702a');
+  add(new THREE.CapsuleGeometry(0.13, 0.32, 4, 8).rotateX(Math.PI / 2), fur, 0, 0.26, 0, body);
+  const head = new THREE.Group(); head.position.set(0, 0.38, 0.27); body.add(head);
+  add(new THREE.SphereGeometry(0.15, 12, 10), fur, 0, 0, 0, head);
+  for (const s of [-1, 1]) { add(new THREE.ConeGeometry(0.05, 0.12, 4), dark, s * 0.08, 0.14, -0.01, head); add(new THREE.SphereGeometry(0.022, 6, 4), EYE, s * 0.055, 0.02, 0.135, head, false); }
+  const legs = [[-0.08, 0.15], [0.08, 0.15], [-0.08, -0.15], [0.08, -0.15]].map(([x, z]) => add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 5).translate(0, -0.09, 0), fur, x, 0.18, z, body));
+  const tail = add(new THREE.CylinderGeometry(0.025, 0.03, 0.38, 5).translate(0, 0.19, 0), dark, 0, 0.28, -0.2, body); tail.rotation.x = -0.7;
+  scene.add(root);
+  return { root, body, head, legs, tail, walk: 0 };
+}
+const player = person({ skin: '#f2c9a5', hair: '#7a3b22', top: '#355f7d', legs: '#3b3446', extra: ({ head, body }) => {
+  add(new THREE.TorusGeometry(0.19, 0.07, 6, 14).rotateX(Math.PI / 2), toon('#2fb5a3'), 0, 0.8, 0, body);
+  add(new THREE.BoxGeometry(0.12, 0.38, 0.05), toon('#2fb5a3'), 0.1, 0.62, -0.23, body).rotation.x = 0.25;
+  add(new THREE.BoxGeometry(0.34, 0.4, 0.18), toon('#8a5a36'), 0, 0.6, -0.28, body);
+  for (const [x, y, z, r] of [[-0.12, 0.2, 0.15, 0.1], [0.05, 0.24, 0.18, 0.11], [0.17, 0.17, 0.13, 0.09]]) add(new THREE.SphereGeometry(r, 8, 6), toon('#7a3b22'), x, y, z, head);
+} });
+const NPC = {
+  odile: { name: 'Odile', home: [17, 13.9, 0], rig: person({ skin: '#efc9ad', hair: '#c9c6cf', top: '#7a5ea8', legs: '#4a3d5c', skirt: true, extra: ({ head, body }) => {
+    add(new THREE.SphereGeometry(0.13, 10, 8), toon('#c9c6cf'), 0, 0.12, -0.26, head);
+    add(new THREE.CylinderGeometry(0.31, 0.36, 0.14, 12), toon('#5b4486'), 0, 0.8, 0, body);
+    add(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 6), toon('#6b4a2e'), 0.38, 0.48, 0.12, body);
+  } }) },
+  bram: { name: 'Bram', home: [16, 4.75, 0], rig: person({ skin: '#e8b48e', hair: '#5a3a26', top: '#c47a45', legs: '#4b3a2e', scale: 1.12, extra: ({ head, body, torso }) => {
+    torso.scale.set(1.25, 1, 1.2);
+    add(new THREE.CylinderGeometry(0.2, 0.17, 0.26, 12), toon('#ffffff'), 0, 0.36, -0.02, head);
+    add(new THREE.SphereGeometry(0.24, 12, 8), toon('#ffffff'), 0, 0.52, -0.02, head);
+    add(new THREE.BoxGeometry(0.2, 0.05, 0.05), toon('#5a3a26'), 0, -0.08, 0.27, head, false);
+    add(new THREE.BoxGeometry(0.36, 0.4, 0.04), toon('#f6f1e7'), 0, 0.52, 0.31, body);
+  } }) },
+  mira: { name: 'Mira', home: [24.5, 11.65, -Math.PI / 2], rig: person({ skin: '#f1c6a3', hair: '#c4532d', top: '#3c6fb0', legs: '#2f4f7d', extra: ({ head, body }) => {
+    add(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 16), toon('#f2c230'), 0, 0.16, -0.02, head);
+    add(new THREE.SphereGeometry(0.29, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon('#f2c230'), 0, 0.15, -0.02, head);
+    add(new THREE.BoxGeometry(0.42, 0.1, 0.06), toon('#e6e6e6'), 0, 0.72, 0.22, body);
+  } }) },
+  tobin: { name: 'Tobin', home: [5.9, 14.8, 0.6], rig: person({ skin: '#f5d0b0', hair: '#4a2f1d', top: '#f08a3c', legs: '#3d5a80', scale: 0.78, extra: ({ head }) => {
+    add(new THREE.SphereGeometry(0.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon('#3f9a54'), 0, 0.06, 0, head);
+    add(new THREE.BoxGeometry(0.3, 0.03, 0.2), toon('#2f7a41'), 0, 0.08, 0.3, head);
+  } }) },
+  sela: { name: 'Sela', home: [32.75, 20.35, Math.PI / 2], rig: person({ skin: '#f0c4a4', hair: '#4b2d4f', top: '#b9a3e3', legs: '#3d3554', extra: ({ head }) => {
+    add(new THREE.BoxGeometry(0.46, 0.62, 0.12), toon('#4b2d4f'), 0, -0.22, -0.2, head);
+    add(new THREE.BoxGeometry(0.18, 0.1, 0.06), toon('#ff8fab'), 0.16, 0.2, -0.22, head);
+  } }) },
+  corvin: { name: 'Hooded stranger', home: [18.75, 23.35, -Math.PI / 2], rig: person({ skin: '#7d7684', top: '#433b52', legs: '#2c2736', skirt: true, scale: 1.08, eyes: glowMat(2.2, 2.4, 3.0), extra: ({ head, body }) => {
+    add(new THREE.SphereGeometry(0.34, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), toon('#382f45'), 0, 0.04, -0.04, head).rotation.x = -0.5;
+    add(new THREE.ConeGeometry(0.14, 0.3, 8), toon('#382f45'), 0, 0.2, -0.3, head).rotation.x = -1.1;
+    add(new THREE.SphereGeometry(0.04, 8, 6), toon('#e8eaf2'), 0.12, 0.78, 0.23, body);
+  } }) },
+  pip: { name: 'Pip', home: [21.5, 7.5, 0], cat: true, solid: false, rig: cat() },
+};
+const GATHER = { bram: [14.8, 11.4], mira: [19.2, 11.4], tobin: [15.4, 10.0], sela: [18.6, 10.0], pip: [16.0, 14.5] };
+const markTex = {};
+for (const [k, col] of [['!', '#e0a400'], ['?', '#2f7fd1']]) markTex[k] = canvasTex(64, 64, (g) => { g.fillStyle = '#ffffff'; g.strokeStyle = '#1f278f'; g.lineWidth = 4; g.beginPath(); g.arc(32, 28, 22, 0, Math.PI * 2); g.fill(); g.stroke(); g.beginPath(); g.moveTo(25, 47); g.lineTo(32, 60); g.lineTo(39, 47); g.fill(); g.fillStyle = col; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, 32, 30); });
+for (const [id, n] of Object.entries(NPC)) {
+  Object.assign(n, { id, x: n.home[0], z: n.home[1], face: n.home[2], dir: n.home[2], r: n.cat ? 0.25 : 0.38, phase: hash2(n.home[0], n.home[1]) * 6 });
+  n.markSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex['!'], depthTest: false }));
+  n.markSprite.scale.setScalar(0.5); n.markSprite.renderOrder = 10; n.markSprite.visible = false; scene.add(n.markSprite);
+}
+function setSit(n, on) { n.sit = on; n.rig.body.position.y = on ? -0.32 : 0; n.rig.legL.rotation.x = n.rig.legR.rotation.x = on ? -1.45 : 0; }
+setSit(NPC.sela, true);
+const solids = () => [...solidsStatic, { x: PV.x, z: PV.z, r: 1.25 }, ...Object.values(NPC).filter((n) => n.solid !== false && !n.hidden)];
+
+// ======================= game state =======================
+const F0 = { started: false, metOdile: false, bram: false, bellAsked: false, bell: false, bellGiven: false, tobinAsked: false, tobin: false, lanterns: false, sela: false, corvin: false, toldStranger: false, solved: false, limitUsed: false, ended: false, tries: 0, steps: 0, time: 0 };
+const F = { ...F0 }, mem = [];
+const P = { x: 17, z: 23.6, dir: Math.PI, path: [], goal: null, stuck: 0 };
+let lit = [], busy = false, pendingPensieve = false, T = 0, TS = 1;
+const cine = { on: false, t: 0, done: new Set() };
+
+// ======================= movement and paths =======================
+function free(x, z, r = 0.3) {
+  if (x < r || z < r || x > MW - r || z > MD - r) return false;
+  for (let tz = Math.floor(z - r); tz <= Math.floor(z + r); tz++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
+    if (walkable(tx, tz)) continue;
+    const cx = clamp(x, tx, tx + 1), cz = clamp(z, tz, tz + 1);
+    if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return false;
+  }
+  for (const s of solids()) if ((x - s.x) ** 2 + (z - s.z) ** 2 < (r + s.r) ** 2) return false;
+  return true;
+}
+function navGrid() {
+  const nav = new Uint8Array(MW * MD), S = solids();
+  for (let z = 0; z < MD; z++) for (let x = 0; x < MW; x++) nav[z * MW + x] = walkable(x, z) && !S.some((s) => Math.hypot(x + 0.5 - s.x, z + 0.5 - s.z) < s.r + 0.35) ? 1 : 0;
+  return nav;
+}
+function findPath(gx, gz, nav) {
+  const N = MW * MD, start = Math.floor(P.z) * MW + Math.floor(P.x), goal = gz * MW + gx;
+  const g = new Float32Array(N).fill(Infinity), f = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  nav[start] = 1;
+  const h = (i) => { const dx = Math.abs((i % MW) - gx), dz = Math.abs(((i / MW) | 0) - gz); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+  const open = [start]; g[start] = 0; f[start] = h(start);
+  while (open.length) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (f[open[k]] < f[open[bi]]) bi = k;
+    const cur = open.splice(bi, 1)[0];
+    if (cur === goal) break;
+    if (closed[cur]) continue; closed[cur] = 1;
+    const cx = cur % MW, cz = (cur / MW) | 0;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = cx + dx, nz = cz + dz;
+      if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= MW || nz >= MD) continue;
+      const ni = nz * MW + nx;
+      if (!nav[ni] || closed[ni] || (dx && dz && (!nav[cz * MW + nx] || !nav[nz * MW + cx]))) continue;
+      const ng = g[cur] + (dx && dz ? 1.414 : 1);
+      if (ng < g[ni]) { g[ni] = ng; f[ni] = ng + h(ni); came[ni] = cur; open.push(ni); }
+    }
+  }
+  if (goal !== start && came[goal] < 0) return null;
+  const pts = [];
+  for (let i = goal; i !== start && i >= 0; i = came[i]) pts.push({ x: (i % MW) + 0.5, z: ((i / MW) | 0) + 0.5 });
+  return pts.reverse();
+}
+function lineFree(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.2); for (let i = 1; i <= n; i++) if (!free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, 0.32)) return false; return true; }
+function walkTo(x, z, then = null) {
+  const nav = navGrid();
+  let gx = Math.floor(x), gz = Math.floor(z);
+  if (!(gx >= 0 && gz >= 0 && gx < MW && gz < MD && nav[gz * MW + gx])) {
+    let best = null, bd = Infinity;
+    for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) { const tx = gx + dx, tz = gz + dz; if (tx < 0 || tz < 0 || tx >= MW || tz >= MD || !nav[tz * MW + tx]) continue; const d = Math.hypot(tx + 0.5 - x, tz + 0.5 - z); if (d < bd) { bd = d; best = [tx, tz]; } }
+    if (!best) return false;
+    [gx, gz] = best;
+  }
+  const pts = findPath(gx, gz, nav);
+  if (!pts) return false;
+  if (!then && Math.floor(x) === gx && Math.floor(z) === gz && free(x, z, 0.32)) { if (pts.length) pts[pts.length - 1] = { x, z }; else pts.push({ x, z }); }
+  const out = []; let ax = P.x, az = P.z, i = 0;
+  while (i < pts.length) { let j = pts.length - 1; while (j > i && !lineFree(ax, az, pts[j].x, pts[j].z)) j--; out.push(pts[j]); ax = pts[j].x; az = pts[j].z; i = j + 1; }
+  P.path = out; P.goal = then; P.stuck = 0;
+  return true;
+}
+
+// ======================= sound =======================
+let ac = null, muted = false;
+function audioInit() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+function tone(freq, dur, type = 'sine', vol = 0.06, when = 0) {
+  if (muted || !ac || ac.state !== 'running') return;
+  try { const t0 = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.05); } catch (e) { /* sound is optional */ }
+}
+const sfx = {
+  blip: () => tone(740, 0.05, 'square', 0.02),
+  chime: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.55, 'triangle', 0.06, i * 0.09)),
+  wrong: () => { tone(220, 0.2, 'sawtooth', 0.04); tone(185, 0.3, 'sawtooth', 0.04, 0.13); },
+  bell: () => { tone(1318, 1.3, 'sine', 0.07); tone(1976, 0.9, 'sine', 0.03); },
+  ignite: () => { tone(440, 0.12, 'triangle', 0.05); tone(660, 0.2, 'triangle', 0.04, 0.06); },
+  ready: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.5, 'triangle', 0.06, i * 0.08)),
+  limit: () => [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.7, 'triangle', 0.06, i * 0.07)),
+  note: (k) => tone([523, 587, 659, 784, 880][k] * 2, 1.1, 'sine', 0.07),
+};
+
+// ======================= dialogue =======================
+const dlg = $('dlg'), dWho = $('dlgWho'), dText = $('dlgText'), dMore = $('dlgMore'), dCh = $('dlgChoices');
+let line = null;
+function show(who, text, choices = null, memory = false) {
+  return new Promise((resolve) => {
+    dlg.hidden = false; dlg.classList.toggle('memory', memory); document.body.classList.add('talking');
+    dWho.textContent = who || ''; dWho.hidden = !who;
+    dText.textContent = ''; dCh.hidden = true; dCh.innerHTML = ''; dMore.hidden = true;
+    line = { text, n: 0, done: false, resolve, choices, sel: 0 };
+    if (reduce) finishLine();
+  });
+}
+function finishLine() {
+  if (!line) return;
+  line.done = true; dText.textContent = line.text;
+  if (line.choices) { dCh.innerHTML = line.choices.map((c, i) => `<li><button type="button" data-i="${i}">${c}</button></li>`).join(''); dCh.hidden = false; markSel(); }
+  else dMore.hidden = false;
+}
+function markSel() { dCh.querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === line.sel)); }
+function advance() {
+  if (!line) return;
+  if (!line.done) { finishLine(); return; }
+  if (line.choices) { choose(line.sel); return; }
+  const r = line.resolve; line = null; sfx.blip(); r();
+}
+function choose(i) { if (!line || !line.choices || !line.done) return; const r = line.resolve; line = null; sfx.blip(); r(i); }
+dCh.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); choose(+b.dataset.i); } });
+dlg.addEventListener('click', () => advance());
+const say = (who, text) => show(who, text);
+const ask = (who, text, choices) => show(who, text, choices);
+const note = (text) => show('', text);
+function toast(text) { const t = document.createElement('div'); t.className = 'win toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2900); }
+async function give(id) {
+  if (mem.includes(id)) return;
+  mem.push(id); sfx.chime(); toast(`Memory recovered: ${MEM[id].title}`); refresh(); save();
+  await show(MEM[id].title, MEM[id].text, null, true);
+}
+
+// ======================= what everyone says =======================
+const hint = () => !F.bram ? "Bram's up at the bakery, north of the square. Follow your nose."
+  : !F.bellGiven ? "Mira's down on the dock, east of the square. She's been fretting over something since the storm."
+  : !F.tobin ? "Tobin's under the old oak, west along the lane. Mind his questions."
+  : !F.sela ? "Sela's out on the pier to the southeast. She never stopped lighting those lanterns."
+  : 'Bring your memories to the basin when you are ready.';
+async function talkOdile() {
+  if (F.ended) return say('Odile', "The water hasn't been this clear since you were small, Wren.");
+  if (!F.metOdile) {
+    await say('Odile', 'Child. You came back.');
+    await say('Odile', "And you don't know me. I can see it in your face. The water went still the night you left. I suppose you did too.");
+    await say('Odile', 'This basin is a pensieve. It keeps what Hollowmere remembers. Pour a memory in and it settles where it belongs.');
+    await say('Odile', 'Yours are scattered now, a piece in every heart in this village. This first one is mine to give.');
+    await give('boat');
+    await say('Odile', 'Bram at the bakery, Mira on the dock, little Tobin under the old oak, Sela out on the pier. They all knew you.');
+    await say('Odile', 'When you have five true memories, set them in the order they happened, oldest first, and pour them in.');
+    F.metOdile = true; return;
+  }
+  if (F.solved) { const c = await ask('Odile', 'Your heart is full to bursting, child. Let it out?', ['Limit Break', 'Not yet']); if (c === 0) pendingPensieve = true; return; }
+  if (F.tries >= 3 && mem.includes('sword')) await say('Odile', 'Something heavy sits in your pack. Ask yourself whether it was ever yours.');
+  else if (F.tries >= 2) await say('Odile', 'Think about how old you were in each one. Nobody can be in two places at once.');
+  if (mem.length >= 5) {
+    const c = await ask('Odile', mem.length >= 6 ? 'You carry six now. The basin only wants five. Shall we try?' : 'You have enough to try. Shall we?', ['Set the memories', 'Not yet']);
+    if (c === 0) pendingPensieve = true;
+    return;
+  }
+  if (F.corvin && !F.toldStranger) { F.toldStranger = true; await say('Odile', "That man at the gate. I've never seen him before, and I've seen everyone. Odd, for someone who says he knew you."); }
+  return say('Odile', hint());
+}
+async function talkBram() {
+  if (F.ended) return say('Bram', 'Wren! Knew it would come back to you. Fancy another go at the oven?');
+  if (!F.bram) {
+    await say('Bram', "Well, look who's tall now! Still can't bake, I'd wager.");
+    await say('Bram', "You don't remember? Not even the loaf? Ha! Then let me give it back to you.");
+    await give('loaf');
+    await say('Bram', 'Took me a week to get the smell out of the oven. Worth every day of it.');
+    F.bram = true; return;
+  }
+  if (!F.bellGiven) return say('Bram', "Mira's been fussing about that bell of hers since the storm. Things wash up in the reeds by the willow, north of her dock.");
+  return say('Bram', "Still can't believe you forgot my sourdough. Criminal.");
+}
+async function talkMira() {
+  if (F.ended) return say('Mira', "Bell's back, you're back. The lake sounds right again.");
+  if (F.bellGiven) return say('Mira', 'Sela is out on the pier most evenings. She never stopped lighting those lanterns.');
+  if (F.bell) {
+    await say('Mira', 'Is that... my bell? Give it here.');
+    sfx.bell();
+    await say('Mira', 'Listen to that! A trade is a trade.');
+    F.bellGiven = true; F.bell = false; F.bellAsked = true;
+    await give('swim');
+    return say('Mira', 'Twelve years old and stupid brave. Same bell, too. It rang you home that night.');
+  }
+  if (!F.bellAsked) {
+    await say('Mira', "Don't mind me. I lost my buoy bell in the last storm and the lake's too quiet without it.");
+    await say('Mira', "Find it and I'll trade you. I've got something of yours. Fished it out of my own head, you might say.");
+    F.bellAsked = true; return;
+  }
+  return say('Mira', 'The reeds up by the willow catch everything the storms bring in. Worth a look.');
+}
+async function takeBell() {
+  F.bell = true; bell.visible = false; sfx.bell(); refresh();
+  await note('Something brass glints between the reeds.');
+  return note(F.bellAsked ? "It's a buoy bell, green with lake water. Mira will want this back." : "It's a buoy bell, green with lake water. Someone will be missing it.");
+}
+async function talkTobin() {
+  if (F.ended) return say('Tobin', 'Seven skips! You promised! ...Tomorrow?');
+  if (F.tobin) return say('Tobin', "Sela says you'll remember her. I think she's scared you won't.");
+  if (!F.tobinAsked) { await say('Tobin', "Whoa! It's really you! You said you'd come back and teach me the trick again!"); F.tobinAsked = true; }
+  else await say('Tobin', 'Back already? Okay. Same question.');
+  const c = await ask('Tobin', "If you're really you, tell me this: what did you burn in Bram's oven?", ['A blackberry pie', 'A whole loaf of bread', 'A love letter']);
+  if (c !== 1) { sfx.wrong(); return say('Tobin', 'Nope! Some hero. Go ask Bram, maybe.'); }
+  await say('Tobin', "It IS you! Okay, okay. Here's mine.");
+  await give('stones');
+  F.tobin = true;
+  return say('Tobin', 'I got to six skips once. Six is almost a wish.');
+}
+async function talkSela() {
+  if (F.ended) return say('Sela', 'Welcome home, Wren. The lantern is on my windowsill now.');
+  if (F.sela) return say('Sela', "Go on. The basin's waiting. I'm not going anywhere.");
+  if (!F.lanterns) { await note("She is looking out over the water and doesn't turn around."); return say('Sela', 'The lanterns first. We always lit them first. You knew the order once.'); }
+  await say('Sela', '...Hi.');
+  await say('Sela', 'Odile said you might not remember. I said you would remember the lanterns. Looks like I was half right.');
+  await say('Sela', 'You left the autumn you were seventeen. The night before, we sent a lantern out across the lake.');
+  await give('lantern');
+  F.sela = true;
+  await say('Sela', "It washed up on the shore last week. I think that's why you came back.");
+  return say('Sela', "Go on. The basin's waiting. I'll be here. I'm good at that.");
+}
+async function talkCorvin() {
+  if (!F.corvin) {
+    await say('Hooded stranger', "There you are. I'd know that face anywhere. Better than they would.");
+    await say('Hooded stranger', "They'll hand you scraps. Burnt bread. Wet nights. Paper boats.");
+    await say('Hooded stranger', "I've got the real you. Here. Take it.");
+    await give('sword');
+    F.corvin = true;
+    return say('Hooded stranger', "A champion at fourteen. That's who you were. Don't let a little village make you small.");
+  }
+  if (F.tries > 0) return say('Hooded stranger', "It didn't take? Then the water's wrong. Not the memory.");
+  return say('Hooded stranger', 'Pour mine in first. Everything else follows.');
+}
+async function talkPip() { await say('Pip', 'Mrrp.'); return note(!F.bell && !F.bellGiven ? 'Pip stares hard at the reeds by the willow, tail twitching.' : 'Pip purrs, smug, as if all of this was its idea.'); }
+async function lightLantern(L) {
+  if (F.lanterns) return note(`The ${L.id} lantern burns steady.`);
+  if (lit.includes(L.id)) return note('This one is already lit.');
+  lit.push(L.id); flame(L.id, true); sfx.ignite();
+  if (lit.some((id, i) => id !== LANTERN_ORDER[i])) {
+    await sleep(0.45);
+    lit = []; for (const k of LANTERN_ORDER) flame(k, false); sfx.wrong();
+    return note(`The ${L.id} lantern flares up, and every flame along the pier gutters out. That wasn't the order.`);
+  }
+  if (lit.length === 3) { F.lanterns = true; sfx.chime(); refresh(); return note('All three lanterns burn steady. At the end of the pier, Sela turns around.'); }
+  return note(`The ${L.id} lantern catches and glows.`);
+}
+async function usePensieve() {
+  if (F.ended) return note('The water swirls bright and clear. Every memory in it is yours.');
+  if (!F.metOdile) return note('A stone basin full of grey, motionless water. The old woman beside it is watching you.');
+  if (mem.length < 5 && !F.solved) return note(`The water is still. It wants five memories before it will listen. You have ${mem.length}.`);
+  pendingPensieve = true;
+}
+
+// ======================= interactable things =======================
+const targets = [], hitMeshes = [], hitMat = new THREE.MeshBasicMaterial({ visible: false });
+function target(o) {
+  o.range ??= 1.55; o.label ??= 'Look';
+  o.hit = new THREE.Mesh(new THREE.SphereGeometry(o.hitR || 0.65, 8, 6), hitMat); o.hit.userData.t = o; scene.add(o.hit); hitMeshes.push(o.hit);
+  targets.push(o); return o;
+}
+const TALK = { odile: talkOdile, bram: talkBram, mira: talkMira, tobin: talkTobin, sela: talkSela, corvin: talkCorvin, pip: talkPip };
+for (const [id, n] of Object.entries(NPC)) target({ id, npc: n, label: 'Talk', get x() { return n.x; }, get z() { return n.z; }, on: () => !n.hidden, talk: TALK[id] });
+target({ id: 'pensieve', x: PV.x, z: PV.z, range: 2.25, hitR: 1.4, talk: usePensieve });
+target({ id: 'bell', x: 24.6, z: 6.6, range: 1.3, on: () => !F.bell && !F.bellGiven, talk: takeBell });
+for (const L of LANTERNS) target({ id: 'lantern-' + L.id, x: L.x, z: L.z, range: 1.25, hitR: 0.5, label: 'Light', talk: () => lightLantern(L) });
+target({ id: 'sign', x: 22.7, z: 18.4, range: 1.3, hitR: 0.5, label: 'Read', talk: async () => { await note('Carved deep into the post: LIGHT US AS THE EVENING DOES.'); return note('Lower down, two initials are scratched into the wood: S + W.'); } });
+target({ id: 'gate', x: 17, z: 25.3, range: 1.3, talk: () => note(F.ended ? 'The road out. Maybe someday. Not today.' : "The road out of Hollowmere. You're not done here yet.") });
+target({ id: 'boat', x: 27.6, z: 11.55, range: 1.9, talk: () => note("Mira's rowboat. It smells of tar and old rain.") });
+target({ id: 'shed', x: 22.9, z: 15.15, range: 1.2, talk: () => note('A fishing shed. The sign on the door says BACK SOON, which looks to have been true for years.') });
+target({ id: 'feather', x: 18.75, z: 23.35, range: 1.3, on: () => F.ended, talk: () => note('A single black feather. The stranger is gone, and nobody seems to remember him at all.') });
+function nearest() {
+  let best = null, bd = Infinity;
+  for (const t of targets) { if (t.on && !t.on()) continue; const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < t.range && d < bd) { bd = d; best = t; } }
+  return best;
+}
+async function run(fn, t = null) {
+  if (busy) return;
+  busy = true; P.path = []; P.goal = null; keys.clear();
+  if (t) { P.dir = Math.atan2(t.x - P.x, t.z - P.z); if (t.npc) t.npc.attend = true; }
+  try { await fn(); } catch (err) { console.error(err); }
+  dlg.hidden = true; line = null; document.body.classList.remove('talking');
+  if (t?.npc) t.npc.attend = false;
+  busy = false; applyWorld(false); refresh(); save();
+}
+const interact = (t) => run(t.talk, t);
+
+// ======================= HUD, modals =======================
+const orbBox = $('orbs');
+orbBox.innerHTML = '<span></span>'.repeat(6);
+function goal() {
+  if (F.ended) return 'The pensieve is clear. Walk around, or start again.';
+  if (!F.metOdile) return 'Find the old woman at the stone basin in the square.';
+  if (F.solved && !F.limitUsed) return 'Your Limit gauge is full. Unleash the Limit Break at the pensieve!';
+  if (mem.length >= 5) return 'Set five true memories in order at the pensieve.';
+  return `Gather your memories from the villagers. You have ${mem.length}.`;
+}
+function refresh() {
+  $('pname').textContent = F.ended ? 'Wren' : '???';
+  const lim = F.solved ? 100 : Math.min(90, mem.length * 15), full = F.solved && !F.limitUsed;
+  $('limitBar').style.width = lim + '%'; $('limit').classList.toggle('full', full);
+  $('limitPct').textContent = full ? 'LIMIT BREAK' : lim + '%'; $('limitPct').classList.toggle('full', full);
+  $('memCount').textContent = `${mem.length} / 6`;
+  orbBox.querySelectorAll('span').forEach((s, i) => { s.className = mem[i] ? 'on' : ''; s.style.setProperty('--c', mem[i] ? MEM[mem[i]].c : '#000'); s.title = mem[i] ? MEM[mem[i]].title : ''; });
+  $('goalText').textContent = goal();
+  $('carry').textContent = F.bell && !F.bellGiven ? 'Carrying a brass buoy bell' : '';
+}
+const modalOpen = () => !$('pv').hidden || !$('jr').hidden || !$('end').hidden;
+function showModal(id) { $(id).hidden = false; $(id).querySelector('button:not([hidden]):not([disabled])')?.focus({ preventScroll: true }); }
+function hideModal(id) { $(id).hidden = true; canvas.focus({ preventScroll: true }); }
+const card = (id, tag = 'div', extra = '') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="card${extra}" data-id="${id}" style="--c:${MEM[id].c}"><b>${MEM[id].title}</b>${MEM[id].text}<em>From ${MEM[id].from}</em></${tag}>`;
+function openJournal() {
+  $('jrItems').textContent = F.bell && !F.bellGiven ? 'Carrying: a brass buoy bell, green with lake water.' : mem.length ? 'Everything you have been given so far.' : 'Nothing yet. Talk to the people of Hollowmere.';
+  $('jrList').innerHTML = mem.map((id) => card(id)).join('');
+  showModal('jr');
+}
+let slots = [null, null, null, null, null];
+function openPensieve() {
+  slots = F.solved ? [...ANSWER] : [null, null, null, null, null];
+  $('pvMsg').textContent = F.solved ? 'The memories glow in the water. Your Limit gauge is full.' : '';
+  renderPV(); showModal('pv');
+}
+function renderPV(focus) {
+  const lab = (i) => (i === 0 ? '1, oldest' : i === 4 ? '5, newest' : String(i + 1));
+  $('pvSlots').innerHTML = slots.map((id, i) => `<li><button type="button" class="slot${id ? ' on' : ''}" data-slot="${i}" ${id ? `style="--c:${MEM[id].c}"` : ''} ${F.solved ? 'disabled' : ''}><small>${lab(i)}</small><span>${id ? MEM[id].title : 'Empty'}</span></button></li>`).join('');
+  $('pvPool').innerHTML = mem.map((id) => card(id, 'button', slots.includes(id) ? ' used' : '')).join('');
+  if (F.solved) $('pvPool').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  $('pvPour').hidden = $('pvClear').hidden = F.solved;
+  $('pvPour').disabled = slots.includes(null);
+  $('pvLimit').hidden = !(F.solved && !F.limitUsed);
+  if (focus) document.querySelector(focus)?.focus({ preventScroll: true });
+}
+let pulse = 0;
+$('pvPool').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-id]'); if (!b || F.solved) return;
+  const id = b.dataset.id, at = slots.indexOf(id);
+  if (at >= 0) slots[at] = null; else { const k = slots.indexOf(null); if (k < 0) return; slots[k] = id; }
+  sfx.blip(); renderPV(`#pvPool [data-id="${id}"]`);
+});
+$('pvSlots').addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (!b || F.solved || !slots[+b.dataset.slot]) return; slots[+b.dataset.slot] = null; renderPV(`#pvSlots [data-slot="${b.dataset.slot}"]`); });
+$('pvClear').addEventListener('click', () => { slots = [null, null, null, null, null]; renderPV(); });
+$('pvClose').addEventListener('click', () => hideModal('pv'));
+$('pvPour').addEventListener('click', () => {
+  if (slots.includes(null)) return;
+  F.tries++; pulse = 1;
+  const inPlace = slots.filter((id, i) => id === ANSWER[i]).length;
+  if (inPlace === 5) { F.solved = true; sfx.ready(); $('pvMsg').textContent = 'All five memories sink and settle. The water begins to glow. Your Limit gauge is full!'; }
+  else { sfx.wrong(); $('pvMsg').textContent = `${inPlace} of 5 settle where they belong. ` + (slots.includes('sword') ? 'Something in the basin refuses to settle at all. It is not yours.' : 'The others drift loose.'); }
+  refresh(); save(); renderPV(F.solved ? '#pvLimit' : '#pvPour');
+});
+$('pvLimit').addEventListener('click', startLimit);
+$('journal').addEventListener('click', (e) => { e.currentTarget.blur(); if (F.started && !busy && !cine.on) openJournal(); });
+$('jrClose').addEventListener('click', () => hideModal('jr'));
+$('sound').addEventListener('click', (e) => { audioInit(); muted = !muted; e.currentTarget.textContent = muted ? 'Sound off' : 'Sound on'; e.currentTarget.setAttribute('aria-pressed', String(!muted)); e.currentTarget.blur(); });
+$('act').addEventListener('click', (e) => { e.currentTarget.blur(); audioInit(); if (line) { advance(); return; } const t = nearest(); if (t && !busy && !modalOpen()) interact(t); });
+
+// ======================= the Limit Break =======================
+const cap = (big, small = '') => { $('cine').hidden = false; $('cineBig').textContent = big; $('cineSmall').textContent = small; const box = $('cine').firstElementChild; box.classList.remove('capin'); void box.offsetWidth; box.classList.add('capin'); };
+const flash = () => { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); };
+function startLimit() {
+  hideModal('pv');
+  F.limitUsed = true; save();
+  cine.on = true; cine.t = 0; cine.done.clear();
+  P.x = 17; P.z = 15.3; P.dir = Math.PI; P.path = [];
+  document.body.classList.add('cine'); flash(); sfx.limit();
+  cap('LIMIT BREAK', 'Memory Cascade');
+}
+const once = (key, at, fn) => { if (cine.t >= at && !cine.done.has(key)) { cine.done.add(key); fn(); } };
+function updateCine(dt) {
+  const t = (cine.t += dt), a = 0.5 + t * 0.32, r = Math.max(6.2, 9 - t * 0.35);
+  camera.position.set(PVW.x + Math.sin(a) * r, 3.4 + Math.min(t, 10) * 0.32, PVW.z + Math.cos(a) * r);
+  camera.lookAt(PVW.x, 1.6 + Math.min(t, 10) * 0.3, PVW.z);
+  pillar.visible = t > 0.6 && t < 14.5;
+  pillar.scale.set(1, clamp((t - 0.6) * 14, 0.01, 30), 1);
+  pillarMat.uniforms.uA.value = clamp((t - 0.6) * 1.5, 0, 1) * clamp((14.5 - t) / 1.5, 0, 1);
+  pulse = Math.max(pulse, t < 10 ? 0.6 : 0);
+  ANSWER.forEach((id, k) => {
+    const st = 2.2 + k * 1.35;
+    once('orb' + k, st, () => { orbs[k].visible = true; cap(MEM[id].title, MEM[id].short); sfx.note(k); });
+    if (t >= st && orbs[k].visible) { const u = t - st, ang = u * 2.2 + k * 1.26, rr = 1.2 + u * 0.15; orbs[k].position.set(PVW.x + Math.cos(ang) * rr, 1.4 + u * 0.9, PVW.z + Math.sin(ang) * rr); }
+  });
+  once('name', 9.6, () => { flash(); orbs.forEach((o) => { o.visible = false; }); F.ended = true; applyWorld(); refresh(); sfx.chime(); cap('Your name is Wren.'); });
+  once('home', 12.6, () => cap('', '"Welcome home, Wren."'));
+  once('end', 15.2, () => { cine.on = false; document.body.classList.remove('cine'); $('cine').hidden = true; pillar.visible = false; save(); openEnd(); });
+}
+function openEnd() {
+  const m = Math.floor(F.time / 60), s = Math.floor(F.time % 60);
+  $('stTime').textContent = `${m}:${String(s).padStart(2, '0')}`; $('stTries').textContent = F.tries; $('stSteps').textContent = Math.round(F.steps * 2);
+  showModal('end');
+}
+$('roam').addEventListener('click', () => hideModal('end'));
+$('again').addEventListener('click', () => { hideModal('end'); resetState(); F.started = true; refresh(); run(intro); });
+
+// ======================= world state from flags =======================
+function applyWorld(full = true) { // props follow the flags; full also puts everyone in place
+  bell.visible = !F.bell && !F.bellGiven;
+  for (const k of LANTERN_ORDER) flame(k, F.lanterns || lit.includes(k));
+  NPC.corvin.hidden = F.ended; feather.visible = F.ended;
+  if (!full) return;
+  for (const [id, n] of Object.entries(NPC)) {
+    const g = F.ended && GATHER[id];
+    n.x = g ? g[0] : n.home[0]; n.z = g ? g[1] : n.home[1];
+    n.face = g ? Math.atan2(PV.x - g[0], PV.z - g[1]) : n.home[2]; n.dir = n.face; n.tgt = null;
+  }
+  setSit(NPC.sela, !F.ended);
+  winMat.emissive.set(F.ended ? '#ffc56b' : '#000000'); winMat.emissiveIntensity = F.ended ? 1.6 : 0;
+  lampMat.emissive.set(F.ended ? '#ffd58a' : '#000000'); lampMat.emissiveIntensity = F.ended ? 2.2 : 0;
+}
+function resetState() {
+  Object.assign(F, F0); mem.length = 0; lit = [];
+  Object.assign(P, { x: 17, z: 23.6, dir: Math.PI, path: [], goal: null });
+  applyWorld(); refresh();
+  try { localStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ }
+}
+async function intro() {
+  await note('You wake on the road into a lakeside village. Your pack is light. Your head is lighter.');
+  return note('You try to remember your own name. Nothing comes.');
+}
+
+// ======================= saving =======================
+const KEY = 'hollowmere-save-1';
+const snapshot = () => ({ F: { ...F }, mem: [...mem], pos: [+P.x.toFixed(2), +P.z.toFixed(2)] });
+function save() { if (!F.started) return; try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable */ } }
+function restore(d) {
+  if (!d || typeof d !== 'object' || !d.F || typeof d.F !== 'object') return false;
+  for (const k of Object.keys(F0)) if (typeof d.F[k] === typeof F0[k]) F[k] = d.F[k];
+  mem.length = 0; for (const id of Array.isArray(d.mem) ? d.mem : []) if (Object.hasOwn(MEM, id) && !mem.includes(id)) mem.push(id);
+  if (F.limitUsed) F.ended = true;
+  if (Array.isArray(d.pos) && Number.isFinite(+d.pos[0]) && Number.isFinite(+d.pos[1]) && free(+d.pos[0], +d.pos[1], 0.3)) { P.x = +d.pos[0]; P.z = +d.pos[1]; }
+  return true;
+}
+
+// ======================= input =======================
+const keys = new Set(), KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
+const ACT = ['Space', 'Enter', 'NumpadEnter', 'KeyE', 'KeyZ'];
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, select, textarea')) return;
+  if (e.code === 'Escape') { if (!$('pv').hidden) hideModal('pv'); else if (!$('jr').hidden) hideModal('jr'); return; }
+  if (!F.started || cine.on) return;
+  if (line) {
+    if (line.done && line.choices && (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS')) { const d = e.code === 'ArrowUp' || e.code === 'KeyW' ? -1 : 1; line.sel = (line.sel + d + line.choices.length) % line.choices.length; markSel(); e.preventDefault(); return; }
+    if (ACT.includes(e.code)) { e.preventDefault(); if (!e.repeat) advance(); }
+    return;
+  }
+  if (e.target.closest?.('button') || modalOpen()) return;
+  if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); e.preventDefault(); return; }
+  if (ACT.includes(e.code)) { e.preventDefault(); if (!e.repeat && !busy) { const t = nearest(); if (t) interact(t); } return; }
+  if (e.code === 'KeyM') { e.preventDefault(); if (!busy) openJournal(); }
+});
+addEventListener('keyup', (e) => { if (KEYMAP[e.code]) keys.delete(KEYMAP[e.code]); });
+addEventListener('blur', () => keys.clear());
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), GROUND = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const tapRing = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
+tapRing.position.y = 0.06; scene.add(tapRing);
+canvas.addEventListener('pointerdown', (e) => {
+  audioInit();
+  if (!F.started || cine.on) return;
+  if (line) { advance(); return; }
+  if (busy || modalOpen()) return;
+  const rect = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const t = ray.intersectObjects(hitMeshes, false).map((h) => h.object.userData.t).find((x) => !x.on || x.on());
+  if (t) { if (Math.hypot(t.x - P.x, t.z - P.z) < t.range) interact(t); else walkTo(t.x, t.z, t); return; }
+  if (ray.ray.intersectPlane(GROUND, V) && walkTo(V.x + MW / 2, V.z + MD / 2)) { tapRing.position.set(V.x, 0.06, V.z); tapRing.userData.t = 0.5; }
+});
+
+// ======================= per-frame updates =======================
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.64, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.25, 0.45), transparent: true, depthWrite: false }));
+ring.position.y = 0.06; scene.add(ring);
+function pose(rig, x, z, dir, moving, dt) {
+  rig.root.position.set(wx(x), 0, wz(z)); rig.root.rotation.y = dir;
+  rig.amp += ((moving ? 1 : 0) - rig.amp) * Math.min(1, dt * 10);
+  const s = Math.sin(rig.walk), a = rig.amp;
+  rig.legL.rotation.x = s * 0.7 * a; rig.legR.rotation.x = -s * 0.7 * a; rig.armL.rotation.x = -s * 0.6 * a; rig.armR.rotation.x = s * 0.6 * a;
+  rig.body.position.y = Math.abs(s) * 0.06 * a;
+}
+function updatePlayer(dt) {
+  let mx = 0, mz = 0;
+  const can = F.started && !busy && !modalOpen() && !cine.on;
+  if (can) {
+    if (keys.has('up')) mz -= 1; if (keys.has('down')) mz += 1; if (keys.has('left')) mx -= 1; if (keys.has('right')) mx += 1;
+    if (mx || mz) { P.path = []; P.goal = null; }
+    else if (P.path.length) { const w = P.path[0], dx = w.x - P.x, dz = w.z - P.z, d = Math.hypot(dx, dz); if (d < 0.12) P.path.shift(); else { mx = dx / d; mz = dz / d; } }
+  }
+  const len = Math.hypot(mx, mz);
+  if (len > 0) {
+    mx /= len; mz /= len;
+    const sp = Math.min(4 * dt, P.path.length && !(keys.size) ? Math.hypot(P.path[0].x - P.x, P.path[0].z - P.z) : 9), ox = P.x, oz = P.z;
+    if (free(P.x + mx * sp, P.z, 0.3)) P.x += mx * sp;
+    if (free(P.x, P.z + mz * sp, 0.3)) P.z += mz * sp;
+    const moved = Math.hypot(P.x - ox, P.z - oz);
+    F.steps += moved; player.walk += moved * 4.4;
+    P.dir = turn(P.dir, Math.atan2(mx, mz), dt * 12);
+    if (P.path.length && moved < sp * 0.25) { if ((P.stuck += dt) > 0.5) { P.path = []; P.goal = null; } } else P.stuck = 0;
+  }
+  if (can && P.goal && !P.path.length) { const t = P.goal; P.goal = null; if (Math.hypot(t.x - P.x, t.z - P.z) < t.range + 0.25) interact(t); }
+  pose(player, P.x, P.z, P.dir, len > 0 && can, dt);
+}
+const markFor = {
+  odile: () => (!F.metOdile || (mem.length >= 5 && !F.solved) || (F.solved && !F.limitUsed) ? '!' : null),
+  bram: () => (!F.bram ? '!' : null),
+  mira: () => (F.bellGiven ? null : !F.bellAsked || F.bell ? '!' : '?'),
+  tobin: () => (!F.tobin ? '!' : null),
+  sela: () => (F.sela ? null : F.lanterns ? '!' : '?'),
+  corvin: () => (!F.corvin ? '!' : null),
+  pip: () => null,
+};
+function updateNPCs(dt, t) {
+  for (const n of Object.values(NPC)) {
+    n.rig.root.visible = !n.hidden; n.markSprite.visible = false;
+    if (n.hidden) continue;
+    const dp = Math.hypot(P.x - n.x, P.z - n.z);
+    if (n.cat) {
+      let moving = false;
+      if (dp < 1.4 || n.attend) n.dir = turn(n.dir, Math.atan2(P.x - n.x, P.z - n.z), dt * 6);
+      else if ((n.wait ?? 0) > 0) n.wait -= dt;
+      else if (!n.tgt) {
+        const [ax, az, bx, bz] = F.ended ? [13, 13.6, 20.5, 15] : [19.3, 4.6, 24.3, 9.4];
+        for (let k = 0; k < 8 && !n.tgt; k++) { const x = ax + Math.random() * (bx - ax), z = az + Math.random() * (bz - az); if (free(x, z, 0.25)) n.tgt = { x, z }; }
+        if (!n.tgt) n.wait = 1;
+      } else {
+        const dx = n.tgt.x - n.x, dz = n.tgt.z - n.z, dd = Math.hypot(dx, dz);
+        if (dd < 0.1) { n.tgt = null; n.wait = 1.5 + Math.random() * 3; }
+        else { const sp = Math.min(dd, 1.1 * dt), nx = n.x + (dx / dd) * sp, nz = n.z + (dz / dd) * sp; if (free(nx, nz, 0.22)) { n.x = nx; n.z = nz; moving = true; } else { n.tgt = null; n.wait = 0.6; } n.dir = turn(n.dir, Math.atan2(dx, dz), dt * 8); }
+      }
+      if (moving) n.rig.walk += dt * 11;
+      n.rig.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(n.rig.walk + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * 0.6 : 0; });
+      n.rig.tail.rotation.z = Math.sin(t * 2.2) * 0.35;
+      n.rig.root.position.set(wx(n.x), 0, wz(n.z)); n.rig.root.rotation.y = n.dir;
+      continue;
+    }
+    const looks = (dp < 3.2 && F.started && !(n.id === 'sela' && !F.lanterns && !F.ended)) || n.attend;
+    n.dir = turn(n.dir, looks ? Math.atan2(P.x - n.x, P.z - n.z) : n.face, dt * 5);
+    n.rig.root.position.set(wx(n.x), 0, wz(n.z)); n.rig.root.rotation.y = n.dir;
+    if (!n.sit) n.rig.body.position.y = n.id === 'tobin' && !reduce && !F.ended ? Math.max(0, Math.sin(t * 3.1)) ** 8 * 0.16 : Math.sin(t * 2 + n.phase) * 0.012;
+    const m = F.started && !cine.on ? markFor[n.id]() : null;
+    if (m) { n.markSprite.visible = true; n.markSprite.material.map = markTex[m]; n.markSprite.position.set(wx(n.x), (n.sit ? 1.35 : 1.75) * n.rig.root.scale.x + (reduce ? 0 : Math.sin(t * 3 + n.phase) * 0.06), wz(n.z)); }
+  }
+}
+let level = 0;
+function updateWorld(dt, t) {
+  waterMat.uniforms.uTime.value = t; liquidMat.uniforms.uTime.value = t; pillarMat.uniforms.uTime.value = t;
+  const want = F.ended ? 1 : F.solved ? 0.85 : (mem.length / 6) * 0.45;
+  level += (want - level) * Math.min(1, dt * 1.5); pulse = Math.max(0, pulse - dt * 0.8);
+  liquidMat.uniforms.uLevel.value = level; liquidMat.uniforms.uPulse.value = pulse;
+  runeMat.color.setRGB(0.2 + level * 1.4, 0.25 + level * 1.7, 0.32 + level * 2.2);
+  pvLight.intensity = level * 3 + pulse * 6;
+  const mp = moteGeo.attributes.position;
+  for (let i = 0; i < 60; i++) { const ph = hash2(i, 1), u = (t * (0.15 + ph * 0.2) + ph) % 1, a = ph * 40 + t * 0.6, r = 0.25 + hash2(i, 2) * 0.75; mp.setXYZ(i, Math.cos(a) * r, 1.35 + u * (0.4 + level * 2.2), Math.sin(a) * r); }
+  mp.needsUpdate = true; motes.material.opacity = 0.15 + level * 0.85;
+  if (!reduce) { swing.rotation.x = Math.sin(t * 1.6) * 0.22; wcan.rotation.z = Math.sin(t * 0.7) * 0.025; }
+  boat.position.y = -0.12 + Math.sin(t * 1.3) * 0.025; boat.rotation.z = Math.sin(t * 1.1) * 0.03;
+  sparkle.scale.setScalar(0.35 + Math.max(0, Math.sin(t * 4)) * 0.45);
+  for (const L of LANTERNS) if (L.flame.visible) { const f = 1 + Math.sin(t * 17 + L.x) * 0.08 + Math.sin(t * 11.3 + L.x * 2) * 0.06; L.flame.scale.setScalar(f); L.light.intensity = 2.2 * f; }
+  for (const s of smoke) { const u = (t * 0.22 + s.userData.o) % 1; s.position.set(smokeAt[0].x + Math.sin(u * 5 + s.userData.o * 9) * 0.2 + u * 0.6, smokeAt[0].y + u * 2.6, smokeAt[0].z); s.scale.setScalar(0.3 + u * 0.9); s.material.opacity = Math.sin(u * Math.PI) * 0.55; }
+  if (tapRing.userData.t > 0) { tapRing.userData.t -= dt; tapRing.material.opacity = tapRing.userData.t * 1.6; tapRing.scale.setScalar(1.6 - tapRing.userData.t); } else tapRing.material.opacity = 0;
+  for (const o of targets) { o.hit.position.set(wx(o.x), o.npc ? 0.6 : 0.5, wz(o.z)); }
+}
+const camT = new THREE.Vector3(wx(17), 0, wz(16));
+function updateCamera(dt) {
+  const k = camera.aspect < 0.8 ? 1.45 : camera.aspect < 1.2 ? 1.18 : 1, intro = !F.started;
+  const tx = intro ? wx(17.5) : wx(clamp(P.x, 7, 27)), tz = intro ? wz(16) : wz(clamp(P.z, 5, 22.5)), f = Math.min(1, dt * 4);
+  camT.x += (tx - camT.x) * f; camT.z += (tz - camT.z) * f;
+  const d = (intro ? 1.3 : 1) * k;
+  camera.position.set(camT.x, 12.5 * d, camT.z + 9.2 * d);
+  camera.lookAt(camT.x, 0, camT.z - 0.4);
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  tiltH.uniforms.h.value = 2.4 / w; tiltV.uniforms.v.value = 2.4 / h; tiltH.uniforms.r.value = tiltV.uniforms.r.value = 0.5;
+}
+addEventListener('resize', resize);
+let last = performance.now(), saveT = 0, actLabel = '';
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * TS;
+  last = now; T += dt;
+  if (F.started && !F.ended && !cine.on) F.time += dt;
+  if (line && !line.done) { line.n += dt * 55; const k = Math.min(line.text.length, Math.floor(line.n)); if (dText.textContent.length !== k) dText.textContent = line.text.slice(0, k); if (k >= line.text.length) finishLine(); }
+  updatePlayer(dt); updateNPCs(dt, T); updateWorld(dt, T);
+  if (cine.on) updateCine(dt); else updateCamera(dt);
+  const focusX = cine.on ? PVW.x : camT.x, focusZ = cine.on ? PVW.z : camT.z;
+  sun.position.set(focusX - 9, 16, focusZ + 7); sun.target.position.set(focusX, 0, focusZ);
+  const near = F.started && !busy && !modalOpen() && !cine.on ? nearest() : null;
+  ring.visible = !!near;
+  if (near) { ring.position.set(wx(near.x), 0.07, wz(near.z)); ring.scale.setScalar(near.id === 'pensieve' ? 2.4 : 1); ring.material.opacity = 0.55 + Math.sin(T * 5) * 0.25; }
+  const lbl = near ? near.label : '';
+  if (lbl !== actLabel) { actLabel = lbl; $('act').hidden = !lbl; $('act').textContent = lbl; }
+  if (pendingPensieve && !busy) { pendingPensieve = false; openPensieve(); }
+  if ((saveT += dt) > 10) { saveT = 0; save(); }
+  composer.render();
+  requestAnimationFrame(frame);
+}
+
+// ======================= start =======================
+function begin(fresh) {
+  audioInit();
+  if (fresh) resetState();
+  $('title').hidden = true; document.body.classList.remove('intro'); canvas.focus({ preventScroll: true });
+  if (!F.started) { F.started = true; refresh(); run(intro); } else refresh();
+}
+$('begin').addEventListener('click', () => { if ($('begin').dataset.resume) { delete $('begin').dataset.resume; F.started = true; } begin(false); });
+$('newgame').addEventListener('click', () => { delete $('begin').dataset.resume; begin(true); });
+function boot(data) {
+  let saved = data && data.F ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; } }
+  if (saved && restore(saved) && F.started) { $('begin').textContent = 'Continue'; $('newgame').hidden = false; }
+  if (F.started) $('begin').dataset.resume = '1';
+  F.started = false; // the title card is showing; Begin or Continue starts play
+  applyWorld(); refresh(); resize();
+  requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
+}
+window.game = {
+  state: () => ({ ...F, mem: [...mem], x: +P.x.toFixed(2), z: +P.z.toFixed(2), busy, cine: cine.on, near: nearest()?.id ?? null, dialog: line ? line.text : null, typed: line ? line.done : null, choices: line?.choices ?? null }),
+  tp: (x, z) => { P.x = x; P.z = z; P.path = []; P.goal = null; },
+  timeScale: (k) => { TS = k; },
+  walkTo: (x, z) => walkTo(x, z),
+};
+window.claude?.hot?.snapshot?.(() => snapshot());
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
