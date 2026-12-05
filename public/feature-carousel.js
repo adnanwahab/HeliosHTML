@@ -1,15 +1,47 @@
 // Feature carousel: the homepage's featured pages, one live iframe at a time.
 // ◀ ▶ buttons to the left and right of the frame switch which page renders; only the
 // selected slide has an iframe, so the others cost nothing until chosen.
-// Slides: the Helios pages first (Therapy for 8B, Maple St chain reaction, Comlink:
-// Lantern Park, Who Speaks), then demos exported from Claude artifacts as standalone
-// pages in public/ (Pensieve Key Finder through Grand Designer), then two Claude Design
-// landing pages (Tabletwin, Nanoswarm) that run on dc-lite.js.
+// Slides: Pour Decisions first (the spy romance comedy in double-date.html), then the
+// pensieve and memory-replay pages (Where are my keys?, Retrace, Therapy for 8B, the
+// golden lantern, Conversation Stage), then FlirtFlow, then the other Helios pages (Maple St
+// chain reaction, Comlink: Lantern Park, Who Speaks), then the remaining demos exported from
+// Claude artifacts as standalone pages in public/, then two Claude Design landing pages
+// (Tabletwin, Nanoswarm) that run on dc-lite.js.
 // Used by index.html (top of the homepage) and public/carousel.html (/carousel).
 // To add a slide, append to SLIDES; paths are relative to this file. A slide may set
 // `allow` (e.g. 'camera') to pass an extra permission to its iframe.
 
 export const SLIDES = [
+  {
+    id: 'pour-decisions',
+    eyebrow: 'HELIOS / PORT VEIL · SPY ROMANCE COMEDY',
+    title: 'Pour Decisions.',
+    body: 'A grandmother in Port Veil has invented the pensieve, and now everyone has one. Feed a cat and your dates’ pensieves forecast a happier evening with you, cast the deciding vote on what the spy services do about it, and talk four witnesses into pouring their memories into the public bowl to catch a thief.',
+    page: './double-date.html',
+    frameTitle: 'Pour Decisions: a spy romance comedy about the invention of the pensieve',
+    hint: 'Fictional comedy · one good deed a day · a council every other morning · a memory heist to solve · progress saves in this browser.',
+    accent: '#ff5a76', border: '#24474f', bg: 'linear-gradient(115deg,#0b1c20,#15333b)',
+  },
+  {
+    id: 'pensieve-key-finder',
+    eyebrow: 'HELIOS / PENSIEVE · KEY FINDER',
+    title: 'Where are my keys?',
+    body: 'Pretend everyone’s hippocampus keeps a near-perfect log you can query like a database. Pick a data source (neural, webcam or telepathy) and replay what really happened to the keys last night.',
+    page: './pensieve-key-finder.html',
+    frameTitle: 'Pensieve Key Finder: querying a memory log to find lost keys, in three.js',
+    hint: 'Three.js flat · drag to orbit, scroll to zoom · the memory log is made up.',
+    accent: '#ffcc4d', border: '#26343b', bg: 'linear-gradient(115deg,#0b1013,#162127)',
+  },
+  {
+    id: 'retrace-replay',
+    eyebrow: 'HELIOS / BRAINDANCE · RETRACE',
+    title: 'When did you lose your keys, and why?',
+    body: 'Retrace plays back a simulated one-minute recording in 3D while thoughts and sensations surface on the timeline, then walks through five cases and the questions every dispute asks, consent first.',
+    page: './retrace-replay.html',
+    frameTitle: 'Retrace: a braindance replay of simulated recordings, in three.js',
+    hint: 'Three.js replay · simulated recordings · press play, drag to look around.',
+    accent: '#ff9a7a', border: '#4a3530', bg: 'linear-gradient(115deg,#140f0d,#2a1d19)',
+  },
   {
     id: 'therapy-8b',
     eyebrow: 'HELIOS / OPEN MIND · THERAPY FOR 8B',
@@ -19,6 +51,37 @@ export const SLIDES = [
     frameTitle: 'Therapy for 8 billion: an opt-in care network brochure',
     hint: 'Concept brochure · opt-in, private by default · WHO workforce figures, illustrative goal curve.',
     accent: '#f4b860', border: '#7a6a3f', bg: 'linear-gradient(115deg,#1b2238,#1d2a27)',
+  },
+  {
+    id: 'golden-lantern',
+    eyebrow: 'HELIOS / FIVE SENSES · MYSTERY',
+    title: 'Who took the golden lantern?',
+    body: 'On the night of December 18 the plaza’s golden lantern vanished. Every day of the month was kept as a memory of what someone saw, heard, smelled, tasted and touched: replay the days, collect clues, then name the thief.',
+    page: './missing-golden-lantern.html',
+    frameTitle: 'The Missing Golden Lantern: a five-senses memory mystery in a 3D plaza',
+    hint: 'Three.js plaza · drag to orbit · fictional plaza and suspects.',
+    accent: '#e0a100', border: '#23364a', bg: 'linear-gradient(115deg,#0c1520,#14212f)',
+  },
+  {
+    id: 'conversation-stage',
+    eyebrow: 'HELIOS / RECORD · CONVERSATION STAGE',
+    title: 'Every conversation, kept and understood.',
+    body: 'Turn a recorded conversation into a 3D replay, or rehearse a talk in front of nine simulated listeners who label every moment.',
+    page: './conversation-stage.html',
+    frameTitle: 'Conversation Stage: conversations replayed in 3D, with nine simulated listeners',
+    hint: 'Three.js stage · simulated listeners · speaks with your browser’s built-in voices here.',
+    accent: '#ffd27a', border: '#24404a', bg: 'linear-gradient(115deg,#0c1519,#13232b)',
+    allow: 'camera',
+  },
+  {
+    id: 'flirtflow',
+    eyebrow: 'HELIOS / FLIRTFLOW · CAMPAIGN 2030',
+    title: 'More transparency from walled gardens.',
+    body: 'Banned mid-conversation on one unverified report, with a boilerplate notice, two emails three seconds apart and an appeal that loops? FlirtFlow promises what actually happened, a named human reviewer, an appeal that works and a data pipeline you can see. Vote FlirtFlow for President 2030.',
+    page: './flirtflow.html',
+    frameTitle: 'FlirtFlow: a concept dating app campaigning for transparency in moderation',
+    hint: 'A concept and a parody, not a real app · compare the two ban notices · your vote only counts in this browser.',
+    accent: '#ff4f8b', border: '#343c84', bg: 'linear-gradient(115deg,#12163d,#1c2259)',
   },
   {
     id: 'subway-chain',
@@ -61,37 +124,6 @@ export const SLIDES = [
     accent: '#5fd3bf', border: '#3d5560', bg: 'linear-gradient(115deg,#14201f,#1d2a27)',
   },
   {
-    id: 'pensieve-key-finder',
-    eyebrow: 'HELIOS / PENSIEVE · KEY FINDER',
-    title: 'Where are my keys?',
-    body: 'Pretend everyone’s hippocampus keeps a near-perfect log you can query like a database. Pick a data source (neural, webcam or telepathy) and replay what really happened to the keys last night.',
-    page: './pensieve-key-finder.html',
-    frameTitle: 'Pensieve Key Finder: querying a memory log to find lost keys, in three.js',
-    hint: 'Three.js flat · drag to orbit, scroll to zoom · the memory log is made up.',
-    accent: '#ffcc4d', border: '#26343b', bg: 'linear-gradient(115deg,#0b1013,#162127)',
-  },
-  {
-    id: 'retrace-replay',
-    eyebrow: 'HELIOS / BRAINDANCE · RETRACE',
-    title: 'When did you lose your keys, and why?',
-    body: 'Retrace plays back a simulated one-minute recording in 3D while thoughts and sensations surface on the timeline, then walks through five cases and the questions every dispute asks, consent first.',
-    page: './retrace-replay.html',
-    frameTitle: 'Retrace: a braindance replay of simulated recordings, in three.js',
-    hint: 'Three.js replay · simulated recordings · press play, drag to look around.',
-    accent: '#ff9a7a', border: '#4a3530', bg: 'linear-gradient(115deg,#140f0d,#2a1d19)',
-  },
-  {
-    id: 'conversation-stage',
-    eyebrow: 'HELIOS / RECORD · CONVERSATION STAGE',
-    title: 'Every conversation, kept and understood.',
-    body: 'Turn a recorded conversation into a 3D replay, or rehearse a talk in front of nine simulated listeners who label every moment.',
-    page: './conversation-stage.html',
-    frameTitle: 'Conversation Stage: conversations replayed in 3D, with nine simulated listeners',
-    hint: 'Three.js stage · simulated listeners · speaks with your browser’s built-in voices here.',
-    accent: '#ffd27a', border: '#24404a', bg: 'linear-gradient(115deg,#0c1519,#13232b)',
-    allow: 'camera',
-  },
-  {
     id: 'self-driving-world',
     eyebrow: 'HELIOS / CITIES · SELF DRIVING WORLD',
     title: 'Cities where the car drives itself.',
@@ -132,16 +164,6 @@ export const SLIDES = [
     accent: '#f1e3b8', border: '#2c4a44', bg: 'linear-gradient(115deg,#061716,#0d2522)',
   },
   {
-    id: 'golden-lantern',
-    eyebrow: 'HELIOS / FIVE SENSES · MYSTERY',
-    title: 'Who took the golden lantern?',
-    body: 'On the night of December 18 the plaza’s golden lantern vanished. Every day of the month was kept as a memory of what someone saw, heard, smelled, tasted and touched: replay the days, collect clues, then name the thief.',
-    page: './missing-golden-lantern.html',
-    frameTitle: 'The Missing Golden Lantern: a five-senses memory mystery in a 3D plaza',
-    hint: 'Three.js plaza · drag to orbit · fictional plaza and suspects.',
-    accent: '#e0a100', border: '#23364a', bg: 'linear-gradient(115deg,#0c1520,#14212f)',
-  },
-  {
     id: 'photon-garden',
     eyebrow: 'HELIOS / LIGHT · PHOTON GARDEN',
     title: 'Draw walls, move the lamp, watch the light settle.',
@@ -180,16 +202,6 @@ export const SLIDES = [
     frameTitle: 'Dreamcaster: a card game about sending someone dreams',
     hint: 'Fictional characters · the leaderboard only works on claude.ai.',
     accent: '#ffd66b', border: '#3d378a', bg: 'linear-gradient(115deg,#16133a,#211d52)',
-  },
-  {
-    id: 'double-date',
-    eyebrow: 'HELIOS / SAFEHOUSE · SPY ROMANCE',
-    title: 'A spy romance, one day at a time.',
-    body: 'Double Date: message your date, keep the dossier straight and watch two meters, exposure and standing, as the story moves forward one day at a time.',
-    page: './double-date.html',
-    frameTitle: 'Double Date: a spy romance told one day at a time',
-    hint: 'Fictional story · progress saves in this browser · AI features only run on claude.ai.',
-    accent: '#ff5a76', border: '#24474f', bg: 'linear-gradient(115deg,#0b1c20,#15333b)',
   },
   {
     id: 'errands-with-mom',

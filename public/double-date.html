@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Double Date</title>
+<title>Pour Decisions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff5a76%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@ button:disabled{cursor:not-allowed}
  <main class="stage" id="stage" aria-label="Your apartment in Port Veil">
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="hud">
-   <div class="brand"><h1>Double Date</h1><p id="dayline">A spy romance, one day at a time</p></div>
+   <div class="brand"><h1>Pour Decisions</h1><p id="dayline">A spy romance, one memory at a time</p></div>
    <div class="meters">
     <div class="meter" style="--c:var(--ember)"><b>Exposure <span id="mExp">8%</span></b><div class="bar"><i id="bExp"></i></div></div>
     <div class="meter" style="--c:var(--ice)"><b>Standing <span id="mStd">50</span></b><div class="bar"><i id="bStd"></i></div></div>
@@ -86,6 +86,8 @@ button:disabled{cursor:not-allowed}
 .view[hidden]{display:none!important}
 .contact{display:grid;grid-template-columns:52px minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #ffffff10;background:none;text-align:left}
 .contact:hover{background:#ffffff08}
+.contact.pens{background:#cbbcff0d}
+.contact.pens .cn small{color:#cbbcff}
 .ava{width:52px;height:52px;border-radius:50%;display:block;background:var(--panel2)}
 .cn{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font:600 19px/1.2 "Bodoni Moda",Georgia,serif}
 .cn small{font:500 13px/1.2 "DM Sans",sans-serif;color:var(--ice)}
@@ -110,6 +112,7 @@ button:disabled{cursor:not-allowed}
 .m.note{align-self:center;max-width:94%;background:none;color:var(--dim);font-size:14px;font-style:italic;text-align:center;padding:2px 8px}
 .m.delta{align-self:center;background:none;color:var(--dim);font-size:13px;padding:0 8px}
 .m.intel{align-self:stretch;max-width:none;background:#8fe3d612;border:1px solid #8fe3d655;color:var(--ice);font-family:"Special Elite","Courier New",monospace;font-size:14px;border-radius:10px}
+.m.mem{align-self:stretch;max-width:none;background:#cbbcff14;border:1px solid #cbbcff59;color:#e6deff;font-size:14px;border-radius:10px}
 .m.warn{align-self:stretch;max-width:none;background:#ff8a4c14;border:1px solid #ff8a4c66;color:#ffc6a8;font-size:14px;border-radius:10px}
 .daymark{align-self:center;font-size:13px;color:var(--dim);padding:8px 0 2px}
 .typing{display:inline-flex;gap:5px;padding:13px 14px}
@@ -123,6 +126,7 @@ button:disabled{cursor:not-allowed}
 .chip{flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);font-size:14px;color:var(--ink)}
 .chip[aria-pressed=true]{border-color:var(--rose);background:#ff5a7626}
 .chip:disabled{opacity:.45}
+.chip.case{border-color:#cbbcff88;color:#e6deff}
 .crow{display:flex;gap:8px;align-items:flex-end}
 .crow textarea{flex:1;min-height:46px;max-height:120px;resize:none;border-radius:14px;border:1px solid var(--line);background:#0a181c;padding:11px 12px;font-size:16px;line-height:1.35}
 .crow textarea:disabled{opacity:.6}
@@ -432,6 +436,324 @@ const ENDINGS={
 };
 const PHASE={intro:"Arrival",morning:"Morning",day:"Afternoon",evening:"Evening",date:"Date night",night:"Late night",locked:"Asleep",ended:"Season over"};
 
+/* ================= the pensieve story ================= */
+// Ottilie Brask keeps inventing things, and every other morning Port Veil's spy services hold an
+// emergency council about what to do. The other four always split two-two, so the player, Lantern's
+// delegate, casts the deciding vote. An option's pro/con list the services it pleases or annoys:
+// Lantern in pro is Marlowe's pick (standing +5), and each love interest's affection follows their
+// own service (+5 / -4), so their reactions double as hints about who they work for.
+const BOWL=[
+{id:"bowl",day:1,name:"The Pensieve",
+ head:"Grandmother builds a bowl that holds memories, wins argument",
+ blurb:"Ottilie Brask, 71, a retired dental hygienist who does pottery on Wednesdays, has built a bowl you can pour a memory into. Anyone who looks in sees it happen. She built it to prove she told her husband about a dinner party. She did. On the 3rd. He was holding a lamp.",
+ marlowe:"One more thing. A retired dental hygienist named Ottilie Brask has invented a pensieve, a bowl you can pour memories into, and every service in Port Veil is panicking. Emergency council this morning in the back room of the museum café. You're our delegate. Vote to classify it.",
+ say:{nightingale:"Steal it tonight. At night, as is tradition. The turtlenecks are already bought.",
+  gilded:"Sell it by subscription. First month free. Cancelling is also a memory, and costs extra.",
+  undertow:"pour everything in and put it online. information wants to be free. (not our information. obviously)",
+  glasshouse:"Requests the bowl for internal review, plus everyone's memories of this meeting, plus a memory of the request, for the minutes."},
+ note:"Nightingale's motion is ruled out of order for being filed at 3 a.m. Nightingale says that's when everything gets filed.",
+ opts:[
+  {k:"classify",label:"Classify it",sub:"Lock it in a Lantern basement. Marlowe's pick.",pro:["lantern","glasshouse"],con:["undertow","gilded"],
+   out:"Into a Lantern basement it goes, between a fax machine and a fern nobody waters. By lunch, three other services have copies of the basement key.",after:"classified, and kept in a basement next to a fern"},
+  {k:"sell",label:"Sell subscriptions",sub:"The Gilded Hand's plan. First month free.",pro:["gilded"],con:["undertow","lantern"],
+   out:"Bowl subscriptions go on sale at noon. By two there's a cheaper plan that only shows you other people's lunches. It outsells everything.",after:"sold by subscription, where the lunch-only plan outsold everything"},
+  {k:"online",label:"Put it online",sub:"The Undertow's plan. Everyone's memories, for everyone.",pro:["undertow"],con:["gilded","glasshouse","nightingale","lantern"],exp:3,
+   out:"The bowl goes online. By evening the most-watched memory in Port Veil is Gus Brask, holding a lamp, being told about a dinner party.",after:"put online, where Gus Brask and his lamp became famous"}
+ ]},
+{id:"ladle",day:3,name:"The Ladle",
+ head:"Bowl grandmother invents ladle; memories now come in takeaway jars",
+ blurb:"Ottilie Brask's new ladle scoops a memory out of the bowl and into a jar, so you can take it home, give it as a present or leave it at the back of the fridge until it goes off. Within a day Port Veil had its first bootleg: a stranger's honeymoon, sold behind the fish market.",
+ marlowe:"That grandmother has invented a ladle. Memories now come in jars, to go. Council at nine. Vote for labels. Labels are boring, and boring is safe. If anyone offers you a jar, don't open it and don't ask whose it is.",
+ say:{nightingale:"Confiscate every jar after dark. We'll handle the after-dark part. You handle the forms.",
+  gilded:"A twelve percent fee on every jar sold, including the ones we sell. Especially those.",
+  undertow:"free memory library for everyone. we already uploaded 40 jars. sorry about the honeymoon",
+  glasshouse:"A label on every jar: whose memory it is, who poured it, and who is reading this label, and why."},
+ note:"The Undertow's motion is ruled out of order because they've already done it.",
+ opts:[
+  {k:"label",label:"Label every jar",sub:"Glasshouse's plan, and Marlowe's pick.",pro:["lantern","glasshouse"],con:["undertow","nightingale"],
+   out:"Every jar now needs a label. The labels are so thorough that a jar holding a ten-minute bus ride comes with a forty-minute label.",after:"labeled, at great length"},
+  {k:"tax",label:"Tax the jars",sub:"The Gilded Hand's plan. Twelve percent.",pro:["gilded"],con:["undertow"],
+   out:"Jars are taxed at twelve percent. The black market drops its prices to match and introduces a loyalty card.",after:"taxed, then undercut by a black market with a loyalty card"},
+  {k:"night",label:"Confiscate them after dark",sub:"Nightingale's plan. They'll handle the after-dark part.",pro:["nightingale"],con:["undertow","gilded","glasshouse","lantern"],
+   out:"Jars are confiscated after dark. Nobody knows where they go. Nightingale starts hosting very well-informed dinner parties.",after:"confiscated after dark by a service that now throws excellent dinner parties"}
+ ],
+ takes:{ilse:"Someone at the museum ladled out a guard's memory of the Rembrandt incident. There's a queue for it. The man who touched the Rembrandt is in the queue. Twice.",
+  theo:"A man paid his bar tab with a jar of his wedding, darling. I watched it. It was mostly speeches. I'd like a refund.",
+  juno:"ok the ladle is amazing. i jarred my ride down cutter hill and sold it to 6 ppl. passive income lol",
+  rafi:"I bought a jar of a cello recital at the market. It turned out to be the person in the next seat unwrapping a sweet. For forty minutes. Very tense."}},
+{id:"sieve",day:5,name:"The Sieve",
+ head:"New sieve strains memories out for good; half the city forgets its passwords",
+ blurb:"Ottilie Brask's newest gadget strains a memory out of your head for good. She made it for her husband's golf stories. By evening, half of Port Veil had forgotten an ex and the other half had forgotten their passwords.",
+ marlowe:"Mrs. Brask has invented a sieve. It removes memories, permanently. Council at nine. Vote to ration it: one per citizen, and Lantern keeps the rest. Between us, I'd like one. For archival reasons.",
+ say:{nightingale:"A sieve for every officer. For security. And for that one thing in Vienna.",
+  gilded:"Ban it. A secret nobody remembers is worth nothing, and we have quarterly targets.",
+  undertow:"sieve the whole council and start over. also rook sieved his passwords and now we're locked out of everything",
+  glasshouse:"Every forgotten memory must be reported, in writing, by the person who forgot it. We're aware of the problem."},
+ note:"Glasshouse's motion is withdrawn after nobody can remember filing it.",
+ opts:[
+  {k:"ration",label:"Ration it",sub:"One sieve per citizen; Lantern keeps the rest. Marlowe's pick.",pro:["lantern","nightingale"],con:["undertow"],
+   out:"Sieves are rationed, one per citizen. A black market springs up for people who've forgotten where they put theirs.",after:"rationed, one per citizen, and constantly mislaid"},
+  {k:"ban",label:"Ban it",sub:"The Gilded Hand's plan. Forgetting is bad for business.",pro:["gilded","glasshouse"],con:["nightingale"],
+   out:"The sieve is banned. Every sieve is collected and locked away by the people most likely to use one. Nobody finds this funny, except everyone.",after:"banned, and guarded by the people most likely to use it"},
+  {k:"reset",label:"Sieve the council",sub:"The Undertow's plan. Everyone forgets this week and starts over.",pro:["undertow"],con:["gilded","glasshouse","lantern"],
+   out:"The council sieves itself. It spends the next forty minutes introducing itself, then votes to invent the sieve. Ottilie says history is a circle, and the circle has a handle.",after:"used on the council itself, which then reinvented it"}
+ ],
+ takes:{ilse:"A colleague sieved out her divorce. Now she keeps meeting her ex-husband and thinking he seems nice. It's going terribly. I'm riveted.",
+  theo:"People used to drink to forget, darling. Now they just strain. Business is down forty percent.",
+  juno:"someone sieved how to ride a bike and is suing the hill. i'm a witness. the hill is innocent",
+  rafi:"I would never use the sieve. Although there was a recital in 2019. There was a recital in 2019."}},
+{id:"look",day:7,name:"Second Look",
+ head:"Bowl-powered dating app lets you watch your first date from their side",
+ blurb:"Ottilie's grandson Pim has put the bowl on your phone. After a first date you both pour in the evening, swap, and watch it from the other seat. Early results: everyone talked too much, nobody's hair was as bad as they feared, and one man has learned that he hums while he eats.",
+ marlowe:"The Brask grandson has made a dating app out of the bowl. It's called Second Look. You are dating four people under cover, so: council at nine, and vote to ban it for officers. I'd like your evenings to stay in exactly one head. Yours.",
+ say:{nightingale:"We already use Second Look. Purely to recruit. Also to date. Mostly to recruit.",
+  gilded:"We'd like to buy the app, then the users, then their dates.",
+  undertow:"every date should be public. love is a public service",
+  glasshouse:"Every officer's dates should be reviewed by Glasshouse. In fairness, we've already started."},
+ note:"Nobody objects to Nightingale's position, which is less a motion than a confession.",
+ opts:[
+  {k:"ban",label:"Ban it for officers",sub:"Marlowe's pick. Your evenings stay yours.",pro:["lantern"],con:["nightingale","undertow"],
+   out:"Officers are banned from Second Look. Within the hour Port Veil has three new dating apps that are definitely not for spies. All three are for spies.",after:"banned for officers, and replaced by three apps that are definitely not for spies"},
+  {k:"public",label:"Make every date public",sub:"The Undertow's plan, with Glasshouse taking notes.",pro:["undertow","glasshouse"],con:["gilded","nightingale","lantern"],exp:6,
+   out:"Every first date in Port Veil is now public. Crowds gather. A couple at the Harbor Grill gets a standing ovation for splitting the bill gracefully.",after:"made public, and bill-splitting became a spectator sport"},
+  {k:"sell",label:"Sell it to the Gilded Hand",sub:"Premium dates, premium prices.",pro:["gilded","nightingale"],con:["undertow","glasshouse"],
+   out:"The Gilded Hand buys Second Look. The premium tier lets you skip the part of the date where they talk about their ex. It sells out in an hour.",after:"sold, with a premium tier that skips the part about their ex"}
+ ],
+ takes:{ilse:"Second Look offered to show me our coffee from your side. I declined. I'd like to go on believing I was mysterious.",
+  theo:"I watched my last date from her side. Apparently I said darling eleven times. People say that's a lot. It isn't enough.",
+  juno:"if we ever do second look u can't judge how many times i looked at ur phone. i was looking at the stickers. mostly",
+  rafi:"I watched one of my dates from the other side. I talked about bread for nineteen minutes. Please stop me if I do that with you. Unless it's going well."}},
+{id:"court",day:9,name:"The Evidence Bowl",
+ head:"Court accepts poured memories as evidence; every witness turns out taller",
+ blurb:"The Port Veil magistrate has started accepting bowl memories in court. The first trial had three witnesses, three memories and three versions of events, and in all three the witness was taller, braver and had better hair. The defendant poured in a memory of being innocent. It was very moving.",
+ marlowe:"The magistrate is taking poured memories as evidence. Council at nine. Vote to ban memory evidence. Memories are unreliable. Mine especially. Vote to ban it. I mean it. Ban it.",
+ say:{nightingale:"Our memories are protected by diplomatic immunity, which we invented this morning.",
+  gilded:"We can supply witnesses, memories and, for a small fee, verdicts.",
+  undertow:"pour everything into the courts. justice should be transparent. (except dele's case. leave dele out of it)",
+  glasshouse:"Strongly in favor. Glasshouse would like to pour in every Lantern officer, starting with the senior ones."},
+ note:"Marlowe's instruction is read into the minutes three times, at Marlowe's request.",
+ clue:"Marlowe badly wanted poured memories kept out of court.",
+ mYes:"Good vote. I'm sending you a fruit basket. — M",mNo:"Noted. — M",
+ opts:[
+  {k:"ban",label:"Ban memory evidence",sub:"Marlowe's pick. Insisted on three times.",pro:["lantern","nightingale"],con:["glasshouse","undertow"],
+   out:"Memory evidence is banned. A fruit basket from Marlowe is waiting when you get home. Marlowe has never sent anyone a fruit basket.",after:"kept out of court, at Marlowe's very firm request"},
+  {k:"allow",label:"Allow it",sub:"Glasshouse and the Undertow agree on something, which is alarming.",pro:["glasshouse","undertow"],con:["lantern","nightingale"],
+   out:"Memories are admitted as evidence. In the first week, three cases are solved and a judge learns what her husband really thinks of her lasagne. Marlowe's reply to your vote is one word. Ten minutes later, the same word again.",after:"allowed in court, where three cases and one lasagne were settled"},
+  {k:"parking",label:"Parking tickets only",sub:"A compromise. The Gilded Hand owns the meters.",pro:["gilded"],con:["glasshouse"],
+   out:"Memory evidence is allowed, for parking tickets only. Parking court becomes the most-watched show in Port Veil. A man pours in his memory of a clearly marked sign. It is not clearly marked. He weeps.",after:"allowed for parking tickets only, which became the city's favorite show"}
+ ],
+ takes:{ilse:"A man at the museum is suing his own reflection. He poured in the memory. The reflection looks very guilty.",
+  theo:"A client asked me to pour him an alibi. I said I don't do fiction. He said it was non-fiction, mostly. I charged extra for the mostly.",
+  juno:"if courts take memories can they subpoena dreams. asking for a friend who dreams about robbing banks. the friend is me. it's a recurring dream",
+  rafi:"I've been called as a witness in a noise complaint. In my memory, my cello practice is beautiful. The neighbors have brought their own memories."}},
+{id:"exchange",day:11,name:"The Nostalgia Exchange",
+ head:"Nostalgia Exchange opens; the summer of 1998 hits an all-time high",
+ blurb:"You can now buy and sell shares in memories. Childhood summers are up eleven percent, first kisses are holding steady, and somebody is shorting Tuesdays. Ottilie Brask, who did not invent this one, has written a strongly worded letter in glaze.",
+ marlowe:"Someone has opened a stock exchange for memories. Council at nine. Vote to regulate it. A memory market without rules is how a Lantern officer's first kiss ends up on a billboard. Yours, specifically. It's been offered to me twice.",
+ say:{nightingale:"Nightingale has been quietly buying up everyone's memories of Nightingale. It's going very well. You won't remember.",
+  gilded:"The Exchange is a private enterprise. We'd also note that this council's memories are trading at four pence each.",
+  undertow:"we bought 51% of the summer of 1998 and we're giving it away. everybody gets a beach",
+  glasshouse:"Glasshouse would like to audit the Exchange. Glasshouse has also, separately, invested. Glasshouse would like to audit itself."},
+ note:"The Gilded Hand asks for today's minutes to be listed on the Exchange. They open at two pence.",
+ opts:[
+  {k:"regulate",label:"Regulate it",sub:"Marlowe's pick. Forms, witnesses, more forms.",pro:["lantern","glasshouse"],con:["gilded"],
+   out:"The Exchange is regulated. Every trade needs three forms, two witnesses and a memory of filling in the forms, which needs three forms of its own.",after:"regulated, with a form for the memory of filling in the form"},
+  {k:"market",label:"Let the market decide",sub:"The Gilded Hand's plan. Buy low, remember high.",pro:["gilded"],con:["undertow","glasshouse"],
+   out:"The market decides. By evening the most valuable memory in Port Veil is a stranger finding twenty pounds in an old coat. It splits three for one.",after:"left to the market, where finding twenty pounds in an old coat became the top stock"},
+  {k:"giveback",label:"Give every memory back",sub:"The Undertow's plan. Nightingale votes yes for its own reasons.",pro:["undertow","nightingale"],con:["gilded","lantern"],
+   out:"Every traded memory goes back to its owner at noon. For ten minutes the whole city remembers the summer of 1998 at once. Strangers hug. Someone smells sun cream for a week.",after:"given back to their owners, and the whole city got one summer back"}
+ ],
+ takes:{ilse:"Someone bought my memory of my first museum tour. Paid well. I don't miss it, which tells you everything about the tour.",
+  theo:"Darling, I'm rich. Sort of. I own six percent of a stranger's graduation. The speeches are dreadful but the dividends are lovely.",
+  juno:"sold a memory of a sunset to buy a better memory of a sunset. capitalism is so weird",
+  rafi:"My grandmother's bread memory is trading at four times the price of flour. I'm not selling. I'm baking it out of spite."}},
+{id:"harbor",day:13,name:"The Harbor Bowl",
+ head:"Giant public bowl unveiled in Harbor Square; switches on tomorrow",
+ blurb:"Ottilie Brask's last project is the size of a fountain. Pour in, and you can see everything Port Veil remembers at once: every argument, every first kiss, every time someone said they were just popping out for milk. It switches on tomorrow unless the council says otherwise.",
+ marlowe:"Last council. Mrs. Brask has built a bowl the size of a fountain, and it switches on tomorrow. Vote to switch it off. Forever. Every service in this city runs on things people don't remember. Ours included. Me included, if I'm honest.",
+ say:{nightingale:"Switch it on at night, so we can watch it first. Then switch it off. With a hammer.",
+  gilded:"We'll match any bid to own it, including our own. We are now bidding against ourselves. It's exhilarating.",
+  undertow:"SWITCH IT ON. everyone sees everything. no more secrets. we've waited our whole lives. (please don't look at rook's search history)",
+  glasshouse:"Glasshouse requests a one-hour head start, and a notepad."},
+ note:"Ottilie attends in person, sits at the back and knits. Everyone is terrified of her.",
+ opts:[
+  {k:"off",label:"Switch it off",sub:"Marlowe's pick. Some things stay unremembered.",pro:["lantern","nightingale","gilded"],con:["undertow","glasshouse"],
+   out:"The bowl stays off. Ottilie turns it into a birdbath. The birds love it. Several of them now know things they shouldn't.",after:"switched off and turned into a birdbath for very well-informed birds"},
+  {k:"on",label:"Switch it on",sub:"Everyone sees everything. Even you.",pro:["undertow","glasshouse"],con:["lantern","nightingale","gilded"],exp:10,
+   out:"The bowl switches on. For one day nobody in Port Veil can lie. Three marriages end, eleven begin, and every spy service holds an emergency council about what to do, which the whole city watches live.",after:"switched on, and for one day nobody in Port Veil could lie"},
+  {k:"ottilie",label:"Let Ottilie decide",sub:"It's her bowl. It always was.",pro:[],con:[],exp:-4,
+   out:"Ottilie decides. She switches it on for exactly one hour, to show Gus that she did tell him about the dinner party, then switches it off and goes to bed. The city agrees this is fair.",after:"left to Ottilie, who used it once to win the argument, then went to bed"}
+ ],
+ takes:{ilse:"If they switch it on, everyone sees everything. I'd like it on record that I've been very mysterious. Mostly by accident.",
+  theo:"If that bowl goes on, darling, everyone will see what I really paid for this jacket. I cannot allow that.",
+  juno:"if they switch it on u'll see everything i did to ur phone. heads up. it was mostly stickers. mostly",
+  rafi:"If it switches on, everyone will finally hear my cello practice from my side. I'm very excited. They are not."}}
+];
+// What each love interest texts after a vote that pleased (pro) or annoyed (con) their service.
+const HEARD={
+ ilse:{pro:["I heard how the council voted. Sensible. I may revise my opinion of you upward. Slightly.","The council showed some taste today. Was the deciding vote yours? Don't tell me. I'd rather guess."],
+  con:["The council's vote was a mistake. I hear the deciding vote came from someone with nice handwriting.","Interesting vote today. Not good. But interesting."]},
+ theo:{pro:["Darling, whoever cast the deciding vote drinks free at Altitude. Was it you? Lie to me, it's sweeter.","The council voted like it has money for once. Bless."],
+  con:["Who voted for that? Never mind. I've already started a rumor it was someone else.","That vote has cost me money, which is the one thing I can't forgive. Dinner?"]},
+ juno:{pro:["ok the council did something good for once. who was the tiebreaker. i owe them a sandwich","ACTUAL GOOD VOTE. i'm screaming. into a pillow. i'm at work"],
+  con:["who voted for that. be honest. ur face is doing the thing","that vote was so bad i fell off my bike. i was stopped at a light. still"]},
+ rafi:{pro:["I read the council minutes. A very sensible outcome. I may bake something to celebrate. I may bake something anyway.","Whoever had the deciding vote has a good head on their shoulders. I hope they're eating properly."],
+  con:["The council's decision worries me a little. I'm sure whoever voted for it had reasons. Did you have reasons?","I'm going to bake through my feelings about that vote. There will be a lot of bread."]}
+};
+const MYES=["Good vote. — M","That's the vote I asked for. I've stopped worrying about you. Slightly. — M"];
+const MNO=["Interesting vote. I've made a note. I make a lot of notes. — M","That wasn't the vote I asked for. We'll discuss it never. — M"];
+
+/* ================= the dinner-party case ================= */
+// On day 2 someone has taken the dinner-party memory out of Ottilie's bowl. All four love interests
+// were out that night, and each holds a memory with a real clue and a red herring. Asking about it
+// costs a text and adds the approach's score from `ways` to how convinced they are (3 best, 2 good,
+// 1 weak, -1 bad; bad also costs affection or raises suspicion). Affection adds 1 more at 50 and 2
+// at 70. At 5 they pour their memory into the public bowl, and once three memories are in, the
+// player can name the thief. It was Gus.
+const WAYS={
+ appeal:{label:"Appeal to conscience",sub:"Ottilie is 71 and right. Ask them to help her.",
+  me:"Ottilie is seventy-one and she built a bowl to win one argument, and somebody stole the proof. If you saw anything that night, pour it into the public bowl. Please.",
+  again:"I'm asking again because it matters. She was right, and right now nobody can prove it."},
+ trade:{label:"Trade a memory",sub:"Pour one of your own in first. Exposure +4.",
+  me:"I'll go first. I've just poured one of my own memories into the public bowl. Your turn.",
+  again:"Another one from me, then. I'm running low on dignity, but not on memories."},
+ sweet:{label:"Sweet-talk",sub:"Ask it as a favour, for you.",
+  me:"You know I wouldn't ask if it didn't matter. Do it for me? I'll owe you. I like owing you.",
+  again:"Still asking. Still very much hoping you'll say yes. To this. For now."},
+ evidence:{label:"Show evidence",sub:"Point at what's already in the public bowl.",
+  me:"There's a hole in the timeline, and it's exactly the shape of your evening.",
+  again:"Look again. That hole in the timeline hasn't moved, and neither has your evening."}
+};
+const CASE={
+ title:"Who drank the dinner party?",
+ where:{classify:"in the Lantern basement, under the nose of a fern that saw everything and said nothing",
+  sell:"in the Gilded Hand's subscription vault, during the free trial",
+  online:"while it was online. The most-watched memory in Port Veil now just says “404: dinner party not found”",
+  none:"on Ottilie's kitchen table"},
+ brief:"It's the one she built the bowl for. Gus now says he was never told, and Ottilie is threatening to invent something. All four of your friends were out that night, and none of them will say so. Get them to pour what they saw into the public bowl, then name the thief.",
+ wit:{
+  ilse:{tease:"Nightingale had a 3 a.m. appointment with the bowl, as is tradition. Ilse has a new turtleneck and the look of someone who only trusts facts.",
+   ways:{evidence:3,trade:2,appeal:1,sweet:-1},bad:{aff:-3},
+   say:{appeal:"I'm sorry for her. Truly. But sympathy isn't something I carry in my coat. Show me something solid.",
+    trade:"A memory for a memory. That's nearly fair. I'm thinking about it, which is more than I usually do.",
+    sweet:"Don't handle me. I restore paintings for a living. I know varnish when I see it.",
+    evidence:"Someone else has already poured theirs in? Then mine is a footnote, not a confession. I like footnotes."},
+   pub:"Fine. I'm pouring it in now. Don't watch me while you watch it.",
+   memory:"3:00 a.m. Nightingale arrives to steal the bowl, as is tradition. The turtlenecks fit beautifully. The bowl is already empty and smells faintly of peppermint. Through the window, someone in slippers shuffles off down the street holding a lamp, humming.",
+   accused:"You told the whole city Nightingale stole a grandmother's memory. We steal bowls, not memories. Have some respect."},
+  theo:{tease:"A Gilded Hand van was seen near the bowl at midnight. Theo says he's never seen a van in his life, and that everything, darling, has a price.",
+   ways:{trade:3,sweet:2,evidence:1,appeal:-1},bad:{aff:-2},
+   say:{appeal:"Conscience? Darling, I sold mine in a very good year. Please don't make me feel things before noon.",
+    trade:"A memory for a memory! Finally, someone who speaks my language. Darling, you could have led with that.",
+    sweet:"Flattery. Cheap, effective and very much my vintage. Keep pouring.",
+    evidence:"Evidence is lovely, darling, but I don't do anything for free. Not even the right thing. Especially not the right thing."},
+   pub:"Pouring. It's a midnight with notes of diesel and regret. Enjoy.",
+   memory:"midnight, Harbor Street. The Gilded Hand's van is out, delivering a wine fridge to entirely the wrong house. An elderly man in a golf cardigan taps on the window and asks, very politely, to borrow “your strongest teaspoon”. Theo lends him a silver one. He would like it back.",
+   accused:"The Gilded Hand would like to invoice you for that accusation. I've talked them down to a very large bottle. You're paying."},
+  juno:{tease:"There are Undertow stickers all over the bowl. Juno has the same ones on her bike, and strong opinions about who memories belong to.",
+   ways:{appeal:3,evidence:2,trade:1,sweet:-1},bad:{sus:5},
+   say:{appeal:"ok yes. it's her memory and it's the public record and somebody took it in the dark like a coward. information wants to be free (this one actually does)",
+    trade:"a memory for a memory is a market. i don't do markets. but go on",
+    sweet:"are u flirting me into a leak?? that's literally MY move. suspicious lol",
+    evidence:"wait someone already posted theirs?? ok that changes the math"},
+   pub:"posted. pour it, share it, mirror it. credit me",
+   memory:"2:45 a.m. She covers the bowl in stickers (INFORMATION WANTS TO BE FREE) and watches the dinner-party memory three times. It's still there. Somewhere in the hedge behind her, a man's voice is rehearsing: “On the 3rd. While holding a lamp. On the 3rd.”",
+   accused:"u accused UNDERTOW?? we don't steal memories we free them. this one is literally the opposite of free"},
+  rafi:{tease:"Rafi was on a Glasshouse stakeout that night, which he describes as mostly thermos. He has baked three loaves since, and he'd like to be asked nicely.",
+   ways:{sweet:3,appeal:2,trade:1,evidence:-1},bad:{sus:6},
+   say:{appeal:"She's seventy-one and right, which is my favourite kind of person. Let me think about it over a loaf.",
+    trade:"You didn't have to pour anything in for me. Please don't do that again. Glasshouse reads everything.",
+    sweet:"You'd owe me? Okay. Okay. I'm going to be completely normal about this. I've started baking.",
+    evidence:"You've been reading other people's memories? Glasshouse will want to know why you're so interested. I'm asking first, because I like you."},
+   pub:"Done. It's mostly me falling asleep. The snoring isn't mine. You'll see.",
+   memory:"2:30 a.m., on a Glasshouse stakeout across from the Brask house, with a notepad and a thermos. Upstairs, Ottilie snores like a kiln. The porch light comes on, and a man in a dressing gown leaves holding a lamp. Rafi writes “probably nothing” and is asleep by 2:50.",
+   accused:"Glasshouse has opened an internal review into your accusation, and then into the review. I'll still wave at you on the stairs. Slower."}
+ },
+ suspects:[
+  {k:"nightingale",label:"Nightingale",sub:"Planned to steal the bowl that night anyway.",spy:"ilse",
+   no:"Nightingale produces a receipt for six turtlenecks and a 3 a.m. time slot. When they got there, the bowl was already empty. They're offended you thought they'd take one memory instead of the whole bowl."},
+  {k:"gilded",label:"The Gilded Hand",sub:"Their van was out at midnight.",spy:"theo",
+   no:"The Gilded Hand's van was delivering a wine fridge to entirely the wrong house. They have the delivery note, and they'd like a tip."},
+  {k:"undertow",label:"Undertow",sub:"Their stickers are all over the bowl.",spy:"juno",
+   no:"Undertow points out that they'd have posted the memory, not stolen it. Also, it was still in the bowl when Juno left."},
+  {k:"glasshouse",label:"Glasshouse",sub:"Asked for everyone's memories on day 1.",spy:"rafi",
+   no:"Glasshouse was there, technically. Its agent was asleep in a parked car by 2:50, which Glasshouse is now investigating."},
+  {k:"ottilie",label:"Ottilie Brask",sub:"It's her bowl. Maybe she wanted it back.",
+   no:"Ottilie looks at you over her glasses for a very long time. She was asleep, snoring like a kiln, and Glasshouse has it in writing."},
+  {k:"gus",label:"Gus Brask",sub:"Now says he was never told. Convenient.",culprit:true}
+ ],
+ solved:"Gus Brask did it. At midnight he borrowed a silver teaspoon, because every spoon in the Brask house is pottery. At half past two he crept out in his dressing gown holding a lamp, practised his line in a hedge, then stirred the dinner party into a peppermint tea and drank it. Not to win the argument: he wanted to hear her tell him. He said he'd never been told because admitting he remembered meant admitting he drank it. Ottilie forgives him by lunch. The dinner party is on the 3rd, and he's bringing the lamp.",
+ marlowe:"A pensioner, a lamp and a teaspoon. File it under domestic. Good work anyway. — M",
+ mine:["You, aged nine, telling a goose that you were “not that kind of person”.",
+  "You, last Tuesday, answering a waiter's “enjoy your meal” with “you too”.",
+  "You, at Lantern training, pushing a door marked PULL for eleven seconds while being timed.",
+  "You, rehearsing your cover story in the bathroom mirror, then saluting the mirror.",
+  "You, waving back at someone who was waving at the person behind you, then committing and walking over.",
+  "You, doing the brass section of the Lantern anthem in the shower."]
+};
+
+/* ================= pocket pensieves: good deeds and forecasts ================= */
+// Ottilie printed the instructions in the parish newsletter, so everyone has a pocket pensieve, and
+// the people who like you peek into yours. Once a day the player does a good or funny deed (no text
+// needed). Each love interest's pensieve plays out an evening together and gives a forecast. Its
+// warmth (0-3) is their TASTE for the deed's best tag, worth 0, 2, 4 or 6 affection.
+const DEEDS=[
+ {k:"cat",label:"Feed the harbor cat",sub:"Sardines on the fish-market steps. His name is Admiral.",past:"feeding the harbor cat sardines",tags:["kind"]},
+ {k:"busker",label:"Sing backup for a busker",sub:"Outside the ferry terminal. Badly, but with feeling.",past:"singing backup for a busker, badly but with feeling",tags:["funny","bold"],exp:1},
+ {k:"glove",label:"Return the statue's glove",sub:"The admiral in Harbor Square dropped it in 1911. Climb up.",past:"climbing a statue to give it back its glove",tags:["funny","bold"],exp:2},
+ {k:"mural",label:"Touch up a faded mural",sub:"A chipped saint on the bakery wall, with borrowed paint.",past:"repainting a chipped saint on the bakery wall",tags:["artful","kind"]},
+ {k:"stairs",label:"Carry Mrs. Adler's shopping",sub:"Six floors up. She narrates every step.",past:"carrying Mrs. Adler's shopping up six floors while she narrated",tags:["kind"]},
+ {k:"pigeons",label:"Referee two pigeons",sub:"One croissant, no rules. Somebody has to.",past:"refereeing two pigeons and a croissant",tags:["funny"]},
+ {k:"light",label:"Fix a broken streetlight",sub:"Tape, a ladder and no permit.",past:"fixing a streetlight with tape and no permit",tags:["bold","kind"],exp:1},
+ {k:"crossword",label:"Finish a stranger's crossword",sub:"On the tram, uninvited, in pen.",past:"finishing a stranger's crossword on the tram, in pen",tags:["funny","bold"]},
+ {k:"bread",label:"Bring bread to the night watch",sub:"Warm loaves for the harbor guards.",past:"bringing warm bread to the harbor night watch",tags:["kind"]},
+ {k:"meter",label:"Feed a stranger's parking meter",sub:"Thirty seconds before the warden gets there.",past:"feeding a stranger's parking meter just before the warden got there",tags:["kind","bold"]},
+ {k:"chalk",label:"Chalk a giant cat on the square",sub:"Twelve metres long, whiskers included.",past:"chalking a twelve-metre cat across Harbor Square",tags:["artful","funny"],exp:1},
+ {k:"piano",label:"Tune the station piano",sub:"It's been flat since the war. Nobody remembers which war.",past:"tuning the old piano at the station",tags:["artful","kind"]},
+ {k:"duck",label:"Walk a duck across the tram tracks",sub:"Holding your coat out like a matador.",past:"walking a duck across the tram tracks like a matador",tags:["funny","kind"]}
+];
+const TASTE={
+ ilse:{artful:3,kind:2,funny:1,bold:0},
+ theo:{funny:3,bold:2,artful:1,kind:0},
+ juno:{bold:3,funny:2,kind:1,artful:0},
+ rafi:{kind:3,artful:2,funny:1,bold:0}
+};
+// What each pensieve forecasts for an evening together, by warmth 0-3.
+const FORECAST={
+ ilse:["no change. Her pensieve watched it twice, looking for the brushwork.",
+  "mostly unchanged. Her pensieve files it under “nice, if unremarkable”.",
+  "cloudy, clearing by evening, with a chance she sends you a photo of a painting for no reason.",
+  "rain on the window, a record on, and a good chance she lets you choose the next one."],
+ theo:["no change. His pensieve skipped to the end to see if anyone paid you.",
+  "fine. His pensieve thinks he'd have done it with more panache.",
+  "pleasant, with scattered laughter and one very good bottle.",
+  "sunny, with a ninety percent chance he tells this story at the bar as if he'd been there."],
+ juno:["no change. Her pensieve calls it “a bit suit”.",
+  "mild. Her pensieve says it's a start.",
+  "bright, with gusts. She'd have filmed it.",
+  "clear and loud: the two of you on one bike, the whole city waving."],
+ rafi:["no change. His pensieve is mostly scales and bread anyway.",
+  "fine, with light confusion. He didn't understand it, but he liked it.",
+  "gentle, with a chance of shared jam.",
+  "warm, with bread in the oven, a cello in the corner and a strong chance he says your name like a song."]
+};
+const councilToday=()=>BOWL.find(b=>b.day===S.day)||null;
+const votedFor=b=>b.opts.find(o=>o.k===S.votes[b.id])||null;
+// Mid-sentence name: "the ladle", but "the Nostalgia Exchange" and "Second Look".
+const bowlName=b=>/^The \w+$/.test(b.name)?b.name.toLowerCase():b.name.replace(/^The /,"the ");
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const newMys=()=>({day:0,conv:{},tried:{},pub:[],pubDay:{},mine:0,solved:0,wrong:[]});
+const caseBrief=()=>"Overnight, someone spooned Ottilie Brask's dinner-party memory out of the bowl "+(CASE.where[S.votes.bowl]||CASE.where.none)+". "+CASE.brief;
+// Three memories in the public bowl unlock the accusation, or every memory still to be had.
+const caseNeed=()=>Math.min(3,SPIES.filter(d=>S.mys.pub.includes(d.id)||!S.spies[d.id].gone).length);
+const canAsk=id=>!!S.mys.day&&!S.mys.solved&&!!CASE.wit[id]&&!S.mys.pub.includes(id)&&!S.spies[id].gone;
+const trustBonus=id=>S.spies[id].aff>=70?2:S.spies[id].aff>=50?1:0;
+const deedToday=()=>S.deeds.find(x=>x.d===S.day)||null;
+// Three deeds a day, a different mix each day (the cat comes first on day 1).
+const deedOpts=()=>[0,5,10].map(i=>DEEDS[(3*(S.day-1)+i)%DEEDS.length]);
+const warmth=(id,x)=>Math.max(...x.tags.map(t=>TASTE[id][t]));
+
 /* ================= state ================= */
 let S=null,G=null,AI=null,aiDead=false,aiState="checking",saveState="local",cloud=null,pushing=false,again=false,cloudReady=false;
 const ui={tab:"msgs",open:null,move:null,busy:false,typing:null};
@@ -442,7 +764,12 @@ function newState(name){
  for(const d of SPIES) spies[d.id]={aff:d.start.aff,sus:d.start.sus,plot:d.start.plot,turned:false,ally:false,gone:false,sprung:false,revealed:[],log:[],last:0,ts:0,unread:0,dates:{},gain:0,logDay:0};
  return {v:1,sid:Math.random().toString(36).slice(2,10),savedAt:0,started:false,name:name||"Sam",day:1,phase:"intro",texts:3,exposure:8,standing:50,spies,intel:[],known:{lantern:true},
   obj:{ferry:"active",keys:"locked",breach:"locked",wren:"locked"},filed:{},pend:[],clues:[],suspect:0,wrenNew:false,
-  date:null,dayStartedOn:null,snap:null,brief:null,hlog:[],nightNote:null,ending:null,aiOff:false,lock:true};
+  date:null,dayStartedOn:null,snap:null,brief:null,hlog:[],nightNote:null,ending:null,aiOff:false,lock:true,votes:{},mys:newMys(),deeds:[]};
+}
+// Saves from before the pensieve story or the dinner-party case.
+function migrate(){
+ S.votes=S.votes||{}; S.mys=S.mys||newMys(); S.mys.tried=S.mys.tried||{}; S.deeds=S.deeds||[];
+ if(S.started&&S.day>=2&&!S.mys.day&&S.phase!=="ended"){S.mys.day=S.day;S.hlog.push({d:S.day,t:caseBrief()+" — M"});}
 }
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&v.v===1)return v;}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -466,7 +793,7 @@ async function connectCloud(){
   cloud=ref; saveState="cloud";
   const remote=snap.exists?snap.data():null;
   const newer=remote&&remote.v===1&&(remote.sid!==S.sid?(remote.savedAt||0)>(S.savedAt||0):(remote.day>S.day||(remote.day===S.day&&(remote.savedAt||0)>(S.savedAt||0))));
-  if(newer){S=clone(remote);saveLocal();closeModal();ui.open=null;render();syncScene();resume();}
+  if(newer){S=clone(remote);migrate();saveLocal();closeModal();ui.open=null;render();syncScene();resume();}
   else if(S.started)pushCloud();
   if(ui.tab==="dossier")render();
  }catch(e){saveState="local";}
@@ -508,9 +835,9 @@ function snapStats(){const o={exp:S.exposure,std:S.standing,intel:S.intel.length
 function startSeason(name){
  S=newState(name); S.started=true; S.phase="morning"; S.dayStartedOn=today();
  SPIES.forEach((d,i)=>{pushLog(d.id,{f:"them",t:d.hello0});S.spies[d.id].unread=1;S.spies[d.id].ts=Date.now()-i*6e4;});
- const m="Welcome to Port Veil, "+S.name+". Four people have taken an interest in you this week: a restorer, a sommelier, a courier and the cellist across the hall. Nobody in this city is only one thing. Find out who each of them works for and what they want from you.\n\nFirst priority: something is moving on the Thursday night ferry. I want to know what by day 5. Keep your cover. — M";
+ const m="Welcome to Port Veil, "+S.name+". Four people have taken an interest in you this week: a restorer, a sommelier, a courier and the cellist across the hall. Nobody in this city is only one thing. Find out who each of them works for and what they want from you.\n\nFirst priority: something is moving on the Thursday night ferry. I want to know what by day 5. Keep your cover.\n\n"+BOWL[0].marlowe+" — M";
  S.hlog.push({d:1,t:m});
- S.brief={marlowe:m,items:["Ilse, Theo, Juno and Rafi have all texted you.","Each day you get three texts and one evening. Spend them well."]};
+ S.brief={marlowe:m,items:["Ilse, Theo, Juno and Rafi have all texted you.","Emergency council this morning: "+bowlName(BOWL[0])+". You hold the deciding vote.","Ottilie printed the instructions in the parish newsletter, so everyone has a pocket pensieve now, you included. Do one good deed a day: the people who like you will peek.","Each day you get three texts and one evening. Spend them well."]};
  S.snap=snapStats(); ui.open=null; ui.tab="msgs";
  save(); render(); syncScene(); showBrief();
 }
@@ -536,13 +863,23 @@ function nextDay(){
  for(const k of ["keys","breach"])if(S.obj[k]==="locked"&&S.day>=OBJS[k].from){S.obj[k]="active";m.push(OBJS[k].intro);items.push("New objective: "+OBJS[k].title);}
  for(const k of Object.keys(OBJS))if(S.obj[k]==="active"&&OBJS[k].due&&S.day>OBJS[k].due){S.obj[k]="missed";S.standing=clamp(S.standing-12);m.push(OBJS[k].miss);items.push("Missed: "+OBJS[k].short+". Standing −12.");}
  for(const k of Object.keys(OBJS))if(S.obj[k]==="active"&&OBJS[k].due===S.day)m.push("Reminder: "+OBJS[k].short+" is due today.");
+ const cn=councilToday();
+ if(cn){m.unshift(cn.marlowe);items.unshift("Emergency council this morning: "+bowlName(cn)+". You hold the deciding vote.");}
+ if(!S.mys.day){S.mys.day=S.day;m.push(caseBrief());items.push("New case: "+CASE.title+" Your four friends were all out that night.");}
  if(!m.length)m.push(S.exposure>=60?"Your exposure is getting loud. Lie low tonight if you can.":TIPS[(S.day-2)%TIPS.length]);
  const mt=m.join("\n\n")+" — M"; S.hlog.push({d:S.day,t:mt});
  for(const d of SPIES){const sp=S.spies[d.id]; if(!sp.turned||sp.gone)continue; const n=nextSecret(d.id); if(n){pushLog(d.id,{f:"them",t:n.line});reveal(d.id,n.id);sp.unread++;items.push(d.first+" passed you a note: "+n.title);}}
- const pool=SPIES.filter(d=>{const sp=S.spies[d.id];return !sp.gone&&!sp.turned;}).sort((a,b)=>S.spies[a.id].last-S.spies[b.id].last||Math.random()-.5);
- const who=pool.slice(0,2);
- for(const d of who){const sp=S.spies[d.id],L=d.lines; const t=(!sp.ally&&sp.plot>=55&&Math.random()<.6)?pick(L.scheme):pick(sp.aff>=60?L.warm:(sp.aff<18||sp.sus>=60)?L.cold:L.neutral); pushLog(d.id,{f:"them",t}); sp.unread++;}
- if(who.length)items.push(who.map(d=>d.first).join(" and ")+" texted you.");
+ if(cn&&cn.takes){
+  // A council morning: everyone texts you their take on Ottilie's latest invention instead.
+  const all=SPIES.filter(d=>!S.spies[d.id].gone);
+  for(const d of all){pushLog(d.id,{f:"them",t:cn.takes[d.id]});S.spies[d.id].unread++;}
+  if(all.length)items.push("Everyone is texting you about "+bowlName(cn)+".");
+ }else{
+  const pool=SPIES.filter(d=>{const sp=S.spies[d.id];return !sp.gone&&!sp.turned;}).sort((a,b)=>S.spies[a.id].last-S.spies[b.id].last||Math.random()-.5);
+  const who=pool.slice(0,2);
+  for(const d of who){const sp=S.spies[d.id],L=d.lines; const t=(!sp.ally&&sp.plot>=55&&Math.random()<.6)?pick(L.scheme):pick(sp.aff>=60?L.warm:(sp.aff<18||sp.sus>=60)?L.cold:L.neutral); pushLog(d.id,{f:"them",t}); sp.unread++;}
+  if(who.length)items.push(who.map(d=>d.first).join(" and ")+" texted you.");
+ }
  S.brief={marlowe:mt,items}; S.snap=snapStats(); ui.open=null;
  save(); render(); syncScene(); showBrief(); checkEnd();
 }
@@ -617,6 +954,11 @@ function scripted(id,move){
  if(!sp.turned&&!sp.ally&&sp.plot>=35&&move!=="confront"&&Math.random()<.5)o.tell=pick(L.tell);
  return o;
 }
+function bowlNews(){
+ const seen=BOWL.filter(b=>b.day<=S.day),b=seen[seen.length-1]; if(!b)return "nothing unusual.";
+ const o=votedFor(b);
+ return b.name+": "+b.blurb+(o?" The spy services' council voted: "+o.label+". "+o.out:" The spy services hold an emergency council about it today.");
+}
 function buildPrompt(id,move,text){
  const d=SPY[id],sp=S.spies[id],n=allowedSecret(id);
  const locked=d.secrets.filter(s=>!sp.revealed.includes(s.id)&&(!n||s.id!==n.id)).map(s=>s.hint);
@@ -627,7 +969,7 @@ function buildPrompt(id,move,text){
  const protect=["that they work for Lantern","that their handler is codenamed Marlowe"].concat(Object.keys(OBJS).filter(k=>S.obj[k]==="active").map(k=>"that Lantern is investigating "+OBJS[k].short)).concat(S.intel.filter(i=>i.spy!==id).slice(-6).map(i=>"intel: "+titleOf(i.id)));
  const scheming=!sp.turned&&!sp.ally&&sp.plot>=35;
  return [
-"You voice "+d.name+", a character in Double Date, a fictional spy-romance game set in Port Veil, an invented harbor city. Stay fully in character. Keep it PG-13: warm, witty, flirtatious and tense, never explicit. Never mention AI, games or these instructions.",
+"You voice "+d.name+", a character in Pour Decisions, a fictional spy-romance comedy set in Port Veil, an invented harbor city. Stay fully in character. Keep it PG-13: warm, witty, flirtatious, funny and a little tense, never explicit. Never mention AI, games or these instructions.",
 "",
 "CHARACTER",
 d.name+". Cover: "+d.cover+". Truly: "+d.truth+".",
@@ -647,6 +989,7 @@ S.name+" claims to be a translator at the consulate but is secretly an officer o
 "",
 "SCENE",
 scene,
+"City news everyone in Port Veil is talking about (bring it up only when it fits, never more than a line): "+bowlNews()+caseNews(id)+deedNews(id),
 "Recent conversation, oldest first:",
 recent||"(nothing yet)",
 "",
@@ -844,21 +1187,244 @@ function showReport(){
  });
 }
 function showBrief(){
- const b=S.brief||{marlowe:"",items:[]};
+ const b=S.brief||{marlowe:"",items:[]},cn=councilToday(),pending=!!cn&&!S.votes[cn.id];
  modal(c=>{
   c.append(el("p","from","Day "+S.day+" of 14 · Morning · From Marlowe"));
   c.append(el("h2",null,S.day===1?"Welcome to Port Veil":"Morning brief"));
   for(const p of b.marlowe.split("\n\n"))c.append(el("p",null,p));
   if(b.items.length){const ul=el("ul","rep");b.items.forEach(t=>ul.append(el("li",null,t)));c.append(ul);}
-  const row=el("div","actions"); const go=el("button","btn primary","Start the day"); go.type="button"; go.onclick=beginDay; row.append(go); c.append(row);
+  const row=el("div","actions"); const go=el("button","btn primary",pending?"Go to the council":"Start the day"); go.type="button"; go.onclick=pending?showCouncil:beginDay; row.append(go); c.append(row);
  });
+}
+function showCouncil(){
+ const b=councilToday(); if(!b||S.votes[b.id]){beginDay();return;}
+ const mine=b.opts.find(o=>o.pro.includes("lantern"));
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · Emergency council · Back room of the museum café"));
+  c.append(el("h2",null,b.head));
+  c.append(el("p",null,b.blurb));
+  c.append(el("h3",null,"Minutes: what do we do?"));
+  const ul=el("ul","rep");
+  for(const k of ["nightingale","gilded","undertow","glasshouse"]){const li=el("li");li.append(el("b",null,FACTIONS[k].name+": "),document.createTextNode(b.say[k]));ul.append(li);}
+  const li=el("li");li.append(el("b",null,"Lantern: "),document.createTextNode("That's you. Marlowe wants “"+mine.label.toLowerCase()+"”."));ul.append(li);
+  c.append(ul);
+  c.append(el("p","small",b.note+" The other four services split two–two, as always, so Lantern breaks the tie."));
+  c.append(el("h3",null,"Your vote"));
+  const g=el("div","opts");
+  for(const o of b.opts){const x=el("button","opt");x.type="button";const t=el("div");t.append(el("b",null,o.label),el("span",null,o.sub));x.append(t);x.onclick=()=>castVote(b,o);g.append(x);}
+  c.append(g);
+ });
+}
+function castVote(b,o){
+ if(S.votes[b.id])return;
+ S.votes[b.id]=o.k;
+ // Votes are secret in Port Veil. Everyone knows by lunch.
+ const heard=[];
+ for(const d of SPIES){const sp=S.spies[d.id]; if(sp.gone)continue;
+  const v=o.pro.includes(d.faction)?5:o.con.includes(d.faction)?-4:0; if(!v)continue;
+  sp.aff=clamp(sp.aff+v); pushLog(d.id,{f:"them",t:pick(HEARD[d.id][v>0?"pro":"con"])}); sp.unread++; heard.push(d.first);}
+ const mine=o.pro.includes("lantern"),std=mine?5:o.con.includes("lantern")?-5:0;
+ S.standing=clamp(S.standing+std); if(o.exp)S.exposure=clamp(S.exposure+o.exp);
+ const reply=b.clue?(mine?b.mYes:b.mNo):mine?pick(MYES):std?pick(MNO):"Noted. — M";
+ S.hlog.push({d:S.day,t:reply});
+ if(b.clue){S.clues.push(b.clue);S.suspect++;}
+ save(); render();
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · Council result"));
+  c.append(el("h2",null,"Carried: "+o.label));
+  c.append(el("p",null,o.out));
+  const ul=el("ul","rep");
+  ul.append(el("li",null,"Marlowe: “"+reply.replace(/ — M$/,"")+"”"+(std?" Standing "+sgn(std)+".":"")));
+  if(o.exp)ul.append(el("li",null,"Exposure "+sgn(o.exp)+"%."));
+  if(heard.length)ul.append(el("li",null,"Votes are secret in Port Veil. Everyone knows by lunch. "+andList(heard)+(heard.length===1?" has":" have")+" texted you about it."));
+  if(b.clue)ul.append(el("li",null,"Added to your dossier: "+b.clue));
+  c.append(ul);
+  const row=el("div","actions"),go=el("button","btn primary","Start the day"); go.type="button"; go.onclick=beginDay; row.append(go); c.append(row);
+ });
+ checkEnd();
+}
+/* ================= the dinner-party case: persuasion ================= */
+function caseNews(id){
+ if(!S.mys.day)return "";
+ if(S.mys.solved)return " Also solved: Gus Brask drank his wife's dinner-party memory so he could hear her tell him properly.";
+ if(S.mys.pub.includes(id))return " Also: someone took Ottilie's dinner-party memory out of her bowl, and "+SPY[id].first+" has already poured what they saw that night into the public bowl.";
+ return " Also: someone took Ottilie's dinner-party memory out of her bowl. "+SPY[id].first+" was out that night and saw something, but stays coy and never describes it.";
+}
+function showPersuade(id){
+ if(!canAsk(id))return;
+ const d=SPY[id],w=CASE.wit[id],conv=S.mys.conv[id]||0,tb=trustBonus(id),[ok,why]=canText(id);
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · "+CASE.title));
+  c.append(el("h2",null,"Ask "+d.first+" about that night"));
+  c.append(el("p",null,w.tease));
+  c.append(el("p","small","Convinced: "+conv+" of 5. At 5, "+d.first+" pours the memory into the public bowl. "+(tb?"Affection "+S.spies[id].aff+" adds "+tb+" to every ask that lands. ":"")+"Each ask costs a text"+(ok?" ("+S.texts+" left today).":".")));
+  c.append(el("h3",null,"How do you ask?"));
+  const g=el("div","opts");
+  for(const k of Object.keys(WAYS)){
+   const locked=k==="evidence"&&!S.mys.pub.length,x=el("button","opt"),t=el("div"); x.type="button";
+   t.append(el("b",null,WAYS[k].label),el("span",null,locked?"Needs a memory in the public bowl first.":WAYS[k].sub));
+   x.append(t); x.disabled=!ok||locked; x.onclick=()=>persuade(id,k); g.append(x);
+  }
+  c.append(g);
+  c.append(el("p","small",ok?"Everyone answers to something different. What they say back tells you what's working.":why));
+  const row=el("div","actions"),no=el("button","btn","Not now"); no.type="button"; no.onclick=closeModal; row.append(no); c.append(row);
+ });
+}
+async function persuade(id,k){
+ if(S.phase!=="day"||ui.busy||!canAsk(id)||!canText(id)[0]||(k==="evidence"&&!S.mys.pub.length))return;
+ closeModal();
+ const d=SPY[id],w=CASE.wit[id],sp=S.spies[id],asked=(S.mys.tried[id]||[]).includes(k);
+ S.mys.tried[id]=[...new Set([...(S.mys.tried[id]||[]),k])];
+ const me=k==="evidence"?andList(S.mys.pub.map(x=>SPY[x].first+"'s"))+(S.mys.pub.length>1?" memories are":" memory is")+" already in the public bowl. "+(asked?WAYS.evidence.again:WAYS.evidence.me):asked?WAYS[k].again:WAYS[k].me;
+ pushLog(id,{f:"me",t:me}); sp.last=S.day; S.texts--;
+ if(k==="trade"){pushLog(id,{f:"mem",t:"You poured in: "+CASE.mine[S.mys.mine%CASE.mine.length]});S.mys.mine++;S.exposure=clamp(S.exposure+4);}
+ ui.busy=true; ui.typing=id; save(); render();
+ await new Promise(r=>setTimeout(r,600+Math.random()*500));
+ ui.busy=false; ui.typing=null;
+ const v=w.ways[k],now=clamp((S.mys.conv[id]||0)+v+(v>0?trustBonus(id):0),0,5),parts=["Convinced "+now+" of 5"];
+ S.mys.conv[id]=now;
+ pushLog(id,{f:"them",t:w.say[k]});
+ if(v>=3){sp.aff=clamp(sp.aff+2);parts.push("+2 affection");}
+ if(v<0&&w.bad.aff){sp.aff=clamp(sp.aff+w.bad.aff);parts.push(sgn(w.bad.aff)+" affection");}
+ if(v<0&&w.bad.sus){sp.sus=clamp(sp.sus+w.bad.sus);parts.push(sgn(w.bad.sus)+" suspicion");}
+ if(k==="trade")parts.push("Exposure +4%");
+ pushLog(id,{f:"delta",t:parts.join("  ·  ")});
+ if(now>=5)publish(id);
+ if(sp.sus>=100&&!sp.gone){sp.gone=true;S.exposure=clamp(S.exposure+12);pushLog(id,{f:"warn",t:d.first+" has gone dark. Number disconnected, flat empty."});toast(d.first+" went dark");}
+ save(); render(); checkEnd();
+ if(S.phase==="day"&&S.texts<=0)setTimeout(()=>{if(S.phase==="day"){toast("That's your last text today.");toEvening();}},1600);
+}
+function publish(id){
+ const d=SPY[id],w=CASE.wit[id];
+ S.mys.pub.push(id); S.mys.pubDay[id]=S.day;
+ pushLog(id,{f:"them",t:w.pub});
+ pushLog(id,{f:"mem",t:"In the public bowl · "+d.first+", "+w.memory});
+ toast(S.mys.pub.length>=caseNeed()?"Enough memories to name the thief. It's in your dossier.":d.first+"'s memory is in the public bowl");
+}
+function caseSection(){
+ const M=S.mys,sm=el("section"); sm.append(el("h2",null,CASE.title));
+ sm.append(el("p","st",M.solved?"Solved on day "+M.solved+". It was Gus Brask, a lamp and a borrowed teaspoon.":"Open since day "+M.day+". Ask your four friends about that night (in their thread, it costs a text), get their memories into the public bowl, then name the thief."));
+ sm.append(el("h3",null,"Witnesses"));
+ const ul=el("ul","clues");
+ for(const d of SPIES){const c=M.conv[d.id]||0;
+  ul.append(el("li",null,d.first+": "+(M.pub.includes(d.id)?"poured in on day "+M.pubDay[d.id]:S.spies[d.id].gone?"gone dark":c?"convinced "+c+" of 5":"not asked yet")+"."));}
+ sm.append(ul);
+ sm.append(el("h3",null,"The public bowl"));
+ if(!M.pub.length&&!M.mine)sm.append(el("p","st","Nothing in it yet but a faint smell of peppermint."));
+ else{const ub=el("ul","clues");
+  M.pub.forEach(x=>ub.append(el("li",null,SPY[x].first+", "+CASE.wit[x].memory)));
+  CASE.mine.slice(0,M.mine).forEach(t=>ub.append(el("li",null,t)));
+  sm.append(ub);}
+ if(M.wrong.length)sm.append(el("p","st","Cleared: "+andList(M.wrong.map(k=>CASE.suspects.find(s=>s.k===k).label))+"."));
+ if(!M.solved&&S.phase!=="ended"){const need=caseNeed(),n=M.pub.length;
+  if(n>=need){const b=el("button","btn primary","Name the thief…");b.type="button";b.onclick=showNameThief;sm.append(b);}
+  else sm.append(el("p","st","Get "+(need-n)+" more "+(need-n===1?"memory":"memories")+" into the public bowl to name the thief."));}
+ return sm;
+}
+function showNameThief(){
+ if(S.mys.solved||S.mys.pub.length<caseNeed())return;
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · "+CASE.title));
+  c.append(el("h2",null,"Name the thief"));
+  c.append(el("p",null,"Read the public bowl, then pick one. A wrong name costs you standing, and whoever you blamed will hear about it."));
+  const g=el("div","opts");
+  for(const s of CASE.suspects){const cl=S.mys.wrong.includes(s.k),x=el("button","opt"),t=el("div"); x.type="button";
+   t.append(el("b",null,s.label),el("span",null,cl?"Cleared.":s.sub)); x.append(t); x.disabled=cl; x.onclick=()=>nameThief(s); g.append(x);}
+  c.append(g);
+  const row=el("div","actions"),no=el("button","btn","Not yet"); no.type="button"; no.onclick=closeModal; row.append(no); c.append(row);
+ });
+}
+function nameThief(s){
+ if(S.mys.solved||S.mys.wrong.includes(s.k))return;
+ const lines=[];
+ if(s.culprit){
+  S.mys.solved=S.day; S.standing=clamp(S.standing+10); S.hlog.push({d:S.day,t:CASE.marlowe});
+  lines.push("Marlowe: “"+CASE.marlowe.replace(/ — M$/,"")+"” Standing +10.");
+  const glad=S.mys.pub.filter(x=>!S.spies[x].gone); glad.forEach(x=>{S.spies[x].aff=clamp(S.spies[x].aff+4);});
+  if(glad.length)lines.push(andList(glad.map(x=>SPY[x].first))+(glad.length===1?" is":" are")+" glad to have poured their memories in. Affection +4.");
+ }else{
+  S.mys.wrong.push(s.k); S.standing=clamp(S.standing-6); lines.push("Standing −6.");
+  const sp=s.spy&&S.spies[s.spy];
+  if(sp&&!sp.gone){sp.aff=clamp(sp.aff-5);pushLog(s.spy,{f:"them",t:CASE.wit[s.spy].accused});sp.unread++;lines.push(SPY[s.spy].first+" heard about it. Affection −5.");}
+ }
+ save(); render();
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · "+CASE.title));
+  c.append(el("h2",null,s.culprit?"It was Gus.":"Not "+s.label.replace(/^The /,"the ")+"."));
+  c.append(el("p",null,s.culprit?CASE.solved:s.no));
+  const ul=el("ul","rep"); lines.forEach(t=>ul.append(el("li",null,t))); c.append(ul);
+  const row=el("div","actions"),go=el("button","btn primary",s.culprit?"Back to the day":"Think again"); go.type="button"; go.onclick=s.culprit?closeModal:showNameThief; row.append(go);
+  if(!s.culprit){const no=el("button","btn","Later");no.type="button";no.onclick=closeModal;row.append(no);}
+  c.append(row);
+ });
+ checkEnd();
+}
+/* ================= pocket pensieves: good deeds ================= */
+const PENS_ICON="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="26" fill="#2a2840"/><path d="M12 25h28c0 8-6 14-14 14s-14-6-14-14z" fill="#cbbcff"/><ellipse cx="26" cy="25" rx="14" ry="3.2" fill="#e6deff"/><path d="M22 20c-2-3 1-5 0-8M28 21c2-3-1-6 1-9" fill="none" stroke="#e6deff" stroke-width="1.8" stroke-linecap="round"/></svg>');
+function pensieveRow(){
+ const b=el("button","contact pens"); b.type="button"; b.onclick=showDeeds;
+ const img=el("img","ava"); img.alt=""; img.src=PENS_ICON;
+ const mid=el("div"),n=el("div","cn","Your pensieve"); n.append(el("small",null,"One good deed a day"));
+ mid.append(n,el("div","cs","Everyone in Port Veil has one now"),el("div","cp","Do something good or funny. The people who like you will peek."));
+ b.append(img,mid,el("div")); return b;
+}
+function showDeeds(){
+ if(S.phase!=="day"||deedToday())return;
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · Your pensieve"));
+  c.append(el("h2",null,"One good deed a day"));
+  c.append(el("p",null,"Everyone in Port Veil has a pensieve now, you included, and the people who like you peek into yours. Do something good or funny, and each of their pensieves will play out an evening with you and forecast how it would go."));
+  const g=el("div","opts");
+  for(const x of deedOpts()){const b=el("button","opt"),t=el("div"); b.type="button";
+   t.append(el("b",null,x.label),el("span",null,x.sub+" "+cap(andList(x.tags))+".")); b.append(t); b.onclick=()=>doDeed(x); g.append(b);}
+  c.append(g);
+  c.append(el("p","small","It doesn't cost a text, and everyone's taste is different."));
+  const row=el("div","actions"),no=el("button","btn","Not now"); no.type="button"; no.onclick=closeModal; row.append(no); c.append(row);
+ });
+}
+function doDeed(x){
+ if(S.phase!=="day"||deedToday())return;
+ const res=[];
+ for(const d of SPIES){const sp=S.spies[d.id]; if(sp.gone)continue;
+  const lv=warmth(d.id,x),a=[0,2,4,6][lv]; sp.aff=clamp(sp.aff+a);
+  pushLog(d.id,{f:"mem",t:d.first+"'s pensieve watched you "+x.past+" and played out an evening with you. Forecast: "+FORECAST[d.id][lv]+(a?" Affection +"+a+".":"")});
+  if(a)sp.unread++; res.push({id:d.id,lv,a});}
+ const top=Math.max(0,...res.map(r=>r.lv));
+ S.deeds.push({d:S.day,k:x.k,best:top?res.filter(r=>r.lv===top).map(r=>r.id):[]});
+ if(x.exp)S.exposure=clamp(S.exposure+x.exp);
+ save(); render();
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · Your pensieve"));
+  c.append(el("h2",null,"You, "+x.past+"."));
+  c.append(el("p",null,"It's in your pensieve now. Here's how everyone else's pensieve thinks an evening with you would go:"));
+  const ul=el("ul","rep");
+  for(const r of res){const li=el("li");li.append(el("b",null,SPY[r.id].first+": "),document.createTextNode(cap(FORECAST[r.id][r.lv])+(r.a?" Affection +"+r.a+".":"")));ul.append(li);}
+  if(x.exp)ul.append(el("li",null,"Somebody filmed it. Exposure +"+x.exp+"%."));
+  c.append(ul);
+  const row=el("div","actions"),go=el("button","btn primary","Back to the day"); go.type="button"; go.onclick=closeModal; row.append(go); c.append(row);
+ });
+ checkEnd();
+}
+function pensieveSection(){
+ const sp=el("section"); sp.append(el("h2",null,"Your pensieve"));
+ sp.append(el("p","st",deedToday()?"Today's good deed is done.":S.phase==="day"?"Today's good deed is waiting at the top of your contacts.":"One good deed a day, in the afternoon. The people who like you peek."));
+ if(S.deeds.length){const ul=el("ul","clues");
+  for(const x of S.deeds){const dd=DEEDS.find(y=>y.k===x.k); if(!dd)continue;
+   ul.append(el("li",null,"Day "+x.d+" · You, "+dd.past+". "+(x.best.length?"Warmest forecast: "+andList(x.best.map(i=>SPY[i].first))+".":"Nobody's pensieve was impressed.")));}
+  sp.append(ul);}
+ return sp;
+}
+function deedNews(id){
+ const t=deedToday(),x=t&&DEEDS.find(y=>y.k===t.k); if(!x)return "";
+ return " Today "+SPY[id].first+"'s pocket pensieve showed "+S.name+" "+x.past+", and forecast "+["nothing special","a slightly nicer evening","a warm evening","a lovely evening"][warmth(id,x)]+" together.";
 }
 function showIntro(){
  modal(c=>{
   c.append(el("p","from","Lantern · Port Veil station"));
-  c.append(el("h2",null,"Double Date"));
+  c.append(el("h2",null,"Pour Decisions"));
   c.append(el("p",null,"You're a Lantern officer living under cover in Port Veil. Four charming people have taken an interest in you, and every one of them works for somebody."));
-  c.append(el("p",null,"Text them by day and invite one home each night. Gather intel for your handler, turn the ones you can, and try not to fall for the wrong plot. One in-game day unlocks each calendar day, for fourteen days."));
+  c.append(el("p",null,"Also, a retired dental hygienist has just invented a pensieve, a bowl you can pour memories into, and printed the instructions in the parish newsletter, so soon everybody has one, you included. She isn't stopping there. Every spy service in the city wants to know what to do about it. They always split two–two, so Lantern's delegate casts the deciding vote. That's you."));
+  c.append(el("p",null,"Text them by day and invite one home each night. Gather intel for your handler, turn the ones you can, solve the theft of a memory and try not to fall for the wrong plot. One in-game day unlocks each calendar day, for fourteen days."));
   const lab=el("label",null,"Your cover name"); lab.htmlFor="coverName";
   const inp=el("input"); inp.type="text"; inp.id="coverName"; inp.maxLength=24; inp.value=(S&&S.name)||"Sam"; inp.autocomplete="off";
   c.append(lab,inp);
@@ -885,8 +1451,16 @@ function showEnding(){
   c.append(el("p","from","Day "+S.day+" · Season over"));
   c.append(el("h2",null,E[0])); c.append(el("p",null,E[1]));
   const ul=el("ul","rep"); SPIES.forEach(d=>ul.append(el("li",null,epilogue(d.id)))); c.append(ul);
+  const done=BOWL.filter(b=>votedFor(b));
+  if(done.length){
+   c.append(el("h3",null,"The Pensieve Accords"));
+   const ua=el("ul","rep"); done.forEach(b=>ua.append(el("li",null,b.name+": "+votedFor(b).after+"."))); c.append(ua);
+   const agree=done.filter(b=>votedFor(b).pro.includes("lantern")).length;
+   c.append(el("p",null,agree===done.length?"You voted with Marlowe every single time. Lantern calls you reliable. The council calls you the fax machine.":!agree?"You never once voted the way Marlowe asked. Port Veil remembers you fondly. Marlowe remembers you in detail.":"You voted Marlowe's way "+agree+" of "+done.length+" times. The minutes describe you as the delegate who kept asking what the biscuits were for."));
+  }
+  if(S.mys.day){c.append(el("h3",null,CASE.title));c.append(el("p",null,S.mys.solved?"Solved on day "+S.mys.solved+": Gus Brask, a lamp and a borrowed teaspoon. The dinner party was lovely.":"Never solved. Ottilie is still inventing something about it."));}
   const tot=SPIES.reduce((n,d)=>n+d.secrets.length,0);
-  c.append(el("p","small","Intel found: "+S.intel.length+" of "+tot+" · Turned: "+SPIES.filter(d=>S.spies[d.id].turned).length+" · Standing "+S.standing+" · Exposure "+S.exposure+"%"));
+  c.append(el("p","small","Intel found: "+S.intel.length+" of "+tot+" · Turned: "+SPIES.filter(d=>S.spies[d.id].turned).length+" · Good deeds "+S.deeds.length+" · Standing "+S.standing+" · Exposure "+S.exposure+"%"));
   const row=el("div","actions"); const again=el("button","btn primary","Start a new season"); again.type="button";
   again.onclick=()=>{const nm=S.name;S=newState(nm);ui.open=null;save();render();syncScene();showIntro();};
   row.append(again); c.append(row);
@@ -935,7 +1509,7 @@ function avatar(id){
 }
 function render(){if(!S)return;renderHUD();renderTabs();renderPhone();renderFoot();if(G)G.updateBoard();}
 function renderHUD(){
- $("#dayline").textContent=S.started?"Day "+S.day+" of 14 · "+PHASE[S.phase]:"A spy romance, one day at a time";
+ $("#dayline").textContent=S.started?"Day "+S.day+" of 14 · "+PHASE[S.phase]:"A spy romance, one memory at a time";
  $("#mExp").textContent=S.exposure+"%"; $("#bExp").style.width=S.exposure+"%";
  $("#mStd").textContent=S.standing; $("#bStd").style.width=S.standing+"%";
  const p=$("#aiPill"),st=aiState==="checking"?["Checking for Claude","#6b8584"]:aiOn()?["Live replies by Claude","#8fe3d6"]:["Scripted replies","#ff8a4c"];
@@ -954,7 +1528,7 @@ function renderPhone(){
 }
 function barEl(v,c){const b=el("div","bar"),i=el("i");i.style.width=v+"%";i.style.background=c;b.append(i);return b;}
 function renderList(){
- const v=$("#vList"); v.replaceChildren(); v.append(contactRow("marlowe"));
+ const v=$("#vList"); v.replaceChildren(); if(S.phase==="day"&&!deedToday())v.append(pensieveRow()); v.append(contactRow("marlowe"));
  [...SPIES].sort((a,b)=>S.spies[b.id].ts-S.spies[a.id].ts).forEach(d=>v.append(contactRow(d.id)));
 }
 function contactRow(id){
@@ -1020,6 +1594,7 @@ function renderComposer(){
   b.onclick=()=>{ui.move=ui.move===k?null:k;const tx=$("#txt");if(ui.move){tx.value=suggest(id,k);tx.dispatchEvent(new Event("input"));}renderComposer();tx.focus({preventScroll:true});};
   chips.append(b);
  }
+ if(S.phase==="day"&&canAsk(id)){const b=el("button","chip case","Ask about that night…");b.type="button";b.disabled=dis;b.onclick=()=>showPersuade(id);chips.append(b);}
  const t=$("#txt"); t.disabled=dis; $("#send").disabled=dis;
  t.placeholder=ok?(S.phase==="date"?"Say something to "+d.first+"…":"Text "+d.first+"…"):why.split(". ")[0].replace(/\.$/,"");
  $("#hint").textContent=!ok?why:ui.busy?d.first+" is replying…":aiOn()?"Write anything; Claude plays "+d.first+". Moves are optional nudges.":"Scripted replies: the move you pick decides how "+d.first+" answers.";
@@ -1054,6 +1629,17 @@ function renderDossier(){
   if(k==="wren"&&st==="active"){const b=el("button","btn primary","Name WREN…");b.type="button";b.onclick=showAccuse;c.append(b);}
   so.append(c);}
  w.append(so);
+ if(S.started){
+  const sb=el("section"); sb.append(el("h2",null,"The pensieve file"));
+  const ul=el("ul","clues");
+  for(const b of BOWL){if(b.day>S.day)break; const o=votedFor(b);
+   ul.append(el("li",null,"Day "+b.day+" · "+b.name+": "+(o?cap(o.after)+".":b.day<S.day?"you missed this council.":"the council meets this morning.")));}
+  sb.append(ul);
+  const nx=BOWL.find(b=>b.day>S.day); if(nx)sb.append(el("p","st","Next emergency council: day "+nx.day+"."));
+  w.append(sb);
+ }
+ if(S.mys.day)w.append(caseSection());
+ if(S.started)w.append(pensieveSection());
  if(S.clues.length){const sc=el("section");sc.append(el("h2",null,"Odd things about Marlowe"));const ul=el("ul","clues");S.clues.forEach(t=>ul.append(el("li",null,t)));sc.append(ul);w.append(sc);}
  const sf=el("section"); sf.append(el("h2",null,"Factions"));
  for(const k of Object.keys(FACTIONS)){if(!S.known[k])continue;const f=FACTIONS[k],row=el("div","fac"),sw=el("i","sw");sw.style.background=f.color;
@@ -1400,6 +1986,7 @@ function bindUI(){
 function boot(hot){
  const h=hot&&hot.v===1?clone(hot):null;
  S=h||loadLocal()||newState();
+ migrate();
  try{G=initGL();}catch(e){console.warn("3D view unavailable",e);G=null;}
  $("#loading").remove();
  if(G)G.onFrame=placeBubble;
