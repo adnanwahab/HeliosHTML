@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabletwin landing page</title>
+<!-- Converted from a Claude Design page: the Design markup is in <template data-dc>, and
+     ./dc-lite.js renders it with the logic script at the end of the body. -->
+<script src="./dc-lite.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EEE3}
+html{scroll-behavior:smooth}
+a{color:#2349B8}a:hover{color:#18202E}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F08A3E;outline-offset:2px}
+button:disabled{cursor:not-allowed}
+@media (max-width:640px){.tw-scene{transform:rotateX(55deg) rotateZ(-38deg) scale(.8) !important}.tw-cam{display:none !important}}
+</style>
+</head>
+<body>
+<template data-dc>
+<div id="top" style="min-height: 100vh; background: #F4EEE3; color: #18202E; font-family: Inter, system-ui, sans-serif">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<a href="#top" aria-label="Tabletwin home" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #18202E; text-decoration: none">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="10" width="16" height="16" rx="3" fill="#18202E"></rect><rect x="13" y="5" width="16" height="16" rx="3" fill="none" stroke="{{ accent }}" stroke-width="2" stroke-dasharray="3 2.5"></rect></svg>
+<span style="font: 700 22px/1 'Space Grotesk', sans-serif; letter-spacing: -0.01em">Tabletwin</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; font: 500 15px/1 Inter, sans-serif">
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 44px; color: #18202E; text-decoration: none">How it works</a>
+<a href="#unlocks" style="display: inline-flex; align-items: center; min-height: 44px; color: #18202E; text-decoration: none">What it unlocks</a>
+<a href="#faq" style="display: inline-flex; align-items: center; min-height: 44px; color: #18202E; text-decoration: none">FAQ</a>
+<a href="#join" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: {{ accent }}; color: #FFFFFF; font-weight: 600; text-decoration: none">Join the waitlist</a>
+</nav>
+</header>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font: 500 13px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: {{ accent }}">A live 3D twin of your game table</p>
+<h1 style="margin: 0; font: 700 clamp(44px, 5.4vw, 76px)/1.02 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Undo for cardboard.</h1>
+<p style="margin: 0; max-width: 520px; font: 400 19px/1.55 Inter, sans-serif; color: #3A4252">Tabletwin watches your board game through an overhead webcam and mirrors every move in a live 3D twin. It flags rule slips, helps you rebuild a bumped board, and does the scoring math.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; max-width: 520px">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="hero-email" style="font: 500 13px/1 Inter, sans-serif; color: #3A4252">Email</label>
+<input id="hero-email" type="email" placeholder="you@example.com" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #8C8273; background: #FFFDF8; font: 400 16px/1 Inter, sans-serif; color: #18202E">
+</div>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{ accent }}; color: #FFFFFF; font: 600 16px/1 Inter, sans-serif; cursor: pointer">Join the waitlist</button>
+</div>
+<a href="#how" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font: 600 15px/1 Inter, sans-serif; color: {{ accent }}; text-decoration: none">See how it works →</a>
+</div>
+
+<section aria-label="Interactive demo of the 3D twin" style="flex: 1 1 560px; min-width: 0; background: #FFFDF8; border: 1px solid #E0D5C2; border-radius: 20px; box-shadow: 0 30px 60px rgba(24,32,46,.12); overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #ECE3D3; font: 500 12px/1.3 'JetBrains Mono', monospace">
+<span style="display: inline-flex; align-items: center; gap: 8px; color: #18202E"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #2F9E5B"></span>Webcam · hands clear · state saved</span>
+<span style="color: #4A5263">Turn {{ turn }} of 6</span>
+</div>
+<div aria-hidden="true" style="position: relative">
+<div class="tw-cam" style="position: absolute; left: 16px; top: 16px; z-index: 2; padding: 8px; border-radius: 10px; background: #18202E; box-shadow: 0 8px 20px rgba(24,32,46,.25)">
+<div style="margin-bottom: 6px; font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: .08em; color: #F4EEE3">WEBCAM</div>
+<div style="position: relative; width: 100px; height: 80px; border-radius: 3px; background: #3B4457">
+<sc-for list="{{ tiles }}" as="m" hint-placeholder-count="6">
+<div style="position: absolute; left: {{ m.mx }}px; top: {{ m.my }}px; width: 18px; height: 18px; border-radius: 2px; background: #8DB36B; box-shadow: {{ m.mRing }}"></div>
+</sc-for>
+<div style="position: absolute; left: -3px; top: -3px; width: 4px; height: 4px; background: #18202E; border: 2px solid #FFFFFF"></div>
+<div style="position: absolute; right: -3px; top: -3px; width: 4px; height: 4px; background: #18202E; border: 2px solid #FFFFFF"></div>
+<div style="position: absolute; left: -3px; bottom: -3px; width: 4px; height: 4px; background: #18202E; border: 2px solid #FFFFFF"></div>
+<div style="position: absolute; right: -3px; bottom: -3px; width: 4px; height: 4px; background: #18202E; border: 2px solid #FFFFFF"></div>
+</div>
+</div>
+<div style="height: 330px; perspective: 1100px; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div class="tw-scene" style="position: relative; width: 310px; height: 248px; margin-top: 30px; border-radius: 10px; background: #E2D2B2; box-shadow: 0 0 0 10px #D5C19B, 0 34px 50px rgba(24,32,46,.28); transform: rotateX(55deg) rotateZ(-38deg); transform-style: preserve-3d">
+<sc-for list="{{ tiles }}" as="tile" hint-placeholder-count="6">
+<div style="position: absolute; left: {{ tile.x }}px; top: {{ tile.y }}px; width: 60px; height: 60px; border-radius: 3px; background: #8DB36B; box-shadow: 0 0 0 1px rgba(24,32,46,.18), 0 5px 0 #5E7F45">
+<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true" style="display: block"><path d="{{ tile.city }}" fill="#C98A4B" stroke="#8E5B2E" stroke-width="2"></path><path d="{{ tile.road }}" fill="none" stroke="#F4E9CF" stroke-width="9"></path></svg>
+<sc-if value="{{ tile.house }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 21px; top: 21px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; background: #FFFDF8; border: 2px solid #18202E"></div>
+</sc-if>
+<sc-if value="{{ tile.cloister }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 17px; top: 17px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 4px; background: #FFFDF8; border: 2px solid #18202E; box-shadow: inset 0 -9px 0 #B23A0B"></div>
+</sc-if>
+<sc-if value="{{ tile.hasTok }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ tile.tx }}px; top: {{ tile.ty }}px; width: 16px; height: 16px; border-radius: 50%; background: {{ tile.tokColor }}; border: 2px solid #FFFDF8; box-shadow: 0 3px 0 rgba(24,32,46,.4)"></div>
+</sc-if>
+<sc-if value="{{ tile.illegal }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; border: 3px solid #B23A0B; border-radius: 7px"></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="0">
+<div style="position: absolute; left: {{ g.x }}px; top: {{ g.y }}px; width: 60px; height: 60px; box-sizing: border-box; border: 2px dashed {{ g.color }}; border-radius: 4px; background: rgba(255,253,248,.6); display: flex; align-items: center; justify-content: center; font: 600 13px/1 'JetBrains Mono', monospace; color: {{ g.color }}">{{ g.label }}</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 8px">
+<button type="button" onClick="{{ undo }}" disabled="{{ atStart }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #18202E; background: #FFFDF8; color: #18202E; font: 600 14px/1 Inter, sans-serif; cursor: pointer; opacity: {{ undoOp }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>Undo</button>
+<button type="button" onClick="{{ redo }}" disabled="{{ atEnd }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #18202E; background: #FFFDF8; color: #18202E; font: 600 14px/1 Inter, sans-serif; cursor: pointer; opacity: {{ redoOp }}">Redo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+<button type="button" onClick="{{ toggleGhost }}" aria-pressed="{{ ghost }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid {{ accent }}; background: {{ ghostBg }}; color: {{ ghostFg }}; font: 600 14px/1 Inter, sans-serif; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>Ghost layout</button>
+</div>
+<p style="margin: 0; padding: 0 18px 16px; font: 400 13px/1.45 Inter, sans-serif; color: #4A5263">Try it: undo a few turns, then switch on Ghost layout to see where each tile goes back.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 18px 18px; border-top: 1px solid #ECE3D3">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px">
+<div style="flex: 1 1 0; padding: 10px 12px; border-radius: 10px; background: #FDEBDD">
+<div style="font: 500 11px/1.2 'JetBrains Mono', monospace; letter-spacing: .06em; color: #4A5263">ORANGE</div>
+<div style="font: 700 26px/1.1 'Space Grotesk', sans-serif; color: #18202E">{{ orange }}</div>
+</div>
+<div style="flex: 1 1 0; padding: 10px 12px; border-radius: 10px; background: #E4EAFA">
+<div style="font: 500 11px/1.2 'JetBrains Mono', monospace; letter-spacing: .06em; color: #4A5263">BLUE</div>
+<div style="font: 700 26px/1.1 'Space Grotesk', sans-serif; color: #18202E">{{ blue }}</div>
+</div>
+</div>
+<sc-if value="{{ showRule }}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #B23A0B; background: #FFF4EE">
+<div style="display: flex; align-items: center; gap: 8px; font: 600 13px/1.2 Inter, sans-serif; color: #B23A0B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg>Rule check · turn 6</div>
+<p style="margin: 0; font: 400 13px/1.45 Inter, sans-serif; color: #18202E">This tile's road runs into a field edge. Rotate it or take it back.</p>
+<button type="button" onClick="{{ undo }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #B23A0B; color: #FFFFFF; font: 600 14px/1 Inter, sans-serif; cursor: pointer">Take it back</button>
+</div>
+</sc-if>
+<sc-if value="{{ allGood }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #EAF5EE; color: #1E6B3E; font: 500 13px/1.45 Inter, sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Every move so far follows the rules.</div>
+</sc-if>
+</div>
+<div style="flex: 1 1 240px; min-width: 0">
+<div style="margin-bottom: 6px; font: 500 11px/1.2 'JetBrains Mono', monospace; letter-spacing: .06em; color: #4A5263">STATE LOG</div>
+<sc-for list="{{ log }}" as="row" hint-placeholder-count="6">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 5px 8px; border-radius: 6px; background: {{ row.bg }}; color: {{ row.fg }}; font: {{ row.weight }} 13px/1.4 Inter, sans-serif">
+<span style="min-width: 22px; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ row.label }}</span>
+<span>{{ row.text }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+</section>
+
+<section aria-labelledby="core-h" style="max-width: 1200px; margin: 0 auto; padding: 24px 24px 88px">
+<h2 id="core-h" style="margin: 0 0 10px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">What it does at the table</h2>
+<p style="margin: 0 0 36px; max-width: 640px; font: 400 17px/1.55 Inter, sans-serif; color: #3A4252">Point a camera at the board and the game becomes something you can check, rewind and count.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<article style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 16px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<div style="width: 44px; height: 44px; border-radius: 12px; background: #18202E; color: #F4EEE3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
+<h3 style="margin: 0; font: 700 22px/1.2 'Space Grotesk', sans-serif">Catches rule slips</h3>
+<p style="margin: 0; font: 400 16px/1.55 Inter, sans-serif; color: #3A4252">Every change on the table is checked against the rules. Put a road into a field edge and Tabletwin shows which tile, which edge, and how to fix it.</p>
+</article>
+<article style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 16px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<div style="width: 44px; height: 44px; border-radius: 12px; background: #18202E; color: #F4EEE3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg></div>
+<h3 style="margin: 0; font: 700 22px/1.2 'Space Grotesk', sans-serif">Rebuilds a bumped board</h3>
+<p style="margin: 0; font: 400 16px/1.55 Inter, sans-serif; color: #3A4252">Every turn is saved. If the table gets knocked or you pack up mid-game, Ghost layout shows where each piece goes and flags anything missing.</p>
+</article>
+<article style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 16px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<div style="width: 44px; height: 44px; border-radius: 12px; background: #18202E; color: #F4EEE3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"></path><path d="M4 15h16"></path><path d="M10 3 8 21"></path><path d="m16 3-2 18"></path></svg></div>
+<h3 style="margin: 0; font: 700 22px/1.2 'Space Grotesk', sans-serif">Keeps score</h3>
+<p style="margin: 0; font: 400 16px/1.55 Inter, sans-serif; color: #3A4252">Finished roads, closed cities and claimed cloisters are counted as they happen, so nobody does the end-game math by hand.</p>
+</article>
+</div>
+</section>
+
+<section id="how" aria-labelledby="how-h" style="background: #FFFDF8; border-top: 1px solid #E0D5C2; border-bottom: 1px solid #E0D5C2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px">
+<h2 id="how-h" style="margin: 0 0 10px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">How it works</h2>
+<p style="margin: 0 0 36px; max-width: 640px; font: 400 17px/1.55 Inter, sans-serif; color: #3A4252">One camera above the table and a rules engine that knows the game.</p>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px">
+<li style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; background: #F4EEE3">
+<span style="font: 500 13px/1 'JetBrains Mono', monospace; color: {{ accent }}">01</span>
+<h3 style="margin: 0; font: 700 20px/1.25 'Space Grotesk', sans-serif">Point a webcam down</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">Clamp or tripod it above the table. Four printed corner markers tell it exactly where the board sits.</p>
+</li>
+<li style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; background: #F4EEE3">
+<span style="font: 500 13px/1 'JetBrains Mono', monospace; color: {{ accent }}">02</span>
+<h3 style="margin: 0; font: 700 20px/1.25 'Space Grotesk', sans-serif">It reads the table</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">Tiles, rotations and pieces are recognized and snapped onto the game's grid.</p>
+</li>
+<li style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; background: #F4EEE3">
+<span style="font: 500 13px/1 'JetBrains Mono', monospace; color: {{ accent }}">03</span>
+<h3 style="margin: 0; font: 700 20px/1.25 'Space Grotesk', sans-serif">Hands off, state saved</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">Arms over the board are normal. Tabletwin waits until a change holds still, then saves it as the next turn.</p>
+</li>
+<li style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; background: #F4EEE3">
+<span style="font: 500 13px/1 'JetBrains Mono', monospace; color: {{ accent }}">04</span>
+<h3 style="margin: 0; font: 700 20px/1.25 'Space Grotesk', sans-serif">Rules check, twin updates</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">A rules engine checks every change. A clean one updates the 3D twin in your browser; a doubtful one gets a quick question instead of a guess.</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section id="unlocks" aria-labelledby="unlocks-h" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px">
+<h2 id="unlocks-h" style="margin: 0 0 10px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Once your table is data, a lot opens up</h2>
+<p style="margin: 0 0 36px; max-width: 640px; font: 400 17px/1.55 Inter, sans-serif; color: #3A4252">The same live twin powers everything else on the shelf.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Undo and what-ifs</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Every turn is a save point. Rewind a misplay, replay the game, or branch from turn 12 to try the other move.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Teaching mode</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Highlights legal placements and explains why a move doesn't fit, so nobody has to read the rulebook aloud.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Remote play</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Mirror your table into a friend's browser. Their moves appear as ghost pieces for you to place.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M8 16v2"></path><path d="M12 11v7"></path><path d="M16 7v11"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Post-game stats</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Score curves, dice-roll histograms, and deck tracking built from every card bought in the open.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"></rect><path d="M12 4v4"></path><path d="M9.5 13h.01"></path><path d="M14.5 13h.01"></path><path d="M10 16h4"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Bots and solo</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">A bot can fill an empty seat or suggest a move, and solo-mode opponent decks run themselves.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M7.8 16.2a6 6 0 0 1 0-8.4"></path><path d="M16.2 7.8a6 6 0 0 1 0 8.4"></path><path d="M4.9 19.1a10 10 0 0 1 0-14.2"></path><path d="M19.1 4.9a10 10 0 0 1 0 14.2"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Streaming</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">A clean top-down view with live scores and instant replays of the big turn.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Accessibility</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Moves read aloud, colorblind-safe recoloring, and a zoomable view on a tablet.</p>
+</article>
+<article style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"></path><path d="M7 15h10"></path></svg>
+<h3 style="margin: 0; font: 700 18px/1.25 'Space Grotesk', sans-serif">Playtesting</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Log every session of a prototype and see first-player advantage and game length without a spreadsheet.</p>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="principle-h" style="background: #18202E; color: #F4EEE3">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 id="principle-h" style="margin: 0 0 16px; font: 700 clamp(32px, 3.8vw, 52px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -0.02em">The table stays the game.</h2>
+<p style="margin: 0; max-width: 520px; font: 400 18px/1.6 Inter, sans-serif; color: #D9D2C5">No screen in the middle of the table and no app taking turns for you. Tabletwin stays quiet until something doesn't add up, or until you ask.</p>
+</div>
+<ul style="flex: 1 1 360px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+<li style="padding: 18px 20px; border-radius: 14px; background: #232C3D; font: 400 16px/1.5 Inter, sans-serif; color: #D9D2C5"><strong style="font-weight: 600; color: #FFFFFF">Hidden cards stay hidden.</strong> It only tracks what everyone at the table can already see.</li>
+<li style="padding: 18px 20px; border-radius: 14px; background: #232C3D; font: 400 16px/1.5 Inter, sans-serif; color: #D9D2C5"><strong style="font-weight: 600; color: #FFFFFF">It asks instead of guessing.</strong> A doubtful read becomes a one-tap question.</li>
+<li style="padding: 18px 20px; border-radius: 14px; background: #232C3D; font: 400 16px/1.5 Inter, sans-serif; color: #D9D2C5"><strong style="font-weight: 600; color: #FFFFFF">Your pieces, as they are.</strong> No chips, sensors or special editions, just four printed corner markers.</li>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="games-h" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 40px">
+<h2 id="games-h" style="margin: 0 0 10px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Starting with tile-laying games</h2>
+<p style="margin: 0 0 36px; max-width: 640px; font: 400 17px/1.55 Inter, sans-serif; color: #3A4252">Tiles on a grid, everything face-up, and scoring people actually want help with. That makes them the right first table.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 280px; min-width: 0; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 2px solid {{ accent }}">
+<div style="font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .08em; color: {{ accent }}">FIRST</div>
+<h3 style="margin: 10px 0 6px; font: 700 20px/1.25 'Space Grotesk', sans-serif">Tile-laying games</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Carcassonne-style maps of roads, cities and cloisters.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<div style="font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .08em; color: #4A5263">NEXT</div>
+<h3 style="margin: 10px 0 6px; font: 700 20px/1.25 'Space Grotesk', sans-serif">Hex-map games</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Catan-style boards. The board is public, so it's trackable; hands stay private.</p>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; padding: 22px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<div style="font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .08em; color: #4A5263">LATER</div>
+<h3 style="margin: 10px 0 6px; font: 700 20px/1.25 'Space Grotesk', sans-serif">Deck-builders</h3>
+<p style="margin: 0; font: 400 15px/1.5 Inter, sans-serif; color: #3A4252">Dominion-style card games, tracked from what's played and bought in the open.</p>
+</div>
+</div>
+</section>
+
+<section id="faq" aria-labelledby="faq-h" style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 88px">
+<h2 id="faq-h" style="margin: 0 0 28px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Questions</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 460px; min-width: 0; padding: 22px 24px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<h3 style="margin: 0 0 8px; font: 700 18px/1.3 'Space Grotesk', sans-serif">Do I need special pieces?</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">No. You print four small corner markers once, and your own tiles and pieces do the rest.</p>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; padding: 22px 24px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<h3 style="margin: 0 0 8px; font: 700 18px/1.3 'Space Grotesk', sans-serif">Can it see my hand of cards?</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">No. Hidden information stays hidden. Tabletwin tracks what's public and works out the rest from that.</p>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; padding: 22px 24px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<h3 style="margin: 0 0 8px; font: 700 18px/1.3 'Space Grotesk', sans-serif">What if it can't tell what happened?</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">It asks. A doubtful read turns into a one-tap question instead of a silent guess.</p>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; padding: 22px 24px; border-radius: 14px; background: #FFFDF8; border: 1px solid #E0D5C2">
+<h3 style="margin: 0 0 8px; font: 700 18px/1.3 'Space Grotesk', sans-serif">When can I try it, and what will it cost?</h3>
+<p style="margin: 0; font: 400 15px/1.55 Inter, sans-serif; color: #3A4252">Early access opens [DATE]. Pricing: [PRICE].</p>
+</div>
+</div>
+</section>
+
+<section id="join" aria-labelledby="join-h" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 96px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 56px clamp(20px, 4vw, 48px); border-radius: 24px; background: {{ accent }}; color: #FFFFFF">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 id="join-h" style="margin: 0 0 12px; font: 700 clamp(30px, 3.4vw, 46px)/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Save a seat at the first table.</h2>
+<p style="margin: 0; font: 400 17px/1.55 Inter, sans-serif; color: #EEF2FF">We'll email you once, when early access opens.</p>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="join-email" style="font: 500 13px/1 Inter, sans-serif; color: #EEF2FF">Email</label>
+<input id="join-email" type="email" placeholder="you@example.com" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 0; background: #FFFFFF; font: 400 16px/1 Inter, sans-serif; color: #18202E">
+</div>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: #18202E; color: #FFFFFF; font: 600 16px/1 Inter, sans-serif; cursor: pointer">Join the waitlist</button>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #E0D5C2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font: 400 14px/1.5 Inter, sans-serif; color: #4A5263">
+<span>© 2026 Tabletwin</span>
+<span style="max-width: 640px">Tabletwin is an independent project and isn't affiliated with the publishers of any game named on this page.</span>
+</div>
+</footer>
+
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#2349B8","options":["#2349B8","#0F766E","#7C3AED"],"section":"Theme"},"$preview":{"width":1440,"height":4560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { turn: 6, ghost: false };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#2349B8';
+    const st = this.state || {};
+    const turn = st.turn ?? 6;
+    const ghost = !!st.ghost;
+    const P = 62, MP = 20, NONE = 'M0 0';
+    const ORANGE = '#F08A3E', BLUE = '#2349B8';
+    const all = [
+      { t: 1, c: 2, r: 1, road: 'M0 30 H60', city: 'M0 0 H60 C44 20 16 20 0 0 Z', tok: BLUE, tx: 22, ty: 3, text: 'Start tile on the table' },
+      { t: 2, c: 3, r: 1, road: 'M0 30 H60', tok: ORANGE, tx: 22, ty: 22, text: 'Road east · Orange claims it' },
+      { t: 3, c: 1, r: 1, road: 'M60 30 H38', house: true, text: 'Road ends at a farmhouse' },
+      { t: 4, c: 2, r: 2, cloister: true, tok: BLUE, tx: 38, ty: 38, text: 'Cloister · Blue claims it' },
+      { t: 5, c: 4, r: 1, road: 'M0 30 H36', city: 'M60 0 V60 C40 44 40 16 60 0 Z', text: 'Road complete · Orange +4' },
+      { t: 6, c: 0, r: 1, road: 'M0 30 H60', illegal: true, text: 'Road runs into a field edge' }
+    ];
+    const tiles = all.filter((a) => a.t <= turn).map((a) => ({
+      x: a.c * P, y: a.r * P, mx: a.c * MP, my: a.r * MP,
+      road: a.road || NONE, city: a.city || NONE,
+      house: !!a.house, cloister: !!a.cloister,
+      hasTok: !!a.tok, tokColor: a.tok || 'transparent', tx: a.tx || 0, ty: a.ty || 0,
+      illegal: !!a.illegal,
+      mRing: a.illegal ? '0 0 0 2px #F08A3E' : 'none'
+    }));
+    const ghosts = ghost
+      ? all.filter((a) => a.t > turn).map((a) => ({ x: a.c * P, y: a.r * P, label: 'T' + a.t, color: accent }))
+      : [];
+    const log = all.map((a) => {
+      const now = a.t === turn;
+      const done = a.t <= turn;
+      return {
+        label: 'T' + a.t,
+        text: done ? a.text : a.text + ' (undone)',
+        bg: now ? (a.illegal ? '#FFF4EE' : '#E4EAFA') : 'transparent',
+        fg: now && a.illegal ? '#B23A0B' : (done ? '#18202E' : '#5B6474'),
+        weight: now ? 600 : 400
+      };
+    });
+    const showRule = turn === 6;
+    return {
+      accent, turn, ghost, tiles, ghosts, log,
+      showRule, allGood: !showRule,
+      orange: turn >= 5 ? 4 : 0,
+      blue: 0,
+      atStart: turn <= 1,
+      atEnd: turn >= 6,
+      undoOp: turn <= 1 ? 0.4 : 1,
+      redoOp: turn >= 6 ? 0.4 : 1,
+      ghostBg: ghost ? accent : '#FFFDF8',
+      ghostFg: ghost ? '#FFFFFF' : accent,
+      undo: () => this.setState({ turn: Math.max(1, turn - 1) }),
+      redo: () => this.setState({ turn: Math.min(6, turn + 1) }),
+      toggleGhost: () => this.setState({ ghost: !ghost })
+    };
+  }
+}
+</script>
+</body>
+</html>

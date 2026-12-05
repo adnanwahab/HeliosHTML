@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: backstage, warm, a little theatrical; tools stay calm and exact.
+   IDEA: a theatre — the conversation replays on a round table; the rehearsal plays to a raked house.
+   PICTURE: the live three.js stage fills the first screen of each view.
+   COLOUR and TYPE: night stage #0c1519, spotlight amber, curtain red, teal for attention; Big Shoulders + Familjen Grotesk.
+   LAYOUT: tabs in a marquee bar; stage left (wide), control panel right; stacks under 900px. */
+:root{color-scheme:dark;--bg:#0c1519;--panel:#13232b;--line:#24404a;--ink:#eef3f1;--mut:#a3b9b5;--spot:#ffd27a;--red:#e0505a;--teal:#5fd3c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,.btn,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button,.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.main{background:var(--spot);color:#1b1206;border-color:var(--spot);font-weight:700}
+button.rec{background:var(--red);border-color:var(--red);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+.fig{position:relative;min-height:440px;border-radius:18px;overflow:hidden;background:#081014}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.note{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line);background:linear-gradient(#1a0f12,#0c1519)}
+header h1{font-size:clamp(34px,5vw,50px);color:var(--spot)}
+header p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+nav a[aria-current=page]{background:var(--red);border-color:var(--red);font-weight:700}
+</style>
+<header>
+  <div><h1>Conversation Stage</h1><p>Turn a recorded conversation into a 3D replay, or rehearse a talk in front of nine simulated listeners who label every moment.</p></div>
+  <nav><a href="#home" id="tabHome">Why</a><a href="#conversation" id="tabConv">Conversation → 3D</a><a href="#presentation" id="tabPres">Presentation mode</a></nav>
+</header>
+
+<style>
+.home[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px) max(4vw,16px);background:radial-gradient(ellipse at 70% 0%,#3a2a12 0,transparent 60%)}
+.hero h2{font-size:clamp(40px,6vw,64px);color:var(--ink)}.hero h2 em{font-style:normal;color:var(--spot)}
+.hero p{font-size:18px;color:var(--mut);max-width:52ch;margin:16px 0 24px}
+.hero svg{width:100%;height:auto;display:block}
+.cta{display:flex;flex-wrap:wrap;gap:10px}.cta a{text-decoration:none}
+.try{padding:8px max(4vw,16px) 28px}.try h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:12px}
+.trygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trygrid button{height:auto;min-height:96px;border-radius:16px;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:14px 18px;background:#1a0f12;border-color:#3a1c22}
+.trygrid button b{font-family:"Big Shoulders Display";font-size:24px;color:var(--spot)}.trygrid button span{color:var(--mut);font-size:15px}
+.trygrid button:hover{border-color:var(--spot)}
+@media(max-width:900px){.trygrid{grid-template-columns:minmax(0,1fr)}}
+.ben{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:8px max(4vw,16px) 40px}
+.ben article{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ben h3{font-family:"Big Shoulders Display";font-size:28px;line-height:1.05;margin:10px 0 8px;color:var(--spot)}
+.ben p{margin:0;color:var(--mut)}
+.ben svg{width:44px;height:44px}
+.ben .game{grid-column:1/-1;display:flex;gap:22px;align-items:center;background:linear-gradient(90deg,#1b2a4a,var(--panel))}
+.ben .why{grid-column:1/-1}
+.ben .own{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px 24px;align-items:center}
+.own table{width:100%;border-collapse:collapse;font-size:15px}.own th{text-align:left;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.own td{padding:8px;border-bottom:1px solid var(--line)}.own td:nth-child(2){color:var(--teal);font-weight:600;white-space:nowrap}
+.own tr:nth-child(2) td:nth-child(2){color:var(--red)}
+@media(max-width:900px){.ben .own{grid-template-columns:minmax(0,1fr)}}
+.why3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.why3 div{background:#0f1d23;border-radius:12px;padding:12px 14px;color:var(--mut);border-top:3px solid var(--teal)}
+.why3 div:nth-child(2){border-color:var(--spot)}.why3 div:nth-child(3){border-color:var(--red)}
+.why3 b{display:block;color:var(--ink);font-size:17px}
+@media(max-width:600px){.why3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ben .game{flex-direction:column;align-items:start}}
+.blank{display:inline-block;min-width:2.2em;border-bottom:3px dashed var(--red);color:var(--red);text-align:center}
+.vision{padding:40px max(4vw,16px);background:#1a0f12;border-block:1px solid #3a1c22}
+.vision h2,.trust h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+.vrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vrow div{border-left:4px solid var(--red);padding:4px 0 4px 16px}.vrow b{display:block;font-size:20px}
+.trust{padding:40px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start}
+.trust ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trust li{background:var(--panel);border-radius:14px;padding:14px;border:1px solid var(--line)}.trust li b{display:block;color:var(--teal)}
+@media(max-width:900px){.hero,.trust{grid-template-columns:minmax(0,1fr)}.ben{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ben,.vrow,.trust ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="home" class="home">
+  <section class="hero">
+    <div>
+      <h2>Every conversation, <em>kept and understood.</em></h2>
+      <p>Conversation Stage turns what was said into a record you can replay in 3D, search in seconds, and learn from — from your seat or anyone else’s who opts in.</p>
+      <div class="cta"><a class="btn" style="background:var(--spot);color:#1b1206;font-weight:700;border-color:var(--spot)" href="#conversation">Replay a conversation</a><a class="btn" href="#presentation">Rehearse with an audience</a></div>
+    </div>
+    <svg viewBox="0 0 520 380" role="img" aria-label="A round table with four people, their words rising above them as cards">
+      <defs><radialGradient id="sp" cx="50%" cy="10%" r="80%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+      <path d="M200 0h120l150 330H50z" fill="url(#sp)"/>
+      <ellipse cx="260" cy="320" rx="210" ry="44" fill="#13232b"/>
+      <ellipse cx="260" cy="300" rx="120" ry="26" fill="#5a3a26"/><ellipse cx="260" cy="296" rx="120" ry="26" fill="#7a5034"/>
+      <g id="pp"><rect x="-16" y="-10" width="32" height="44" rx="14"/><circle cy="-24" r="14"/></g>
+      <use href="#pp" x="120" y="300" fill="#ffd27a"/><use href="#pp" x="400" y="300" fill="#5fd3c4"/><use href="#pp" x="200" y="262" fill="#ff8a7a"/><use href="#pp" x="330" y="262" fill="#9fb7ff"/>
+      <g font-family="Familjen Grotesk,sans-serif" font-size="13" font-weight="600">
+        <rect x="40" y="170" width="170" height="44" rx="12" fill="#1e3a44"/><text x="54" y="190" fill="#ffd27a">Ana · decision</text><text x="54" y="206" fill="#eef3f1">Beds in March, potluck in April</text>
+        <rect x="300" y="128" width="190" height="44" rx="12" fill="#165650"/><text x="314" y="148" fill="#5fd3c4">Chris · idea</text><text x="314" y="164" fill="#eef3f1">Make it a party</text>
+        <rect x="130" y="78" width="200" height="44" rx="12" fill="#78202a"/><text x="144" y="98" fill="#ff8a7a">Ben · concern</text><text x="144" y="114" fill="#eef3f1">Nobody signs up?</text>
+        <rect x="270" y="28" width="210" height="40" rx="12" fill="#ffd27a"/><text x="284" y="53" fill="#1b1206">We already discussed this → link</text>
+      </g>
+      <g stroke-width="2" stroke-dasharray="4 5" fill="none"><path d="M120 270 L120 214" stroke="#ffd27a"/><path d="M400 270 L400 172" stroke="#5fd3c4"/><path d="M200 232 L210 122" stroke="#ff8a7a"/></g>
+    </svg>
+  </section>
+
+  <section class="try" aria-label="Try a sample">
+    <h2>Press play on a conversation</h2>
+    <div class="trygrid" id="tryBtns"></div>
+  </section>
+  <section class="ben" aria-label="Benefits">
+    <article><svg viewBox="0 0 44 44"><path d="M22 6v32M8 14h28M12 14l-6 12h12zM32 14l-6 12h12z" stroke="#ffd27a" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>
+      <h3>Legal answers, <span class="blank">__</span>% faster</h3><p>Most disputes come down to what was said. When the record already exists — a recorded call, an email thread — many cases can be decided from it instead of waiting months on discovery and testimony.</p></article>
+    <article><svg viewBox="0 0 44 44"><path d="M4 36 18 12l8 12 5-7 9 19z" fill="#5fd3c4"/><circle cx="33" cy="9" r="4" fill="#ffd27a"/></svg>
+      <h3>Relive it in HD, from any seat</h3><p>Concerts, trips, a museum afternoon — revisit them forever, and from the perspective of the friends who were there. Bring anyone to the top of Everest with you. Shared memories make fast friends.</p></article>
+    <article><svg viewBox="0 0 44 44"><circle cx="15" cy="22" r="9" stroke="#ffd27a" stroke-width="3" fill="none"/><path d="M24 22h16M34 22v6M39 22v4" stroke="#ffd27a" stroke-width="3"/></svg>
+      <h3>Find your keys instantly</h3><p>“Where did I put my keys?” gets answered from your own first-person record, with the moment you set them down.</p></article>
+    <article><svg viewBox="0 0 44 44"><path d="M6 8h22v14H14l-6 5v-5H6zM18 26h20v12h-3v4l-5-4H18z" fill="#ff8a7a"/></svg>
+      <h3>Settle it the first time</h3><p>A whole class of relationship fights are repeats. The AI go-between notices: “We already talked about this — here’s that conversation.” Conflict ends on round one, not round two.</p></article>
+    <article><svg viewBox="0 0 44 44"><circle cx="16" cy="18" r="8" fill="#9fb7ff"/><circle cx="30" cy="22" r="8" fill="#5fd3c4" fill-opacity=".85"/><path d="M6 40c2-8 18-8 20 0" fill="#9fb7ff"/></svg>
+      <h3>Give your therapist the real picture</h3><p>First-person data instead of a week-old recollection — and, when they agree, the same moment from the other people’s point of view.</p></article>
+    <article><svg viewBox="0 0 44 44"><g fill="#ffd27a"><circle cx="10" cy="14" r="4"/><circle cx="22" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="10" cy="28" r="4"/><circle cx="22" cy="28" r="4"/><circle cx="34" cy="28" r="4"/></g><path d="M4 40h36" stroke="#e0505a" stroke-width="3"/></svg>
+      <h3>Rehearse in front of nine people</h3><p>Talk to an empty room and hear what a VC, an engineer, a teacher and six others think at every moment — then fix it before the real thing.</p></article>
+    <article class="own">
+      <div><h3>Clear who owns what, even when it’s messy</h3>
+      <p>Six people, three meetings, a dozen emails — and now something slipped. Instead of arguing from memory, the record shows who agreed to what, when, and who was told. Responsibility gets assigned from what was actually said, not from who argues loudest.</p></div>
+      <table><thead><tr><th>Commitment</th><th>Owner</th><th>Where it was said</th></tr></thead><tbody>
+        <tr><td>Order the replacement parts</td><td>Dana</td><td>Mon standup, 0:42</td></tr>
+        <tr><td>Tell the client about the delay</td><td>Unassigned</td><td>Raised Tue, nobody took it</td></tr>
+        <tr><td>Sign off on the new date</td><td>Luis</td><td>Email, Wed 3:10 pm</td></tr>
+      </tbody></table>
+      <p class="note" style="grid-column:1/-1;margin:0">Example data.</p>
+    </article>
+    <article class="why">
+      <h3>When they didn’t get it, find out why</h3>
+      <p>Someone looks blank halfway through your point. Replay the moment and the stage tells you which of three things went wrong — then you can review your own conversations the way a caster breaks down a match, play by play.</p>
+      <div class="why3">
+        <div><b>The explanation</b>You skipped a step, used a word they didn’t know, or answered a question they never asked.</div>
+        <div><b>The delivery</b>You mumbled, rushed, or were turned away from them when the key line landed.</div>
+        <div><b>The listener</b>They were still stuck on something said two minutes ago — a thought loop that left no room for yours.</div>
+      </div>
+    </article>
+    <article class="game"><svg viewBox="0 0 120 80" style="width:120px;height:80px" aria-hidden="true"><path d="M60 8 92 26v36L60 78 28 62V26z" fill="#9fb7ff"/><path d="M60 8 92 26 60 44 28 26z" fill="#c9d6ff"/><path d="M60 44v34" stroke="#13232b" stroke-width="2"/><path d="M6 66c14-22 28-22 42 0M72 20c14-16 30-12 42 4" stroke="#ffd27a" stroke-width="3" fill="none" stroke-dasharray="5 5"/></svg>
+      <div><h3>Game night becomes a world</h3><p>Record a round of The Resistance or a Dungeons &amp; Dragons campaign and step back into it in 3D or VR — the table, the bluffs, the dice rolls. Then branch it: replay the vote that went the other way, or let the party take the other road, and explore that alternate future together.</p><p style="margin-top:10px"><b style="color:var(--spot)">Play 100 games, learn how to win.</b> Run a hundred simulated rounds of The Resistance from any spot in your game and see which accusations, votes and alibis actually swing the outcome — so you know exactly what to do next time.</p></div></article>
+  </section>
+  <p class="note" style="padding:0 max(4vw,16px)">The legal figure is left blank until there is a measured number behind it.</p>
+
+  <section class="vision">
+    <h2>Where this could go</h2>
+    <div class="vrow">
+      <div><b>Toward less crime</b><span class="note">If what happens is reliably on the record, the incentive to do harm shrinks. The long-term aim is a world where crime is rare.</span></div>
+      <div><b>See conflict coming, sooner</b><span class="note">Patterns in how people talk can flag a conflict long before it breaks — the goal is warnings months, even a year, ahead, so people can step in early.</span></div>
+    </div>
+    <p class="note" style="margin-top:14px">These are long-term aims, not results.</p>
+  </section>
+
+  <section class="trust">
+    <h2>Built on consent</h2>
+    <ul><li><b>Everyone opts in</b>No one is recorded or shared from their perspective without agreeing.</li><li><b>You own your record</b>Your memories stay yours; you choose who sees what.</li><li><b>Delete anytime</b>Remove a moment, a person, or everything.</li></ul>
+  </section>
+</div>
+
+<style>
+.view{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:18px max(4vw,16px) 40px}
+.view[hidden]{display:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:24px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;min-height:170px;background:#0a1418;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+input[type=text],select{min-height:44px;background:#0a1418;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+input[type=range]{width:100%;accent-color:var(--spot)}
+video{width:100%;border-radius:12px;background:#000;max-height:200px}
+.partial{color:var(--spot);font-style:italic;min-height:1.4em;font-size:15px}
+.wide{grid-column:1/-1}
+.utts{list-style:none;margin:0;padding:0;max-height:460px;overflow:auto;display:grid;gap:6px}
+.utts li{padding:10px 12px;border-radius:12px;background:#0f1d23;cursor:pointer;border-left:4px solid var(--c)}
+.utts li.on{background:#1f3540}
+.utts b{color:var(--c)}.tag{font-size:13px;color:#1b1206;background:var(--spot);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.cast{display:grid;gap:6px;margin-top:10px}.cast div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.cast b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cast select{min-height:40px;padding:0 8px}.cast button{min-height:40px;padding:0 12px}
+.samples{display:grid;gap:6px;margin-bottom:12px}
+.samples button{justify-content:flex-start;border-radius:12px;text-align:left;background:#0f1d23;line-height:1.25;padding:8px 14px}
+.samples button b{color:var(--spot)}
+.whyout .v{font-size:18px;font-weight:600;margin:0 0 10px}
+.whyout ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.whyout li{background:#0f1d23;border-radius:10px;padding:8px 12px;cursor:pointer;border-left:4px solid var(--k)}
+.whyout li b{color:var(--k);margin-right:6px}.whyout .tip{margin:10px 0 0;border-left:4px solid var(--spot);padding-left:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--spot)}
+.figbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;background:#0c1519d9;border-radius:999px;padding:4px 14px 4px 4px}
+.ttl{position:absolute;left:16px;top:12px;font-family:"Big Shoulders Display";font-size:26px;color:var(--spot);pointer-events:none;text-shadow:0 2px 8px #000}
+@media(max-width:900px){.view{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+</style>
+<main id="conversation" class="view">
+  <div class="fig" id="convFig"><div class="ttl" id="convTitle"></div>
+    <div class="figbar"><button class="main" id="playBtn" aria-label="Play replay">▶ Play</button><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Scrub through conversation"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2>1 · Bring the conversation</h2>
+      <div class="samples" id="sampBtns" aria-label="Sample conversations"></div>
+      <p class="note">From an iPhone: share the Voice Memo or video here to play it in sync, and paste its transcript (Voice Memos → ••• → Copy Transcript). Or record live below.</p>
+      <div class="row"><label class="btn" for="mediaIn">Load recording</label><input type="file" id="mediaIn" accept="audio/*,video/*" hidden></div>
+      <video id="media" controls playsinline hidden></video>
+      <div class="row" style="margin-top:10px"><select id="who" aria-label="Who is speaking"><option>Me</option><option>Them</option><option>Guest</option></select><button class="rec" id="convMic">● Record live</button></div>
+      <div class="partial" id="convPartial"></div>
+      <textarea id="tx" aria-label="Transcript"></textarea>
+      <p class="note" id="sampleNote">Sample conversation loaded — replace it with your own.</p>
+      <div class="row"><button class="main" id="digi">Digitize into 3D</button><button id="toAud">Play it to the audience</button></div>
+      <p class="note" id="convStatus"></p>
+    </div>
+    <div class="card">
+      <h2>Why did it go this way?</h2>
+      <div id="whyOut" class="whyout"><p class="note">Pick a sample to see its breakdown, or ask about your own conversation.</p></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="whyQ" style="flex:1" aria-label="Your question" placeholder="e.g. Why didn’t she want to give her number?"><button id="askWhy">Ask Claude</button></div>
+    </div>
+    <div class="card">
+      <h2>2 · Voices</h2>
+      <div class="row"><label for="src">Play audio from</label><select id="src"><option value="voices">A voice for each person</option><option value="rec">The recording</option></select></div>
+      <div id="cast" class="cast"></div>
+      <p class="note" id="voiceNote">Each speaker gets a voice and pace. Change them here; ▶ plays a line.</p>
+    </div>
+  </div>
+  <div class="card wide"><h2>Turns, labeled</h2><ol class="utts" id="utts"></ol></div>
+</main>
+
+<style>
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.who{background:#0f1d23;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3}
+.who b{display:block;font-size:15px}.who i{color:var(--mut);display:block;margin-top:4px;font-size:13px}
+.meter{height:6px;border-radius:9px;background:#24404a;margin-top:6px;overflow:hidden}.meter span{display:block;height:100%;transition:width .5s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:#0f1d23;border-radius:12px;padding:8px}.stats strong{display:block;font-size:28px;font-family:"Big Shoulders Display";color:var(--spot)}
+#pip{position:absolute;right:12px;top:12px;width:min(32%,220px);border:2px solid var(--spot);border-radius:12px;max-height:none}
+.coach{border-left:4px solid var(--spot);padding-left:12px;min-height:1.5em}
+#tl{position:relative;height:250px}
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:14px;display:grid;gap:4px}
+.log li{padding:6px 10px;background:#0f1d23;border-radius:10px}.log time{color:var(--spot);margin-right:6px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.aud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="presentation" class="view" hidden>
+  <div class="fig" id="presFig"><div class="ttl">The house</div><video id="pip" playsinline muted hidden></video></div>
+  <div class="side">
+    <div class="card">
+      <h2>Rehearse</h2>
+      <input type="text" id="topic" style="width:100%" aria-label="Talk topic" value="Pitch: a WebGPU world simulator for classrooms">
+      <div class="row" style="margin-top:10px"><button class="rec" id="presMic">● Start talking</button><button id="stopBtn" disabled>Stop</button><button id="camBtn">Camera</button><label class="btn" for="vidIn">Rehearsal video</label><input type="file" id="vidIn" accept="video/*" hidden></div>
+      <div class="partial" id="presPartial"></div>
+      <div class="row"><input type="text" id="typeIn" style="flex:1" placeholder="…or type a line and press Enter" aria-label="Type a line"></div>
+      <p class="note" id="presStatus"></p>
+    </div>
+    <div class="stats"><div><strong id="sTime">0:00</strong>time</div><div><strong id="sWpm">0</strong>words/min</div><div><strong id="sFill">0</strong>fillers</div></div>
+    <div class="card"><h2>Coach</h2><p class="coach" id="coach">Start talking — the audience reacts to every phrase.</p><label class="chk"><input type="checkbox" id="hear"> Hear the audience think out loud (when the mic is paused)</label></div>
+  </div>
+  <div class="card wide"><h2>Audience, right now</h2><div class="aud" id="aud"></div></div>
+  <div class="card wide"><h2>Attention timeline</h2><div class="fig" id="tl" style="min-height:250px"><canvas id="tlc"></canvas></div><p class="note">One row per listener, one column per second. Teal = hooked, amber = following, red = gone. White ticks mark a new label.</p></div>
+  <div class="card wide"><div class="row" style="justify-content:space-between"><h2>Moment-by-moment labels</h2><button id="copyBtn">Copy labels as JSON</button></div><ol class="log" id="log"></ol></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#ffd27a','#5fd3c4','#ff8a7a','#9fb7ff','#c6e86b','#f2a0d0','#ffa94d','#7fe0ff','#e8e1d0'];
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const ok3=typeof THREE!=='undefined';
+let sample=null,dict=null,mode='conv';
+
+/* ---------- 3D helpers ---------- */
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function sprite(text,o={}){
+  const fs=o.fs||40,pad=18,maxW=o.maxW||560,c=document.createElement('canvas'),x=c.getContext('2d');
+  const font=`600 ${fs}px "Familjen Grotesk",system-ui,sans-serif`,kf=`700 ${Math.round(fs*.7)}px "Familjen Grotesk",system-ui,sans-serif`;
+  x.font=font;const L=[];let line='';
+  for(const w of String(text).split(/\s+/)){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW-pad*2&&line){L.push(line);line=w}else line=t}
+  if(line)L.push(line);const n=o.maxLines||3,lines=L.slice(0,n);if(L.length>n)lines[n-1]+='…';
+  const kh=o.kicker?fs*.95:0;
+  const w=Math.min(maxW,Math.ceil(Math.max(1,...lines.map(l=>x.measureText(l).width)))+pad*2);
+  const h=Math.ceil(lines.length*fs*1.2+pad*2+kh);c.width=w;c.height=h;
+  if(o.bg){x.fillStyle=o.bg;rr(x,0,0,w,h,20);x.fill()}
+  x.textBaseline='top';
+  if(o.kicker){x.font=kf;x.fillStyle=o.kc||'#ffd27a';x.fillText(o.kicker,pad,pad)}
+  x.font=font;x.fillStyle=o.color||'#fff';lines.forEach((l,i)=>x.fillText(l,pad,pad+kh+i*fs*1.2));
+  const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  const k=o.k||.0035;s.scale.set(w*k,h*k,1);return s;
+}
+function drop(p,s){if(!s)return;p.remove(s);s.material.map.dispose();s.material.dispose()}
+function person(hex){
+  const col=new THREE.Color(hex),g=new THREE.Group(),torso=new THREE.Group(),head=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:col,roughness:.55,emissive:col,emissiveIntensity:0});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.26,.36,.9,20),mat);body.position.y=.45;torso.add(body);
+  head.position.y=1.12;head.add(new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),mat));
+  const em=new THREE.MeshBasicMaterial({color:0x111111});
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),em);e.position.set(s*.08,.04,.21);head.add(e)}
+  torso.add(head);g.add(torso);return{g,torso,head,mat};
+}
+function stage(fig,bg){
+  const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));fig.prepend(r.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(bg);scene.fog=new THREE.Fog(bg,14,34);
+  const cam=new THREE.PerspectiveCamera(45,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0x9fd6ff,0x24140c,.6));
+  const sp=new THREE.SpotLight(0xffe2a8,1.5,50,.7,.5);sp.position.set(0,14,6);scene.add(sp,sp.target);
+  const S={r,scene,cam,fig};
+  const fit=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  S.ro=new ResizeObserver(fit);S.ro.observe(fig);return S;
+}
+function orbit(S,target,rad,ph,th,auto){
+  S.o={target,rad,ph,th,auto};const el=S.r.domElement;let d=null;
+  el.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);S.o.auto=false});
+  el.addEventListener('pointermove',e=>{if(!d)return;S.o.th-=(e.clientX-d.x)*.008;S.o.ph=Math.min(1.5,Math.max(.2,S.o.ph-(e.clientY-d.y)*.006));d={x:e.clientX,y:e.clientY}});
+  el.addEventListener('pointerup',()=>d=null);
+  el.addEventListener('wheel',e=>{e.preventDefault();S.o.rad=Math.min(30,Math.max(4,S.o.rad*(1+e.deltaY*.001)))},{passive:false});
+}
+function place(S){const o=S.o;if(o.auto)o.th+=.0016;S.cam.position.set(o.target.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),o.target.y+o.rad*Math.cos(o.ph),o.target.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));S.cam.lookAt(o.target)}
+
+/* ---------- Conversation → 3D ---------- */
+const SAMPLE=`Ana: Okay so the city said yes to the empty lot on Pine, we can plant in March.
+Ben: Wait, seriously? That's huge. Who's paying for soil?
+Ana: The grant covers soil and lumber, but not water. That's the catch.
+Chris: I can run a hose from the laundromat, the owner owes me a favor.
+Ben: Ha, everyone owes you a favor.
+Chris: It's a gift. But for real, we need a schedule or the tomatoes die in July.
+Ana: Let's do a sign-up sheet, two people per week.
+Ben: I'm worried nobody signs up after the first month.
+Chris: Then we make it a party. Potluck every other Sunday at the garden.
+Ana: I love that. Decision: beds in March, potluck in April, sheet goes up this weekend.`;
+const SAMPLES=[
+ {title:'At the bar: asking for her number',hook:'Why she said no — and whether the drink would have helped',text:`Sam: Hi — I like your jacket. Is that from the vintage place on Main?
+Leah: Thanks, yeah, it is.
+Sam: I'm Sam. I come here every Thursday for trivia.
+Leah: Oh cool. I'm Leah. I'm just waiting on my friend, she's running late.
+Sam: Nice. So, uh, can I get your number?
+Leah: Oh — um, I don't really give my number out, sorry.
+Sam: No worries. Can I at least buy you a drink while you wait?
+Leah: Ha, that's nice, but I've got one coming. Oh, my friend's here — nice meeting you!
+Sam: You too, enjoy your night.`,
+  why:{verdict:'The ask came too early — and the drink offer didn’t change her answer, so it wasn’t what she was waiting for.',reasons:[
+   {kind:'listener',turn:3,text:'“Waiting on my friend” was a polite signal: her attention was on the door, not on getting to know someone.'},
+   {kind:'timing',turn:4,text:'The number came four lines in, before anything in common beyond a jacket and trivia night.'},
+   {kind:'explanation',turn:6,text:'A drink offered right after a no reads as asking again. She declined that too.'},
+   {kind:'other',turn:8,text:'Ending warmly was the right move — it leaves a good impression and respects her answer.'}],
+   tip:'Make an open invitation she can choose: “We do trivia every Thursday if you and your friend want to join.” Then take the answer you get.'}},
+ {title:'The standup that lost the room',hook:'The engineer was right. The manager still got lost.',text:`Priya: So the shader compiles to WGSL and the bind groups get rebuilt every frame, which is why we stall.
+Marcus: Okay... so is the demo ready Friday?
+Priya: It depends on whether we move everything to a single storage buffer.
+Marcus: Sorry, I'm still not sure — is that a yes or a no?
+Priya: Yes, if I get two days without meetings.
+Marcus: Oh! Then yes, take Wednesday and Thursday. Why didn't you lead with that?`,
+  why:{verdict:'Marcus wasn’t confused about WebGPU — he was waiting for a yes or a no.',reasons:[
+   {kind:'explanation',turn:0,text:'Opened with the mechanism (WGSL, bind groups) before the answer he needed.'},
+   {kind:'listener',turn:1,text:'His first question shows he was stuck on one thing: Friday.'},
+   {kind:'explanation',turn:2,text:'The second answer still hinged on a technical choice he couldn’t judge.'}],
+   tip:'Lead with the answer and the ask — “Yes, if I get two meeting-free days” — then offer the why.'}},
+ {title:'Game night: The Resistance, mission three',hook:'Chris saw the spy coming. Nobody listened.',text:`Ana: Mission three. I'm proposing me, Ben, and Dee.
+Chris: Why Dee? Dee was on the mission that failed.
+Dee: So was Ben! I'm telling you, I played a success card.
+Eli: I'll approve. We need more data anyway.
+Ben: Approve. Dee's been pretty quiet all game though.
+Chris: Reject. If this fails we're one mission from losing.
+Ana: Four of five approve. We go.
+Ana: Results are in... one fail.
+Dee: Okay, that was not me.
+Chris: Called it.`,
+  why:{verdict:'Chris was right, but his warning landed as an accusation, not a plan — so the table went with momentum.',reasons:[
+   {kind:'delivery',turn:1,text:'“Why Dee?” put Dee on the defensive, so the table heard an argument instead of evidence.'},
+   {kind:'listener',turn:3,text:'Eli approved to “get data” — still thinking about the last mission, not the risk Chris named.'},
+   {kind:'explanation',turn:5,text:'Chris rejected without naming a better team, so it looked like stalling.'}],
+   tip:'Branch from turn 6: have Chris propose a swap — himself for Dee — and replay the vote to see how the game changes.'}}];
+const KIND={explanation:'#5fd3c4',delivery:'#ffd27a',listener:'#e0505a',timing:'#9fb7ff',other:'#a3b9b5'};
+function showWhy(w){const out=$('#whyOut');if(!w||!w.verdict){out.innerHTML='<p class="note">No breakdown came back — try asking again.</p>';return}
+  const rs=(Array.isArray(w.reasons)?w.reasons:[]).slice(0,5);
+  out.innerHTML=`<p class="v">${esc(w.verdict)}</p><ol>${rs.map(r=>{const k=KIND[r.kind]?r.kind:'other';return`<li data-turn="${+r.turn||0}" style="--k:${KIND[k]}"><b>${esc(k)}</b>${C.u[+r.turn]?`<span class="note">turn ${(+r.turn)+1} · </span>`:''}${esc(r.text||'')}</li>`}).join('')}</ol>${w.tip?`<p class="tip">${esc(w.tip)}</p>`:''}`}
+function loadSample(i){const s=SAMPLES[i];location.hash='conversation';
+  $('#tx').value=s.text;$('#sampleNote').hidden=false;$('#sampleNote').textContent=`Sample conversation: ${s.title}.`;
+  const d=localParse(s.text);d.title=s.title;buildConv(d);showWhy(s.why);$('#src').value='voices';
+  C.playing=true;$('#playBtn').textContent='❚❚ Pause';go(0);C.next=performance.now()+dur(C.u[0]);speakFrom(0)}
+$('#sampBtns').innerHTML=SAMPLES.map((s,i)=>`<button data-i="${i}">▶ <span><b>${esc(s.title)}</b></span></button>`).join('');
+$('#tryBtns').innerHTML=SAMPLES.map((s,i)=>`<button data-i="${i}"><b>▶ ${esc(s.title)}</b><span>${esc(s.hook)}</span></button>`).join('');
+for(const g of['#sampBtns','#tryBtns'])$(g).onclick=e=>{const b=e.target.closest('button');if(b)loadSample(+b.dataset.i)};
+const C={S:null,root:null,people:{},cards:[],u:[],idx:-1,playing:false,next:0,cum:[],cast:{},reading:false,tok:0,toAud:false};
+/* ---------- Voices: Claude TTS, browser voices as fallback ---------- */
+let tts=null,listening=false;const VOX=['buttery','airy','glassy','rounded'],PACE=[[.9,'Slow'],[1,'Normal'],[1.15,'Quick']];
+const synth=window.speechSynthesis||null;
+function castFor(sp){if(!C.cast[sp]){const i=Object.keys(C.cast).length;C.cast[sp]={voice:VOX[i%4],rate:[1,1.15,.9][Math.floor(i/4)%3],i}}return C.cast[sp]}
+function renderCast(){const sp=[...new Set(C.u.map(u=>u.speaker))];
+  $('#cast').innerHTML=sp.map((s,i)=>{const c=castFor(s);return`<div style="--c:${PAL[i%PAL.length]}"><b>${esc(s)}</b><select data-s="${i}" data-k="voice" aria-label="Voice for ${esc(s)}">${VOX.map(v=>`<option ${v===c.voice?'selected':''}>${v}</option>`).join('')}</select><select data-s="${i}" data-k="rate" aria-label="Pace for ${esc(s)}">${PACE.map(([r,l])=>`<option value="${r}" ${r===c.rate?'selected':''}>${l}</option>`).join('')}</select><button data-s="${i}" aria-label="Hear ${esc(s)}">▶</button></div>`}).join('');C.castNames=sp}
+$('#cast').onchange=e=>{const el=e.target,c=castFor(C.castNames[+el.dataset.s]);c[el.dataset.k]=el.dataset.k==='rate'?+el.value:el.value;if(C.reading)speakFrom(Math.max(0,C.idx))};
+$('#cast').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=C.castNames[+b.dataset.s],u=C.u.find(x=>x.speaker===s);if(u){stopVoices();say([{text:u.text,...castFor(s)}],()=>{})}};
+function say(lines,onStart){/* lines:[{text,voice,rate,i}] → promise when all spoken */
+  if(tts){const out=[];let b=[],n=0;for(const[k,l]of lines.entries()){if(n+l.text.length>1800&&b.length){out.push(b);b=[];n=0}b.push({text:l.text.slice(0,1900),voice:l.voice,rate:l.rate,id:String(k)});n+=l.text.length}if(b.length)out.push(b);
+    C.lineCb=onStart;return Promise.all(out.map((b,j)=>j?tts.add(b):tts.speak(b)))}
+  if(synth)return new Promise((res,rej)=>{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));const tok=C.tok;synth.cancel();
+    const nx=k=>{if(tok!==C.tok)return rej({code:'stopped'});if(k>=lines.length)return res();const l=lines[k],u=new SpeechSynthesisUtterance(l.text);
+      const vi=VOX.indexOf(l.voice)+4*(l.i||0);if(vs.length)u.voice=vs[vi%vs.length];u.pitch=.8+(vi%4)*.15;u.rate=l.rate;u.onstart=()=>onStart(k);u.onend=()=>nx(k+1);u.onerror=()=>nx(k+1);synth.speak(u)};nx(0)});
+  return Promise.reject({code:'none'})}
+function stopVoices(){C.tok++;C.reading=false;if(tts)tts.stop();if(synth)synth.cancel()}
+function speakFrom(i){if(!tts&&!synth){$('#voiceNote').textContent='No voices are available in this browser.';return false}
+  stopVoices();const tok=++C.tok;C.reading=true;const part=C.u.slice(i);
+  say(part.map(u=>({text:u.text,...castFor(u.speaker)})),k=>{if(tok!==C.tok)return;go(i+k);if(C.toAud)feed(part[k].text)})
+    .then(()=>{if(tok===C.tok){C.reading=false;C.playing=false;C.toAud=false;$('#playBtn').textContent='▶ Play'}})
+    .catch(e=>{if(tok!==C.tok)return;C.reading=false;C.playing=false;$('#playBtn').textContent='▶ Play';if(e&&e.code==='busy')$('#voiceNote').textContent='Voices pause while the mic is on — stop recording first.';else if(e&&e.code==='rate_limited')$('#voiceNote').textContent='Voice limit reached for now; try again in a minute.'});
+  return true}
+const useVoices=()=>$('#src').value==='voices';
+function localParse(t){
+  const out=[];let last='Speaker 1',alt=0;
+  for(const raw of t.split(/\n+/)){const l=raw.trim();if(!l)continue;
+    const m=l.match(/^([^:]{1,28}):\s*(.+)$/);
+    if(m){last=m[1].trim();out.push({speaker:last,text:m[2]})}
+    else{last=out.length?(alt++%2?'Speaker 1':'Speaker 2'):last;out.push({speaker:last,text:l})}}
+  for(const u of out){const s=u.text.toLowerCase();
+    u.label=/\?$/.test(s)?'question':/\b(ha|haha|lol)\b/.test(s)?'joke':/^(decision|let's|lets)\b/.test(s)?'decision':/^(yes|yeah|i love|agree|right|okay)\b/.test(s)?'agreement':/\b(but|worried|catch|no)\b/.test(s)?'concern':/\b(i can|we make|we need)\b/.test(s)?'idea':'statement';
+    u.tone=/worried|catch|die|nobody/.test(s)?-.4:/love|huge|gift|party|ha\b/.test(s)?.6:0}
+  const sp=[...new Set(out.map(u=>u.speaker))].slice(0,8);
+  return{title:'Conversation',speakers:sp,utterances:out.filter(u=>sp.includes(u.speaker))};
+}
+function buildConv(data){
+  castReset(data);C.u=data.utterances;C.idx=-1;C.playing=false;$('#playBtn').textContent='▶ Play';
+  $('#convTitle').textContent=data.title||'';renderCast();
+  if(!ok3)return renderUtts();
+  if(!C.S){C.S=stage($('#convFig'),0x0b1418);orbit(C.S,new THREE.Vector3(0,1.6,0),10,1.05,.6,true)}
+  const S=C.S;if(C.root)S.scene.remove(C.root);
+  const R=C.root=new THREE.Group();S.scene.add(R);C.people={};C.cards=[];
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x13232b,roughness:.9}));floor.rotation.x=-Math.PI/2;R.add(floor);
+  const table=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.1,48),new THREE.MeshStandardMaterial({color:0x5a3a26,roughness:.6}));table.position.y=.72;R.add(table);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.7,16),table.material);leg.position.y=.36;R.add(leg);
+  const n=data.speakers.length;
+  data.speakers.forEach((name,i)=>{const a=i/n*Math.PI*2,col=PAL[i%PAL.length],p=person(col);
+    p.g.position.set(Math.sin(a)*2.7,0,Math.cos(a)*2.7);p.g.lookAt(0,0,0);R.add(p.g);
+    const tag=sprite(name,{fs:44,bg:'rgba(12,21,25,.85)',color:col,k:.004});tag.position.set(Math.sin(a)*2.7,1.75,Math.cos(a)*2.7);R.add(tag);
+    C.people[name]={...p,a,col,i}});
+  const total=C.u.reduce((s,u)=>s+u.text.length,0)||1;let acc=0;C.cum=[];
+  C.u.forEach((u,i)=>{C.cum.push(acc/total);acc+=u.text.length;
+    const P=C.people[u.speaker]||Object.values(C.people)[0];const off=(i%2?.35:-.35);
+    const bg=u.tone<-.2?'rgba(120,32,40,.92)':u.tone>.2?'rgba(22,86,80,.92)':'rgba(30,52,62,.92)';
+    const s=sprite(u.text,{bg,kicker:`${u.speaker} · ${u.label}`,kc:P.col,fs:34,k:.0032});
+    const pos=new THREE.Vector3(Math.sin(P.a+off)*1.05,1.9+i*.72,Math.cos(P.a+off)*1.05);s.position.copy(pos);R.add(s);
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.sin(P.a)*2.7,1.2,Math.cos(P.a)*2.7),pos]);
+    const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:P.col,transparent:true,opacity:.3}));R.add(ln);C.cards.push({s,ln})});
+  $('#scrub').max=Math.max(0,C.u.length-1);$('#scrub').value=0;renderUtts();
+}
+function castReset(data){stopVoices();C.cast={};data.speakers.forEach(castFor);}
+function renderUtts(){
+  const sp=[...new Set(C.u.map(u=>u.speaker))];
+  $('#utts').innerHTML=C.u.map((u,i)=>`<li data-i="${i}" style="--c:${PAL[sp.indexOf(u.speaker)%PAL.length]}" class="${i===C.idx?'on':''}"><b>${esc(u.speaker)}</b><span class="tag">${esc(u.label)}</span> ${esc(u.text)}</li>`).join('');
+}
+function go(i,seek){C.idx=Math.max(0,Math.min(C.u.length-1,i));$('#scrub').value=C.idx;
+  const m=$('#media');if(seek&&m.src&&m.duration)m.currentTime=C.cum[C.idx]*m.duration;
+  document.querySelectorAll('#utts li').forEach(li=>li.classList.toggle('on',+li.dataset.i===C.idx));
+  const on=document.querySelector('#utts li.on');if(on)on.scrollIntoView({block:'nearest'})}
+const dur=u=>Math.max(1.6,u.text.split(/\s+/).length*.34)*1000;
+function convFrame(t){
+  const S=C.S;if(!S)return;const m=$('#media'),synced=C.playing&&m.src&&!m.paused&&m.duration;
+  if(synced){const f=m.currentTime/m.duration;let k=0;while(k+1<C.cum.length&&C.cum[k+1]<=f)k++;if(k!==C.idx)go(k)}
+  else if(C.playing&&!C.reading&&t>C.next){if(C.idx>=C.u.length-1){C.playing=false;$('#playBtn').textContent='▶ Play'}else{go(C.idx+1);C.next=t+dur(C.u[C.idx])}}
+  const cur=C.u[C.idx];
+  for(const k in C.people){const p=C.people[k],act=cur&&cur.speaker===k;p.mat.emissiveIntensity+=((act?.55:0)-p.mat.emissiveIntensity)*.1;p.torso.position.y=act?Math.abs(Math.sin(t*.012))*.06:0;p.head.rotation.x=act?Math.sin(t*.02)*.08:0}
+  C.cards.forEach((c,i)=>{const d=C.idx<0?2:Math.abs(i-C.idx),op=d===0?1:d<=3?.75-d*.15:.12;c.s.material.opacity=op;c.ln.material.opacity=d===0?.9:op*.3;const sc=d===0?1.15:1;c.s.scale.x=c.s.material.map.image.width*.0032*sc;c.s.scale.y=c.s.material.map.image.height*.0032*sc});
+  const ty=C.idx<0?1.6:1.6+C.idx*.72;S.o.target.y+=(ty-S.o.target.y)*.05;
+  place(S);S.r.render(S.scene,S.cam);
+}
+$('#playBtn').onclick=()=>{if(!C.u.length)return;C.playing=!C.playing;$('#playBtn').textContent=C.playing?'❚❚ Pause':'▶ Play';const m=$('#media'),rec=!useVoices()&&m.src;
+  if(C.playing){if(C.idx>=C.u.length-1||C.idx<0)go(0,true);C.next=performance.now()+dur(C.u[C.idx]);
+    if(rec)m.play().catch(()=>{});else if(useVoices())speakFrom(C.idx)}
+  else{if(m.src)m.pause();stopVoices()}};
+const jump=i=>{go(i,!useVoices());if(C.reading)speakFrom(C.idx)};
+$('#scrub').oninput=e=>jump(+e.target.value);
+$('#utts').onclick=e=>{const li=e.target.closest('li');if(li)jump(+li.dataset.i)};
+$('#src').onchange=()=>{stopVoices();$('#media').pause();C.playing=false;$('#playBtn').textContent='▶ Play'};
+$('#mediaIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const m=$('#media');if(m.src)URL.revokeObjectURL(m.src);m.src=URL.createObjectURL(f);m.hidden=false;$('#src').value='rec';$('#convStatus').textContent=`Loaded ${f.name}. Paste its transcript, then Digitize — playback will follow the recording.`};
+$('#digi').onclick=async()=>{const t=$('#tx').value.trim();if(!t)return;$('#sampleNote').hidden=true;
+  if(!sample){buildConv(localParse(t));$('#convStatus').textContent='Digitized with the built-in parser (lines like "Name: words").';return}
+  $('#digi').disabled=true;$('#convStatus').textContent='Claude is reading the conversation…';
+  try{const r=await sample.json(`You digitize a recorded conversation transcript into structured data for a 3D replay.
+Transcript (it may lack speaker names; infer turn changes and use names only if they are clear, otherwise "Speaker 1", "Speaker 2"...):
+"""${t.slice(0,14000)}"""
+Return JSON only: {"title":"3-6 word title","speakers":["name", ... at most 8],"utterances":[{"speaker":"one of speakers","text":"the words, lightly cleaned","label":"1-2 word conversational act, e.g. question, joke, agreement, pushback, story, idea, decision, concern","tone":number from -1 tense to 1 warm}]}
+Keep every turn, in order. Split monologues into turns of at most 40 words.`,{modelTier:'default'});
+    if(!r||!Array.isArray(r.utterances)||!r.utterances.length)throw{message:'empty'};
+    const sp=(Array.isArray(r.speakers)&&r.speakers.length?r.speakers:[...new Set(r.utterances.map(u=>u.speaker))]).map(String).slice(0,8);
+    const u=r.utterances.map(x=>({speaker:sp.includes(String(x.speaker))?String(x.speaker):sp[0],text:String(x.text||''),label:String(x.label||'turn'),tone:+x.tone||0})).filter(x=>x.text);
+    buildConv({title:String(r.title||''),speakers:sp,utterances:u});$('#convStatus').textContent=`${u.length} turns, ${sp.length} speakers. Drag to orbit, scroll to zoom.`}
+  catch(e){if(e&&e.code==='not_granted')sample=null;buildConv(localParse(t));$('#convStatus').textContent='Claude was unavailable, so the built-in parser was used.'}
+  $('#digi').disabled=false};
+
+$('#whyOut').onclick=e=>{const li=e.target.closest('li[data-turn]');if(li&&C.u.length)jump(+li.dataset.turn)};
+$('#askWhy').onclick=async()=>{if(!C.u.length)return;const out=$('#whyOut');
+  if(!sample){out.innerHTML='<p class="note">Asking needs Claude, which isn’t available in this view.</p>';return}
+  const q=$('#whyQ').value.trim()||'Why did it go this way?';$('#askWhy').disabled=true;out.innerHTML='<p class="note">Claude is replaying the conversation…</p>';
+  try{showWhy(await sample.json(`Here is a conversation, one numbered turn per line:
+${C.u.map((u,i)=>`${i}. ${u.speaker}: ${u.text}`).join('\n').slice(0,12000)}
+Question: ${q.slice(0,300)}
+Diagnose with these causes: explanation (what was said: skipped steps, jargon, answering the wrong question), delivery (how it was said: rushed, mumbled, tone, not facing them — judge only from the words and say when you can't tell), listener (the other person's attention: busy, distracted, stuck on an earlier point), timing (too early or too late), other.
+Be fair to everyone in it. If someone declined something, treat the no as their choice: explain the signals and what to do differently next time, never how to get around it.
+Return JSON only: {"verdict":"one sentence","reasons":[{"kind":"explanation|delivery|listener|timing|other","turn":turn number,"text":"one or two sentences"}],"tip":"one concrete thing to try next time"} with 2-4 reasons.`,{modelTier:'default'}))}
+  catch(e){if(e&&e.code==='not_granted')sample=null;out.innerHTML='<p class="note">Claude couldn’t answer just now — try again in a moment.</p>'}
+  $('#askWhy').disabled=false};
+
+/* ---------- Presentation mode ---------- */
+const PER=[
+ {n:'Maya',r:'VC partner',w:'numbers, traction, market size',up:/\b(\d+|percent|revenue|growth|market|users|customers)\b/,dn:/\b(maybe|hopefully|i think)\b/},
+ {n:'Dev',r:'senior engineer',w:'how it actually works, evidence',up:/\b(how|because|data|tested|measured|latency|architecture|gpu)\b/,dn:/\b(magic|revolutionary|disrupt|synergy)\b/},
+ {n:'Rosa',r:'middle-school teacher',w:'clear stories and examples',up:/\b(story|example|imagine|remember|student|students|kids|class)\b/,dn:/\b(leverage|paradigm|stack|api)\b/},
+ {n:'Hank',r:'retired machinist',w:'plain talk, things that get built',up:/\b(build|built|fix|tool|hands|work|cost)\b/,dn:/\b(synergy|paradigm|ecosystem|leverage|tensor|api|ml|webgpu)\b/},
+ {n:'Priya',r:'product designer',w:'the people using it and how it feels',up:/\b(user|users|people|feel|experience|design|simple)\b/,dn:/\b(roadmap|backend)\b/},
+ {n:'Tom',r:'college sophomore',w:'energy, humor, something cool',up:/\b(funny|game|games|free|crazy|wild|cool|imagine)\b/,dn:/\b(regulation|compliance|quarterly)\b/},
+ {n:'Elena',r:'tech journalist',w:'the headline, what is new',up:/\b(first|never|new|why|announce|today|secret)\b/,dn:/\b(basically|stuff|things)\b/},
+ {n:'Sam',r:'CFO',w:'cost, risk, margins',up:/\b(cost|price|budget|profit|risk|margin|dollars)\b/,dn:/\b(free|unlimited|someday)\b/},
+ {n:'Kofi',r:'community organizer',w:'who benefits, fairness, access',up:/\b(community|everyone|fair|access|neighbors|together|who|public)\b/,dn:/\b(exclusive|premium|elite)\b/}];
+const FILL=/\b(um+|uh+|like|you know|basically|literally|sort of|kind of)\b/gi;
+const P={S:null,A:[],on:false,t0:0,words:0,fills:0,last:0,chunk:'',chunkW:0,tx:'',busy:false,lastCall:0,back:0,hist:[],ev:[],queue:null};
+const attCol=a=>a>=65?'#5fd3c4':a>=40?'#ffd27a':'#e0505a';
+function buildPres(){
+  PER.forEach((p,i)=>{P.A.push({...p,i,att:55,tgt:55,label:'settling in',thought:'',tt:0,bucket:-1,col:PAL[i]})});
+  renderAud();if(!ok3)return;
+  const S=P.S=stage($('#presFig'),0x100b0f);orbit(S,new THREE.Vector3(0,1.3,-4.6),9.5,1.25,0,false);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x1a1418,roughness:.95}));fl.rotation.x=-Math.PI/2;S.scene.add(fl);
+  const curtainM=new THREE.MeshStandardMaterial({color:0x7a1c24,roughness:.8});
+  for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(1.2,7,.4),curtainM);c.position.set(s*6.2,3.5,1.5);S.scene.add(c)}
+  P.A.forEach(a=>{const row=Math.floor(a.i/3),col=a.i%3,y=row*.75;
+    const x=(col-1)*2.2+(row%2?.35:-.15),z=-2.8-row*2.3;
+    const riser=new THREE.Mesh(new THREE.BoxGeometry(7.6,y+.02,2.3),new THREE.MeshStandardMaterial({color:0x2a1f26}));riser.position.set(0,(y+.02)/2,z);S.scene.add(riser);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.2),curtainM);seat.position.set(x,y+.55,z-.45);S.scene.add(seat);
+    const p=person(a.col);p.g.position.set(x,y,z);S.scene.add(p.g);
+    const ph=new THREE.Mesh(new THREE.PlaneGeometry(.16,.26),new THREE.MeshBasicMaterial({color:0x8fe8ff}));ph.position.set(0,.62,.38);ph.rotation.x=-.9;ph.visible=false;p.torso.add(ph);
+    Object.assign(a,{p,ph,base:new THREE.Vector3(x,y,z)})});
+  P.A.forEach(updTag);
+}
+function updTag(a){if(!a.p)return;const b=Math.round(a.att/10);if(b===a.bucket&&a.lt===a.label)return;a.bucket=b;a.lt=a.label;
+  drop(P.S.scene,a.tag);a.tag=sprite(`${a.n}: ${a.label}`,{fs:36,bg:attCol(a.att),color:'#140c08',k:.0042,maxLines:1});a.tag.position.copy(a.base).add(new THREE.Vector3(0,1.75,0));P.S.scene.add(a.tag)}
+function setThought(a){if(!a.p)return;drop(P.S.scene,a.th);if(!a.thought)return;a.th=sprite(`“${a.thought}”`,{fs:30,bg:'rgba(238,243,241,.95)',color:'#13232b',k:.0034,maxW:520});a.th.position.copy(a.base).add(new THREE.Vector3(0,2.45,0));P.S.scene.add(a.th);a.tt=performance.now()}
+function renderAud(){$('#aud').innerHTML=P.A.map(a=>`<div class="who"><b style="color:${a.col}">${esc(a.n)} · ${esc(a.r)}</b>${esc(a.label)} — ${Math.round(a.att)}%<div class="meter"><span style="width:${a.att}%;background:${attCol(a.att)}"></span></div>${a.thought?`<i>“${esc(a.thought)}”</i>`:''}</div>`).join('')}
+function presFrame(t){const S=P.S;if(!S)return;
+  for(const a of P.A){a.att+=(a.tgt-a.att)*.03;const p=a.p,lean=(a.att-50)/50*.22,lb=a.label.toLowerCase();
+    p.torso.rotation.x=lean;p.torso.position.y=a.att<30?-.08:0;
+    p.head.rotation.z=/confus|lost|puzzl|skeptic|doubt/.test(lb)?.32:0;
+    p.head.rotation.x=a.att<30?.35:-.05;
+    p.g.position.y=a.base.y+(/laugh|amus|delight|grin/.test(lb)?Math.abs(Math.sin(t*.015+a.i))*.07:0);
+    p.mat.emissiveIntensity=a.att/100*.4;a.ph.visible=a.att<30;
+    if(a.th){const age=(t-a.tt)/1000;a.th.material.opacity=age<7?1:Math.max(0,1-(age-7)/2)}
+    updTag(a)}
+  place(S);S.r.render(S.scene,S.cam)}
+function feed(text){if(!P.on)startSession();const w=text.trim().split(/\s+/).filter(Boolean);if(!w.length)return;
+  const low=text.toLowerCase(),f=(low.match(FILL)||[]).length;P.words+=w.length;P.fills+=f;P.chunk+=' '+text;P.chunkW+=w.length;P.tx+=' '+text;P.last=performance.now();
+  for(const a of P.A){let d=1-f*3;if(a.up.test(low))d+=7;if(a.dn.test(low))d-=7;if(a.n==='Tom'&&w.length>35)d-=4;if(/\?/.test(text)||/^(what|why|how|who)\b/.test(low))d+=3;a.tgt=Math.max(3,Math.min(98,a.tgt+d))}
+  $('#presPartial').textContent='';renderAud();ask()}
+async function ask(){const now=performance.now();if(!sample||P.busy||P.chunkW<12||now-P.lastCall<7000||now<P.back)return;
+  P.busy=true;P.lastCall=now;const chunk=P.chunk.trim();P.chunk='';P.chunkW=0;const at=(now-P.t0)/1000;
+  try{const r=await sample.json(`You simulate a live audience of 9 people listening to someone rehearse a talk. Topic: ${$('#topic').value.slice(0,200)}
+Audience:
+${P.A.map(a=>`${a.i+1}. ${a.n}, ${a.r} — cares about ${a.w}`).join('\n')}
+State a moment ago: ${P.A.map(a=>`${a.i+1}:${a.label}(${Math.round(a.att)})`).join(', ')}
+Talk so far (older text cut): """${P.tx.slice(-1800)}"""
+Just said: """${chunk}"""
+React honestly, in character, to what was JUST said. Be specific to the words. Vary the reactions; bored, lost or skeptical is fine.
+Return JSON only: {"audience":[{"id":1,"label":"1-3 words, e.g. hooked, lost, skeptical, laughing, checking phone","attention":0-100,"thought":"first person, at most 14 words"}, ...all 9],"coach":"one concrete tip, under 20 words"}`,{modelTier:'quick'});
+    const changed=[];
+    for(const x of(r&&r.audience)||[]){const a=P.A[(+x.id||0)-1];if(!a)continue;const lab=String(x.label||a.label).slice(0,28);changed.push({a,d:Math.abs((+x.attention||0)-a.tgt)+(lab!==a.label?20:0)});
+      if(lab!==a.label)P.ev.push({t:at,who:a.n,label:lab,thought:String(x.thought||'').slice(0,120),att:+x.attention||0});
+      a.label=lab;a.tgt=Math.max(0,Math.min(100,+x.attention||a.tgt));a.thought=String(x.thought||'').slice(0,120);setThought(a)}
+    if(r&&r.coach)$('#coach').textContent=String(r.coach);renderAud();renderLog();voiceReaction(changed)}
+  catch(e){if(e&&e.code==='not_granted'){sample=null;$('#presStatus').textContent='Claude reactions are off; the audience reacts with built-in rules.'}else P.back=performance.now()+30000}
+  P.busy=false}
+function startSession(){if(P.on)return;P.on=true;P.t0=performance.now();P.last=P.t0;P.words=P.fills=0;P.tx='';P.hist=[];P.ev=[];renderLog();$('#stopBtn').disabled=false;
+  P.timer=setInterval(()=>{const now=performance.now(),el=(now-P.t0)/1000;
+    if(now-P.last>5000)for(const a of P.A)a.tgt=Math.max(3,a.tgt-2.5);
+    for(const a of P.A)if(a.label==='settling in'||!sample)a.label=a.att>=65?'engaged':a.att>=40?'following':a.att>=25?'drifting':'checked out';
+    P.hist.push(P.A.map(a=>Math.round(a.att)));
+    $('#sTime').textContent=fmt(el);$('#sWpm').textContent=el>5?Math.round(P.words/(el/60)):0;$('#sFill').textContent=P.fills;
+    renderAud();drawTL();ask()},1000)}
+function stopSession(){if(!P.on)return;P.on=false;clearInterval(P.timer);clearInterval(P.queue);$('#stopBtn').disabled=true;if(dict&&mode==='pres')dict.stop().catch(()=>{});
+  const avg=P.A.map((a,i)=>({a,v:P.hist.reduce((s,h)=>s+h[i],0)/(P.hist.length||1)})).sort((x,y)=>y.v-x.v);
+  $('#coach').textContent=`Session over. Most engaged: ${avg[0].a.n} (${Math.round(avg[0].v)}%). Lost most: ${avg[8].a.n} (${Math.round(avg[8].v)}%).`}
+function renderLog(){$('#log').innerHTML=P.ev.slice().reverse().slice(0,80).map(e=>`<li><time>${fmt(e.t)}</time><b>${esc(e.who)}</b> → ${esc(e.label)}${e.thought?` — “${esc(e.thought)}”`:''}</li>`).join('')||'<li>No labels yet — they appear as the audience reacts.</li>'}
+const tlc=$('#tlc');
+function drawTL(){const W=tlc.clientWidth,H=tlc.clientHeight;if(!W)return;const dpr=Math.min(devicePixelRatio,2);tlc.width=W*dpr;tlc.height=H*dpr;const x=tlc.getContext('2d');x.scale(dpr,dpr);
+  const lw=W<520?52:84,rh=H/9,cw=Math.max(3,Math.min(10,(W-lw)/Math.max(30,P.hist.length))),n=Math.floor((W-lw)/cw),from=Math.max(0,P.hist.length-n);
+  x.font='13px "Familjen Grotesk",sans-serif';x.textBaseline='middle';
+  P.A.forEach((a,i)=>{x.fillStyle=a.col;x.fillText(a.n,4,i*rh+rh/2);
+    for(let k=from;k<P.hist.length;k++){x.fillStyle=attCol(P.hist[k][i]);x.globalAlpha=.35+P.hist[k][i]/160;x.fillRect(lw+(k-from)*cw,i*rh+2,cw-1,rh-4)}x.globalAlpha=1});
+  x.fillStyle='#fff';for(const e of P.ev){const k=Math.floor(e.t)-from,i=P.A.findIndex(a=>a.n===e.who);if(k>=0&&i>=0)x.fillRect(lw+k*cw,i*rh+2,2,rh-4)}}
+const tlRO=new ResizeObserver(drawTL);tlRO.observe(tlc);
+$('#stopBtn').onclick=stopSession;
+$('#typeIn').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){feed(e.target.value);e.target.value=''}};
+$('#camBtn').onclick=()=>{const v=$('#pip');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#presStatus').textContent='No camera access in this viewer.';return}
+  navigator.mediaDevices.getUserMedia({video:true}).then(s=>{v.srcObject=s;v.hidden=false;v.play().catch(()=>{})}).catch(()=>{$('#presStatus').textContent='The Claude viewer blocks the camera. Load a rehearsal video instead — the audience still listens to your words.'})};
+$('#vidIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('#pip');v.srcObject=null;v.src=URL.createObjectURL(f);v.hidden=false;v.muted=false;v.controls=true;v.play().catch(()=>{});$('#presStatus').textContent='Video plays in the corner. Press Start talking and speak along, or type its lines.'};
+$('#toAud').onclick=()=>{if(!C.u.length)return;location.hash='presentation';stopSession();startSession();$('#presStatus').textContent='Playing the conversation to the audience…';
+  C.toAud=true;C.playing=true;if(speakFrom(0))return;C.toAud=false;C.playing=false;let i=0;
+  P.queue=setInterval(()=>{if(i>=C.u.length){clearInterval(P.queue);return}const u=C.u[i++];feed(u.text)},2200)};
+function voiceReaction(changed){if(!$('#hear').checked||listening||C.reading||!changed.length)return;
+  const a=changed.sort((x,y)=>y.d-x.d)[0].a;if(!a.thought)return;
+  say([{text:a.thought,voice:VOX[a.i%4],rate:[1,1.15,.9][Math.floor(a.i/4)%3],i:a.i}],()=>{}).catch(()=>{})}
+
+/* ---------- Dictation (Claude viewer mic) ---------- */
+function wire(d){
+  d.onPartial(({text})=>{(mode==='pres'?$('#presPartial'):$('#convPartial')).textContent=text});
+  d.onFinal(({text})=>{if(mode==='pres')feed(text);else{const ta=$('#tx');if($('#sampleNote').hidden===false){ta.value='';$('#sampleNote').hidden=true}ta.value+=(ta.value?'\n':'')+`${$('#who').value}: ${text}`;$('#convPartial').textContent=''}});
+  d.onState(({state})=>{const on=state==='listening';listening=on;$('#convMic').textContent=on&&mode==='conv'?'■ Stop recording':'● Record live';$('#presMic').textContent=on&&mode==='pres'?'■ Pause mic':'● Start talking'});
+}
+function mic(m){if(!dict){const s=m==='pres'?'#presStatus':'#convStatus';$(s).textContent='Live dictation works in Chrome or the Claude desktop app. Type or paste instead.';if(m==='pres')startSession();return}
+  if($(m==='pres'?'#presMic':'#convMic').textContent.startsWith('■')){dict.stop().catch(()=>{});return}
+  mode=m;dict.start().catch(e=>{$(m==='pres'?'#presStatus':'#convStatus').textContent=e&&e.code==='not_granted'?'Microphone was declined — type instead.':'Could not start the mic; try again.'});if(m==='pres')startSession()}
+$('#convMic').onclick=()=>mic('conv');$('#presMic').onclick=()=>mic('pres');
+
+/* ---------- Routing + loop ---------- */
+function route(){const h=location.hash,pres=h==='#presentation',conv=h==='#conversation';
+  $('#home').hidden=pres||conv;$('#conversation').hidden=!conv;$('#presentation').hidden=!pres;
+  for(const t of['#tabHome','#tabConv','#tabPres'])$(t).removeAttribute('aria-current');$(pres?'#tabPres':conv?'#tabConv':'#tabHome').setAttribute('aria-current','page');
+  if(!dict||!$('#presMic').textContent.startsWith('■'))mode=pres?'pres':'conv';drawTL()}
+window.addEventListener('hashchange',route);
+$('#tx').value=SAMPLE;buildConv(localParse(SAMPLE));buildPres();renderLog();route();
+if(!ok3)for(const f of['#convFig','#presFig'])$(f).insertAdjacentHTML('afterbegin','<p class="note" style="padding:20px">The 3D engine could not load. The labels below still work.</p>');
+if(ok3){const loop=t=>{if(!$('#presentation').hidden)presFrame(t);else if(!$('#conversation').hidden)convFrame(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s});claude.use('dictation').then(d=>{dict=d;if(d)wire(d)});
+  claude.use('tts').then(t=>{tts=t;if(!t){$('#voiceNote').textContent=synth?'Using your browser’s built-in voices.':'No voices available here.';return}
+    t.onLine(({id})=>{if(C.lineCb)C.lineCb(+id)});
+    t.onState(({state,reason})=>{if(state==='idle'&&reason==='viewer_stopped'&&C.reading){C.tok++;C.reading=false;C.playing=false;$('#playBtn').textContent='▶ Play'}})})}
+}
+</script>
+</body></html>

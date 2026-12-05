@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  /carousel: the homepage's featured pages full screen, one live iframe at a time.
+  ◀ ▶ buttons (or ← → keys while the page has focus) switch slides.
+  Links: /carousel#subway-chain opens straight to a slide. Slides live in feature-carousel.js.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helios · Featured</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<style>
+html,body{height:100%;margin:0;background:#0b0d0c;color-scheme:dark;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#carousel{height:100%;box-sizing:border-box}
+</style>
+</head>
+<body>
+<main id="carousel" aria-label="Featured pages"></main>
+<script type="module">
+import {mountCarousel} from '/public/feature-carousel.js';
+mountCarousel(document.getElementById('carousel'), {full: true, globalKeys: true, hash: true});
+</script>
+</body>
+</html>

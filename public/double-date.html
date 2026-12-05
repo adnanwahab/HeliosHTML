@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Date</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff5a76%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Special+Elite&display=swap">
+<style>
+/* VOICE   occasion: a hushed, teasing spy romance played one day at a time
+   IDEA    a safehouse apartment; the evidence board and your phone are the whole game
+   PICTURE the 3D apartment: corkboard of suspects with red string, harbor skyline, your date on the couch
+   COLOUR  deep harbor teal ground, warm paper ink, lipstick rose accent; ice for suspicion, ember for exposure
+   TYPE    Bodoni Moda for names and titles, DM Sans for the phone, Special Elite for dossier entries
+   LAYOUT  laptop: scene left, phone panel right; phone: scene on top, phone panel below */
+:root{color-scheme:dark;--bg:#0b1c20;--panel:#0f262c;--panel2:#15333b;--line:#24474f;--ink:#f6efe8;--dim:#a9c0bf;--rose:#ff5a76;--rose2:#c4314f;--ice:#8fe3d6;--ember:#ff8a4c;--paper:#f3ebdf;--pink:#1e1416}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px)}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#143e47,#0b1c20 72%)}
+.stage.flat{background:linear-gradient(180deg,#0a2230 0%,#0f2c3a 55%,#1d3a40 56%,#0b1c20 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;right:16px;top:12px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;pointer-events:none}
+.brand h1{margin:0;font:600 clamp(28px,3.2vw,44px)/1.05 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em;text-shadow:0 2px 16px #000a}
+.brand p{margin:4px 0 0;font-size:14px;text-shadow:0 1px 8px #000c}
+.meters{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
+.meter{width:150px;padding:7px 10px;border-radius:12px;background:#0b1c20d9;border:1px solid var(--line)}
+.meter b{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:500;color:var(--dim)}
+.meter b span{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:6px;margin-top:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--c,var(--rose));transition:width .6s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0b1c20d9;border:1px solid var(--line);font-size:13px;color:var(--dim);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#6b8584)}
+.bubble{position:absolute;left:50%;top:40%;max-width:min(330px,72%);padding:10px 14px;border-radius:16px;background:var(--paper);color:var(--pink);font-size:15px;line-height:1.4;box-shadow:0 10px 30px #0009;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
+.bubble.on{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:var(--paper);transform:translateX(-50%) rotate(45deg)}
+.bubble.sub{top:auto!important;bottom:12px;left:50%!important;transform:translateX(-50%);max-width:calc(100% - 24px)}
+.bubble.sub::after{display:none}
+.bubble em{color:#7a5560}
+.loading{position:absolute;left:16px;bottom:14px;font-size:14px;color:var(--dim)}
+.flatnote{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--dim)}
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:38% minmax(0,1fr)}
+ .hud{top:8px;left:12px;right:12px;gap:6px 10px}
+ .brand p{display:none}
+ .meter{width:112px;padding:5px 8px}
+ .pill{display:none}
+}
+</style>
+<div class="app">
+ <main class="stage" id="stage" aria-label="Your apartment in Port Veil">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="hud">
+   <div class="brand"><h1>Double Date</h1><p id="dayline">A spy romance, one day at a time</p></div>
+   <div class="meters">
+    <div class="meter" style="--c:var(--ember)"><b>Exposure <span id="mExp">8%</span></b><div class="bar"><i id="bExp"></i></div></div>
+    <div class="meter" style="--c:var(--ice)"><b>Standing <span id="mStd">50</span></b><div class="bar"><i id="bStd"></i></div></div>
+    <span class="pill" id="aiPill">Checking for Claude</span>
+   </div>
+  </div>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <div class="loading" id="loading">Unlocking the safehouse…</div>
+ </main>
+
+<style>
+.phone{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:4px 10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:1;min-height:46px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dim);font-weight:500}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--rose)}
+.tab .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--rose);color:#240c12;font-size:13px;font-weight:700;line-height:20px}
+.view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.view[hidden]{display:none!important}
+.contact{display:grid;grid-template-columns:52px minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #ffffff10;background:none;text-align:left}
+.contact:hover{background:#ffffff08}
+.ava{width:52px;height:52px;border-radius:50%;display:block;background:var(--panel2)}
+.cn{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font:600 19px/1.2 "Bodoni Moda",Georgia,serif}
+.cn small{font:500 13px/1.2 "DM Sans",sans-serif;color:var(--ice)}
+.cs{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp{font-size:14px;color:#ddd5cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px;font-size:13px;color:var(--dim)}
+.mini .bar{margin:2px 0 0;height:4px}
+.unread{width:10px;height:10px;border-radius:50%;background:var(--rose)}
+.view.thread{display:flex;flex-direction:column;overflow:hidden}
+.thead{display:grid;grid-template-columns:44px 46px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center}
+.thead .ava{width:46px;height:46px}
+.tname{font:600 21px/1.15 "Bodoni Moda",Georgia,serif}
+.tsub{font-size:13px;color:var(--dim)}
+.tmeters{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--dim)}
+.tmeters span{color:var(--ink);font-variant-numeric:tabular-nums}
+.msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:14px 12px;overscroll-behavior:contain}
+.m{max-width:84%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:5px}
+.m.them em{color:var(--dim)}
+.m.me{align-self:flex-end;background:var(--rose2);color:#fff;border-bottom-right-radius:5px}
+.m.note{align-self:center;max-width:94%;background:none;color:var(--dim);font-size:14px;font-style:italic;text-align:center;padding:2px 8px}
+.m.delta{align-self:center;background:none;color:var(--dim);font-size:13px;padding:0 8px}
+.m.intel{align-self:stretch;max-width:none;background:#8fe3d612;border:1px solid #8fe3d655;color:var(--ice);font-family:"Special Elite","Courier New",monospace;font-size:14px;border-radius:10px}
+.m.warn{align-self:stretch;max-width:none;background:#ff8a4c14;border:1px solid #ff8a4c66;color:#ffc6a8;font-size:14px;border-radius:10px}
+.daymark{align-self:center;font-size:13px;color:var(--dim);padding:8px 0 2px}
+.typing{display:inline-flex;gap:5px;padding:13px 14px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:dots 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes dots{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.compose{display:grid;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.compose[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);font-size:14px;color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--rose);background:#ff5a7626}
+.chip:disabled{opacity:.45}
+.crow{display:flex;gap:8px;align-items:flex-end}
+.crow textarea{flex:1;min-height:46px;max-height:120px;resize:none;border-radius:14px;border:1px solid var(--line);background:#0a181c;padding:11px 12px;font-size:16px;line-height:1.35}
+.crow textarea:disabled{opacity:.6}
+.send{min-width:76px;min-height:46px;border:0;border-radius:14px;background:var(--rose);color:#240c12;font-weight:700}
+.send:disabled{opacity:.4}
+.hint{margin:0;font-size:13px;color:var(--dim)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line);background:#0c2025}
+.finfo{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+.pips{display:inline-flex;gap:5px}
+.pips i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--rose)}
+.pips i.full{background:var(--rose)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--rose);border-color:var(--rose);color:#240c12;font-weight:700}
+.dos{display:grid;gap:22px;padding:16px 14px 28px}
+.dos h2{margin:0 0 10px;font:600 22px/1.1 "Bodoni Moda",Georgia,serif}
+.dos h3{margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.obj{display:grid;gap:6px;justify-items:start;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.obj.done{border-color:#8fe3d655}
+.obj.missed{opacity:.7}
+.st{margin:0;font-size:13px;color:var(--dim)}
+.fac{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:10px}
+.fac .sw{width:14px;height:14px;margin-top:4px;border-radius:4px}
+.fac span{display:block;font-size:14px;color:var(--dim)}
+ul.intel,ul.clues{margin:0;padding-left:18px;display:grid;gap:6px}
+ul.intel li{font-family:"Special Elite","Courier New",monospace;font-size:14px;color:var(--ice)}
+ul.clues li{font-size:14px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.tg input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:#ffffff26;position:relative;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.tg input:checked{background:var(--rose)}
+.tg input:checked::after{transform:translateX(20px)}
+.tg input:disabled{opacity:.4}
+@media (max-width:760px){
+ .phone{border-left:0;border-top:1px solid var(--line)}
+ .thead{grid-template-columns:44px 40px minmax(0,1fr);padding:6px 10px}
+ .thead .ava{width:40px;height:40px}
+ .tsub{display:none}
+ .hint{display:none}
+ .compose{padding:8px 10px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+}
+</style>
+ <aside class="phone" aria-label="Your phone">
+  <div class="tabs" role="tablist">
+   <button class="tab" id="tabMsgs" role="tab" aria-selected="true" type="button">Messages</button>
+   <button class="tab" id="tabDos" role="tab" aria-selected="false" type="button">Dossier</button>
+  </div>
+  <section class="view" id="vList" aria-label="Contacts"></section>
+  <section class="view thread" id="vThread" hidden>
+   <header class="thead" id="tHead"></header>
+   <div class="msgs" id="msgs"></div>
+   <form class="compose" id="compose" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="crow"><textarea id="txt" rows="1" maxlength="400" aria-label="Your message"></textarea><button class="send" id="send" type="submit">Send</button></div>
+    <p class="hint" id="hint"></p>
+   </form>
+  </section>
+  <section class="view" id="vDos" hidden aria-label="Dossier"></section>
+  <footer class="foot" id="foot"></footer>
+ </aside>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#04101399}
+.modal[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;padding:22px clamp(16px,4vw,28px) 24px;border-radius:18px;background:var(--paper);color:var(--pink);box-shadow:0 24px 60px #000b}
+.card h2{margin:0 0 12px;font:600 clamp(28px,4vw,38px)/1.05 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.card h3{margin:16px 0 8px;font-size:15px;font-weight:700}
+.card p{margin:0 0 12px}
+.card .from{margin:-4px 0 14px;font-size:14px;color:#6d5656}
+.card .small{font-size:13px;color:#6d5656}
+.card ul.rep{margin:0 0 12px;padding-left:20px;display:grid;gap:6px}
+.card .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.card .btn{background:#fff;border-color:#d9cabd;color:var(--pink)}
+.card .btn.primary{background:var(--rose2);border-color:var(--rose2);color:#fff}
+.card .btn:disabled{opacity:.45}
+.card label{display:block;margin:6px 0 6px;font-weight:700;font-size:15px}
+.card input[type=text]{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #cdbcae;background:#fff;color:var(--pink);font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:1px solid #d9cabd;border-radius:14px;background:#fff;color:var(--pink);text-align:left}
+.opt:hover{border-color:var(--rose2)}
+.opt[aria-pressed=true]{border-color:var(--rose2);box-shadow:inset 0 0 0 2px var(--rose2)}
+.opt:disabled{opacity:.45}
+.opt img{width:44px;height:44px;border-radius:50%;flex:none}
+.opt b{display:block;font-weight:700}
+.opt span{display:block;font-size:13px;color:#6d5656}
+.toast{position:fixed;left:50%;bottom:22px;z-index:30;max-width:min(420px,90vw);padding:10px 16px;border-radius:12px;background:var(--ink);color:#1a1214;font-size:14px;transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true" aria-label="Game dialog"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sgn=n=>(n>0?"+":"")+n;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const untilMidnight=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const mins=Math.max(1,Math.round((m-n)/6e4));return Math.floor(mins/60)+"h "+(mins%60)+"m";};
+
+/* ================= world data ================= */
+const FACTIONS={
+ lantern:{name:"Lantern",color:"#8fe3d6",note:"Your service. Station chief: Marlowe."},
+ nightingale:{name:"Nightingale",color:"#ff5a76",note:"A foreign intelligence service that works at night."},
+ gilded:{name:"Gilded Hand",color:"#e6c35c",note:"A private broker that sells secrets to the highest bidder."},
+ undertow:{name:"Undertow",color:"#86b6ff",note:"A hacktivist collective. Leaks everything, rarely counts the cost."},
+ glasshouse:{name:"Glasshouse",color:"#cbbcff",note:"Lantern's internal affairs. They watch the watchers."}
+};
+const ACTS={
+ dinner:{label:"Cook dinner",sub:"Candles, pasta, something red",spot:"dinner"},
+ record:{label:"Play records",sub:"Your crate of old vinyl",spot:"record"},
+ balcony:{label:"Harbor lights",sub:"Lean on the window and watch the ships",spot:"balcony"},
+ chess:{label:"Chess",sub:"A slow game on the coffee table",spot:"couch"},
+ movie:{label:"Movie night",sub:"Subtitles and one blanket",spot:"couch"}
+};
+const MOVES={flirt:"Flirt",talk:"Small talk",probe:"Probe",cover:"Cover story",confront:"Confront",turn:"Turn them"};
+const PL={
+ flirt:["I keep thinking about the way you laugh.","You're trouble. I think I like trouble.","Is it strange that you're the best part of my day?"],
+ talk:["How was your day, really?","Tell me something nobody knows about you.","What's the best thing you saw today?"],
+ cover:["Long day translating trade tariffs. Riveting stuff.","Consulate paperwork, as usual. Please don't ask me about shipping manifests."],
+ confront:["You keep asking about my phone. Why?","I saw what you were doing at my desk. Want to explain?"],
+ turn:["Whoever you work for doesn't deserve you. Come in with me. I can protect you.","I know what they did to you. There's another way out, with me."]
+};
+const MARLOWE_LOOK={skin:"#dcb79c",hair:"#8d9094",style:"short",beard:false,outfit:"#2a2f36",legs:"#202429",accent:"#8fe3d6",bg:"#a9bcbf"};
+
+const SPIES=[
+{id:"ilse",name:"Ilse Varga",first:"Ilse",cover:"Art restorer at the Halvard Museum",faction:"nightingale",
+ truth:"an officer of Nightingale, a foreign intelligence service",
+ bio:"Guarded, observant and quietly funny. Hates being rushed. Melts, slowly, for people who notice small things.",
+ voice:"Dry, economical sentences with proper punctuation. Teasing under the reserve. Mentions rain, paint and old jazz records.",
+ plotGoal:"copy the player's phone to learn what Lantern knows about the Thursday ferry",
+ vulnText:"Nightingale abandoned her brother Tomas in Veil Prison and she wants out",
+ turnable:true,likes:["record","balcony"],dislikes:["movie"],start:{aff:22,sus:18,plot:10},
+ look:{skin:"#efd2c0",hair:"#151014",style:"bob",outfit:"#b51f3c",legs:"#1f1a20",accent:"#c41a3a",bg:"#e8c6c4"},
+ hello0:"You still owe me an argument about that Vermeer. Coffee doesn't count.",
+ secrets:[
+  {id:"i1",min:20,title:"Ilse's museum job is a cover. She can't tell varnish from glaze.",hint:"what she really does all day",ask:"You don't talk like someone who spends all day with paintings.",line:"Confession: I restore paintings the way I cook. Mostly I watch other people do it."},
+  {id:"i2",min:38,faction:"nightingale",title:"Ilse works for Nightingale, a foreign intelligence service.",hint:"who she really works for",ask:"Who signs your paychecks, really?",line:"My employers prefer to sing at night. Nightingale, if you need a name. Now you know something dangerous."},
+  {id:"i3",min:55,obj:"ferry",title:"The Thursday 11:40 ferry carries a defector's files. Nightingale is moving them.",hint:"anything about the Thursday ferry",ask:"Do you ever take the night ferry? I hear Thursdays are lovely.",line:"Don't take the 11:40 ferry on Thursday. There are papers on it that people will die over. A defector's files."},
+  {id:"i4",min:70,vuln:true,title:"Nightingale left her brother Tomas in Veil Prison. She wants out.",hint:"her family",ask:"You never talk about your family.",line:"They left my brother in Veil Prison and called it acceptable losses. I am so tired of being acceptable."},
+  {id:"i5",min:84,wren:true,title:"Nightingale has a source inside Lantern, codenamed WREN.",hint:"the name WREN",ask:"Is there anything you'd tell me, if you could?",line:"Your house has a draft. We call the draft WREN. Someone senior."}
+ ],
+ lines:{
+  warm:["It's raining. I put on that record you liked and thought of you. Annoying.","I keep finding reasons to walk past your street. The reasons are getting worse."],
+  neutral:["Museum's quiet. I'm pretending to work on a saint's left hand.","Do you take your coffee like a person or like a spy? Black, I mean."],
+  cold:["You've been quiet. Busy, or careful?","Hm. Still alive?"],
+  scheme:["Can I borrow your phone charger tonight? Mine died. Same model as yours, I think."],
+  flirtOk:["Careful. I could get used to you.","That was almost charming. Do it again, slower."],
+  flirtMeh:["Bold. Try that again when you've known me longer than varnish takes to dry.","Hm. Points for nerve."],
+  talk:["My day: one saint's left hand, three espressos, a man who tried to touch a Rembrandt. Yours?","I like rain. It makes everyone walk faster and look at nothing."],
+  deflect:["You ask a lot of questions for a translator.","Some things I only say in person. Maybe not even then."],
+  cover:["Tariffs. Wonderful. Tell me more lies, they're relaxing.","You make paperwork sound almost dangerous."],
+  hit:["...Fine. I was curious. Curiosity is an occupational hazard.","You caught me. Don't make it a thing and I won't either."],
+  miss:["I have no idea what you mean, and now I'm insulted.","Paranoia doesn't suit you. Or it suits you too well."],
+  turnYes:["I've been waiting for someone to ask. Yes. Help me get Tomas out and I'm yours, in every way that matters."],
+  turnNo:["Don't. Whatever you think you're offering, don't.","You don't know me well enough to make that offer."],
+  tell:["*She asks, very casually, what kind of phone you have.*","*Her eyes rest on your laptop a beat too long.*"],
+  hello:["I brought a record. You'll pretend to like it.","Nice view. Is it always this quiet up here?"],
+  bye:["Goodnight. Don't read anything into the fact that I stayed.","Thank you. I mean that, which is rare."]
+ }},
+{id:"theo",name:"Theo Marsh",first:"Theo",cover:"Sommelier at Altitude, a rooftop bar",faction:"gilded",
+ truth:"a fixer for the Gilded Hand, a private broker that sells secrets to the highest bidder",
+ bio:"Charming, mercenary, never serious for more than a sentence. Secretly lonely and scared of his employers.",
+ voice:"Playful and quick. Jokes, wine metaphors, mock self-importance. Calls people darling.",
+ plotGoal:"collect compromising photos and details about the player to sell to the highest bidder",
+ vulnText:"the Gilded Hand holds his passport over a debt he can never repay",
+ turnable:true,likes:["dinner","chess"],dislikes:["balcony"],start:{aff:30,sus:10,plot:12},
+ look:{skin:"#c99672",hair:"#3a2416",style:"curls",outfit:"#3b4048",legs:"#23262b",accent:"#e2b54b",bg:"#ead8ab"},
+ hello0:"Rooftop guy here. You left your scarf. I'm holding it hostage. Ransom: one drink.",
+ secrets:[
+  {id:"t1",min:20,title:"Theo hasn't uncorked a bottle in weeks. The bar is a front for meetings.",hint:"what really happens at the bar",ask:"Does anyone actually drink at Altitude, or is it all whispers?",line:"Between us, I haven't opened a bottle in weeks. Altitude is where people come to whisper. I just pour the silence."},
+  {id:"t2",min:38,faction:"gilded",title:"Theo works for the Gilded Hand, a private broker that sells secrets.",hint:"who he really works for",ask:"Who's your real boss? Nobody gets that suit on bar tips.",line:"I work for the Gilded Hand. We sell what people would rather keep. Today's special is everything."},
+  {id:"t3",min:55,obj:"keys",title:"The Gilded Hand is auctioning Lantern cipher keys next week.",hint:"the auction",ask:"Anyone selling anything interesting at the bar lately?",line:"Next week we auction keys. Cipher keys. Lantern's, if the rumor's right, and the rumor is me."},
+  {id:"t4",min:70,vuln:true,title:"The Gilded Hand holds Theo's passport over a debt. He can't leave.",hint:"why he stays in Port Veil",ask:"Why do you stay in Port Veil if you hate it?",line:"They have my passport. I owe them more than I'll ever make. I'm not staying, darling. I'm stored."},
+  {id:"t5",min:84,wren:true,title:"Nightingale is bidding on the keys through a Lantern insider called WREN.",hint:"who is bidding",ask:"Who's bidding on your little auction?",line:"Top bidder is Nightingale, paying through someone inside your lot. They sign as WREN."}
+ ],
+ lines:{
+  warm:["Saved you the last bottle of the good stuff. Don't tell my manager. I am my manager.","Thinking about you is bad for business. I keep overpouring."],
+  neutral:["Slow night at Altitude. Entertain me.","Riddle: what's red, expensive and lonely? My wine. Come drink it."],
+  cold:["Was it something I said? I say a lot of things.","The scarf misses you. I'm fine."],
+  scheme:["Wear that nice jacket next time. I want a photo. For me. Purely for me."],
+  flirtOk:["Stop, I'm blushing. I'm not, but I could be.","You know how to make a bartender feel like a guest."],
+  flirtMeh:["Ooh, a line. I collect those. Not my favorite, but I'll keep it.","Smooth. Like a cheap merlot."],
+  talk:["A man tipped me in casino chips today. I'm framing them.","I learned wine from a book I stole. Don't tell anyone, they'll want it back."],
+  deflect:["Questions cost extra after midnight.","My work? Pouring, smiling, forgetting faces. Mostly forgetting."],
+  cover:["Tariff translation. You're very attractive when you're boring.","See, that's why I like you. No drama."],
+  hit:["Fine, I took a photo. You looked nice! ...And it's worth money. I'm deleting it. Mostly.","Busted. You're sharper than you dress."],
+  miss:["Wow. Okay. I was just being friendly.","Paranoia is a strong look on you. Not a good one."],
+  turnYes:["You'd really get me out from under them? Then I'm your guy. Ask me anything. Ask me twice."],
+  turnNo:["Darling, I'm for sale, not for free.","You can't afford me. Not yet."],
+  tell:["*He angles his phone toward you, a little too casually.*","*He asks which bars your colleagues drink at.*"],
+  hello:["I brought wine. Correction: two wines. Correction...","So this is where the mysterious translator lives."],
+  bye:["Best value I've had all year.","Goodnight. Lock your door. Not because of me. Probably."]
+ }},
+{id:"juno",name:"Juno Okafor",first:"Juno",cover:"Bike courier and street photographer",faction:"undertow",
+ truth:"a member of the Undertow, a hacktivist collective that leaks secrets to the public",
+ bio:"Idealistic, blunt, funny, restless. Hates suits and secrecy. Loyal to friends past the point of sense.",
+ voice:"Texts in fast lowercase bursts with lol and u. Out loud she is warmer and sharper, still blunt.",
+ plotGoal:"install spyware on the player's phone so the Undertow can read Lantern messages",
+ vulnText:"an Undertow leak got her friend Dele arrested and she doubts their leader, Rook",
+ turnable:true,likes:["movie","chess"],dislikes:["dinner"],start:{aff:24,sus:14,plot:8},
+ look:{skin:"#6e4530",hair:"#17100e",style:"puff",outfit:"#1f8a87",legs:"#22303a",accent:"#f3efe7",bg:"#bfe5df"},
+ hello0:"hey it's the courier who nearly ran u over. sorry again. u looked like u were having a weird day",
+ secrets:[
+  {id:"j1",min:20,title:"Juno's courier route passes every embassy in Port Veil.",hint:"her delivery route",ask:"What's your route like? You must see the whole city.",line:"my route hits every embassy in the city lol. great for photos. also other stuff"},
+  {id:"j2",min:38,faction:"undertow",title:"Juno is part of the Undertow, a hacktivist collective.",hint:"who she runs with",ask:"Who are your people? You talk like you belong to something.",line:"ok fine. i run with the Undertow. we make secrets un-secret. it's a public service"},
+  {id:"j3",min:55,obj:"breach",title:"The Undertow has a backdoor into Lantern's mail server.",hint:"anything about servers or hacking",ask:"How hard is it to get into a government mail server, hypothetically?",line:"hypothetically? we're already in. lantern mail has a backdoor. kind of embarrassing for them tbh"},
+  {id:"j4",min:70,vuln:true,title:"An Undertow leak got Juno's friend Dele arrested. She doubts their leader, Rook.",hint:"what happened to her friend",ask:"You went quiet when I mentioned your friends. What happened?",line:"our last dump got my friend dele arrested. rook said it was worth it. it wasn't"},
+  {id:"j5",min:84,wren:true,title:"Someone inside Lantern used the mail backdoor first. They sign as WREN.",hint:"who else uses the backdoor",ask:"Has anyone else been using that backdoor?",line:"weird thing. someone was in lantern mail before us. from inside. signs everything WREN"}
+ ],
+ lines:{
+  warm:["got a photo of the harbor at 5am. it reminded me of u. moody but nice","u up? jk it's noon. hi"],
+  neutral:["rode past ur building 3 times today. not stalking. good hill","what's ur opinion on pigeons. serious answers only"],
+  cold:["ok be mysterious then","u text like a bureaucrat lol"],
+  scheme:["ur phone is so old lol. let me fix it, i can make it 2x faster. takes 5 min"],
+  flirtOk:["ok that was cute. don't let it go to ur head","stop being nice i don't know what to do with that"],
+  flirtMeh:["lol. try again","that's a line from a perfume ad"],
+  talk:["delivered a cake to a guy who cried. good day honestly","took a photo of a seagull stealing a sandwich. art"],
+  deflect:["why do u want to know","u sound like a cop. are u a cop"],
+  cover:["consulate paperwork. ur literally the man. a nice one tho","boring jobs are the best cover lol. jk. unless"],
+  hit:["ok ok i was gonna install something. it's not personal. it's privacy activism","fine. ur not dumb. i like that actually"],
+  miss:["?? wow ok","chill, i was looking at ur stickers"],
+  turnYes:["rook doesn't care who gets hurt. u do. ok. i'm in. what do u need"],
+  turnNo:["nice try suit","i don't switch sides because someone's cute"],
+  tell:["*She asks to see your phone again.*","*She pockets something from your desk, then laughs it off.*"],
+  hello:["ur place is so clean it's suspicious","i brought snacks and a usb stick. jk. unless?"],
+  bye:["that was nice. like actually nice","text me when ur home. wait u are home. lol"]
+ }},
+{id:"rafi",name:"Rafael Soto",first:"Rafi",cover:"Cellist, your neighbor in 4B",faction:"glasshouse",
+ truth:"an investigator for Glasshouse, Lantern's own internal affairs, sent to test the player's loyalty",
+ bio:"Gentle, earnest, a little awkward, bakes bread when nervous. Genuinely kind, genuinely doing his job.",
+ voice:"Warm, slightly formal, self-deprecating. Full sentences. Talks about music and bread.",
+ plotGoal:"test whether the player will reveal classified Lantern details to a civilian",
+ vulnText:"",
+ turnable:false,likes:["dinner","record"],dislikes:["chess"],start:{aff:28,sus:6,plot:6},
+ look:{skin:"#a8724f",hair:"#2a1d16",style:"short",outfit:"#4f7aa6",legs:"#2a2f36",accent:"#f1e9dc",bg:"#cfdcf0"},
+ hello0:"Hi, it's Rafi from 4B. Sorry about the cello at 2am. I made bread to apologize. It's on your mat.",
+ secrets:[
+  {id:"r1",min:20,title:"Rafi's cello case is never heavy enough to hold a cello.",hint:"his cello case",ask:"I carried your cello case up the stairs. It weighed nothing. What's in it?",line:"Ha. The cello lives at the concert hall. The case is for paperwork. That sounds worse than it is."},
+  {id:"r2",min:36,title:"Rafi asks precise questions about your work, like he's grading the answers.",hint:"why he asks about your work",ask:"You ask a lot about my job. Why?",line:"I suppose I'm curious how people keep secrets. Professionally curious. Musically. Never mind."},
+  {id:"r3",min:52,faction:"glasshouse",title:"Rafi works for Glasshouse, Lantern's internal affairs. He was sent to test you.",hint:"who he really is",ask:"Are you really just a cellist?",line:"I'm with Glasshouse. Lantern's internal affairs. I was sent to see if you'd talk. You mostly didn't. I'm glad."},
+  {id:"r4",min:68,wren:true,title:"Glasshouse is hunting a mole in Lantern's Port Veil station, codenamed WREN.",hint:"what Glasshouse is hunting",ask:"What is Glasshouse really looking for in Port Veil?",line:"There's a mole in your station. We call it WREN. That's why we test people like you."},
+  {id:"r5",min:82,wren:true,title:"Glasshouse suspects your handler, Marlowe, is WREN.",hint:"who Glasshouse suspects",ask:"Who do you think WREN is?",line:"I shouldn't say this. We think it's Marlowe. If you find proof, bring it to me, not to him."}
+ ],
+ lines:{
+  warm:["I baked too much again. That's a lie, I baked exactly enough for two.","I practiced the Bach suite you liked. Twice. The neighbors hate us both now."],
+  neutral:["Morning! Did the radiator knock at you too, or is it personal?","Long rehearsal today. How's the consulate treating you?"],
+  cold:["You seem far away lately. Everything okay?","Haven't seen you in the hall. Avoiding me or the cello?"],
+  scheme:["Strange question, but have you ever been asked to keep secrets at work? Big ones?"],
+  flirtOk:["Oh. Wow. I'm going to think about that all through rehearsal.","You're very easy to talk to. That's dangerous for a cellist."],
+  flirtMeh:["Ha. That was a lot. In a nice way, I think.","I'm going to pretend I'm not blushing."],
+  talk:["We played the Elgar today. I cried a little. Professionally.","My grandmother taught me bread. She said dough knows when you're lying."],
+  deflect:["Me? I'm boring. Bach, bread, repeat.","Ask me about music. I'll talk for an hour."],
+  cover:["Tariffs! Do they ever make you sign things you can't talk about?","That sounds very secure. Do you like your boss?"],
+  hit:["You're right. I'm not just a cellist. Please trust me a little longer.","...You noticed. Good. That's a good sign for you, actually."],
+  miss:["I'm sorry, I think I upset you. I'll go.","I really was just being a neighbor."],
+  turnYes:["..."],
+  turnNo:["Are you trying to recruit me? I'm going to forget you said that. Officially, I can't.","Please don't say things like that to anyone else."],
+  tell:["*He asks, gently, who you report to.*","*He watches how you answer questions about work.*"],
+  hello:["I brought bread. Obviously.","Your apartment is a mirror of mine, but nicer. Rude."],
+  bye:["Goodnight. I'm right across the hall if you need anything.","This was lovely. Truly."]
+ }}
+];
+const SPY=Object.fromEntries(SPIES.map(d=>[d.id,d]));
+const OBJS={
+ ferry:{title:"Find out what is moving on the Thursday night ferry.",short:"the ferry question",from:1,due:5,intel:"i3",lead:"Someone who works with old things knows.",miss:"The ferry sailed and we never learned what was on it. That one's on you."},
+ keys:{title:"Find out who is auctioning Lantern's cipher keys.",short:"the cipher keys",from:3,due:8,intel:"t3",lead:"Rooftop bars hear everything.",intro:"New priority: someone is auctioning our cipher keys. Find the seller by day 8. Rooftop bars hear everything.",miss:"The keys sold and we never learned who sold them."},
+ breach:{title:"Find the breach in Lantern's mail server.",short:"the mail breach",from:5,due:10,intel:"j3",lead:"Couriers see a lot of back doors.",intro:"Our mail server is leaking. Find the breach by day 10. Couriers see a lot of back doors.",miss:"The mail breach is still open. Assume everything we sent this week was read."},
+ wren:{title:"Identify WREN, the mole inside Lantern.",short:"WREN",from:99,due:14,intel:null,lead:"",miss:""}
+};
+const SAYS={
+ ferry:"About the ferry: it left forty minutes early, before our team arrived. Someone warned them.",
+ keys:"The auction went ahead anyway and the keys went to Nightingale. They knew our offer before we made it.",
+ breach:"Mail breach closed. Tech says someone inside the building used it before the Undertow ever found it.",
+ wren:"Someone has been whispering a name to you. WREN. It's a ghost story. Drop it and stick to your objectives."
+};
+const NOTES={
+ ferry:"You filed the ferry intel. The ferry left early anyway, as if someone had been told.",
+ keys:"You filed the auction intel. Nightingale still won, as if they knew Lantern's offer.",
+ breach:"The mail backdoor was used from inside Lantern before the Undertow found it.",
+ wren:"Marlowe knew you'd heard the name WREN before you told anyone."
+};
+const TIPS=[
+ "Talk to all four. People reveal themselves in the gaps between conversations.",
+ "Cold contacts get careless, or dangerous. Keep them warm.",
+ "If something they say sounds like a question, it is one.",
+ "Bring them home if you must. Never leave them alone with your desk.",
+ "A cover story told well is a kindness to everyone.",
+ "Affection opens doors. Suspicion closes them, and sometimes locks you in."
+];
+const SPRING={
+ ilse:{t:"Overnight, Ilse cloned your phone. Nightingale knows what Lantern is watching.",exp:22,std:0,fail:"ferry"},
+ theo:{t:"Theo sold a folder of photos of you to a buyer he wouldn't name.",exp:26,std:0},
+ juno:{t:"The Undertow posted a week of your texts. Lantern is not amused.",exp:20,std:-14},
+ rafi:{t:"Glasshouse opened a file on you for careless talk.",exp:10,std:-22}
+};
+const ENDINGS={
+ clean:["Clean house","Rafi listens without interrupting. Two days later Marlowe's office is empty and the plants are already dying. Glasshouse finds the WREN files in a deposit box under a dead woman's name. You get Marlowe's desk, and a new handler who doesn't like you yet."],
+ burned:["Burned","By morning your face is on three desks in three services. Lantern pulls you out of Port Veil in the back of a laundry van, and the city closes over the hole you left."],
+ season:["Loose ends","Fourteen days in Port Veil. Marlowe gets a commendation. You never quite work out why the ferry left early, and the question keeps you up at night."],
+ recalled:["Recalled","Lantern decides you are more trouble than you are worth. A one-way ticket arrives in an envelope with no note."]
+};
+const PHASE={intro:"Arrival",morning:"Morning",day:"Afternoon",evening:"Evening",date:"Date night",night:"Late night",locked:"Asleep",ended:"Season over"};
+
+/* ================= state ================= */
+let S=null,G=null,AI=null,aiDead=false,aiState="checking",saveState="local",cloud=null,pushing=false,again=false,cloudReady=false;
+const ui={tab:"msgs",open:null,move:null,busy:false,typing:null};
+const LS="double-date-save-v1";
+
+function newState(name){
+ const spies={};
+ for(const d of SPIES) spies[d.id]={aff:d.start.aff,sus:d.start.sus,plot:d.start.plot,turned:false,ally:false,gone:false,sprung:false,revealed:[],log:[],last:0,ts:0,unread:0,dates:{},gain:0,logDay:0};
+ return {v:1,sid:Math.random().toString(36).slice(2,10),savedAt:0,started:false,name:name||"Sam",day:1,phase:"intro",texts:3,exposure:8,standing:50,spies,intel:[],known:{lantern:true},
+  obj:{ferry:"active",keys:"locked",breach:"locked",wren:"locked"},filed:{},pend:[],clues:[],suspect:0,wrenNew:false,
+  date:null,dayStartedOn:null,snap:null,brief:null,hlog:[],nightNote:null,ending:null,aiOff:false,lock:true};
+}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&v.v===1)return v;}catch(e){}return null;}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function save(){S.savedAt=Date.now();saveLocal();pushCloud();}
+async function pushCloud(){
+ if(!cloud)return; if(pushing){again=true;return;} pushing=true;
+ try{await cloud.set(clone(S));saveState="cloud";}
+ catch(e){if(e&&["invalid_argument","revoked","not_granted","quota_exceeded"].includes(e.code))cloud=null;saveState="local";}
+ pushing=false; if(again){again=false;pushCloud();}
+}
+function cloudDone(){if(cloudReady)return;cloudReady=true;const b=$("#card .btn.primary");if(b&&$("#coverName")){b.disabled=false;b.textContent="Begin";}}
+async function connectCloud(){
+ if(!window.claude||!window.claude.use){cloudDone();return;}
+ const guard=setTimeout(cloudDone,9000);
+ try{
+  const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!d||!u)return; const id=await u.id(); if(!id)return;
+  const ref=d.doc("data/users/"+id+"/save");
+  const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!snap)return;
+  cloud=ref; saveState="cloud";
+  const remote=snap.exists?snap.data():null;
+  const newer=remote&&remote.v===1&&(remote.sid!==S.sid?(remote.savedAt||0)>(S.savedAt||0):(remote.day>S.day||(remote.day===S.day&&(remote.savedAt||0)>(S.savedAt||0))));
+  if(newer){S=clone(remote);saveLocal();closeModal();ui.open=null;render();syncScene();resume();}
+  else if(S.started)pushCloud();
+  if(ui.tab==="dossier")render();
+ }catch(e){saveState="local";}
+ finally{clearTimeout(guard);cloudDone();}
+}
+async function connectAI(){
+ if(!window.claude||!window.claude.use){aiState="off";renderHUD();if(ui.open)renderComposer();return;}
+ try{AI=await window.claude.use("sample");}catch(e){AI=null;}
+ aiState=AI?"on":"off"; render();
+}
+const aiOn=()=>!!AI&&!aiDead&&!S.aiOff;
+
+/* ================= secrets & intel ================= */
+const has=sid=>S.intel.some(i=>i.id===sid);
+const titleOf=sid=>{for(const d of SPIES){const s=d.secrets.find(x=>x.id===sid);if(s)return s.title;}return sid;};
+const nextSecret=id=>SPY[id].secrets.find(s=>!S.spies[id].revealed.includes(s.id))||null;
+function allowedSecret(id){const n=nextSecret(id),sp=S.spies[id];return n&&(sp.turned||sp.aff>=n.min)?n:null;}
+function canTurn(id){const d=SPY[id],sp=S.spies[id];if(!d.turnable||sp.turned)return false;const v=d.secrets.find(s=>s.vuln);return sp.aff>=65&&sp.sus<60&&sp.revealed.includes(v.id);}
+function reveal(id,sid){
+ const d=SPY[id],sp=S.spies[id]; if(sp.revealed.includes(sid))return;
+ const sec=d.secrets.find(x=>x.id===sid); if(!sec)return;
+ sp.revealed.push(sid); S.intel.push({id:sid,spy:id,day:S.day});
+ pushLog(id,{f:"intel",t:"New intel: "+sec.title});
+ if(sec.faction)S.known[sec.faction]=true;
+ if(sec.faction==="glasshouse"){sp.ally=true;sp.plot=0;}
+ if(sec.wren&&S.obj.wren==="locked"){S.obj.wren="active";S.wrenNew=true;}
+ toast("Intel added to your dossier");
+}
+function pushLog(id,e){
+ const sp=S.spies[id];
+ if(sp.logDay!==S.day){sp.log.push({f:"day",t:"Day "+S.day});sp.logDay=S.day;}
+ sp.log.push(e);
+ if(sp.log.length>90)sp.log.splice(0,sp.log.length-90);
+ if(e.f==="them"||e.f==="me")sp.ts=Date.now();
+}
+function snapStats(){const o={exp:S.exposure,std:S.standing,intel:S.intel.length,spies:{}};for(const d of SPIES){const sp=S.spies[d.id];o.spies[d.id]={aff:sp.aff,sus:sp.sus,turned:sp.turned,gone:sp.gone};}return o;}
+
+/* ================= day flow ================= */
+function startSeason(name){
+ S=newState(name); S.started=true; S.phase="morning"; S.dayStartedOn=today();
+ SPIES.forEach((d,i)=>{pushLog(d.id,{f:"them",t:d.hello0});S.spies[d.id].unread=1;S.spies[d.id].ts=Date.now()-i*6e4;});
+ const m="Welcome to Port Veil, "+S.name+". Four people have taken an interest in you this week: a restorer, a sommelier, a courier and the cellist across the hall. Nobody in this city is only one thing. Find out who each of them works for and what they want from you.\n\nFirst priority: something is moving on the Thursday night ferry. I want to know what by day 5. Keep your cover. — M";
+ S.hlog.push({d:1,t:m});
+ S.brief={marlowe:m,items:["Ilse, Theo, Juno and Rafi have all texted you.","Each day you get three texts and one evening. Spend them well."]};
+ S.snap=snapStats(); ui.open=null; ui.tab="msgs";
+ save(); render(); syncScene(); showBrief();
+}
+function beginDay(){closeModal();S.phase="day";S.brief=null;save();render();syncScene();}
+function toEvening(){S.phase="evening";save();render();syncScene();showEvening();}
+function nextDay(){
+ S.day++; S.texts=3; S.phase="morning"; S.dayStartedOn=today(); S.date=null; S.nightNote=null;
+ const items=[],m=[];
+ for(const d of SPIES){const sp=S.spies[d.id]; sp.gain=0; if(sp.gone)continue;
+  sp.sus=clamp(sp.sus-2);
+  if(!sp.turned&&!sp.ally)sp.plot=clamp(sp.plot+5);
+  if(!sp.turned&&S.day-sp.last>2)sp.aff=clamp(sp.aff-3);
+ }
+ S.exposure=clamp(S.exposure-2);
+ for(const d of SPIES){const sp=S.spies[d.id]; if(sp.gone||sp.turned||sp.ally||sp.sprung||sp.plot<100)continue;
+  const x=SPRING[d.id]; sp.sprung=true; sp.plot=0; S.exposure=clamp(S.exposure+x.exp); S.standing=clamp(S.standing+x.std);
+  items.push(x.t+(x.exp?" Exposure +"+x.exp+".":"")+(x.std?" Standing "+x.std+".":""));
+  pushLog(d.id,{f:"warn",t:x.t});
+  if(x.fail&&S.obj[x.fail]==="active"){S.obj[x.fail]="missed";S.standing=clamp(S.standing-10);items.push("Nightingale knew we were watching. The ferry objective is lost.");}
+ }
+ for(const k of S.pend){m.push(SAYS[k]);S.clues.push(NOTES[k]);S.suspect++;} S.pend=[];
+ if(S.wrenNew){m.push(SAYS.wren);S.clues.push(NOTES.wren);S.suspect++;S.wrenNew=false;items.push("New objective: identify WREN.");}
+ for(const k of ["keys","breach"])if(S.obj[k]==="locked"&&S.day>=OBJS[k].from){S.obj[k]="active";m.push(OBJS[k].intro);items.push("New objective: "+OBJS[k].title);}
+ for(const k of Object.keys(OBJS))if(S.obj[k]==="active"&&OBJS[k].due&&S.day>OBJS[k].due){S.obj[k]="missed";S.standing=clamp(S.standing-12);m.push(OBJS[k].miss);items.push("Missed: "+OBJS[k].short+". Standing −12.");}
+ for(const k of Object.keys(OBJS))if(S.obj[k]==="active"&&OBJS[k].due===S.day)m.push("Reminder: "+OBJS[k].short+" is due today.");
+ if(!m.length)m.push(S.exposure>=60?"Your exposure is getting loud. Lie low tonight if you can.":TIPS[(S.day-2)%TIPS.length]);
+ const mt=m.join("\n\n")+" — M"; S.hlog.push({d:S.day,t:mt});
+ for(const d of SPIES){const sp=S.spies[d.id]; if(!sp.turned||sp.gone)continue; const n=nextSecret(d.id); if(n){pushLog(d.id,{f:"them",t:n.line});reveal(d.id,n.id);sp.unread++;items.push(d.first+" passed you a note: "+n.title);}}
+ const pool=SPIES.filter(d=>{const sp=S.spies[d.id];return !sp.gone&&!sp.turned;}).sort((a,b)=>S.spies[a.id].last-S.spies[b.id].last||Math.random()-.5);
+ const who=pool.slice(0,2);
+ for(const d of who){const sp=S.spies[d.id],L=d.lines; const t=(!sp.ally&&sp.plot>=55&&Math.random()<.6)?pick(L.scheme):pick(sp.aff>=60?L.warm:(sp.aff<18||sp.sus>=60)?L.cold:L.neutral); pushLog(d.id,{f:"them",t}); sp.unread++;}
+ if(who.length)items.push(who.map(d=>d.first).join(" and ")+" texted you.");
+ S.brief={marlowe:mt,items}; S.snap=snapStats(); ui.open=null;
+ save(); render(); syncScene(); showBrief(); checkEnd();
+}
+function endDay(){
+ closeModal(); S.date=null; S.nightNote=null; bubbleOff();
+ if(S.day>=14){finish("season");return;}
+ if(S.lock&&S.dayStartedOn===today()){S.phase="locked";save();render();syncScene();return;}
+ nextDay();
+}
+function finish(kind){S.phase="ended";S.ending=kind;S.date=null;save();render();syncScene();showEnding();}
+function checkEnd(){if(S.phase==="ended")return;if(S.exposure>=100)finish("burned");else if(S.standing<=0)finish("recalled");}
+function fileIntel(k){
+ if(S.obj[k]!=="active"||!has(OBJS[k].intel))return;
+ S.obj[k]="done"; S.filed[k]=S.day; S.standing=clamp(S.standing+15); S.pend.push(k);
+ S.hlog.push({d:S.day,t:"Received. Good work. I'll handle it from here. — M"});
+ toast("Filed with Marlowe. Standing +15"); save(); render();
+}
+function accuse(who,ch){
+ closeModal();
+ if(who==="marlowe"&&ch==="rafi"){
+  const ev=S.suspect+(has("r5")?2:0)+["i5","t5","j5"].filter(has).length;
+  if(ev>=2){S.obj.wren="done";finish("clean");return;}
+  pushLog("rafi",{f:"them",t:"I believe you. But Glasshouse can't move on a hunch about a station chief. Bring me something that ties Marlowe to WREN."});
+  toast("Rafi needs more evidence"); save(); render(); return;
+ }
+ if(who==="marlowe"){S.exposure=clamp(S.exposure+60);S.hlog.push({d:S.day,t:"Clever. Too clever. — M"});toast("Marlowe knows you know");save();render();checkEnd();return;}
+ S.standing=clamp(S.standing-18); S.exposure=clamp(S.exposure+8);
+ if(ch==="marlowe"){S.hlog.push({d:S.day,t:"Interesting theory. Bring me proof next time. — M"});S.clues.push("When you named "+SPY[who].first+" as WREN, Marlowe sounded relieved.");S.suspect++;}
+ else pushLog("rafi",{f:"them",t:"That doesn't fit what we have. Be careful who you point at."});
+ toast("The accusation didn't hold. Standing −18");
+ save(); render(); checkEnd();
+}
+
+/* ================= conversation ================= */
+function canText(id){
+ if(id==="marlowe")return [false,"Marlowe doesn't take questions. He gives orders."];
+ const sp=S.spies[id];
+ if(sp.gone)return [false,SPY[id].first+" has gone dark."];
+ if(S.phase==="date"){
+  if(!S.date||S.date.spy!==id)return [false,"You're on a date with "+SPY[S.date.spy].first+"."];
+  if(S.date.done)return [false,"The night is winding down. Say goodnight."];
+  if(S.date.round>=2&&!S.date.evt)return [false,SPY[id].first+" is stepping away for a minute."];
+  return [true,""];
+ }
+ if(S.phase!=="day")return [false,{intro:"Begin the season first.",morning:"Read the morning brief first.",evening:"Texting is done for today. Plan your evening.",night:"It's late. Check the day's report.",locked:"You're asleep. The next day unlocks at midnight.",ended:"The season is over."}[S.phase]||""];
+ if(S.texts<=0)return [false,"No texts left today. Plan your evening."];
+ return [true,""];
+}
+function guessMove(t){
+ t=t.toLowerCase();
+ if(/switch sides|come in with me|defect|work with me|join (me|us)|get you out|protect you|turn on them|leave them/.test(t))return "turn";
+ if(/caught you|i saw you|why were you|what were you doing|going through my|why do you keep/.test(t))return "confront";
+ if(/translat|tariff|consulate|paperwork|my job is/.test(t))return "cover";
+ if(/cute|gorgeous|beautiful|handsome|kiss|miss you|thinking about you|you look|your smile|your eyes|adorable|stunning/.test(t))return "flirt";
+ if(/\?/.test(t)&&/(work|job|boss|ferry|auction|keys|server|mail|backdoor|wren|who|secret|really|family|brother|friend|case|route|passport)/.test(t))return "probe";
+ return "talk";
+}
+function suggest(id,move){
+ if(move==="probe"){const n=nextSecret(id);return n?n.ask:"Is there anything you're not telling me?";}
+ return pick(PL[move]||PL.talk);
+}
+function scripted(id,move){
+ const d=SPY[id],sp=S.spies[id],L=d.lines,r=Math.random(),n=allowedSecret(id);
+ const o={reply:[],aff:0,sus:0,plot:0,reveal:"",leak:"",turned:false,tell:""};
+ if(move==="flirt"){if(sp.aff<22&&r<.45){o.reply=[pick(L.flirtMeh)];o.aff=2;}else{o.reply=[pick(L.flirtOk)];o.aff=6+Math.round(r*4);o.sus=-2;}}
+ else if(move==="probe"){if(n){o.reply=[n.line];o.reveal=n.id;o.aff=2;}else{o.reply=[pick(L.deflect)];o.sus=8+Math.round(r*6);o.aff=-2;}}
+ else if(move==="cover"){o.reply=[pick(L.cover)];o.sus=-8;o.aff=1;}
+ else if(move==="confront"){if(!sp.ally&&sp.plot>=35){o.reply=[pick(L.hit)];o.sus=8;o.aff=-4;}else{o.reply=[pick(L.miss)];o.aff=-9;o.sus=10;}}
+ else if(move==="turn"){if(canTurn(id)){o.reply=[pick(L.turnYes)];o.turned=true;o.aff=4;}else{o.reply=[pick(L.turnNo)];o.sus=d.turnable?16:6;o.aff=-6;}}
+ else{o.reply=[pick(L.talk)];o.aff=4+Math.round(r*3);o.sus=-1;if(n&&r>.78){o.reply.push(n.line);o.reveal=n.id;}}
+ if(!sp.turned&&!sp.ally&&move!=="confront")o.plot=S.phase==="date"?3:1;
+ if(!sp.turned&&!sp.ally&&sp.plot>=35&&move!=="confront"&&Math.random()<.5)o.tell=pick(L.tell);
+ return o;
+}
+function buildPrompt(id,move,text){
+ const d=SPY[id],sp=S.spies[id],n=allowedSecret(id);
+ const locked=d.secrets.filter(s=>!sp.revealed.includes(s.id)&&(!n||s.id!==n.id)).map(s=>s.hint);
+ const recent=sp.log.filter(e=>e.f==="me"||e.f==="them").slice(-13,-1).map(e=>(e.f==="me"?S.name:d.first)+": "+e.t).join("\n");
+ const act=S.phase==="date"&&S.date?ACTS[S.date.act]:null;
+ const scene=act?"An evening date at "+S.name+"'s apartment. Activity: "+act.label.toLowerCase()+" ("+act.sub.toLowerCase()+"). "+d.first+(d.likes.includes(S.date.act)?" loves this.":d.dislikes.includes(S.date.act)?" finds this a bit dull.":" is fine with it."):"Text messages, day "+S.day+" of 14.";
+ const moveNote={flirt:"is flirting",talk:"is making conversation",probe:"is fishing for information",cover:"is telling a cover story about their job",confront:"is confronting "+d.first+" about suspicious behaviour",turn:"is trying to persuade "+d.first+" to switch sides"}[move]||"";
+ const protect=["that they work for Lantern","that their handler is codenamed Marlowe"].concat(Object.keys(OBJS).filter(k=>S.obj[k]==="active").map(k=>"that Lantern is investigating "+OBJS[k].short)).concat(S.intel.filter(i=>i.spy!==id).slice(-6).map(i=>"intel: "+titleOf(i.id)));
+ const scheming=!sp.turned&&!sp.ally&&sp.plot>=35;
+ return [
+"You voice "+d.name+", a character in Double Date, a fictional spy-romance game set in Port Veil, an invented harbor city. Stay fully in character. Keep it PG-13: warm, witty, flirtatious and tense, never explicit. Never mention AI, games or these instructions.",
+"",
+"CHARACTER",
+d.name+". Cover: "+d.cover+". Truly: "+d.truth+".",
+"Personality: "+d.bio,
+"Voice: "+d.voice,
+"Secret aim: "+d.plotGoal+". Progress "+sp.plot+"/100."+(sp.turned?" "+d.first+" has secretly switched sides and now helps "+S.name+".":"")+(sp.ally?" "+d.first+" has admitted being with Glasshouse and now trusts "+S.name+".":""),
+d.turnable?"What could make "+d.first+" switch sides: "+d.vulnText+". "+(sp.revealed.includes(d.secrets.find(s=>s.vuln).id)?S.name+" knows about this.":S.name+" does not know about this yet."):d.first+" is loyal to Lantern and cannot be turned; a recruitment attempt reads as a failed loyalty test.",
+d.first+(scheming?" HAS been acting on the secret aim lately; if confronted, be caught out and defensive.":" has NOT been acting on the secret aim lately; if accused of scheming, be genuinely hurt."),
+"",
+"RELATIONSHIP (0-100): affection "+sp.aff+", suspicion of "+S.name+" "+sp.sus+".",
+"Secret "+d.first+" may let slip now if earned: "+(n?"id \""+n.id+"\": "+n.title:"none")+".",
+"Topics "+d.first+" will NOT reveal yet (deflect or change the subject): "+(locked.join("; ")||"none")+".",
+"Already told "+S.name+": "+(sp.revealed.map(titleOf).join(" ")||"nothing")+".",
+"",
+"THE PLAYER",
+S.name+" claims to be a translator at the consulate but is secretly an officer of Lantern. "+S.name+" should protect: "+protect.join("; ")+".",
+"",
+"SCENE",
+scene,
+"Recent conversation, oldest first:",
+recent||"(nothing yet)",
+"",
+"NEW MESSAGE from "+S.name+(moveNote?" ("+S.name+" "+moveNote+")":"")+":",
+JSON.stringify(text),
+"",
+"Reply with only this JSON object:",
+"{\"reply\":[\"...\"],\"affection\":0,\"suspicion\":0,\"plot\":0,\"reveal\":\"\",\"leak\":\"\",\"turned\":false,\"tell\":\"\"}",
+"reply: "+(act?"1 or 2 strings of spoken dialogue, 2 to 4 sentences in all; one short action may sit in *asterisks*.":"1 to 3 short text messages in "+d.first+"'s texting voice."),
+"affection: -10 to 10, how the message landed. Warmth, humour and attention to "+d.first+"'s interests raise it; pushiness, coldness and clumsy prying lower it.",
+"suspicion: -10 to 15. Pointed questions about work or secrets at low affection raise it; a convincing cover story lowers it.",
+"plot: 0 to 15, how much this exchange helps "+d.first+"'s secret aim.",
+"reveal: \""+(n?n.id:"")+"\" only if "+d.first+" lets that secret slip in the reply because the message invites it or trust is high; otherwise \"\".",
+"leak: if "+S.name+" just revealed something they should protect, a few words naming it; otherwise \"\".",
+"turned: true only if "+S.name+" is trying to turn "+d.first+", already knows the vulnerability, affection is at least 65 and the appeal lands.",
+"tell: "+(scheming?"about half the time, one short observable action in asterisks hinting at the secret aim; otherwise \"\".":"\"\".")
+ ].join("\n");
+}
+function normalize(id,v){
+ if(!v||typeof v!=="object")return null;
+ let rep=v.reply; if(typeof rep==="string")rep=[rep]; if(!Array.isArray(rep))return null;
+ rep=rep.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,360)).slice(0,3); if(!rep.length)return null;
+ const n=(x,lo,hi)=>{x=Number(x);return Number.isFinite(x)?clamp(Math.round(x),lo,hi):0;};
+ const al=allowedSecret(id);
+ return {reply:rep,aff:n(v.affection,-10,10),sus:n(v.suspicion,-10,15),plot:n(v.plot,0,15),reveal:al&&v.reveal===al.id?al.id:"",leak:typeof v.leak==="string"?v.leak.trim().slice(0,120):"",turned:v.turned===true,tell:typeof v.tell==="string"?v.tell.trim().slice(0,160):""};
+}
+async function aiTurn(id,move,text){
+ try{
+  const v=await AI.json(buildPrompt(id,move,text),{modelTier:"quick",cache:false});
+  const o=normalize(id,v); if(!o)toast("That reply came back garbled. Using a scripted one.");
+  return o;
+ }catch(e){
+  const c=e&&e.code;
+  if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){aiDead=true;toast("Live replies are off for this view. Switching to scripted replies.");}
+  else if(c==="rate_limited")toast("Claude is busy right now. Using a scripted reply.");
+  else if(c!=="cancelled")toast("The live reply failed. Using a scripted one.");
+  return null;
+ }
+}
+async function send(){
+ const id=ui.open; if(!id||ui.busy)return;
+ const [ok]=canText(id); if(!ok)return;
+ const box=$("#txt"); let text=box.value.trim().slice(0,400); let move=ui.move||"";
+ if(!text){move=move||"talk";text=suggest(id,move);}
+ const eff=move||guessMove(text);
+ const sp=S.spies[id];
+ pushLog(id,{f:"me",t:text}); sp.last=S.day;
+ if(S.phase==="day")S.texts--;
+ box.value=""; box.style.height=""; ui.move=null; ui.busy=true; ui.typing=id;
+ save(); render();
+ let out=null;
+ if(aiOn())out=await aiTurn(id,move,text);
+ if(!out){await new Promise(r=>setTimeout(r,650+Math.random()*700));out=scripted(id,eff);}
+ ui.busy=false; ui.typing=null;
+ applyOutcome(id,out,eff);
+ if(S.phase==="date"&&S.date){S.date.round++;if(S.date.round>=3)S.date.done=true;else if(S.date.round===2&&!S.date.evt)setTimeout(showDateEvent,1100);}
+ save(); render(); checkEnd();
+ if(S.phase==="day"&&S.texts<=0)setTimeout(()=>{if(S.phase==="day"){toast("That's your last text today.");toEvening();}},1600);
+}
+function applyOutcome(id,o,move){
+ const d=SPY[id],sp=S.spies[id],date=S.phase==="date";
+ o.reply.forEach(t=>pushLog(id,{f:"them",t}));
+ if(date)say(o.reply[o.reply.length-1]);
+ if(o.tell)pushLog(id,{f:"note",t:o.tell.replace(/\*/g,"")});
+ let a=o.aff;
+ if(a>0){a=a*(date?1.35:1)*(1-sp.aff/140);a=Math.min(a,Math.max(0,20-sp.gain));sp.gain+=a;}
+ a=Math.round(a); sp.aff=clamp(sp.aff+a);
+ const s=Math.round(o.sus); sp.sus=clamp(sp.sus+s);
+ if(!sp.turned&&!sp.ally){
+  let p=o.plot;
+  if(move==="confront"){if(sp.plot>=35){p=-28;pushLog(id,{f:"note",t:"You caught "+d.first+" out. Whatever they were planning just stalled."});}else p=0;}
+  sp.plot=clamp(sp.plot+p);
+ }
+ const parts=[]; if(a)parts.push(sgn(a)+" affection"); if(s)parts.push(sgn(s)+" suspicion");
+ if(parts.length)pushLog(id,{f:"delta",t:parts.join("  ·  ")});
+ if(o.leak&&!sp.turned){
+  pushLog(id,{f:"warn",t:"You may have said too much: "+o.leak});
+  if(id==="rafi"&&!sp.ally){S.standing=clamp(S.standing-8);S.exposure=clamp(S.exposure+5);sp.plot=clamp(sp.plot+12);}
+  else if(!sp.ally){S.exposure=clamp(S.exposure+8);sp.plot=clamp(sp.plot+12);}
+ }
+ if(move==="turn"&&!d.turnable&&!sp.ally){S.exposure=clamp(S.exposure+8);S.standing=clamp(S.standing-6);pushLog(id,{f:"warn",t:"Trying to recruit your neighbor was a mistake. Somebody will hear about it."});}
+ if(o.reveal)reveal(id,o.reveal);
+ if(o.turned&&canTurn(id)){sp.turned=true;sp.plot=0;sp.sus=clamp(sp.sus-20);pushLog(id,{f:"intel",t:d.first+" has switched sides. Expect a note from them each morning."});toast(d.first+" is your asset now");}
+ if(sp.sus>=100&&!sp.gone){sp.gone=true;S.exposure=clamp(S.exposure+12);pushLog(id,{f:"warn",t:d.first+" has gone dark. Number disconnected, flat empty."});toast(d.first+" went dark");}
+}
+
+/* ================= evenings & dates ================= */
+function notesFor(id){
+ const sp=S.spies[id],ks=Object.keys(sp.dates);
+ const likes=ks.length?ks.map(a=>(sp.dates[a]>0?"loved ":sp.dates[a]<0?"bored by ":"fine with ")+ACTS[a].label.toLowerCase()).join(", "):"No dates yet";
+ return "Affection "+sp.aff+" · "+likes;
+}
+function showEvening(){
+ modal(c=>{
+  c.append(el("p","from","Evening · Day "+S.day));
+  c.append(el("h2",null,"Who's coming over tonight?"));
+  c.append(el("p",null,"Invite one contact home, or spend the night on your own security."));
+  const g=el("div","opts");
+  for(const d of SPIES){const sp=S.spies[d.id]; if(sp.gone)continue;
+   const b=el("button","opt"); b.type="button"; const img=el("img"); img.src=avatar(d.id); img.alt="";
+   const t=el("div"); t.append(el("b",null,d.first),el("span",null,notesFor(d.id))); b.append(img,t);
+   b.onclick=()=>chooseActivity(d.id); g.append(b);}
+  c.append(g);
+  const row=el("div","actions");
+  const lie=el("button","btn","Lie low"); lie.type="button"; lie.onclick=()=>quietNight("low");
+  const sw=el("button","btn","Sweep for bugs"); sw.type="button"; sw.onclick=()=>quietNight("sweep");
+  const later=el("button","btn","Not yet"); later.type="button"; later.onclick=closeModal;
+  row.append(lie,sw,later); c.append(row);
+  c.append(el("p","small","Lying low cuts exposure. A sweep sets back anyone scheming against you."));
+ });
+}
+function chooseActivity(id){
+ const d=SPY[id],sp=S.spies[id];
+ modal(c=>{
+  c.append(el("p","from","Evening · Day "+S.day));
+  c.append(el("h2",null,"A night in with "+d.first));
+  const g=el("div","opts");
+  for(const k of Object.keys(ACTS)){const a=ACTS[k]; const b=el("button","opt"); b.type="button";
+   const t=el("div"); const r=sp.dates[k]; t.append(el("b",null,a.label),el("span",null,r===undefined?a.sub:r>0?d.first+" loved this":r<0?d.first+" was bored":d.first+" was fine with it"));
+   b.append(t); b.onclick=()=>startDate(id,k); g.append(b);}
+  c.append(g);
+  const row=el("div","actions"); const back=el("button","btn","Back"); back.type="button"; back.onclick=showEvening; row.append(back); c.append(row);
+ });
+}
+function quietNight(kind){
+ closeModal();
+ if(kind==="low"){S.exposure=clamp(S.exposure-10);S.nightNote="You stayed in, took a different route home and slept with the lights off. Exposure −10.";}
+ else{let found=0;for(const d of SPIES){const sp=S.spies[d.id];if(sp.turned||sp.ally||sp.gone)continue;if(sp.plot>=45)found++;sp.plot=clamp(sp.plot-18);}S.exposure=clamp(S.exposure-3);
+  S.nightNote=found?"You found "+(found>1?found+" listening devices":"a listening device")+" behind the radiator and under the desk. Whoever planted "+(found>1?"them":"it")+" just lost ground.":"You swept every room. Clean, as far as you can tell.";}
+ S.phase="night"; save(); render(); syncScene(); showReport();
+}
+function startDate(id,act){
+ closeModal();
+ const d=SPY[id],sp=S.spies[id],like=d.likes.includes(act)?1:d.dislikes.includes(act)?-1:0;
+ S.phase="date"; S.date={spy:id,act,round:0,evt:false,done:false};
+ sp.dates[act]=like; sp.last=S.day; sp.aff=clamp(sp.aff+(like>0?6:like<0?-4:2));
+ if(!sp.turned&&!sp.ally)sp.plot=clamp(sp.plot+8);
+ pushLog(id,{f:"day",t:"Date night · "+ACTS[act].label});
+ const h=pick(d.lines.hello); pushLog(id,{f:"them",t:h});
+ pushLog(id,{f:"note",t:like>0?d.first+" loves this. +6 affection":like<0?d.first+" is being polite about it. −4 affection":d.first+" settles in. +2 affection"});
+ ui.open=id; ui.tab="msgs"; ui.move=null; sp.unread=0;
+ save(); render(); syncScene(); say(h);
+}
+function showDateEvent(){
+ if(S.phase!=="date"||!S.date||S.date.evt||S.date.round<2)return;
+ const d=SPY[S.date.spy];
+ modal(c=>{
+  c.append(el("p","from","Date night · "+ACTS[S.date.act].label));
+  c.append(el("h2",null,d.first+" steps away for a minute"));
+  c.append(el("p",null,"Your laptop is open on the desk. Your phone is on the counter. What do you do?"));
+  const g=el("div","opts");
+  for(const [k,l,s] of [["let","Let them go","Trust is attractive."],["keep","Keep them talking","Awkward, but safe."],["follow","Follow quietly","If you're wrong, it's a bad look."]]){
+   const b=el("button","opt"); b.type="button"; const t=el("div"); t.append(el("b",null,l),el("span",null,s)); b.append(t); b.onclick=()=>dateEvent(k); g.append(b);}
+  c.append(g);
+ });
+}
+function dateEvent(k){
+ closeModal();
+ const id=S.date.spy,d=SPY[id],sp=S.spies[id],scheming=!sp.turned&&!sp.ally&&sp.plot>=35;
+ S.date.evt=true; let t="";
+ if(k==="let"){if(!sp.turned&&!sp.ally)sp.plot=clamp(sp.plot+12);sp.aff=clamp(sp.aff+2);t=scheming?"You hear your desk drawer slide shut, very softly. "+d.first+" comes back smiling.":d.first+" comes back with two glasses of water and a compliment about your soap. +2 affection";}
+ else if(k==="keep"){sp.aff=clamp(sp.aff-3);t="You talk straight through the moment. "+d.first+" gives you a look, then laughs. −3 affection";}
+ else if(scheming){sp.plot=clamp(sp.plot-25);sp.sus=clamp(sp.sus+12);t="You find "+d.first+" photographing your desk. The phone goes away without a word. Their scheme stalls, and they know you know. +12 suspicion";}
+ else{sp.aff=clamp(sp.aff-8);sp.sus=clamp(sp.sus+6);t=d.first+" really was just washing their hands. That was embarrassing for both of you. −8 affection";}
+ pushLog(id,{f:"note",t}); save(); render(); checkEnd();
+}
+function goodnight(){
+ if(!S.date)return; const id=S.date.spy,d=SPY[id],b=pick(d.lines.bye);
+ pushLog(id,{f:"them",t:b}); say(b); S.date.done=true;
+ S.phase="night"; save(); render();
+ setTimeout(showReport,1500);
+}
+function showReport(){
+ if(S.phase!=="night")return;
+ const sn=S.snap||snapStats();
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" of 14 · Late night"));
+  c.append(el("h2",null,"Before you sleep"));
+  if(S.nightNote)c.append(el("p",null,S.nightNote));
+  const ul=el("ul","rep");
+  for(const d of SPIES){const sp=S.spies[d.id],o=sn.spies[d.id]; if(!o)continue; const bits=[];
+   if(sp.aff!==o.aff)bits.push("affection "+sp.aff+" ("+sgn(sp.aff-o.aff)+")");
+   if(sp.sus!==o.sus)bits.push("suspicion "+sp.sus+" ("+sgn(sp.sus-o.sus)+")");
+   if(sp.turned&&!o.turned)bits.push("switched sides"); if(sp.gone&&!o.gone)bits.push("went dark");
+   if(bits.length)ul.append(el("li",null,d.first+": "+bits.join(", ")));}
+  for(const i of S.intel.slice(sn.intel))ul.append(el("li",null,"Intel: "+titleOf(i.id)));
+  if(S.exposure!==sn.exp)ul.append(el("li",null,"Exposure "+S.exposure+"% ("+sgn(S.exposure-sn.exp)+")"));
+  if(S.standing!==sn.std)ul.append(el("li",null,"Standing "+S.standing+" ("+sgn(S.standing-sn.std)+")"));
+  if(!ul.children.length)ul.append(el("li",null,"A quiet day. Nothing moved, which in Port Veil is its own kind of news."));
+  c.append(ul);
+  const due=Object.keys(OBJS).filter(k=>S.obj[k]==="active"&&OBJS[k].due===S.day+1);
+  if(due.length&&S.day<14)c.append(el("p",null,"Due tomorrow: "+due.map(k=>OBJS[k].short).join(", ")+"."));
+  if(S.day<14&&S.lock)c.append(el("p","small","Day "+(S.day+1)+" unlocks tomorrow. Come back after midnight."));
+  const row=el("div","actions"); const b=el("button","btn primary",S.day>=14?"Close the season":"Sleep"); b.type="button"; b.onclick=endDay; row.append(b); c.append(row);
+ });
+}
+function showBrief(){
+ const b=S.brief||{marlowe:"",items:[]};
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" of 14 · Morning · From Marlowe"));
+  c.append(el("h2",null,S.day===1?"Welcome to Port Veil":"Morning brief"));
+  for(const p of b.marlowe.split("\n\n"))c.append(el("p",null,p));
+  if(b.items.length){const ul=el("ul","rep");b.items.forEach(t=>ul.append(el("li",null,t)));c.append(ul);}
+  const row=el("div","actions"); const go=el("button","btn primary","Start the day"); go.type="button"; go.onclick=beginDay; row.append(go); c.append(row);
+ });
+}
+function showIntro(){
+ modal(c=>{
+  c.append(el("p","from","Lantern · Port Veil station"));
+  c.append(el("h2",null,"Double Date"));
+  c.append(el("p",null,"You're a Lantern officer living under cover in Port Veil. Four charming people have taken an interest in you, and every one of them works for somebody."));
+  c.append(el("p",null,"Text them by day and invite one home each night. Gather intel for your handler, turn the ones you can, and try not to fall for the wrong plot. One in-game day unlocks each calendar day, for fourteen days."));
+  const lab=el("label",null,"Your cover name"); lab.htmlFor="coverName";
+  const inp=el("input"); inp.type="text"; inp.id="coverName"; inp.maxLength=24; inp.value=(S&&S.name)||"Sam"; inp.autocomplete="off";
+  c.append(lab,inp);
+  c.append(el("p","small",AI&&!aiDead?"When you allow it, Claude writes everyone's replies live, using your Claude usage. Otherwise replies are scripted.":"Replies are scripted here. Inside Claude, they can be written live."));
+  const row=el("div","actions"); const go=el("button","btn primary",cloudReady?"Begin":"Looking for a saved season…"); go.type="button"; go.disabled=!cloudReady;
+  go.onclick=()=>{if(!cloudReady)return;const n=inp.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,"").slice(0,24)||"Sam";closeModal();startSeason(n);};
+  inp.onkeydown=e=>{if(e.key==="Enter")go.click();};
+  row.append(go); c.append(row);
+ });
+}
+function epilogue(id){
+ const d=SPY[id],sp=S.spies[id];
+ if(sp.gone)return d.first+" went dark and never resurfaced.";
+ if(id==="rafi"&&sp.aff>=82)return "Rafi knocks the next morning with bread and, finally, his real name.";
+ if(sp.turned&&sp.aff>=82)return d.first+" is waiting at the ferry terminal with two tickets and no luggage.";
+ if(sp.turned)return d.first+" works for Lantern now, and still texts you at strange hours.";
+ if(sp.sprung)return d.first+" sold you out once. You both pretend it never happened.";
+ if(sp.aff>=70)return d.first+" still sends you messages you read twice.";
+ return d.first+" drifted back into the city.";
+}
+function showEnding(){
+ const E=ENDINGS[S.ending]||ENDINGS.season;
+ modal(c=>{
+  c.append(el("p","from","Day "+S.day+" · Season over"));
+  c.append(el("h2",null,E[0])); c.append(el("p",null,E[1]));
+  const ul=el("ul","rep"); SPIES.forEach(d=>ul.append(el("li",null,epilogue(d.id)))); c.append(ul);
+  const tot=SPIES.reduce((n,d)=>n+d.secrets.length,0);
+  c.append(el("p","small","Intel found: "+S.intel.length+" of "+tot+" · Turned: "+SPIES.filter(d=>S.spies[d.id].turned).length+" · Standing "+S.standing+" · Exposure "+S.exposure+"%"));
+  const row=el("div","actions"); const again=el("button","btn primary","Start a new season"); again.type="button";
+  again.onclick=()=>{const nm=S.name;S=newState(nm);ui.open=null;save();render();syncScene();showIntro();};
+  row.append(again); c.append(row);
+ });
+}
+function showAccuse(){
+ let who=null,ch=null;
+ modal(c=>{
+  c.append(el("p","from","Objective · WREN"));
+  c.append(el("h2",null,"Name the mole"));
+  c.append(el("p",null,"WREN is someone inside Lantern's orbit. Pick a name, and pick who hears it. A wrong call costs you."));
+  const go=el("button","btn primary","Make the call"); go.type="button"; go.disabled=true;
+  const upd=()=>{go.disabled=!(who&&ch);};
+  const group=(title,list,setv)=>{c.append(el("h3",null,title));const g=el("div","opts"),bs=[];
+   for(const [k,l,s] of list){const b=el("button","opt");b.type="button";b.setAttribute("aria-pressed","false");const t=el("div");t.append(el("b",null,l),el("span",null,s));b.append(t);
+    b.onclick=()=>{setv(k);bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));upd();};bs.push(b);g.append(b);}
+   c.append(g);};
+  group("Who is WREN?",[["marlowe","Marlowe","Your handler"]].concat(SPIES.map(d=>[d.id,d.first,d.cover])),v=>{who=v;});
+  const chans=[["marlowe","Report to Marlowe","Procedure says your handler"]]; if(has("r3"))chans.push(["rafi","Tell Rafi","Glasshouse, Lantern's internal affairs"]);
+  group("Who do you tell?",chans,v=>{ch=v;});
+  const row=el("div","actions"); const cancel=el("button","btn","Not yet"); cancel.type="button"; cancel.onclick=closeModal;
+  go.onclick=()=>accuse(who,ch); row.append(go,cancel); c.append(row);
+ });
+}
+function confirmReset(){
+ modal(c=>{
+  c.append(el("h2",null,"Start a new season?"));
+  c.append(el("p",null,"This erases the current season, every conversation and all your intel."));
+  const row=el("div","actions"); const yes=el("button","btn primary","Erase and restart"); yes.type="button";
+  yes.onclick=()=>{const nm=S.name;closeModal();S=newState(nm);ui.open=null;ui.tab="msgs";save();render();syncScene();showIntro();};
+  const no=el("button","btn","Keep playing"); no.type="button"; no.onclick=closeModal; row.append(yes,no); c.append(row);
+ });
+}
+function modal(build){const m=$("#modal"),c=$("#card");c.replaceChildren();build(c);const fl=c.querySelector(":scope > .from"),hd=c.querySelector(":scope > h2");if(fl&&hd&&fl.nextElementSibling===hd)c.insertBefore(hd,fl);m.hidden=false;c.scrollTop=0;const f=c.querySelector("input,.btn.primary,.opt,.btn");if(f)setTimeout(()=>f.focus({preventScroll:true}),40);}
+function closeModal(){$("#modal").hidden=true;$("#card").replaceChildren();}
+let toastT=0;
+function toast(t){const x=$("#toast");x.textContent=t;x.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove("on"),2600);}
+
+/* ================= rendering ================= */
+const AV={};
+function avatar(id){
+ if(AV[id])return AV[id];
+ const c=document.createElement("canvas"); c.width=c.height=112;
+ drawPortrait(c.getContext("2d"),0,0,112,112,id==="marlowe"?MARLOWE_LOOK:SPY[id].look);
+ return AV[id]=c.toDataURL("image/png");
+}
+function render(){if(!S)return;renderHUD();renderTabs();renderPhone();renderFoot();if(G)G.updateBoard();}
+function renderHUD(){
+ $("#dayline").textContent=S.started?"Day "+S.day+" of 14 · "+PHASE[S.phase]:"A spy romance, one day at a time";
+ $("#mExp").textContent=S.exposure+"%"; $("#bExp").style.width=S.exposure+"%";
+ $("#mStd").textContent=S.standing; $("#bStd").style.width=S.standing+"%";
+ const p=$("#aiPill"),st=aiState==="checking"?["Checking for Claude","#6b8584"]:aiOn()?["Live replies by Claude","#8fe3d6"]:["Scripted replies","#ff8a4c"];
+ p.textContent=st[0]; p.style.setProperty("--dot",st[1]);
+}
+function renderTabs(){
+ const un=SPIES.reduce((n,d)=>n+(S.spies[d.id].unread||0),0);
+ const tm=$("#tabMsgs"); tm.textContent="Messages"; if(un)tm.append(el("span","n",String(un)));
+ tm.setAttribute("aria-selected",String(ui.tab==="msgs")); $("#tabDos").setAttribute("aria-selected",String(ui.tab==="dossier"));
+}
+function renderPhone(){
+ const L=$("#vList"),T=$("#vThread"),D=$("#vDos"); L.hidden=T.hidden=D.hidden=true;
+ if(ui.tab==="dossier"){D.hidden=false;renderDossier();}
+ else if(ui.open){T.hidden=false;renderThread();}
+ else{L.hidden=false;renderList();}
+}
+function barEl(v,c){const b=el("div","bar"),i=el("i");i.style.width=v+"%";i.style.background=c;b.append(i);return b;}
+function renderList(){
+ const v=$("#vList"); v.replaceChildren(); v.append(contactRow("marlowe"));
+ [...SPIES].sort((a,b)=>S.spies[b.id].ts-S.spies[a.id].ts).forEach(d=>v.append(contactRow(d.id)));
+}
+function contactRow(id){
+ const b=el("button","contact"); b.type="button"; b.onclick=()=>openThread(id);
+ const img=el("img","ava"); img.alt=""; img.src=avatar(id);
+ const mid=el("div"),right=el("div");
+ if(id==="marlowe"){
+  const n=el("div","cn","Marlowe"); n.append(el("small",null,"Handler")); const last=S.hlog[S.hlog.length-1];
+  mid.append(n,el("div","cs","Lantern · Port Veil station"),el("div","cp",last?last.t.split("\n")[0]:"No messages yet"));
+ }else{
+  const d=SPY[id],sp=S.spies[id],n=el("div","cn",d.first);
+  const tag=sp.gone?"Gone dark":sp.turned?"Your asset":S.known[d.faction]?FACTIONS[d.faction].name:"";
+  if(tag)n.append(el("small",null,tag));
+  const lm=[...sp.log].reverse().find(e=>e.f==="them"||e.f==="me");
+  mid.append(n,el("div","cs",d.cover),el("div","cp",lm?(lm.f==="me"?"You: ":"")+lm.t.replace(/\*/g,""):""));
+  const mini=el("div","mini");
+  const a=el("div",null,"Affection "+sp.aff); a.append(barEl(sp.aff,"var(--rose)"));
+  const s=el("div",null,"Suspicion "+sp.sus); s.append(barEl(sp.sus,"var(--ice)"));
+  mini.append(a,s); mid.append(mini);
+  if(sp.unread)right.append(el("span","unread"));
+ }
+ b.append(img,mid,right); return b;
+}
+function openThread(id){ui.open=id;ui.tab="msgs";ui.move=null;if(id!=="marlowe")S.spies[id].unread=0;render();syncScene();const t=$("#txt");if(t&&!t.disabled&&window.matchMedia("(min-width:761px)").matches)t.focus({preventScroll:true});}
+function closeThread(){if(S.phase==="date"&&S.date&&ui.open===S.date.spy&&!S.date.done){ui.open=null;render();return;}ui.open=null;render();syncScene();}
+function msgEl(e){
+ if(e.f==="day")return el("div","daymark",e.t);
+ const m=el("div","m "+e.f);
+ if(e.f==="them"&&e.t.includes("*")){for(const part of e.t.split(/(\*[^*]+\*)/)){if(!part)continue;if(/^\*[^*]+\*$/.test(part))m.append(el("em",null,part.slice(1,-1)));else m.append(document.createTextNode(part));}}
+ else m.textContent=e.t;
+ return m;
+}
+function renderThread(){
+ const id=ui.open,h=$("#tHead"),box=$("#msgs"); h.replaceChildren(); box.replaceChildren();
+ const back=el("button","back"); back.type="button"; back.setAttribute("aria-label","Back to contacts");
+ back.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+ back.onclick=closeThread;
+ const img=el("img","ava"); img.alt=""; img.src=avatar(id); const info=el("div");
+ if(id==="marlowe"){
+  info.append(el("div","tname","Marlowe"),el("div","tsub","Lantern station chief · your handler")); h.append(back,img,info);
+  for(const x of S.hlog){box.append(el("div","daymark","Day "+x.d));box.append(msgEl({f:"them",t:x.t}));}
+ }else{
+  const d=SPY[id],sp=S.spies[id];
+  info.append(el("div","tname",d.name),el("div","tsub",d.cover+" · works for "+(S.known[d.faction]?FACTIONS[d.faction].name:"someone you haven't identified")));
+  const mt=el("div","tmeters");
+  const a=el("div"); a.append("Affection ",el("span",null,String(sp.aff)),barEl(sp.aff,"var(--rose)"));
+  const s=el("div"); s.append("Suspicion ",el("span",null,String(sp.sus)),barEl(sp.sus,"var(--ice)"));
+  mt.append(a,s); h.append(back,img,info,mt);
+  for(const e of sp.log)box.append(msgEl(e));
+  if(ui.typing===id){const t=el("div","m them typing");t.append(el("span"),el("span"),el("span"));t.setAttribute("aria-label",d.first+" is typing");box.append(t);}
+ }
+ renderComposer();
+ requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});
+}
+function renderComposer(){
+ const id=ui.open,comp=$("#compose"); if(!comp)return;
+ if(!id||id==="marlowe"){comp.hidden=true;return;} comp.hidden=false;
+ const [ok,why]=canText(id),sp=S.spies[id],d=SPY[id],chips=$("#chips"),dis=!ok||ui.busy;
+ chips.replaceChildren();
+ for(const k of Object.keys(MOVES)){
+  if(k==="turn"&&(sp.turned||sp.ally||sp.aff<60))continue;
+  const b=el("button","chip",MOVES[k]); b.type="button"; b.setAttribute("aria-pressed",String(ui.move===k)); b.disabled=dis;
+  b.onclick=()=>{ui.move=ui.move===k?null:k;const tx=$("#txt");if(ui.move){tx.value=suggest(id,k);tx.dispatchEvent(new Event("input"));}renderComposer();tx.focus({preventScroll:true});};
+  chips.append(b);
+ }
+ const t=$("#txt"); t.disabled=dis; $("#send").disabled=dis;
+ t.placeholder=ok?(S.phase==="date"?"Say something to "+d.first+"…":"Text "+d.first+"…"):why.split(". ")[0].replace(/\.$/,"");
+ $("#hint").textContent=!ok?why:ui.busy?d.first+" is replying…":aiOn()?"Write anything; Claude plays "+d.first+". Moves are optional nudges.":"Scripted replies: the move you pick decides how "+d.first+" answers.";
+}
+function renderFoot(){
+ const f=$("#foot"); f.replaceChildren(); const info=el("div","finfo"),act=el("div");
+ const btn=(t,fn,p)=>{const b=el("button","btn"+(p?" primary":""),t);b.type="button";b.onclick=fn;act.append(b);};
+ switch(S.phase){
+  case "intro":info.textContent="A new season in Port Veil";btn("Begin",showIntro,true);break;
+  case "morning":info.textContent="Day "+S.day+" · Morning";btn("Read the brief",showBrief,true);break;
+  case "day":{const p=el("span","pips");for(let i=0;i<3;i++)p.append(el("i",i<S.texts?"full":""));info.append(p,document.createTextNode(S.texts+(S.texts===1?" text":" texts")+" left"));btn("Skip to evening",toEvening);break;}
+  case "evening":info.textContent="Your evening is free";btn("Plan tonight",showEvening,true);break;
+  case "date":{const dd=S.date;info.textContent=!dd?"Date night":dd.done?"The night is winding down":"Date night · round "+Math.min(dd.round+1,3)+" of 3";
+   if(dd&&dd.done)btn("Say goodnight",goodnight,true);else if(dd&&dd.round>=2&&!dd.evt)btn("Continue",showDateEvent,true);else if(dd&&ui.open!==dd.spy)btn("Back to "+SPY[dd.spy].first,()=>openThread(dd.spy),true);break;}
+  case "night":info.textContent="Late night";btn("Day report",showReport,true);break;
+  case "locked":info.textContent="Day "+(S.day+1)+" unlocks in "+untilMidnight();btn("Play ahead",()=>{S.dayStartedOn=null;nextDay();});break;
+  case "ended":info.textContent="Season over";btn("See how it ended",showEnding,true);break;
+ }
+ f.append(info,act);
+}
+function toggle(label,checked,onch,disabled,note){
+ const w=el("div"),row=el("label","tg"),cb=el("input"); cb.type="checkbox"; cb.checked=checked; cb.disabled=!!disabled;
+ cb.onchange=()=>onch(cb.checked); row.append(el("span",null,label),cb); w.append(row); if(note)w.append(el("p","st",note)); return w;
+}
+function renderDossier(){
+ const v=$("#vDos"); v.replaceChildren(); const w=el("div","dos");
+ const so=el("section"); so.append(el("h2",null,"Objectives"));
+ for(const k of Object.keys(OBJS)){const st=S.obj[k]; if(st==="locked")continue; const o=OBJS[k],c=el("div","obj "+st);
+  c.append(el("b",null,o.title));
+  c.append(el("p","st",st==="active"?"Active · due day "+o.due:st==="done"?(k==="wren"?"Solved":"Filed with Marlowe on day "+S.filed[k]):"Missed"));
+  if(st==="active"&&o.intel){if(has(o.intel)){const b=el("button","btn primary","File with Marlowe");b.type="button";b.onclick=()=>fileIntel(k);c.append(b);}else c.append(el("p","st","Lead: "+o.lead));}
+  if(k==="wren"&&st==="active"){const b=el("button","btn primary","Name WREN…");b.type="button";b.onclick=showAccuse;c.append(b);}
+  so.append(c);}
+ w.append(so);
+ if(S.clues.length){const sc=el("section");sc.append(el("h2",null,"Odd things about Marlowe"));const ul=el("ul","clues");S.clues.forEach(t=>ul.append(el("li",null,t)));sc.append(ul);w.append(sc);}
+ const sf=el("section"); sf.append(el("h2",null,"Factions"));
+ for(const k of Object.keys(FACTIONS)){if(!S.known[k])continue;const f=FACTIONS[k],row=el("div","fac"),sw=el("i","sw");sw.style.background=f.color;
+  const mem=SPIES.filter(d=>d.faction===k).map(d=>d.first); const t=el("div"); t.append(el("b",null,f.name),el("span",null,f.note+(k==="lantern"?" That's you.":" Known member: "+mem.join(", ")+"."))); row.append(sw,t); sf.append(row);}
+ const unk=SPIES.filter(d=>!S.known[d.faction]).length;
+ if(unk)sf.append(el("p","st",unk===1?"One contact works for someone you haven't identified.":unk+" contacts work for people you haven't identified."));
+ w.append(sf);
+ const si=el("section"); si.append(el("h2",null,"Intel"));
+ if(!S.intel.length)si.append(el("p","st","Nothing yet. Probe gently; affection opens doors."));
+ for(const d of SPIES){const its=S.intel.filter(i=>i.spy===d.id); if(!its.length)continue; si.append(el("h3",null,d.first)); const ul=el("ul","intel"); its.forEach(i=>ul.append(el("li",null,titleOf(i.id)+" (day "+i.day+")"))); si.append(ul);}
+ w.append(si);
+ const sl=el("section"); sl.append(el("h2",null,"Date notes"));
+ for(const d of SPIES)sl.append(el("p","st",d.first+": "+notesFor(d.id).split(" · ")[1]));
+ w.append(sl);
+ const ss=el("section"); ss.append(el("h2",null,"Settings"));
+ const aiAvail=!!AI&&!aiDead;
+ ss.append(toggle("Live replies from Claude",aiAvail&&!S.aiOff,v=>{S.aiOff=!v;save();render();},!aiAvail,aiAvail?"Uses your Claude usage. Claude asks before the first live reply.":"Not available in this view, so replies are scripted."));
+ ss.append(toggle("One day per calendar day",S.lock,v=>{S.lock=v;save();render();},false,"Turn off to play days back to back."));
+ ss.append(el("p","st",saveState==="cloud"?"Progress saves to your Claude account.":"Progress saves in this browser only."));
+ const reset=el("button","btn","Start a new season"); reset.type="button"; reset.style.marginTop="10px"; reset.onclick=confirmReset; ss.append(reset);
+ w.append(ss); v.append(w);
+}
+
+/* ================= speech bubble ================= */
+function say(t){
+ const b=$("#bubble"); b.replaceChildren();
+ for(const part of t.split(/(\*[^*]+\*)/)){if(!part)continue;if(/^\*[^*]+\*$/.test(part))b.append(el("em",null,part.slice(1,-1)));else b.append(document.createTextNode(part));}
+ b.classList.add("on"); if(G)G.talk(); placeBubble();
+}
+function bubbleOff(){$("#bubble").classList.remove("on");}
+let bubEl=null,stEl=null;
+function placeBubble(){
+ const b=bubEl||(bubEl=$("#bubble")); if(!b.classList.contains("on"))return;
+ const st=stEl||(stEl=$("#stage")),W=st.clientWidth,H=st.clientHeight,small=!G||H<430||W<520;
+ b.classList.toggle("sub",small); if(small)return;
+ const p=G.headScreen(); if(!p)return;
+ b.style.left=clamp(p.x,180,W-180)+"px"; b.style.top=clamp(p.y,170,H-20)+"px";
+}
+
+/* ================= portraits & evidence board ================= */
+function drawPortrait(g,x,y,w,h,lk){
+ const s=Math.min(w,h)/100,cx=x+w/2,hy=y+h*.44;
+ g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+ g.fillStyle=lk.bg; g.fillRect(x,y,w,h);
+ g.fillStyle=lk.outfit; g.beginPath(); g.ellipse(cx,y+h+4*s,40*s,38*s,0,Math.PI,2*Math.PI); g.fill();
+ g.fillStyle=lk.skin; g.fillRect(cx-7*s,hy+14*s,14*s,18*s);
+ g.fillStyle=lk.hair;
+ if(lk.style==="bob"){g.beginPath();g.ellipse(cx,hy+4*s,25*s,27*s,0,0,2*Math.PI);g.fill();}
+ if(lk.style==="puff"){g.beginPath();g.arc(cx,hy-10*s,29*s,0,2*Math.PI);g.fill();}
+ g.fillStyle=lk.skin; g.beginPath(); g.ellipse(cx,hy,19*s,22*s,0,0,2*Math.PI); g.fill();
+ g.fillStyle=lk.hair;
+ if(lk.style==="bob"){g.beginPath();g.ellipse(cx,hy-12*s,21*s,13*s,0,Math.PI,2*Math.PI);g.fill();g.fillRect(cx-20*s,hy-13*s,40*s,5*s);}
+ else if(lk.style==="curls"){for(let i=0;i<9;i++){const a=Math.PI*(1.02+i*.12);g.beginPath();g.arc(cx+Math.cos(a)*18*s,hy-5*s+Math.sin(a)*18*s,7.5*s,0,2*Math.PI);g.fill();}}
+ else if(lk.style==="puff"){g.beginPath();g.ellipse(cx,hy-15*s,19*s,9*s,0,Math.PI,2*Math.PI);g.fill();}
+ else{g.beginPath();g.ellipse(cx,hy-12*s,20*s,12*s,0,Math.PI,2*Math.PI);g.fill();if(lk.beard!==false){g.beginPath();g.ellipse(cx,hy+9*s,17*s,13*s,0,0,Math.PI);g.fill();}}
+ g.fillStyle="#1b1214"; for(const ex of [-7,7]){g.beginPath();g.arc(cx+ex*s,hy-1*s,2.3*s,0,2*Math.PI);g.fill();}
+ if(lk.style==="bob"){g.fillStyle=lk.accent;g.beginPath();g.ellipse(cx,hy+10*s,5*s,2.2*s,0,0,2*Math.PI);g.fill();}
+ else if(!(lk.style==="short"&&lk.beard!==false)){g.strokeStyle="#5a3a34";g.lineWidth=1.6*s;g.beginPath();g.arc(cx,hy+6*s,5*s,.2*Math.PI,.8*Math.PI);g.stroke();}
+ if(lk.style==="curls"){g.fillStyle=lk.accent;g.beginPath();g.moveTo(cx-4*s,hy+31*s);g.lineTo(cx+4*s,hy+31*s);g.lineTo(cx,hy+52*s);g.closePath();g.fill();}
+ if(lk.style==="puff"){g.strokeStyle=lk.accent;g.lineWidth=4*s;g.beginPath();g.arc(cx,hy+20*s,17*s,.1*Math.PI,.9*Math.PI);g.stroke();}
+ if(lk.style==="short"&&lk.beard!==false){g.strokeStyle="#1b1214";g.lineWidth=1.6*s;for(const ex of [-7,7]){g.beginPath();g.arc(cx+ex*s,hy-1*s,5*s,0,2*Math.PI);g.stroke();}g.beginPath();g.moveTo(cx-2*s,hy-1*s);g.lineTo(cx+2*s,hy-1*s);g.stroke();}
+ if(lk.beard===false){g.fillStyle=lk.accent;g.fillRect(cx-3*s,hy+30*s,6*s,20*s);}
+ g.restore();
+}
+function drawBoard(g){
+ const W=1024,H=640,F="'Special Elite','Courier New',monospace"; let sd=5; const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ g.fillStyle="#b8895b"; g.fillRect(0,0,W,H);
+ for(let i=0;i<1400;i++){g.fillStyle=r()<.5?"rgba(90,55,25,.22)":"rgba(255,228,185,.16)";g.fillRect(r()*W,r()*H,1+r()*3,1+r()*3);}
+ const paper=(cx,cy,w,h,rot,fill,fn)=>{g.save();g.translate(cx,cy);g.rotate(rot);g.fillStyle="rgba(0,0,0,.28)";g.fillRect(-w/2+5,-h/2+7,w,h);g.fillStyle=fill;g.fillRect(-w/2,-h/2,w,h);if(fn)fn();g.restore();};
+ const txt=(t,x,y,size,col)=>{g.fillStyle=col||"#2a1d1d";g.font=size+"px "+F;g.textAlign="center";g.textBaseline="middle";g.fillText(t,x,y);};
+ const pins=[],strings=[];
+ const XS=[150,395,640,885],ROT=[-.05,.03,-.035,.05],hl=ui.open;
+ paper(150,44,250,50,-.02,"#f3ebdf",()=>txt("PORT VEIL",0,2,28)); pins.push([150,26]);
+ paper(885,44,200,50,.03,"#f3ebdf",()=>txt(S.started?"DAY "+S.day+" / 14":"DAY 1 / 14",0,2,26)); pins.push([885,26]);
+ SPIES.forEach((d,i)=>{
+  const sp=S.spies[d.id],cx=XS[i],cy=228,rot=ROT[i];
+  if(hl===d.id){g.save();g.translate(cx,cy);g.rotate(rot);g.fillStyle="rgba(255,90,118,.65)";g.fillRect(-112,-132,224,264);g.restore();}
+  paper(cx,cy,196,236,rot,"#f7f3ea",()=>{
+   drawPortrait(g,-86,-106,172,168,d.look);
+   if(sp.gone){g.fillStyle="rgba(25,25,25,.6)";g.fillRect(-86,-106,172,168);}
+   txt(d.first.toUpperCase(),0,88,28);
+   if(sp.turned||sp.gone){g.save();g.rotate(-.32);g.strokeStyle=sp.turned?"#c4314f":"#2b2b2b";g.lineWidth=4;g.strokeRect(-82,-24,164,46);txt(sp.turned?"TURNED":"GONE DARK",0,0,24,g.strokeStyle);g.restore();}
+  });
+  pins.push([cx,cy-112]);
+  const known=S.known[d.faction],f=FACTIONS[d.faction],ty=430;
+  paper(cx,ty,172,58,-rot*.6,known?"#ffffff":"#efe6d6",()=>{if(known){g.fillStyle=f.color;g.fillRect(-86,-29,14,58);txt(f.name.toUpperCase(),7,2,f.name.length>10?19:22);}else txt("?",0,2,36);});
+  strings.push([[cx,cy+96],[cx,ty-22]]); pins.push([cx,ty-22]);
+ });
+ const wrenOn=S.obj.wren!=="locked",mOn=S.suspect>=1||has("r5")||has("r4");
+ if(wrenOn){paper(512,560,200,58,.02,"#ffffff",()=>txt("WREN",0,2,32,"#c8102e"));pins.push([512,536]);
+  SPIES.forEach((d,i)=>{if(d.secrets.some(s=>s.wren&&S.spies[d.id].revealed.includes(s.id)))strings.push([[XS[i],452],[512,536]]);});}
+ if(mOn){paper(830,560,210,84,-.03,"#f7f3ea",()=>{drawPortrait(g,-98,-36,68,72,MARLOWE_LOOK);txt("MARLOWE",28,2,22);});pins.push([830,524]);
+  if(wrenOn&&(S.suspect>=2||has("r5")))strings.push([[612,560],[740,560]]);}
+ g.strokeStyle="#c8102e"; g.lineWidth=3; g.lineCap="round";
+ for(const [a,b] of strings){g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,Math.max(a[1],b[1])+24,b[0],b[1]);g.stroke();}
+ for(const [x,y] of pins){g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.arc(x+3,y+4,9,0,7);g.fill();g.fillStyle="#d8213f";g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.arc(x-3,y-3,3,0,7);g.fill();}
+}
+
+/* ================= 3D safehouse ================= */
+function initGL(){
+ if(typeof THREE==="undefined")return null;
+ const canvas=$("#gl"),stage=$("#stage"); let R;
+ try{R=new THREE.WebGLRenderer({canvas,antialias:true});}catch(e){return null;}
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ R.outputColorSpace=THREE.SRGBColorSpace; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,1,.05,300);
+ scene.fog=new THREE.Fog("#06121a",60,190); scene.background=new THREE.Color("#06121a");
+ let sd=11; const sr=()=>(sd=sd*16807%2147483647)/2147483647;
+ const mats=new Map();
+ const M=(c,o={})=>{const k=[c,o.r,o.e,o.ei,o.m,o.ds,o.t].join("|");if(!mats.has(k))mats.set(k,new THREE.MeshStandardMaterial({color:c,roughness:o.r??.8,metalness:o.m??0,emissive:o.e??"#000000",emissiveIntensity:o.ei??1,side:o.ds?THREE.DoubleSide:THREE.FrontSide,transparent:o.t!=null,opacity:o.t??1}));return mats.get(k);};
+ const add=(geo,m,x,y,z,p)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);(p||scene).add(me);return me;};
+ const B=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const C=(rt,rb,h,m,x,y,z,p,seg=24,open=false)=>add(new THREE.CylinderGeometry(rt,rb,h,seg,1,open),m,x,y,z,p);
+ const SP=(r,m,x,y,z,p)=>add(new THREE.SphereGeometry(r,20,14),m,x,y,z,p);
+ const ctex=(w,h,draw,rep)=>{const cv=document.createElement("canvas");cv.width=w;cv.height=h;draw(cv.getContext("2d"),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}t.anisotropy=4;return t;};
+
+ /* lights */
+ const hemi=new THREE.HemisphereLight("#d9eef2","#5a3d2c",1.2); scene.add(hemi);
+ const sun=new THREE.DirectionalLight("#ffe0c2",2); sun.position.set(-4,7,-9); sun.target.position.set(0,0,1); scene.add(sun,sun.target);
+ const lamp=new THREE.PointLight("#ffc98f",0,10,2); lamp.position.set(-3.6,1.72,1.0); scene.add(lamp);
+ const fill=new THREE.PointLight("#ff9fb0",0,9,2); fill.position.set(.6,2.7,1.8); scene.add(fill);
+ const candle=new THREE.PointLight("#ff9a52",0,5,2); candle.position.set(2.4,1.05,.8); scene.add(candle);
+ const tv=new THREE.PointLight("#8fbaff",0,7,2); tv.position.set(-.6,1.1,3.3); scene.add(tv);
+ const key=new THREE.PointLight("#ffd9c2",0,6,2); scene.add(key);
+ const deskL=new THREE.PointLight("#8fe3d6",.8,2.6,2); deskL.position.set(-2.4,1.05,-2.25); scene.add(deskL);
+
+ /* sky, skyline, moon, lighthouse */
+ const skyGeo=new THREE.PlaneGeometry(320,150,1,1); skyGeo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(12),3));
+ add(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false}),0,12,-120);
+ const layers=[];
+ [[-15,44,8,-2,.12],[-28,80,11,-4.5,.35],[-52,150,16,-7,.6]].forEach(([z,wid,hgt,y,fade],li)=>{
+  const tw=1024,th=256; const cv=document.createElement("canvas"); cv.width=tw; cv.height=th; const g=cv.getContext("2d");
+  const ev=document.createElement("canvas"); ev.width=tw; ev.height=th; const e=ev.getContext("2d"); e.fillStyle="#000"; e.fillRect(0,0,tw,th);
+  let x=0; const base=li===0?"#22343b":li===1?"#2b4048":"#38525a";
+  while(x<tw){const bw=30+sr()*70,bh=th*(.35+sr()*.55),top=th-bh; g.fillStyle=base; g.fillRect(x,top,bw,bh);
+   if(sr()<.25){g.fillRect(x+bw*.4,top-12-sr()*18,3,30);}
+   for(let wy=top+8;wy<th-4;wy+=10)for(let wx=x+5;wx<x+bw-6;wx+=9){const q=sr();if(q<.38){e.fillStyle=q<.06?"#a9dcff":q<.26?"#ffd59a":"#ffb07a";e.fillRect(wx,wy,4,5);}}
+   x+=bw+2+sr()*6;}
+  const map=new THREE.CanvasTexture(cv); map.colorSpace=THREE.SRGBColorSpace; const em=new THREE.CanvasTexture(ev); em.colorSpace=THREE.SRGBColorSpace;
+  const mat=new THREE.MeshStandardMaterial({map,emissiveMap:em,emissive:"#ffffff",emissiveIntensity:1,transparent:true,alphaTest:.4,roughness:1,fog:true});
+  const m=add(new THREE.PlaneGeometry(wid,hgt),mat,1.5,y,z); layers.push({mat,fade});
+ });
+ const moon=SP(2.2,new THREE.MeshBasicMaterial({color:"#f6efe0",transparent:true,opacity:0,fog:false}),-6,8,-100);
+ const lh=new THREE.Group(); lh.position.set(14,-1.2,-49); scene.add(lh);
+ C(.35,.6,4,M("#e9e2d6",{r:.7}),0,-2,0,lh);
+ const beacon=SP(.45,new THREE.MeshBasicMaterial({color:"#fff1c4",transparent:true,opacity:.9,fog:false}),0,.3,0,lh);
+ 
+
+ /* room shell */
+ const wall=M("#1f4a52",{r:.92}),wall2=M("#24535c",{r:.92}),trim=M("#e6ddd0",{r:.6}),wood=M("#6b4a33",{r:.7}),dark=M("#3b2a20",{r:.7});
+ const floorTex=ctex(512,512,(g,w,h)=>{for(let x=0;x<w;x+=64)for(let y=0;y<h;y+=128+((x/64)%2)*64){const l=.36+sr()*.12;g.fillStyle="hsl(24,38%,"+(l*100*.62)+"%)";g.fillRect(x,y,63,190);}g.fillStyle="rgba(0,0,0,.25)";for(let x=63;x<w;x+=64)g.fillRect(x,0,1,h);},[3,3]);
+ const floor=add(new THREE.PlaneGeometry(9,7),new THREE.MeshStandardMaterial({map:floorTex,roughness:.72}),0,0,.5); floor.rotation.x=-Math.PI/2;
+ const rugTex=ctex(256,256,(g,w)=>{const cs=["#7c2a3f","#f0e2d2","#7c2a3f","#c4314f","#7c2a3f","#e7c3c3","#7c2a3f"];cs.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(w/2,w/2,w/2-i*16,0,7);g.fill();});});
+ const rug=add(new THREE.CircleGeometry(1.55,48),new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),-.75,.006,1.0); rug.rotation.x=-Math.PI/2;
+ const wx0=-.4,wx1=3.6,wy0=.7,wy1=2.7,WZ=-3;
+ B(wx0+4.5,3.2,.15,wall,(-4.5+wx0)/2,1.6,WZ); B(4.5-wx1,3.2,.15,wall,(wx1+4.5)/2,1.6,WZ);
+ B(wx1-wx0,wy0,.15,wall,(wx0+wx1)/2,wy0/2,WZ); B(wx1-wx0,3.2-wy1,.15,wall,(wx0+wx1)/2,(wy1+3.2)/2,WZ);
+ B(.15,3.2,7,wall2,-4.5,1.6,.5); B(.15,3.2,7,wall2,4.5,1.6,.5); const ceilM=new THREE.MeshStandardMaterial({color:"#d9d3c9",roughness:.95,emissive:"#9fb7b8",emissiveIntensity:.4}); B(9.2,.1,7,ceilM,0,3.25,.5);
+ const fr=.07,mx=(wx0+wx1)/2;
+ B(wx1-wx0+fr*2,fr,.12,trim,mx,wy1+fr/2,WZ+.02); B(wx1-wx0+.3,.06,.32,trim,mx,wy0-.03,WZ+.12);
+ B(fr,wy1-wy0,.12,trim,wx0-fr/2,(wy0+wy1)/2,WZ+.02); B(fr,wy1-wy0,.12,trim,wx1+fr/2,(wy0+wy1)/2,WZ+.02);
+ B(.05,wy1-wy0,.08,trim,mx,(wy0+wy1)/2,WZ+.02); B(wx1-wx0,.05,.08,trim,mx,2.15,WZ+.02);
+ add(new THREE.PlaneGeometry(wx1-wx0,wy1-wy0),M("#9fd0dc",{r:.05,m:.2,t:.06}),mx,(wy0+wy1)/2,WZ+.01);
+ B(9,.12,.04,trim,0,.06,WZ+.09); B(.04,.12,7,trim,-4.41,.06,.5);
+ const rad=new THREE.Group(); rad.position.set(2.6,.36,-2.8); scene.add(rad); for(let i=0;i<9;i++)B(.07,.5,.12,M("#e6ddd0",{r:.5,m:.3}),i*.1-.4,0,0,rad);
+
+ /* evidence board, desk, laptop */
+ const bc=document.createElement("canvas"); bc.width=1024; bc.height=640; const bx=bc.getContext("2d");
+ const btex=new THREE.CanvasTexture(bc); btex.colorSpace=THREE.SRGBColorSpace; btex.anisotropy=8;
+ B(2.32,1.49,.05,M("#5e4030",{r:.7}),-2.5,1.8,-2.9);
+ add(new THREE.PlaneGeometry(2.2,1.375),new THREE.MeshStandardMaterial({map:btex,roughness:.95}),-2.5,1.8,-2.87);
+ B(1.5,.05,.62,wood,-2.5,.74,-2.55); for(const [x,z] of [[-3.2,-2.8],[-1.8,-2.8],[-3.2,-2.3],[-1.8,-2.3]])B(.05,.72,.05,dark,x,.36,z);
+ B(.42,.02,.3,M("#c9ccd1",{r:.4,m:.6}),-2.45,.775,-2.48);
+ const scr=B(.42,.28,.015,M("#1b2228",{r:.3,e:"#8fe3d6",ei:.55}),-2.45,.92,-2.64); scr.rotation.x=-.22;
+ C(.045,.04,.1,M("#c4314f",{r:.5}),-1.95,.82,-2.42);
+
+ /* bookshelf, lamp, plant */
+ const sh=new THREE.Group(); sh.position.set(-4.22,0,-.9); scene.add(sh);
+ B(.34,2.0,.04,wood,0,1,-.66,sh); B(.34,2.0,.04,wood,0,1,.66,sh); B(.04,2.0,1.36,dark,-.15,1,0,sh);
+ const bookCols=["#c4314f","#e8c6c4","#8fe3d6","#e6c35c","#f0e2d2","#4f7aa6","#1f8a87","#7c2a3f"];
+ for(let s=0;s<4;s++){B(.34,.03,1.32,wood,0,.15+s*.5,0,sh);let z=-.6;while(z<.58){const bw=.04+sr()*.05,bh=.26+sr()*.14;B(.22,bh,bw,M(bookCols[Math.floor(sr()*bookCols.length)],{r:.8}),.0,.165+s*.5+bh/2,z+bw/2,sh);z+=bw+.008;}}
+ const lampG=new THREE.Group(); lampG.position.set(-3.6,0,1.0); scene.add(lampG);
+ C(.18,.2,.04,M("#2a2a2a",{r:.4,m:.5}),0,.02,0,lampG); C(.015,.015,1.55,M("#2a2a2a",{r:.4,m:.5}),0,.8,0,lampG);
+ const shadeM=new THREE.MeshStandardMaterial({color:"#f0d9b5",roughness:.9,emissive:"#ffc98f",emissiveIntensity:0,side:THREE.DoubleSide});
+ C(.17,.27,.32,shadeM,0,1.68,0,lampG,24,true);
+ const plant=new THREE.Group(); plant.position.set(3.95,0,-2.35); scene.add(plant);
+ C(.2,.15,.4,M("#c4314f",{r:.7}),0,.2,0,plant);
+ for(let i=0;i<9;i++){const lf=SP(.16,M(i%2?"#2f8f5b":"#3aa36b",{r:.7}),Math.cos(i*.7)*.15,.62+i*.07,Math.sin(i*.7)*.15,plant);lf.scale.set(.6,1.5,.35);lf.rotation.set(sr()-.5,i*.7,(sr()-.5)*.9);}
+
+ /* couch, coffee table, chess */
+ const couchM=M("#8e2c45",{r:.85}),couchD=M("#6e2236",{r:.85});
+ const couch=new THREE.Group(); couch.position.set(-.8,0,.2); scene.add(couch);
+ B(2.2,.25,.9,couchD,0,.2,0,couch); B(1.9,.17,.82,couchM,0,.385,.02,couch); B(2.2,.56,.22,couchM,0,.62,-.34,couch);
+ B(.2,.5,.9,couchM,-1.0,.45,0,couch); B(.2,.5,.9,couchM,1.0,.45,0,couch);
+ const pil=B(.36,.32,.12,M("#f0e2d2",{r:.9}),-.62,.62,-.18,couch); pil.rotation.set(-.2,.3,.08);
+ const pil2=B(.34,.3,.12,M("#8fe3d6",{r:.9}),.66,.6,-.18,couch); pil2.rotation.set(-.2,-.3,-.1);
+ for(const [x,z] of [[-1,-.38],[1,-.38],[-1,.38],[1,.38]])B(.06,.08,.06,dark,x,.04,z,couch);
+ B(1.2,.06,.6,wood,-.8,.42,1.3); for(const [x,z] of [[-1.35,1.05],[-.25,1.05],[-1.35,1.55],[-.25,1.55]])B(.05,.4,.05,dark,x,.2,z);
+ const chess=new THREE.Group(); chess.position.set(-.8,.46,1.3); scene.add(chess);
+ const ctx2=ctex(256,256,(g,w)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?"#3b2a20":"#efe2cf";g.fillRect(i*w/8,j*w/8,w/8,w/8);}});
+ B(.5,.02,.5,new THREE.MeshStandardMaterial({map:ctx2,roughness:.6}),0,0,0,chess);
+ for(let i=0;i<10;i++){const wht=i<5;C(.018,.025,.06+(i%5===0?.04:0),M(wht?"#f6efe8":"#1b1214",{r:.4}),-.18+(i%5)*.09,.045,wht?.2:-.2,chess,12);}
+ chess.visible=false;
+
+ /* dining */
+ const dine=new THREE.Group(); dine.position.set(2.4,0,.8); scene.add(dine);
+ C(.55,.55,.05,wood,0,.76,0,dine,40); C(.06,.08,.72,dark,0,.38,0,dine,16); C(.3,.32,.03,dark,0,.015,0,dine,32);
+ const chair=(z,ry)=>{const c=new THREE.Group();c.position.set(0,0,z);c.rotation.y=ry;dine.add(c);B(.44,.05,.42,wood,0,.45,0,c);B(.44,.5,.05,wood,0,.72,-.19,c);for(const [x,zz] of [[-.18,-.17],[.18,-.17],[-.18,.17],[.18,.17]])B(.04,.45,.04,dark,x,.22,zz,c);};
+ chair(-.75,0); chair(.8,Math.PI);
+ const dinnerSet=new THREE.Group(); dine.add(dinnerSet);
+ for(const z of [-.28,.28])C(.13,.13,.012,M("#f6efe8",{r:.4}),0,.79,z,dinnerSet,24);
+ const flames=[];
+ for(const x of [-.12,.12]){C(.02,.02,.16,M("#f6efe8",{r:.6}),x,.87,0,dinnerSet,12);const fl=SP(.018,new THREE.MeshBasicMaterial({color:"#ffcf7a"}),x,.965,0,dinnerSet);fl.scale.set(1,1.8,1);flames.push(fl);}
+ for(const z of [-.18,.18])C(.035,.025,.12,M("#ffffff",{r:.05,m:.1,t:.35}),.26,.84,z,dinnerSet,12);
+ dinnerSet.visible=false;
+
+ /* sideboard + record player */
+ const sb=new THREE.Group(); sb.position.set(.6,0,-2.65); scene.add(sb);
+ B(1.5,.66,.44,dark,0,.33,0,sb); B(1.52,.04,.46,wood,0,.68,0,sb);
+ B(.46,.1,.36,M("#e6ddd0",{r:.6}),.3,.75,0,sb);
+ const disc=C(.15,.15,.012,M("#141114",{r:.3}),.27,.81,0,sb,40); C(.05,.05,.014,M("#c4314f",{r:.5}),0,0,0,disc,24);
+ const arm=B(.02,.02,.24,M("#c9ccd1",{r:.3,m:.7}),.47,.83,.02,sb); arm.rotation.y=.35;
+ for(let i=0;i<7;i++){const r=B(.31,.31,.012,M(bookCols[(i*3)%8],{r:.8}),-.45+i*.022,.84,0,sb);r.rotation.z=.08*(i%3-1);r.rotation.y=Math.PI/2;}
+
+ /* characters */
+ function figure(lk){
+  const g=new THREE.Group(),skin=M(lk.skin,{r:.62}),cloth=M(lk.outfit,{r:.82}),legsM=M(lk.legs,{r:.85}),hair=M(lk.hair,{r:.55}),acc=M(lk.accent,{r:.5});
+  const torso=add(new THREE.CapsuleGeometry(.19,.36,6,16),cloth,0,0,0,g); torso.scale.set(1,1,.74);
+  const neck=C(.05,.055,.1,skin,0,0,0,g,12);
+  const head=new THREE.Group(); g.add(head); SP(.13,skin,0,0,0,head);
+  const eyeM=M("#1a1214",{r:.3}),eL=SP(.019,eyeM,-.046,.012,.116,head),eR=SP(.019,eyeM,.046,.012,.116,head);
+  for(const sx of [-1,1]){const br=B(.045,.009,.012,hair,sx*.047,.05,.121,head);br.rotation.z=sx*-.12;}
+  if(lk.style!=="short"&&lk.style!=="bob")B(.036,.009,.01,M("#5a2a2a",{r:.5}),0,-.06,.117,head);
+  const cap=th=>add(new THREE.SphereGeometry(.14,24,16,0,Math.PI*2,0,th),hair,0,0,0,head);
+  if(lk.style==="bob"){cap(Math.PI*.55);add(new THREE.CylinderGeometry(.146,.158,.17,24,1,true,Math.PI*.3,Math.PI*1.4),M(lk.hair,{r:.55,ds:true}),0,-.045,0,head);const f=B(.2,.045,.05,hair,0,.085,.105,head);f.rotation.x=.35;B(.04,.012,.01,acc,0,-.062,.125,head);}
+  else if(lk.style==="curls"){cap(Math.PI*.45);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;SP(.046,hair,Math.cos(a)*.1,.085+Math.sin(i*1.7)*.02,Math.sin(a)*.1-.015,head);}B(.05,.22,.02,acc,0,.04,.196,torso);}
+  else if(lk.style==="puff"){SP(.19,hair,0,.1,-.09,head);cap(Math.PI*.4);const hp=add(new THREE.TorusGeometry(.1,.022,8,24),acc,0,-.01,.01,neck);hp.rotation.x=Math.PI/2.2;}
+  else{cap(Math.PI*.42);const bd=SP(.125,hair,0,-.05,.02,head);bd.scale.set(1,.8,.9);const gm=M("#1b1416",{r:.4});for(const sx of [-1,1])add(new THREE.TorusGeometry(.03,.006,6,18),gm,sx*.045,.012,.128,head);B(.03,.006,.006,gm,0,.012,.13,head);B(.18,.06,.02,acc,0,.32,.19,torso);}
+  const arm=sx=>{const p=new THREE.Group();p.position.x=sx*.22;g.add(p);add(new THREE.CapsuleGeometry(.055,.42,4,10),cloth,0,-.24,0,p);SP(.05,skin,0,-.5,0,p);return p;};
+  const leg=sx=>{const hip=new THREE.Group();hip.position.x=sx*.09;g.add(hip);add(new THREE.CapsuleGeometry(.075,.32,4,10),legsM,0,-.2,0,hip);const knee=new THREE.Group();knee.position.y=-.42;hip.add(knee);add(new THREE.CapsuleGeometry(.065,.32,4,10),legsM,0,-.2,0,knee);B(.1,.06,.2,M("#1a1416",{r:.6}),0,-.42,.05,knee);return {hip,knee};};
+  const shadow=add(new THREE.CircleGeometry(.34,24),new THREE.MeshBasicMaterial({color:"#000000",transparent:true,opacity:.28,depthWrite:false}),0,.012,0,g); shadow.rotation.x=-Math.PI/2;
+  g.visible=false; scene.add(g);
+  return {g,torso,neck,head,eyes:[eL,eR],arms:[arm(-1),arm(1)],legs:[leg(-1),leg(1)]};
+ }
+ function pose(f,seat){
+  const sit=seat>0,hipY=sit?seat+.06:.86;
+  f.legs.forEach(l=>{l.hip.position.y=hipY;l.hip.rotation.x=sit?-Math.PI/2:0;l.knee.rotation.x=sit?Math.PI/2:0;});
+  f.torso.position.set(0,hipY+.3,sit?-.04:0); f.neck.position.set(0,hipY+.62,sit?-.03:0); f.head.position.set(0,hipY+.78,sit?-.02:0);
+  f.arms.forEach((a,i)=>{a.position.y=hipY+.5;a.position.z=sit?-.02:0;a.rotation.x=sit?-.6:0;a.rotation.z=(i?1:-1)*(sit?.14:.08);});
+ }
+ const F={}; for(const d of SPIES)F[d.id]=figure(d.look);
+ const SPOTS={dinner:{p:[2.4,0,.05],r:.25,seat:.47,cam:[[3.4,1.6,2.75],[2.3,1.05,.1]]},couch:{p:[-.35,0,.22],r:.1,seat:.5,cam:[[-.75,1.5,3.75],[-.6,.95,.35]]},record:{p:[1.55,0,-2.2],r:-.45,seat:0,cam:[[.55,1.6,1.95],[1.0,1.2,-2.35]]},balcony:{p:[2.75,0,-2.3],r:-.55,seat:0,cam:[[.5,1.6,.6],[2.55,1.4,-2.5]]}};
+ const VIEWS={room:[[.9,1.95,5.8],[.15,1.2,-1.4]],board:[[-1.55,1.7,1.45],[-2.5,1.62,-2.9]]};
+
+ /* moods */
+ const MOODS={
+  morning:{sky:["#9fd0dc","#ffd2b0"],hemi:[1.25,"#d9eef2","#5a3d2c"],sun:[2.3,"#ffe0c2"],lamp:0,fill:0,city:.12,bg:"#cfe3e6",moon:0},
+  day:{sky:["#78b7c8","#d7eef0"],hemi:[1.35,"#e6f4f6","#5a4030"],sun:[2.0,"#fff4e6"],lamp:0,fill:0,city:.06,bg:"#cfe3e6",moon:0},
+  dusk:{sky:["#2e3f66","#ff8f6b"],hemi:[.7,"#ffc4a8","#3a2a2a"],sun:[1.0,"#ff9e7a"],lamp:5,fill:2,city:.8,bg:"#3a3550",moon:.3},
+  night:{sky:["#040a10","#123544"],hemi:[.34,"#5d7fa0","#1a1414"],sun:[.25,"#7fa6d9"],lamp:9,fill:4,city:1.6,bg:"#06121a",moon:1}
+ };
+ const col=c=>new THREE.Color(c);
+ const mk=m=>({skyT:col(m.sky[0]),skyB:col(m.sky[1]),hI:m.hemi[0],hS:col(m.hemi[1]),hG:col(m.hemi[2]),sI:m.sun[0],sC:col(m.sun[1]),lamp:m.lamp,fill:m.fill,city:m.city,bg:col(m.bg),moon:m.moon});
+ const cur=mk(MOODS.morning); let tgt=mk(MOODS.morning);
+ const skyC=skyGeo.attributes.color;
+ function applyMood(k){
+  for(const key of ["skyT","skyB","hS","hG","sC","bg"])cur[key].lerp(tgt[key],k);
+  for(const key of ["hI","sI","lamp","fill","city","moon"])cur[key]+=(tgt[key]-cur[key])*k;
+  skyC.setXYZ(0,cur.skyT.r,cur.skyT.g,cur.skyT.b); skyC.setXYZ(1,cur.skyT.r,cur.skyT.g,cur.skyT.b); skyC.setXYZ(2,cur.skyB.r,cur.skyB.g,cur.skyB.b); skyC.setXYZ(3,cur.skyB.r,cur.skyB.g,cur.skyB.b); skyC.needsUpdate=true;
+  hemi.intensity=cur.hI; hemi.color.copy(cur.hS); hemi.groundColor.copy(cur.hG); sun.intensity=cur.sI; sun.color.copy(cur.sC);
+  lamp.intensity=cur.lamp; shadeM.emissiveIntensity=cur.lamp/9*.9; fill.intensity=cur.fill;
+  layers.forEach(l=>{l.mat.emissiveIntensity=cur.city*(1-l.fade*.4);});
+  ceilM.emissiveIntensity=.42*(1-cur.moon)+.03; scene.fog.color.copy(cur.bg); scene.background.copy(cur.bg); moon.material.opacity=cur.moon;
+  
+ }
+
+ /* camera & animation */
+ const cp=new THREE.Vector3(...VIEWS.room[0]),cl=new THREE.Vector3(...VIEWS.room[1]),tp=cp.clone(),tl=cl.clone(),px={x:0,y:0};
+ canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();px.x=(e.clientX-r.left)/r.width-.5;px.y=(e.clientY-r.top)/r.height-.5;});
+ canvas.addEventListener("pointerleave",()=>{px.x=0;px.y=0;});
+ let active=null,act=null,talkT=0,blinkT=2.5,t=0,last=0,onFrame=null;
+ const v3=new THREE.Vector3();
+ function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,last?(now-last)/1000:.016); last=now; t+=dt;
+  const k=1-Math.exp(-dt*2.4);
+  cp.lerp(tp,k); cl.lerp(tl,k);
+  cam.position.set(cp.x+px.x*.3,cp.y-px.y*.15,cp.z); cam.lookAt(cl);
+  applyMood(1-Math.exp(-dt*1.6));
+  if(act==="record")disc.rotation.y+=dt*3.4;
+  candle.intensity=act==="dinner"?2.2+Math.sin(t*13)*.25+Math.sin(t*7.3)*.2:0; flames.forEach((f,i)=>f.scale.y=1.6+Math.sin(t*14+i)*.25);
+  tv.intensity=act==="movie"?2.6+Math.sin(t*3.1)*.7+Math.sin(t*11)*.4:0;
+  deskL.intensity=.5+cur.moon*.7; key.intensity=active?.6+cur.moon*1.8:0;
+  beacon.material.opacity=Math.min(1,cur.moon+.15)*(.55+.45*Math.max(0,Math.sin(t*2.2)));
+  if(active){const f=F[active];f.torso.scale.y=1+Math.sin(t*1.7)*.012;f.head.rotation.y=Math.sin(t*.45)*.16;f.head.rotation.x=talkT>0?Math.sin(t*14)*.05:Math.sin(t*.7)*.03;talkT=Math.max(0,talkT-dt);
+   blinkT-=dt;const bl=blinkT<0;f.eyes.forEach(e=>e.scale.y=bl?.15:1);if(blinkT<-.12)blinkT=2+Math.random()*3.5;}
+  R.render(scene,cam);
+  if(onFrame)onFrame();
+ }
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.95?64:cam.aspect<1.35?55:46;cam.updateProjectionMatrix();}
+ const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+ requestAnimationFrame(frame);
+ return {
+  setMood(m){tgt=mk(MOODS[m]||MOODS.day);},
+  view(name){const v=VIEWS[name]||VIEWS.room;tp.set(...v[0]);tl.set(...v[1]);},
+  showDate(id,a){for(const key in F)F[key].g.visible=false;const f=F[id],s=SPOTS[ACTS[a].spot];f.g.position.set(...s.p);f.g.rotation.y=s.r;pose(f,s.seat);f.g.visible=true;active=id;act=a;key.position.set(s.p[0]+.5,1.95,s.p[2]+1.4);chess.visible=a==="chess";dinnerSet.visible=a==="dinner";tp.set(...s.cam[0]);tl.set(...s.cam[1]);},
+  clearDate(){for(const key in F)F[key].g.visible=false;active=null;act=null;chess.visible=false;dinnerSet.visible=false;},
+  talk(){talkT=1.3;},
+  updateBoard(){drawBoard(bx);btex.needsUpdate=true;},
+  headScreen(){if(!active)return null;F[active].head.getWorldPosition(v3);v3.y+=.22;v3.project(cam);if(v3.z>1)return null;return {x:(v3.x*.5+.5)*stage.clientWidth,y:(-v3.y*.5+.5)*stage.clientHeight};},
+  set onFrame(fn){onFrame=fn;}
+ };
+}
+function moodFor(){return {intro:"morning",morning:"morning",day:"day",evening:"dusk"}[S.phase]||"night";}
+function syncScene(){
+ if(!G||!S)return;
+ G.setMood(moodFor());
+ const dated=(S.phase==="date"||S.phase==="night")&&S.date;
+ if(dated)G.showDate(S.date.spy,S.date.act);
+ else{G.clearDate();bubbleOff();G.view((ui.open&&ui.open!=="marlowe")||ui.tab==="dossier"?"board":"room");}
+ G.updateBoard();
+}
+
+/* ================= boot ================= */
+function resume(){
+ switch(S.phase){
+  case "intro":showIntro();break;
+  case "morning":showBrief();break;
+  case "evening":showEvening();break;
+  case "date":if(S.date){ui.open=S.date.spy;render();if(S.date.round>=2&&!S.date.evt)showDateEvent();}break;
+  case "night":showReport();break;
+  case "locked":if(!S.lock||S.dayStartedOn!==today())nextDay();break;
+  case "ended":showEnding();break;
+ }
+}
+function bindUI(){
+ $("#tabMsgs").onclick=()=>{ui.tab="msgs";render();syncScene();};
+ $("#tabDos").onclick=()=>{ui.tab="dossier";render();syncScene();};
+ $("#compose").addEventListener("submit",e=>{e.preventDefault();send();});
+ const t=$("#txt");
+ t.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+ t.addEventListener("input",()=>{t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px";});
+}
+function boot(hot){
+ const h=hot&&hot.v===1?clone(hot):null;
+ S=h||loadLocal()||newState();
+ try{G=initGL();}catch(e){console.warn("3D view unavailable",e);G=null;}
+ $("#loading").remove();
+ if(G)G.onFrame=placeBubble;
+ else{$("#stage").classList.add("flat");$("#stage").append(el("div","flatnote","The 3D view isn't available here. The game still works."));}
+ bindUI(); render(); syncScene(); resume();
+ if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
+ connectAI(); connectCloud();
+ setInterval(()=>{if(S.phase==="locked"){if(!S.lock||S.dayStartedOn!==today())nextDay();else renderFoot();}},30000);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(G)G.updateBoard();});
+}
+const hotApi=window.claude&&window.claude.hot;
+if(hotApi&&hotApi.ready)hotApi.ready(boot);else boot((hotApi&&hotApi.data)||{});
+}
+</script>
+</body>
+</html>

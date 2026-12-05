@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Missing Golden Lantern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy whodunit, a toy detective game
+   IDEA: a month of memory jars on a calendar; replay any day to find clues
+   PICTURE: live three.js plaza with walker, memory jar, bell tower and lantern post
+   COLOUR and TYPE: wintry sky blue, five sense hues, gold for clues; Sora + DM Sans
+   LAYOUT: stage + case file left, calendar + day memory right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e8f1f9,#0c1520);--ink:light-dark(#122030,#e6eef6);--muted:light-dark(#5a6c7e,#93a6b8);--panel:light-dark(#ffffff,#14212f);--line:light-dark(#d3e0ec,#23364a);--clue:#e0a100;--clueBg:light-dark(#fff6da,#2c2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #3d9bff;outline-offset:2px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1340px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+header h1{font-size:clamp(26px,3.4vw,40px)}
+header p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <h1>The Missing Golden Lantern</h1>
+    <p>On the night of December 18 the plaza's golden lantern vanished. Every day this month was caught as a memory: what someone saw, heard, smelled, tasted and touched. Replay the days, examine the moments, collect clues, then name the thief.</p>
+  </div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(380px,60vh,620px);border-radius:20px;overflow:hidden;background:#a9dcff;box-shadow:0 18px 40px -24px rgba(10,30,60,.55)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.9);color:#122030;border:2px solid currentColor}
+.lab b{color:#122030}
+.lab.got{opacity:.4}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;pointer-events:none}
+.card{background:rgba(255,255,255,.92);color:#122030;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px -10px rgba(0,0,0,.4);pointer-events:auto}
+.clock{font-family:Sora,sans-serif;font-weight:700;font-size:18px;line-height:1.2}
+.clock small{display:block;font:500 13px "DM Sans",sans-serif;color:#5a6c7e}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-self:start;pointer-events:auto}
+.ctrl button{min-height:40px;padding:0 14px;border-radius:12px;border:0;background:rgba(255,255,255,.92);font-weight:700;font-size:14px;box-shadow:0 6px 18px -10px rgba(0,0,0,.4);color:#122030}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.toast{position:absolute;left:50%;bottom:44px;transform:translate(-50%,20px);opacity:0;background:#122030;color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px;transition:.35s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.flyorb{position:fixed;z-index:50;border-radius:50%;pointer-events:none;box-shadow:0 0 22px 6px rgba(255,255,255,.7);transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1),width .9s,height .9s}
+</style>
+<div class="grid">
+<div class="col">
+  <div class="stage" id="stage">
+    <div class="labels" id="labels"></div>
+    <div class="hud">
+      <div class="card"><div class="clock" id="clock">…<small>loading the plaza</small></div></div>
+      <div class="ctrl">
+        <button id="bPlay">Pause</button>
+        <button id="bSpeed">Speed 2×</button>
+        <button id="bAll">Reveal whole day</button>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="hint">Drag to orbit · scroll or pinch to zoom</div>
+  </div>
+
+<style>
+.case h2{font-size:20px;margin-bottom:2px}
+.case .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.prog b{display:block;height:100%;background:var(--clue);transition:width .4s}
+.clues{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.clues li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px;background:var(--clueBg);border-radius:12px;padding:8px 10px;font-size:14.5px}
+.clues time{font-weight:700;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.suspects{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.sus{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.sus strong{display:block;font-size:14.5px}
+.accuse{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.accuse select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px;flex:1 1 170px}
+.accuse button{min-height:44px;border-radius:10px;border:0;background:#122030;color:#fff;font-weight:700;padding:0 18px}
+:root[data-theme=dark] .accuse button{background:var(--clue);color:#122030}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .accuse button{background:var(--clue);color:#122030}}
+.accuse button:disabled{opacity:.45;cursor:not-allowed}
+.verdict{margin-top:10px;font-size:15px}
+.verdict.win{background:var(--clueBg);border-radius:12px;padding:10px 12px}
+</style>
+  <section class="panel case" id="case"></section>
+</div>
+
+<style>
+.calhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;gap:8px}
+.calhead h2{font-size:20px}
+.calhead span{font-size:13px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd{font-size:12px;color:var(--muted);text-align:center;font-weight:700}
+.day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:transparent;position:relative;padding:0;display:grid;place-items:center}
+.day .n{position:absolute;left:5px;top:3px;font-size:11.5px;color:var(--muted);font-weight:700}
+.day .orb{width:56%;height:56%;border-radius:50%;opacity:.35;filter:saturate(.4);box-shadow:inset -3px -4px 8px rgba(0,0,0,.25)}
+.day.seen .orb{opacity:1;filter:none;box-shadow:0 0 10px 1px rgba(255,255,255,.35),inset -3px -4px 8px rgba(0,0,0,.25)}
+.day .star{position:absolute;right:4px;top:2px;color:var(--clue);font-size:13px;font-weight:700}
+.day.theft{border-color:#e2463a}
+.day.sel{outline:3px solid var(--ink);outline-offset:1px}
+.blank{visibility:hidden}
+.mem h3{font-size:18px;margin-bottom:2px}
+.mem .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.moments{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.moments li{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mrow{display:grid;grid-template-columns:5.2em 12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14.5px}
+.mrow time{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mrow button{min-height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:700;padding:0 10px}
+.note{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.note.clue{color:var(--ink);background:var(--clueBg);border-radius:9px;padding:6px 9px}
+.note.clue::before{content:"Clue: ";font-weight:700;color:var(--clue)}
+.wait{color:var(--muted);font-size:14px;margin:8px 0 0}
+</style>
+<div class="col">
+  <section class="panel">
+    <div class="calhead"><h2>December 2026</h2><span>One memory per day</span></div>
+    <div class="cal" id="cal"></div>
+  </section>
+  <section class="panel mem" id="mem"></section>
+</div>
+</div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const SENSES=[
+ {k:'sight',name:'Sight',col:'#f5b301',pool:['Snow dusting the rooftops','Kids building a snowman','Twinkle lights strung over the plaza','A red kite against grey sky','Steam rising from the fountain','Pigeons lined up on the wire','Frost ferns on the bakery window']},
+ {k:'sound',name:'Sound',col:'#3d9bff',pool:['Church bells at noon','Crunch of boots on frost','A choir practising carols','Birdsong in the bare oaks','Sleigh bells on a dog collar','Laughter from the skating rink','Wind chimes at the flower stall']},
+ {k:'smell',name:'Smell',col:'#ff5fa2',pool:['Fresh bread from the bakery','Pine from the tree sellers','Woodsmoke from chimneys','Roasted chestnuts','Cold rain on stone','Orange peel and cloves','Jasmine tea from the café']},
+ {k:'taste',name:'Taste',col:'#ff7a2f',pool:['Hot cocoa with marshmallows','Salted pretzel','Peppermint candy cane','Spiced cider','Warm gingerbread','Tangerine segments','Buttery shortbread']},
+ {k:'touch',name:'Touch',col:'#1fc2a5',pool:['Icy fountain rim','Rough oak bark','Soft wool scarf','Warm mug between gloves','Snowflakes on bare hands','A friendly dog\'s fur','Smooth cold brass railing']}];
+const S=Object.fromEntries(SENSES.map(s=>[s.k,s]));
+const $=id=>document.getElementById(id);
+$('legend').innerHTML=SENSES.map(s=>`<span><i class="dot" style="background:${s.col}"></i>${s.name}</span>`).join('')+`<span><i class="dot" style="background:var(--clue)"></i>Clue</span>`;
+
+/* ---------- the case ---------- */
+const SUSPECTS=[
+ {id:'lin',name:'Dr. Lin',role:'Clockmaker, keeper of the bell-tower key'},
+ {id:'okafor',name:'Mrs. Okafor',role:'Baker, owns the shop by the fountain'},
+ {id:'theo',name:'Theo',role:'Street guitarist, plays the plaza most nights'},
+ {id:'rosa',name:'Rosa',role:'Flower seller with the corner stall'}];
+const PLACES=[{id:'tower',name:'The bell tower'},{id:'oven',name:'The bakery oven room'},{id:'stall',name:'Rosa\'s flower stall'},{id:'fountain',name:'Under the fountain'}];
+const CLUES={
+ 2:[{k:'sight',min:615,label:'Dr. Lin measuring the golden lantern',clue:'Dr. Lin, the clockmaker, measured every part of the lantern\'s antique brass frame with calipers.'}],
+ 4:[{k:'smell',min:460,label:'Machine oil near the lantern post',clue:'Fresh machine oil on the lantern\'s latch. Someone wants it to open without a squeak.'}],
+ 7:[{k:'touch',min:850,label:'Sharp brass shavings on the bench',clue:'Fine brass filings on the bench, the kind a clockmaker\'s file leaves behind.'}],
+ 9:[{k:'taste',min:510,label:'Farewell cinnamon roll from Mrs. Okafor',clue:'Mrs. Okafor closed the bakery and left town Dec 10–20 to visit her sister. She was away on the night of the theft.'}],
+ 11:[{k:'sight',min:960,label:'Rosa hauling a lantern-sized crate',clue:'Rosa carried a crate exactly the lantern\'s size into her stall. Suspicious?'}],
+ 15:[{k:'sound',min:1100,label:'Theo tuning up for the Winter Fair',clue:'Theo will play the Winter Fair across the river all night on Dec 18, in front of hundreds of people.'}],
+ 16:[{k:'smell',min:660,label:'Poinsettias spilling from Rosa\'s crate',clue:'Rosa\'s big crate was full of poinsettias. That mystery is solved.'}],
+ 18:[{k:'sight',min:1070,label:'The golden lantern glowing at dusk',clue:'At dusk on Dec 18 the lantern was still on its post. It vanished later that night.'}],
+ 19:[{k:'sight',min:420,label:'An empty lantern post',clue:'The golden lantern is gone. The oiled latch was opened neatly, not forced.'},
+     {k:'sound',min:720,label:'Noon bells, strangely muffled',clue:'The bell tower\'s chimes sound muffled, as if something big is wedged inside.'}],
+ 20:[{k:'smell',min:570,label:'Jasmine and gossip at Rosa\'s stall',clue:'Rosa saw a lamp climbing the bell-tower stairs late on Dec 18, and only the clockmaker has that key.'}]};
+const TOTAL=Object.values(CLUES).flat().length;
+const THEFT=19;
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DAYS={};
+for(let d=1;d<=31;d++){
+  const r=rng(d*977),clues=CLUES[d]||[],ms=clues.map((c,i)=>({...c,id:`${d}-c${i}`}));
+  const n=5+Math.floor(r()*2)-ms.length,order=SENSES.map(s=>s.k).sort(()=>r()-.5);
+  for(let i=0;i<n;i++){const k=order[i%5],pool=S[k].pool;let label=pool[Math.floor(r()*pool.length)];
+    if(ms.some(m=>m.label===label))label=pool[(pool.indexOf(label)+1)%pool.length];
+    ms.push({k,label,min:400+Math.floor(r()*860),id:`${d}-${i}`})}
+  ms.sort((a,b)=>a.min-b.min);DAYS[d]=ms;
+}
+
+/* ---------- saved progress ---------- */
+let P={seen:[],examined:[],found:[],solved:false};
+try{const s=JSON.parse(localStorage.getItem('lanternCase')||'null');if(s)P={...P,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('lanternCase',JSON.stringify(P))}catch(e){}};
+
+const fmtTime=m=>{const h=Math.floor(m/60),mm=String(Math.floor(m%60)).padStart(2,'0');return `${(h%12)||12}:${mm} ${h<12?'am':'pm'}`};
+const dateOf=d=>new Date(2026,11,d);
+function orbBg(ms){const c={};ms.forEach(m=>c[m.k]=(c[m.k]||0)+1);let a=0;const segs=[];
+  SENSES.forEach(s=>{if(!c[s.k])return;const b=a+c[s.k]/ms.length*360;segs.push(`${s.col} ${a}deg ${b}deg`);a=b});
+  return `radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%),conic-gradient(${segs.join(',')})`}
+const findById=id=>{const d=+id.split('-')[0];return DAYS[d].find(m=>m.id===id)};
+
+let selDay=THEFT,revealed=[];
+function renderCal(){
+  const first=dateOf(1).getDay();
+  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="day blank"></div>';
+  for(let d=1;d<=31;d++){
+    const star=DAYS[d].some(m=>P.found.includes(m.id));
+    h+=`<button class="day${P.seen.includes(d)?' seen':''}${d===selDay?' sel':''}${d===THEFT?' theft':''}" data-d="${d}" aria-label="December ${d}${star?', clue found':''}"><span class="n">${d}</span>${star?'<span class="star">★</span>':''}<span class="orb" style="background:${orbBg(DAYS[d])}"></span></button>`;
+  }
+  $('cal').innerHTML=h;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('.day[data-d]');if(b)startDay(+b.dataset.d)});
+
+function renderMem(){
+  const d=selDay,ms=DAYS[d],full=revealed.length===ms.length;
+  $('mem').innerHTML=`<h3>${dateOf(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</h3>
+  <p class="sub">${full?'Memory fully replayed':'Replaying…'} · ${revealed.length} of ${ms.length} moments${d===THEFT?' · the morning after the theft':''}</p>
+  <ul class="moments">${revealed.map(m=>{const ex=P.examined.includes(m.id);
+    return `<li><div class="mrow"><time>${fmtTime(m.min)}</time><i class="dot" style="background:${S[m.k].col}"></i><span>${m.label}</span>${ex?'':`<button data-x="${m.id}">Examine</button>`}</div>${ex?(m.clue?`<p class="note clue">${m.clue}</p>`:`<p class="note">Just a lovely moment. Nothing odd here.</p>`):''}</li>`}).join('')}</ul>
+  ${full?'':'<p class="wait">More moments appear as the walker reaches them.</p>'}`;
+}
+$('mem').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const id=b.dataset.x,m=findById(id);
+  if(!P.examined.includes(id))P.examined.push(id);
+  if(m.clue&&!P.found.includes(id)){P.found.push(id);toast('Clue found! Added to the case file')}
+  save();renderMem();renderCase();renderCal()});
+
+function renderCase(){
+  const found=Object.entries(CLUES).flatMap(([d,cs])=>cs.map((c,i)=>({...c,d:+d,id:`${d}-c${i}`}))).filter(c=>P.found.includes(c.id));
+  const ready=found.length>=6;
+  $('case').innerHTML=`<h2>Case file</h2><p class="sub">${found.length} of ${TOTAL} clues found${ready?'':` · find ${6-found.length} more to make an accusation`}</p>
+  <div class="prog"><b style="width:${found.length/TOTAL*100}%"></b></div>
+  ${found.length?`<ul class="clues">${found.map(c=>`<li><time><i class="dot" style="background:${S[c.k].col}"></i>Dec ${c.d}</time><span>${c.clue}</span></li>`).join('')}</ul>`:'<p class="sub">No clues yet. Start with today, December 19: the morning the lantern was found missing.</p>'}
+  <div class="suspects">${SUSPECTS.map(s=>`<div class="sus"><strong>${s.name}</strong>${s.role}</div>`).join('')}</div>
+  <form class="accuse" id="acc"><select id="aWho" aria-label="Who took it"><option value="">Who took it?</option>${SUSPECTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+  <select id="aWhere" aria-label="Where is it hidden"><option value="">Where is it hidden?</option>${PLACES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select>
+  <button ${ready?'':'disabled'}>Accuse</button></form><div id="verdict" class="verdict${P.solved?' win':''}">${P.solved?WIN:''}</div>`;
+}
+const WIN='<strong>Case closed.</strong> Dr. Lin confessed. The tower clock had been running slow for years, and the lantern\'s antique brass gears were a perfect match. Late on the 18th, with Mrs. Okafor away and Theo across the river, Lin slipped the oiled latch and hid the lantern in the bell tower, which muffled the bells. It\'s back on its post, and the tower clock is getting new parts the honest way.';
+$('case').addEventListener('submit',e=>{e.preventDefault();const w=$('aWho').value,p=$('aWhere').value,v=$('verdict');
+  if(!w||!p){v.className='verdict';v.textContent='Pick a suspect and a hiding place.';return}
+  if(w==='lin'&&p==='tower'){P.solved=true;save();v.className='verdict win';v.innerHTML=WIN;lanternBack();return}
+  const why={okafor:'Mrs. Okafor was out of town that night.',theo:'Theo was on stage all night at the Winter Fair.',rosa:'Rosa\'s big crate turned out to hold poinsettias.'};
+  v.className='verdict';
+  v.textContent=w==='lin'?'Right person, but the lantern isn\'t there. Listen to the bells.':p==='tower'?`That's where it is, but who had the key? ${why[w]}`:`Not quite. ${why[w]||''} Check the alibis and listen to the bells.`});
+
+/* ---------- three.js scene ---------- */
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xa9dcff,32,64);
+const camera=new THREE.PerspectiveCamera(42,1,.1,200);camera.position.set(2,18,23);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1,0);controls.enableDamping=true;controls.maxPolarAngle=1.35;controls.minDistance=8;controls.maxDistance=46;
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a96a0,1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19});scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+const mesh=(geo,mat,x=0,y=0,z=0,parent=scene)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o};
+
+const ground=mesh(new THREE.CircleGeometry(17,64),M(0xe6eef2));ground.rotation.x=-Math.PI/2;
+const plaza=mesh(new THREE.CircleGeometry(6.2,48),M(0xd9cdb8),0,.01);plaza.rotation.x=-Math.PI/2;
+const pts=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=9.2+(i%2?1.1:-.7);pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r*.82))}
+const curve=new THREE.CatmullRomCurve3(pts,true);
+{const N=160,inst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,.55,.04,12),M(0xcfc2aa),N),m=new THREE.Matrix4();
+ for(let i=0;i<N;i++){const p=curve.getPointAt(i/N);m.makeTranslation(p.x,.02,p.z);inst.setMatrixAt(i,m)}inst.receiveShadow=true;scene.add(inst)}
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.1,r=14.6+Math.sin(i*7)*.8,g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.15,.2,.8),M(0x8a6040),0,.4,0,g);mesh(new THREE.ConeGeometry(.9+(i%3)*.2,2.3+(i%2)*.6,7),M(0x3f7f57),0,1.8,0,g);mesh(new THREE.ConeGeometry(.5,.7,7),M(0xffffff),0,2.9+(i%2)*.3,0,g)}
+// fountain
+mesh(new THREE.CylinderGeometry(2,2.2,.5,32),M(0xd6c7ad),2.2,.25,1.2);mesh(new THREE.CylinderGeometry(1.8,1.8,.06,32),M(0x9fd4ee,{roughness:.2}),2.2,.5,1.2);
+// bell tower (landmark)
+{const g=new THREE.Group();g.position.set(-4.5,0,-3.5);scene.add(g);
+ mesh(new THREE.BoxGeometry(2.2,6,2.2),M(0xc9b79a),0,3,0,g);mesh(new THREE.BoxGeometry(2.4,1.4,2.4),M(0x8f7a5e),0,6.7,0,g);
+ const roof=mesh(new THREE.ConeGeometry(2,1.8,4),M(0x7a3b2e),0,8.3,0,g);roof.rotation.y=Math.PI/4;
+ mesh(new THREE.TorusGeometry(.4,.06,8,20),M(0xd9a63a,{metalness:.6}),0,4.6,1.11,g);
+ window.__tower=g}
+// lantern post
+const lantern=new THREE.Group();lantern.position.set(-1.6,0,1.6);scene.add(lantern);
+mesh(new THREE.CylinderGeometry(.08,.11,2.6),M(0x2e3440),0,1.3,0,lantern);
+const lamp=new THREE.Group();lamp.position.y=2.85;lantern.add(lamp);
+mesh(new THREE.BoxGeometry(.5,.6,.5),M(0xffd36b,{emissive:0xffb000,emissiveIntensity:1.2,metalness:.3}),0,0,0,lamp);
+mesh(new THREE.ConeGeometry(.42,.35,4),M(0xb88a2a,{metalness:.7}),0,.47,0,lamp).rotation.y=Math.PI/4;
+const lampLight=new THREE.PointLight(0xffc04a,2,7);lamp.add(lampLight);
+function lanternBack(){lamp.visible=true}
+
+/* walker */
+const walker=new THREE.Group();scene.add(walker);
+const coat=M(0x7a2f3a),pants=M(0x2a2f3a);
+const body=mesh(new THREE.CapsuleGeometry(.32,.7,6,12),coat,0,1.35,0,walker);
+mesh(new THREE.SphereGeometry(.27,20,16),M(0xf0c39b),0,2.15,0,walker);
+mesh(new THREE.CylinderGeometry(.3,.3,.12,16),M(0x2d4a6a),0,2.33,0,walker);
+mesh(new THREE.TorusGeometry(.22,.07,8,16),M(0xf2f2f2),0,1.85,0,walker).rotation.x=Math.PI/2;
+const limb=(mat,len,x,y)=>{const p=new THREE.Group();p.position.set(x,y,0);walker.add(p);mesh(new THREE.CapsuleGeometry(.1,len,4,8),mat,0,-len/2-.05,0,p);return p};
+const legL=limb(pants,.62,-.15,.92),legR=limb(pants,.62,.15,.92),armL=limb(coat,.5,-.42,1.7),armR=limb(coat,.5,.42,1.7);
+
+/* jar */
+let jar,jarInner,jarLight;
+function newJar(){if(jar)scene.remove(jar);jar=new THREE.Group();
+  jar.add(new THREE.Mesh(new THREE.SphereGeometry(.5,28,20),M(0xffffff,{transparent:true,opacity:.22,roughness:.05,emissive:0xffffff,emissiveIntensity:.08})));
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.12,16),M(0xb08a5a));lid.position.y=.5;jar.add(lid);
+  jarInner=new THREE.Group();jarLight=new THREE.PointLight(0xffffff,0,4);jar.add(jarInner,jarLight);scene.add(jar)}
+function addToJar(k){const m=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),M(S[k].col,{emissive:S[k].col,emissiveIntensity:1.2}));
+  m.userData={a:Math.random()*6.28,r:.12+Math.random()*.22,y:(Math.random()-.5)*.5,s:.6+Math.random()};jarInner.add(m);
+  const c=new THREE.Color(0,0,0);jarInner.children.forEach(o=>c.add(o.material.color));c.multiplyScalar(1/jarInner.children.length);
+  jarLight.color.copy(c);jarLight.intensity=1.5+jarInner.children.length*.25}
+
+/* sources */
+const labelsEl=$('labels');let sources=[];
+function buildSource(k){const col=new THREE.Color(S[k].col),g=new THREE.Group(),glow=M(col,{emissive:col,emissiveIntensity:.6}),base=M(0x5c6470);
+  if(k==='sight'){mesh(new THREE.CylinderGeometry(.07,.09,2.2),base,0,1.1,0,g);mesh(new THREE.SphereGeometry(.3,16,12),glow,0,2.35,0,g)}
+  if(k==='sound'){mesh(new THREE.BoxGeometry(.9,1.6,.9),M(0xece3d4),0,.8,0,g);mesh(new THREE.ConeGeometry(.75,.8,4),glow,0,2,0,g).rotation.y=Math.PI/4}
+  if(k==='smell'){for(let i=0;i<6;i++){const a=i/6*6.28,x=Math.cos(a)*.35,z=Math.sin(a)*.35;mesh(new THREE.CylinderGeometry(.03,.03,.5),M(0x4f9a5a),x,.25,z,g);mesh(new THREE.SphereGeometry(.16,10,8),glow,x,.55,z,g)}}
+  if(k==='taste'){mesh(new THREE.BoxGeometry(1.2,.8,.7),M(0xffffff),0,.55,0,g);mesh(new THREE.BoxGeometry(1.4,.12,.9),glow,0,1.55,0,g);[-.5,.5].forEach(x=>mesh(new THREE.CylinderGeometry(.04,.04,.7),base,x,1.15,0,g))}
+  if(k==='touch'){mesh(new THREE.TorusGeometry(.45,.14,10,24),glow,0,.6,0,g).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.35,.4,.35,16),M(0xd6c7ad),0,.18,0,g)}
+  return g}
+const START=400,END=1260,uOf=min=>Math.min(.97,Math.max(.03,(min-START)/(END-START)));
+function buildSources(d){
+  sources.forEach(s=>{scene.remove(s.obj);s.el.remove()});sources=[];
+  const r=rng(d*31);
+  DAYS[d].forEach((m,i)=>{const u=uOf(m.min),p=curve.getPointAt(u),t=curve.getTangentAt(u),n=new THREE.Vector3(-t.z,0,t.x).normalize();
+    const pos=p.clone().addScaledVector(n,(i%2?1:-1)*2.1);
+    const obj=buildSource(m.k);obj.position.copy(pos);obj.rotation.y=r()*6;scene.add(obj);
+    const el=document.createElement('div');el.className='lab';el.style.color=S[m.k].col;el.innerHTML=`<b>${m.label}</b>`;labelsEl.appendChild(el);
+    sources.push({m,obj,el,pos,u,got:false})});
+}
+
+/* sparks */
+let sparks=[];
+function capture(s,instant){s.got=true;s.el.classList.add('got');
+  if(instant){addToJar(s.m.k);reveal(s.m);return}
+  const sp=mesh(new THREE.SphereGeometry(.16,14,10),M(S[s.m.k].col,{emissive:S[s.m.k].col,emissiveIntensity:1.5}));sp.position.copy(s.pos).setY(1.8);
+  sparks.push({sp,p0:sp.position.clone(),t:0,m:s.m})}
+function reveal(m){if(!revealed.includes(m)){revealed.push(m);revealed.sort((a,b)=>a.min-b.min);renderMem()}}
+
+const SKY=[[0,'#ffcfb0'],[.22,'#b4ddfa'],[.6,'#a2cdee'],[.84,'#f0a588'],[1,'#3d3f7a']].map(([u,c])=>[u,new THREE.Color(c)]);
+const skyAt=u=>{for(let i=1;i<SKY.length;i++)if(u<=SKY[i][0]){const[a,ca]=SKY[i-1],[b,cb]=SKY[i];return ca.clone().lerp(cb,(u-a)/(b-a))}return SKY.at(-1)[1].clone()};
+
+const DAY_SEC=40;let u=0,speed=2,playing=true,phase=0,state='walk';
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function startDay(d){
+  selDay=d;revealed=[];u=0;state='walk';sparks.forEach(s=>scene.remove(s.sp));sparks=[];
+  newJar();buildSources(d);lamp.visible=d<THEFT||P.solved;renderCal();renderMem();hud();
+}
+function hud(){$('clock').innerHTML=`Dec ${selDay} · ${fmtTime(START+u*(END-START))}<small>${state==='walk'?'replaying this memory':'memory sealed'}</small>`}
+$('bPlay').onclick=()=>{playing=!playing;$('bPlay').textContent=playing?'Pause':'Play'};
+$('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('bSpeed').textContent=`Speed ${speed}×`};
+$('bAll').onclick=()=>{if(state!=='walk')return;sources.forEach(s=>{if(!s.got)capture(s,true)});u=1};
+
+function sealDay(){
+  state='seal';hud();const d=selDay,y0=jar.position.y;let t=0;
+  const lift=()=>{t+=.04;jar.position.y=y0+t*2;if(t<1)requestAnimationFrame(lift);else fly()};lift();
+  function fly(){
+    const v=jar.getWorldPosition(new THREE.Vector3()).project(camera),r=stage.getBoundingClientRect(),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
+    jar.visible=false;
+    const cell=document.querySelector(`.day[data-d="${d}"]`);
+    const cr=cell.getBoundingClientRect(),s=cr.width*.56,o=document.createElement('div');o.className='flyorb';o.style.background=orbBg(DAYS[d]);
+    Object.assign(o.style,{left:sx-36+'px',top:sy-36+'px',width:'72px',height:'72px'});document.body.appendChild(o);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>Object.assign(o.style,{left:cr.left+cr.width/2-s/2+'px',top:cr.top+cr.height/2-s/2+'px',width:s+'px',height:s+'px'})));
+    let fin=false;const done=()=>{if(fin)return;fin=true;o.remove();if(!P.seen.includes(d)){P.seen.push(d);save()}renderCal()};
+    o.addEventListener('transitionend',done);setTimeout(done,1300)}
+}
+
+const clock=new THREE.Clock(),tmp=new THREE.Vector3(),jp=new THREE.Vector3();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+let hudT=0;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),sdt=playing?dt*speed:0;
+  if(state==='walk'){
+    u=Math.min(1,u+sdt/DAY_SEC);
+    const p=curve.getPointAt(u%1),t=curve.getTangentAt(u%1);
+    walker.position.copy(p);walker.lookAt(tmp.copy(p).add(t));
+    phase+=sdt*9;const sw=Math.sin(phase)*.6;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;
+    body.position.y=1.35+Math.abs(Math.cos(phase))*.05;
+    jar.position.set(p.x,3.05+Math.sin(phase*.5)*.05,p.z);
+    for(const s of sources)if(!s.got&&u>=s.u)capture(s);
+    if(u>=1&&!sparks.length)sealDay();
+  }
+  jar.getWorldPosition(jp);
+  sparks=sparks.filter(o=>{o.t+=sdt*1.4;const t=Math.min(o.t,1),mid=o.p0.clone().lerp(jp,.5);mid.y+=2.2;
+    o.sp.position.copy(o.p0).multiplyScalar((1-t)**2).addScaledVector(mid,2*(1-t)*t).addScaledVector(jp,t*t);o.sp.scale.setScalar(1+Math.sin(t*Math.PI)*.6);
+    if(t>=1){scene.remove(o.sp);addToJar(o.m.k);reveal(o.m);return false}return true});
+  jarInner.rotation.y+=dt*.8;
+  jarInner.children.forEach(o=>{const d=o.userData;d.a+=dt*d.s;o.position.set(Math.cos(d.a)*d.r,d.y+Math.sin(d.a*1.3)*.05,Math.sin(d.a)*d.r)});
+  sources.forEach(s=>{if(!s.got)s.obj.rotation.y+=dt*.3});
+  const sky=skyAt(u);scene.background=sky;scene.fog.color.copy(sky);
+  const light=Math.sin(u*Math.PI);sun.intensity=.5+light*1.3;hemi.intensity=.45+light*.75;sun.position.set(Math.cos(u*Math.PI)*16,4+light*16,6);
+  lampLight.intensity=lamp.visible?1+(1-light)*3:0;
+  controls.update();renderer.render(scene,camera);
+  const r=labelsEl.getBoundingClientRect();
+  for(const s of sources){tmp.copy(s.pos);tmp.y+=2.9;tmp.project(camera);
+    if(tmp.z>1){s.el.style.visibility='hidden';continue}
+    s.el.style.visibility='';s.el.style.left=(tmp.x+1)/2*r.width+'px';s.el.style.top=(1-tmp.y)/2*r.height+'px'}
+  hudT+=dt;if(hudT>.2){hudT=0;hud()}
+});
+renderCase();startDay(THEFT);
+}
+</script>
+</body>
+</html>

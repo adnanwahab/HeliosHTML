@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a stage manager's cue board for a 90-day story — playful subject, precise tool.
+   IDEA: a wall of numbered doors; each unlock is a door hung on a day, and moving it rewrites what's behind the next one.
+   PICTURE: the 90-day timeline itself, lanes by kind, chips you drag to reschedule, a "today" line for the player.
+   COLOUR and TYPE: oxblood door-paint field, warm ink, sky accent for the player's day; Syne titles, Inter body.
+   LAYOUT: red header band with story details, timeline under it full width, then editor and read-through side by side. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#16110f);--ink:light-dark(#22181a,#f3e9e4);--mut:light-dark(#6d5f5f,#b3a29d);--red:light-dark(#8a1f2b,#5e1520);--card:light-dark(#fff,#211a18);--line:light-dark(#e6dcd5,#3a2f2c);--sky:#4fb3e8;--warn:light-dark(#b3541e,#f0a060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Syne,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--red);color:#fff6f2}
+.top .row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(34px,5vw,52px)}
+.top p{margin:6px 0 0;max-width:56ch;opacity:.9}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 380px;max-width:560px}
+.details label{color:#fff6f2;opacity:.85}
+.details input{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:18px auto 0}
+.tools button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
+.tools button.on{background:#fff;color:var(--red)}
+@media(max-width:600px){.details{grid-template-columns:1fr}}
+</style>
+<header class="top band">
+  <div class="row">
+    <div><h1>Grand Designer</h1><p>Move an unlock to a different day and the story rewrites itself: prerequisites hold doors shut, and scenes change depending on what the player has already seen.</p></div>
+    <div class="details">
+      <div><label for="dHero">Hero</label><input id="dHero"></div>
+      <div><label for="dPartner">Partner</label><input id="dPartner"></div>
+      <div><label for="dCity">City</label><input id="dCity"></div>
+    </div>
+  </div>
+  <div class="tools">
+    <button id="bUndo">Undo</button>
+    <button data-p="daily">Spread evenly</button>
+    <button data-p="weekly">Snap to weekly drops</button>
+    <button data-p="compress">Compress to 30 days</button>
+    <button data-p="shuffle">Shuffle encounters</button>
+    <button id="bAdd">Add unlock</button>
+    <button id="bCopy">Copy JSON</button>
+    <button id="bImport">Import JSON</button>
+    <button id="bReset">Reset to sample</button>
+  </div>
+</header>
+
+<style>
+.tl{max-width:1240px;margin:0 auto}
+.tlhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.player{display:flex;align-items:center;gap:12px;flex:1 1 300px;max-width:520px}
+.player input{flex:1;min-height:24px;padding:0;accent-color:var(--sky)}
+.player b{font-family:Syne,sans-serif;font-size:22px;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.track{position:relative;width:2700px;padding:30px 0 10px 110px}
+.ticks{position:absolute;left:110px;right:0;top:0;height:26px;font-size:13px;color:var(--mut)}
+.ticks span{position:absolute;top:6px;transform:translateX(-50%)}
+.lane{position:relative;height:52px;border-top:1px dashed var(--line)}
+.lane>i{position:absolute;left:-104px;top:15px;font-style:normal;font-size:13px;color:var(--mut);width:96px}
+.chip{position:absolute;top:7px;height:38px;max-width:180px;padding:0 10px 0 8px;border-radius:8px 8px 3px 3px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;cursor:grab;touch-action:none;user-select:none;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.chip.sel{outline:3px solid var(--ink);outline-offset:1px}
+.chip.late::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.22) 6px 9px);pointer-events:none}
+.chip.future{opacity:.45}
+.ghost{position:absolute;top:18px;height:16px;border-bottom:2px dotted var(--warn);pointer-events:none}
+.now{position:absolute;top:22px;bottom:0;width:2px;background:var(--sky);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+</style>
+<section class="band tl" aria-label="Unlock timeline">
+  <div class="tlhead">
+    <h2 style="margin:0">Unlock schedule</h2>
+    <div class="player"><label for="pDay" style="margin:0">Player is on</label><input type="range" id="pDay" min="1" max="90"><b id="pOut">Day 1</b></div>
+  </div>
+  <div class="scroll" id="sc"><div class="track" id="track"></div></div>
+  <div class="legend" id="legend"></div>
+  <p class="small">Drag a door sideways to reschedule it, or select it and use the arrow keys. Striped doors are held shut by a prerequisite; the dotted line shows how long they wait. Sample story taken from your 90-Day Quest notes.</p>
+</section>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;max-width:1240px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.reqs{display:flex;flex-wrap:wrap;gap:6px}
+.reqs label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:20px;color:var(--ink);cursor:pointer}
+.reqs input{width:auto;min-height:0}
+.alt{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.alt .two{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.danger{color:var(--warn)}
+.story{max-height:880px;overflow:auto}
+.ent{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.ent:first-child{border-top:0}
+.ent .d{font-family:Syne,sans-serif;font-size:22px;line-height:1;white-space:nowrap}
+.ent .d small{display:block;font:500 13px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.ent h3{margin:0 0 4px;font-size:17px}
+.ent p{margin:0}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;margin:6px 6px 0 0;background:light-dark(#f1e8e2,#2e2523)}
+.tag.w{color:var(--warn)}
+.locked{opacity:.55}
+.empty{color:var(--mut);padding:20px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(640px,92vw)}
+dialog textarea{min-height:240px;font:13px/1.4 ui-monospace,monospace}
+@media(max-width:860px){.work{grid-template-columns:1fr}}
+</style>
+<section class="band work">
+  <div class="panel" id="editor"></div>
+  <div class="panel">
+    <h2>The story as the player lives it</h2>
+    <p class="small" id="sum" style="margin-top:-6px"></p>
+    <div class="story" id="story"></div>
+  </div>
+</section>
+
+<dialog id="dlg"><h2 id="dlgT">Import JSON</h2><textarea id="dlgX" aria-label="JSON"></textarea><p class="small" id="dlgM"></p><div class="rowb"><button id="dlgOk">Apply</button><button id="dlgNo">Close</button></div></dialog>
+
+<script>
+{
+const KINDS={chapter:'#8a1f2b',door:'#2f6fa3',encounter:'#c06a1a',minigame:'#6b4aa0',tiein:'#3d7a73',finale:'#22181a'};
+const KN={chapter:'Chapter',door:'Door',encounter:'Encounter',minigame:'Minigame',tiein:'Tie-in',finale:'Finale'};
+const SAMPLE={details:{hero:'Anon',partner:'Sally',city:'the City of Doors'},beats:[
+{id:'msg',t:'The unsent message',day:1,kind:'chapter',req:[],text:'{hero} wakes in {city} with a message to {partner} still sitting in drafts. Ninety days to deliver it in person.',alt:[]},
+{id:'door1',t:'The first door',day:3,kind:'door',req:['msg'],text:'A door with no handle opens for {hero} alone. Behind it, every street of {city} leads somewhere it should not.',alt:[]},
+{id:'pigeon',t:'Pigeon with stage fright',day:8,kind:'encounter',req:['door1'],text:'A pigeon is due on stage in an hour and cannot stop shaking. {hero} rehearses its lines with it instead of walking toward {partner}.',alt:[{when:'seen',id:'plant',text:'The pigeon has heard from the houseplant that {hero} is a good listener, and refuses to perform until {hero} is in the front row.'}]},
+{id:'plant',t:'The lonely houseplant',day:15,kind:'encounter',req:['door1'],text:'A houseplant on a windowsill has not been spoken to in years. {hero} stays to water it and tell it about {partner}.',alt:[{when:'seen',id:'pigeon',text:'The houseplant already knows everything about {hero}. The pigeon would not stop talking. It asks, a little hurt, why {hero} did not visit sooner.'}]},
+{id:'mini1',t:'Doorframe puzzle',day:20,kind:'minigame',req:['door1'],text:'The doors of {city} rearrange themselves; {hero} has to line them up to reach the next district.',alt:[]},
+{id:'comic',t:'A page from the comic',day:24,kind:'tiein',req:['door1'],text:'A comic page drifts out of a mail slot. It shows {hero} and {partner}, drawn on a day that has not happened yet.',alt:[]},
+{id:'fish',t:'Goldfish funeral',day:30,kind:'encounter',req:['door1'],text:'A family of goldfish holds a funeral and asks {hero} to give the eulogy for someone {hero} never met.',alt:[{when:'seen',id:'corgi',text:'The goldfish funeral is interrupted by the corgi\'s lawyer, who is billing by the hour and would like a word about the eulogy.'}]},
+{id:'corgi',t:'Corgi with a lawsuit',day:45,kind:'encounter',req:['door1'],text:'A corgi in a tiny suit is suing the city over a door that slammed on its tail. {hero} is subpoenaed as a witness.',alt:[{when:'seen',id:'fish',text:'The corgi is suing the goldfish family for noise at the funeral, and {hero}, who gave the eulogy, is the main witness.'}]},
+{id:'hbl',t:'Gates of HappyBearLandia',day:50,kind:'tiein',req:['door1'],text:'Past the river is HappyBearLandia, a neighbourhood that redesigns itself around how people feel. {hero} is asked what would make the street better.',alt:[]},
+{id:'civic',t:'The town hall of journals',day:60,kind:'tiein',req:['hbl'],text:'Everyone in HappyBearLandia brings a journal to town hall, and the needs in them become one plan. {hero} reads {partner}\'s name in someone else\'s journal.',alt:[{when:'unseen',id:'hbl',text:'The town hall is locked; nobody here knows {hero} yet.'}]},
+{id:'reply',t:'{partner}\'s reply',day:75,kind:'chapter',req:['msg'],text:'A reply arrives under a door: {partner} has been trying to reach {hero} the whole time.',alt:[{when:'seen',id:'plant',text:'The houseplant has been passing notes between them for weeks. {partner}\'s reply has leaves pressed inside it.'}]},
+{id:'end',t:'Thousands of stories',day:90,kind:'finale',req:['reply'],text:'On day ninety, every door opens at once. {hero} sees thousands of other players\' stories, and realises each of them has been living inside someone else\'s.',alt:[{when:'unseen',id:'corgi',text:'Every door opens at once, except one. Somewhere a corgi is still waiting for its witness, and one story in the web is missing a thread.'}]}
+]};
+const KEY='grand-designer-v1';
+let S,sel,undo=[];
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.beats))S=structuredClone(SAMPLE);
+let pDay=90;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=s=>String(s).replace(/\{(hero|partner|city)\}/g,(m,k)=>S.details[k]||m);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift()};
+const byId=id=>S.beats.find(b=>b.id===id);
+const clampD=d=>Math.max(1,Math.min(90,Math.round(d)));
+
+function resolve(){
+  const eff={},why={},seen={};
+  const order=S.beats.map((b,i)=>({b,i}));
+  for(let pass=0;pass<S.beats.length+1;pass++){
+    for(const {b} of order){
+      let d=b.day,w=null;
+      for(const r of b.req){const rb=byId(r);if(!rb)continue;const rd=eff[r]??rb.day;if(rd>d){d=rd;w=r}}
+      eff[b.id]=d;why[b.id]=w;
+    }
+  }
+  const seq=order.slice().sort((a,c)=>eff[a.b.id]-eff[c.b.id]||(a.b.req.includes(c.b.id)?1:c.b.req.includes(a.b.id)?-1:a.i-c.i)).map(o=>o.b);
+  seq.forEach((b,i)=>seen[b.id]=i);
+  return{eff,why,seq,seen};
+}
+function chosen(b,R){
+  for(const a of b.alt){if(!byId(a.id))continue;const s=R.seen[a.id]<R.seen[b.id]&&R.eff[a.id]<=pDay;if((a.when==='seen')===s)return a}
+  return null;
+}
+const X=d=>110+(d-1)*28.5+4;
+
+function drawTimeline(R){
+  const t=$('track');let h='<div class="ticks">';
+  for(let d=1;d<=90;d+=(d===1?6:7))h+=`<span style="left:${X(d)-110+10}px">${d}</span>`;
+  h+='</div>';
+  for(const k in KINDS){
+    h+=`<div class="lane"><i>${KN[k]}</i>`;
+    S.beats.filter(b=>b.kind===k).forEach(b=>{
+      const e=R.eff[b.id],late=e>b.day;
+      if(late)h+=`<div class="ghost" style="left:${X(b.day)-110}px;width:${(e-b.day)*28.5}px"></div>`;
+      h+=`<div class="chip${b.id===sel?' sel':''}${late?' late':''}${e>pDay?' future':''}" tabindex="0" role="button" data-id="${esc(b.id)}" style="left:${X(e)-110}px;background:${KINDS[k]}" title="${esc(fill(b.t))}: day ${e}">${e} · ${esc(fill(b.t))}</div>`;
+    });
+    h+='</div>';
+  }
+  h+=`<div class="now" style="left:${X(pDay)+6}px"></div>`;
+  t.innerHTML=h;
+}
+function drawStory(R){
+  let h='',shown=0,changed=0,late=0;
+  for(const b of R.seq){
+    const e=R.eff[b.id],a=chosen(b,R),fut=e>pDay;
+    if(e>b.day)late++;
+    if(fut)continue;
+    shown++;if(a)changed++;
+    const w=R.why[b.id];
+    h+=`<div class="ent"><div class="d">${e}<small>${KN[b.kind]}</small></div><div><h3>${esc(fill(b.t))}</h3><p>${esc(fill(a?a.text:b.text))}</p>`+
+      (a?`<span class="tag">Changed because ${esc(fill(byId(a.id).t))} was ${a.when==='seen'?'already seen':'not seen yet'}</span>`:'')+
+      (w?`<span class="tag w">Scheduled day ${b.day}, held until ${esc(fill(byId(w).t))} unlocks</span>`:'')+`</div></div>`;
+  }
+  const next=R.seq.find(b=>R.eff[b.id]>pDay);
+  if(next)h+=`<div class="ent locked"><div class="d">${R.eff[next.id]}<small>Next</small></div><div><h3>${esc(fill(next.t))}</h3><p>Still behind a closed door.</p></div></div>`;
+  $('story').innerHTML=h||'<p class="empty">Nothing has unlocked by this day. Drag a door earlier or move the player forward.</p>';
+  $('sum').textContent=`Day ${pDay}: ${shown} of ${S.beats.length} unlocks reached, ${changed} playing an alternate scene, ${late} held by prerequisites.`;
+}
+function drawEditor(){
+  const b=byId(sel),E=$('editor');
+  if(!b){E.innerHTML='<h2>Pick a door</h2><p class="empty">Select an unlock on the timeline to change its day, kind, prerequisites, text and alternate scenes.</p>';return}
+  const others=S.beats.filter(o=>o.id!==b.id);
+  E.innerHTML=`<h2>Edit unlock</h2>
+  <label for="eT">Title</label><input id="eT" value="${esc(b.t)}">
+  <div class="two"><div><label for="eD">Scheduled day</label><input id="eD" type="number" min="1" max="90" value="${b.day}"></div>
+  <div><label for="eK">Kind</label><select id="eK">${Object.keys(KINDS).map(k=>`<option value="${k}"${k===b.kind?' selected':''}>${KN[k]}</option>`).join('')}</select></div></div>
+  <label>Needs these first</label><div class="reqs">${others.map(o=>`<label><input type="checkbox" data-r="${esc(o.id)}"${b.req.includes(o.id)?' checked':''}>${esc(fill(o.t))}</label>`).join('')}</div>
+  <label for="eX">Scene text <span class="small">· use {hero}, {partner}, {city}</span></label><textarea id="eX" rows="4">${esc(b.text)}</textarea>
+  <label>Alternate scenes</label>
+  ${b.alt.map((a,i)=>`<div class="alt"><div class="two"><select data-aw="${i}" aria-label="Condition"><option value="seen"${a.when==='seen'?' selected':''}>If already seen</option><option value="unseen"${a.when==='unseen'?' selected':''}>If not seen yet</option></select>
+  <select data-ai="${i}" aria-label="Unlock">${others.map(o=>`<option value="${esc(o.id)}"${o.id===a.id?' selected':''}>${esc(fill(o.t))}</option>`).join('')}</select></div>
+  <textarea data-at="${i}" rows="3" aria-label="Alternate text" style="margin-top:8px">${esc(a.text)}</textarea><button data-ad="${i}" style="margin-top:8px">Remove</button></div>`).join('')}
+  <div class="rowb"><button id="eAlt">Add alternate scene</button><button id="eDup">Duplicate</button><button id="eDel" class="danger">Delete unlock</button></div>`;
+}
+function render(){const R=resolve();drawTimeline(R);drawStory(R);save()}
+function full(){render();drawEditor()}
+function mut(f,ed=true){snap();f();render();if(ed)drawEditor()}
+
+for(const k of['hero','partner','city']){const i=$('d'+k[0].toUpperCase()+k.slice(1));i.value=S.details[k];i.addEventListener('focus',snap);i.addEventListener('input',()=>{S.details[k]=i.value;render()})}
+$('pDay').value=pDay;$('pDay').addEventListener('input',e=>{pDay=+e.target.value;$('pOut').textContent='Day '+pDay;render()});$('pOut').textContent='Day '+pDay;
+$('legend').innerHTML=Object.keys(KINDS).map(k=>`<span style="--c:${KINDS[k]}">${KN[k]}</span>`).join('');
+
+let drag=null;
+$('track').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  sel=c.dataset.id;const b=byId(sel);snap();
+  drag={b,x:e.clientX,d0:b.day,moved:false};c.setPointerCapture(e.pointerId);render();drawEditor();
+});
+$('track').addEventListener('pointermove',e=>{
+  if(!drag)return;const nd=clampD(drag.d0+(e.clientX-drag.x)/28.5);
+  if(nd!==drag.b.day){drag.b.day=nd;drag.moved=true;render()}
+});
+const end=()=>{if(!drag)return;if(!drag.moved)undo.pop();drag=null;drawEditor()};
+$('track').addEventListener('pointerup',end);$('track').addEventListener('pointercancel',end);
+$('track').addEventListener('keydown',e=>{
+  const c=e.target.closest('.chip');if(!c)return;const b=byId(c.dataset.id);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=b.id;full();return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();sel=b.id;mut(()=>b.day=clampD(b.day+(e.key==='ArrowRight'?1:-1)));document.querySelector(`.chip[data-id="${CSS.escape(b.id)}"]`)?.focus()}
+});
+
+const ed=$('editor');
+ed.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))snap()});
+ed.addEventListener('input',e=>{
+  const b=byId(sel);if(!b)return;const t=e.target,d=t.dataset;
+  if(t.id==='eT')b.t=t.value;else if(t.id==='eD'){if(t.value!=='')b.day=clampD(+t.value)}else if(t.id==='eX')b.text=t.value;
+  else if(d.at!=null)b.alt[+d.at].text=t.value;else return;
+  render();
+});
+ed.addEventListener('change',e=>{
+  const b=byId(sel);if(!b)return;const t=e.target,d=t.dataset;
+  if(t.id==='eK')b.kind=t.value;
+  else if(d.r!=null){b.req=t.checked?[...b.req,d.r]:b.req.filter(x=>x!==d.r)}
+  else if(d.aw!=null)b.alt[+d.aw].when=t.value;
+  else if(d.ai!=null)b.alt[+d.ai].id=t.value;
+  else return;
+  render();
+});
+ed.addEventListener('click',e=>{
+  const b=byId(sel);if(!b)return;const t=e.target.closest('button');if(!t)return;
+  if(t.id==='eAlt'){const o=S.beats.find(x=>x.id!==b.id);if(o)mut(()=>b.alt.push({when:'seen',id:o.id,text:b.text}))}
+  else if(t.id==='eDup')mut(()=>{const n=structuredClone(b);n.id=b.id+'-'+Date.now().toString(36);n.t=b.t+' (copy)';n.day=clampD(b.day+1);S.beats.push(n);sel=n.id});
+  else if(t.id==='eDel')mut(()=>{S.beats=S.beats.filter(x=>x!==b);S.beats.forEach(x=>{x.req=x.req.filter(r=>r!==b.id);x.alt=x.alt.filter(a=>a.id!==b.id)});sel=null});
+  else if(t.dataset.ad!=null)mut(()=>b.alt.splice(+t.dataset.ad,1));
+});
+
+const presets={
+  daily(){const s=resolve().seq;s.forEach((b,i)=>b.day=clampD(1+i*89/Math.max(1,s.length-1)))},
+  weekly(){S.beats.forEach(b=>b.day=b.day===1?1:clampD(Math.round(b.day/7)*7||7))},
+  compress(){S.beats.forEach(b=>b.day=clampD(1+(b.day-1)*29/89))},
+  shuffle(){const en=S.beats.filter(b=>b.kind==='encounter'),days=en.map(b=>b.day);for(let i=days.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[days[i],days[j]]=[days[j],days[i]]}en.forEach((b,i)=>b.day=days[i])}
+};
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>mut(presets[b.dataset.p])));
+$('bUndo').addEventListener('click',()=>{const p=undo.pop();if(!p)return;S=JSON.parse(p);for(const k of['hero','partner','city'])$('d'+k[0].toUpperCase()+k.slice(1)).value=S.details[k];if(!byId(sel))sel=null;full()});
+$('bAdd').addEventListener('click',()=>mut(()=>{const id='u'+Date.now().toString(36);S.beats.push({id,t:'New unlock',day:pDay,kind:'encounter',req:[],text:'Something happens to {hero} in {city}.',alt:[]});sel=id}));
+$('bReset').addEventListener('click',()=>mut(()=>{S=structuredClone(SAMPLE);sel=null;for(const k of['hero','partner','city'])$('d'+k[0].toUpperCase()+k.slice(1)).value=S.details[k]}));
+
+const dlg=$('dlg');let mode='import';
+$('bCopy').addEventListener('click',async()=>{
+  const j=JSON.stringify(S,null,2);mode='copy';$('dlgT').textContent='Story JSON';$('dlgX').value=j;$('dlgOk').hidden=true;
+  try{await navigator.clipboard.writeText(j);$('dlgM').textContent='Copied to your clipboard.'}catch(e){$('dlgM').textContent='Select all and copy it from here.'}
+  dlg.showModal();$('dlgX').select();
+});
+$('bImport').addEventListener('click',()=>{mode='import';$('dlgT').textContent='Import JSON';$('dlgX').value='';$('dlgM').textContent='Paste a story exported from Grand Designer.';$('dlgOk').hidden=false;dlg.showModal()});
+$('dlgNo').addEventListener('click',()=>dlg.close());
+$('dlgOk').addEventListener('click',()=>{
+  try{const n=JSON.parse($('dlgX').value);if(!Array.isArray(n.beats))throw 0;
+    n.details={hero:'',partner:'',city:'',...n.details};
+    n.beats=n.beats.map((b,i)=>({id:String(b.id??'b'+i),t:String(b.t??'Untitled'),day:clampD(+b.day||1),kind:KINDS[b.kind]?b.kind:'encounter',req:(b.req||[]).map(String),text:String(b.text??''),alt:(b.alt||[]).map(a=>({when:a.when==='unseen'?'unseen':'seen',id:String(a.id),text:String(a.text??'')}))}));
+    mut(()=>{S=n;sel=null});for(const k of['hero','partner','city'])$('d'+k[0].toUpperCase()+k.slice(1)).value=S.details[k];dlg.close();
+  }catch(e){$('dlgM').textContent='That isn\'t a Grand Designer story. Check the JSON and try again.'}
+});
+
+sel='corgi';full();
+}
+</script>
+</body></html>

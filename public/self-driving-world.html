@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Driving World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident civic field guide, plain-spoken, honest about limits
+   IDEA: a highway-sign brochure, green plaques over asphalt panels
+   PICTURE: four live deck.gl street simulations on asphalt
+   COLOUR and TYPE: sign green, asphalt, cone orange accent; Overpass (highway-gothic cousin)
+   LAYOUT: plaque header, full-width hero sim, then text + sim bands, evidence rows, concept grid */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#111315);--ink:light-dark(#121414,#e8ebe7);--mute:light-dark(#4b524f,#a9b0ac);--sign:light-dark(#00653a,#0d7a4b);--asph:#1b1e21;--cone:#ff6a13;--av:#4cc3ff;--rule:light-dark(#d4d8d3,#2a2e31);--card:light-dark(#fff,#181b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:19px;line-height:1.25}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;background:var(--asph);border-radius:14px;overflow:hidden}
+.fig>div.dk{position:absolute;inset:0}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--sign);color:#fff;border-bottom:3px solid #fff}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.mark{font-weight:800;font-size:18px;border:2px solid #fff;border-radius:6px;padding:2px 10px;white-space:nowrap}
+.top nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+.top nav a{flex:none;color:#fff;text-decoration:none;padding:10px 10px;white-space:nowrap;font-weight:600;font-size:15px;border-radius:6px}
+.top nav a:hover{background:rgba(255,255,255,.14)}
+@media(max-width:600px){.top{position:static}.top nav{flex-basis:100%}.chip{padding:6px 10px}.chip b{font-size:15px}#g-unlock,#g-fleet{display:none}}
+</style>
+<header class="top"><div class="wrap" style="padding:10px 0">
+  <span class="mark">Self Driving World</span>
+  <nav class="scroll" aria-label="Sections">
+    <a href="#geofence">Geofences</a><a href="#telepresence">Telepresence</a><a href="#conflict">Conflicts</a><a href="#waves">Traffic waves</a><a href="#evidence">Fewer crashes?</a><a href="#concepts">More ideas</a>
+  </nav>
+</div></header>
+
+<style>
+.hero{background:var(--sign);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
+.hero h1{font-size:clamp(40px,6.4vw,76px);letter-spacing:-.01em}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);max-width:58ch;margin:14px 0 22px;opacity:.95}
+.plaque{border:3px solid #fff;border-radius:16px;padding:clamp(18px,3vw,30px);margin-bottom:22px}
+#c1{height:clamp(380px,56vh,600px)}
+.ov{position:absolute;left:14px;top:14px;right:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none;color:#fff}
+.chip{background:rgba(17,19,21,.82);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 14px;max-width:360px}
+.chip b{display:block;font-size:20px}.chip small{opacity:.8;font-size:14px}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.ctl input[type=range]{flex:1;min-width:180px;accent-color:#fff;height:44px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note{font-size:13.5px;opacity:.8}
+</style>
+<section class="hero band" id="geofence"><div class="wrap">
+  <div class="plaque">
+    <h1>Self Driving World</h1>
+    <p class="lede">A field guide to cities where the car drives itself: how the map grows, how remote people help the hard cases, how cars behave when things go wrong, and what the crash data says so far.</p>
+  </div>
+  <h2 style="font-size:clamp(24px,2.6vw,32px);margin-bottom:12px">The map grows in rings</h2>
+  <p style="max-width:70ch">Driverless service starts inside a <em>geofence</em>: the area the system has been validated for. Each expansion adds a new kind of driving (night, rain, freeways, airports), so the service area grows like tree rings. Drag the timeline or press play.</p>
+  <div class="fig" id="c1" role="img" aria-label="City map: a green service area grows outward in four rings while autonomous cars circulate inside it.">
+    <div class="dk"></div>
+    <div class="ov"><div class="chip"><small id="g-when">Year 1</small><b id="g-name">Downtown core</b><small id="g-unlock"></small></div>
+    <div class="chip" style="text-align:right"><small>Service area</small><b id="g-area">–</b><small id="g-fleet"></small></div></div>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="g-play" aria-pressed="true">Pause</button>
+    <label for="g-t" class="note" style="opacity:1">Timeline</label>
+    <input type="range" id="g-t" min="0" max="300" value="0">
+  </div>
+  <div class="legend"><span><i style="background:var(--av)"></i>Autonomous car</span><span><i style="background:#3fbf7f"></i>Current geofence</span><span><i style="background:transparent;border:1px solid #fff"></i>Earlier rings</span><span><i style="background:#2c6f9e"></i>River</span></div>
+  <p class="note" style="margin-top:8px">Illustrative city and timeline, not a real operator's map. Fleet size scales with area.</p>
+</div></section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(17px,1.7vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{color:var(--mute);font-size:13.5px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px;padding:8px 14px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dark-legend{color:var(--ink)}
+#c2{height:clamp(340px,52vh,520px)}
+</style>
+<section class="band" id="telepresence"><div class="wrap split">
+  <div>
+    <h2>Telepresence clears the rare cases</h2>
+    <p style="margin-top:14px">Most driving is routine. The hard part is the long tail: a crew closing a lane, a double-parked truck, an officer waving traffic through. When the car is unsure, it stops safely and asks. A remote operator looks through its cameras and confirms a path; the car still does the driving.</p>
+    <p>Once one operator has labelled a blockage, that label goes to the whole fleet, so the next cars handle it on their own. That is why a small team can support a large fleet, and why the geofence can grow before the software handles every case alone.</p>
+    <div class="ctl" style="margin-top:6px">
+      <div class="seg" role="group" aria-label="Remote assistance"><button id="tp-on" aria-pressed="true">Telepresence on</button><button id="tp-off" aria-pressed="false">Off</button></div>
+      <label for="tp-n" class="note" style="opacity:1">Operators</label>
+      <select id="tp-n" style="min-height:44px;border-radius:10px;padding:6px 10px"><option>1</option><option selected>2</option><option>3</option></select>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="tp-stuck">0</b><small>cars stopped now</small></div>
+      <div class="stat"><b id="tp-wait">–</b><small>avg wait per stop</small></div>
+      <div class="stat"><b id="tp-ratio">–</b><small>cars per operator</small></div>
+    </div>
+    <div class="legend dark-legend"><span><i style="background:var(--av)"></i>Driving</span><span><i style="background:var(--cone)"></i>Stopped, unsure</span><span><i style="background:#fff;border:2px solid var(--av)"></i>Getting remote help</span></div>
+    <p class="note" style="margin-top:8px">Simulated; incident rates and service times are illustrative.</p>
+  </div>
+  <div class="fig" id="c2" role="img" aria-label="Street grid with incidents. Stuck cars link to a remote assistance center and resume."><div class="dk"></div></div>
+</div></section>
+
+<style>
+#c3{height:clamp(300px,46vh,480px)}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.twin h3{margin-bottom:6px}
+.twin .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}
+.twin .stat b{font-size:20px}
+.res{min-height:1.6em;font-weight:600;margin-top:6px}
+@media(max-width:700px){.twin{grid-template-columns:minmax(0,1fr)}.twin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="conflict" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>Same traffic, two kinds of driver</h2>
+  <p style="margin-top:14px">Both intersections get the identical stream of cars. On the left, people drive with signals: each driver needs about a second to react, and a few miss the light. On the right every car is autonomous. Cars report when they will arrive. The intersection serves whichever stream is coming, switches the instant the box is clear, and a stopped queue pulls away together instead of one reaction time at a time. Each car also sees a hazard in a fraction of a second. Press the button to have a pedestrian step out on both sides at the same moment.</p>
+  <div class="ctl"><button class="btn" id="x-ped" style="border-color:var(--cone)">Pedestrian steps out</button><button class="btn" id="x-play" aria-pressed="true">Pause</button><button class="btn" id="x-reset">Reset counts</button></div>
+  <div class="fig" id="c3" style="margin-top:14px" role="img" aria-label="Two intersections side by side: a signalized human-driven one on the left and an autonomous slot-reservation one on the right."><div class="dk"></div></div>
+  <div class="twin">
+    <div><h3>Human drivers + traffic lights</h3>
+      <div class="stats"><div class="stat"><b id="h-tp">–</b><small>avg delay per car</small></div><div class="stat"><b id="h-st">0</b><small>full stops</small></div><div class="stat"><b id="h-nm">0</b><small>near misses</small></div><div class="stat"><b id="h-cr">0</b><small>collisions</small></div></div>
+      <div class="res" id="h-res"></div></div>
+    <div><h3>All autonomous, cooperative scheduling</h3>
+      <div class="stats"><div class="stat"><b id="a-tp">–</b><small>avg delay per car</small></div><div class="stat"><b id="a-st">0</b><small>full stops</small></div><div class="stat"><b id="a-nm">0</b><small>near misses</small></div><div class="stat"><b id="a-cr">0</b><small>collisions</small></div></div>
+      <div class="res" id="a-res"></div></div>
+  </div>
+  <p class="note" style="margin-top:10px">Simulated. Human reaction times 0.9–1.6 s and a 10% chance of missing the signal; autonomous perception-to-brake 0.15 s. The cooperative scheduler is a simplified version of research on autonomous intersection management; cities don't run this today.</p>
+</div></section>
+
+<style>#c4{height:clamp(320px,48vh,480px)}</style>
+<section class="band" id="waves" style="border-top:1px solid var(--rule)"><div class="wrap split">
+  <div>
+    <h2>Phantom jams, and the car that dissolves them</h2>
+    <p style="margin-top:14px">Put 22 human drivers on a 230 m ring and stop-and-go waves appear with no cause at all. Each driver overreacts a little to the one ahead, and the wave runs backward around the ring. The right panel plots every car's position over time: dark bands are the jams.</p>
+    <p>Field tests on a ring like this found that controlling just one car's speed can dampen the waves. Switch the share below while the jam is running: one smooth car calms it within a minute or so, and a fully autonomous ring that shares speed over V2V clears it fastest.</p>
+    <label for="w-share" class="note" style="opacity:1;display:block;margin-top:6px">Autonomous share</label>
+    <div class="ctl" style="margin-top:4px">
+      <select id="w-share" style="min-height:44px;border-radius:10px;padding:6px 10px"><option value="0" selected>0% (all human)</option><option value="1">1 car of 22</option><option value="22">100% (sharing intent)</option></select>
+      <button class="btn" id="w-brake">Lead car brakes hard</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="w-v">–</b><small>avg speed</small></div>
+      <div class="stat"><b id="w-sd">–</b><small>speed spread</small></div>
+      <div class="stat"><b id="w-hb">–</b><small>hard brakes/min</small></div>
+    </div>
+    <div class="legend dark-legend"><span><i style="background:#ff6a13"></i>Slow / stopped</span><span><i style="background:#4cc3ff"></i>Moving freely</span><span><i style="background:transparent;border:2px solid #fff;outline:1px solid #888"></i>Autonomous (ringed)</span></div>
+    <p class="note" style="margin-top:8px">Simulated with a standard car-following model. Ring size and car count follow the original experiment.</p>
+  </div>
+  <div class="fig" id="c4" role="img" aria-label="A ring road with 22 cars on the left and a space-time diagram on the right showing stop-and-go waves."><div class="dk"></div></div>
+</div></section>
+
+<style>
+.ev{background:var(--asph);color:#e8ebe7}
+.ev h2{color:#fff}
+.bars{display:grid;gap:12px;margin:22px 0}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:14px;align-items:center}
+.bar .tr{height:22px;background:#2b3035;border-radius:6px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--av);border-radius:6px}
+.bar b{text-align:right;font-size:20px;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:10px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.ev ul{padding-left:1.1em;margin:0}.ev li{margin-bottom:10px;max-width:62ch}
+.big{display:flex;gap:clamp(16px,4vw,48px);flex-wrap:wrap;margin-top:18px}
+.big div{border-left:3px solid #fff;padding-left:14px}.big b{display:block;font-size:clamp(30px,4vw,44px);font-weight:800}.big small{opacity:.8}
+.ev a{color:#9fdcff}
+</style>
+<section class="band ev" id="evidence"><div class="wrap">
+  <h2>Would an all-autonomous world have fewer crashes?</h2>
+  <p style="margin-top:14px;font-size:18px">Very likely, yes, and the gains could grow beyond what any single car shows today. The best public data comes from Waymo's driverless fleet, compared with human drivers over the same roads in the same cities.</p>
+  <div class="big">
+    <div><b>271M</b><small>rider-only miles, through June 2026</small></div>
+    <div><b>0.01 vs 0.21</b><small>serious-injury crashes per million miles, Waymo vs human benchmark</small></div>
+    <div><b>36,640</b><small>US traffic deaths in 2025 (NHTSA estimate)</small></div>
+  </div>
+  <div class="bars" role="list" aria-label="Crash reductions compared with human drivers"></div>
+  <p class="note" style="opacity:.85">Reductions vs the human benchmark in Atlanta, Austin, Los Angeles, Phoenix and San Francisco, regardless of who was at fault. An independent IIHS study found 68% fewer crashes per mile driven across four of those cities.</p>
+  <div class="cols">
+    <div><h3 style="color:#fff;margin-bottom:12px">Why an all-autonomous world could do even better</h3>
+      <ul><li><b>No impaired, drowsy or distracted drivers.</b> Every car brings full attention to every mile.</li>
+      <li><b>Cooperation, not just caution.</b> Once cars share intent, intersections can schedule cars instead of cycling lights, and speed changes can spread down a line of cars at once (sections above). Mixed traffic gets only part of that benefit.</li>
+      <li><b>Fleet learning.</b> When one car meets a new situation, every car gets the fix.</li>
+      <li><b>Today's numbers include humans hitting autonomous cars.</b> Those crashes count against the AV no matter who was at fault, so an all-AV road removes a share of them.</li></ul></div>
+    <div><h3 style="color:#fff;margin-bottom:12px">What to keep honest</h3>
+      <ul><li><b>Limited domain.</b> The data covers five metros, mostly city streets in mild weather. Snow, rural roads and every other city are still unproven.</li>
+      <li><b>The "94% human error" line is shakier than it sounds.</b> NHTSA's study assigned the last event before a crash to the driver; it didn't mean the driver caused it. The NTSB chair has called the figure misleading. Road design and speed matter too.</li>
+      <li><b>Shared failures.</b> A software bug ships to the whole fleet at once, so it can fail in correlated ways that human drivers don't.</li>
+      <li><b>More miles.</b> If cheap robo-rides and empty repositioning trips add lots of driving, part of the per-mile gain gets spent.</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.card p{font-size:15.5px;margin:8px 0 10px;color:var(--mute)}
+.card .viz{font-size:14.5px;border-top:1px solid var(--rule);padding-top:10px;margin:0}
+.card .viz b{color:var(--sign)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+</style>
+<section class="band" id="concepts"><div class="wrap">
+  <h2>More ideas that support the story</h2>
+  <p style="margin-top:14px">Each of these could be its own panel in the brochure.</p>
+  <div class="grid"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Sources:</b> <a href="https://waymo.com/safety/impact/">Waymo Safety Impact hub</a> (data through June 2026) · <a href="https://iihs.org/news/detail/waymos-driverless-cars-crash-less-often-than-people">IIHS, July 2026</a> · <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 fatality estimate</a> · <a href="https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/812115">NHTSA critical-reasons note (2015)</a> · <a href="https://arxiv.org/abs/1705.01693">Stern et al., ring-road wave dissipation (2018)</a> · Sugiyama et al., traffic jams without bottlenecks (2008).</p>
+  <p>Every simulation on this page is illustrative and runs in your browser with deck.gl.</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.1/dist.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// ---------- static content ----------
+const BARS=[["Serious injury or worse crashes",95],["Pedestrian injury crashes",93],["Cyclist injury crashes",86],["Injury-causing crashes",82],["Motorcycle injury crashes",82],["Airbag deployments, any vehicle",82]];
+$('.bars').innerHTML=BARS.map(([l,v])=>`<div class="bar" role="listitem"><span>${l}</span><div class="tr"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('')+'<p class="note" style="margin:0">Bar length = percent fewer crashes than the human benchmark.</p>';
+const CONCEPTS=[
+["Operational design domain","The envelope of weather, speed, time of day and road types a system is approved for.","A radar chart whose shape widens with each software release."],
+["Fleet learning","One car's encounter becomes every car's knowledge overnight.","A ripple spreading from one incident across a map of the fleet."],
+["Sensor coverage vs. occlusion","Roof lidar and radar see 360°, including around a bus that blocks a person's view.","Occlusion cones for a human's eyes vs. the car's sensors at a busy corner."],
+["Minimal-risk maneuver","When it can't proceed safely, the car pulls over or stops in a safe spot.","A decision tree with how often each branch fires."],
+["Platooning and V2V braking","Cars that share braking intent can follow closer and stop together.","A line of ten cars braking: one-second human delays vs. a simultaneous stop."],
+["Curb and parking reclaimed","Shared cars don't sit parked downtown all day.","Before/after street sections: parking lanes turned into bike lanes and loading zones."],
+["Simulation miles","Edge cases are replayed and mutated in simulation long before they're met on the road.","A heat map of scenario types covered in simulation vs. on real roads."],
+["Assistance ratio over time","Fewer remote requests per 1,000 miles as the software matures.","A falling line by release, with the geofence area on a second axis."]];
+$('.grid').innerHTML=CONCEPTS.map(([t,d,v])=>`<div class="card"><h3>${t}</h3><p>${d}</p><p class="viz"><b>Visualize:</b> ${v}</p></div>`).join('');
+
+if(!window.deck){document.querySelectorAll('.fig').forEach(f=>f.insertAdjacentHTML('beforeend','<p style="color:#fff;padding:20px;position:relative">The simulation library could not load.</p>'));}
+else{
+const D=deck,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AV=[76,195,255],HU=[205,210,214],CONE=[255,106,19],WHITE=[255,255,255],SIGN=[63,191,127];
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sims=[];
+function mkDeck(sel,world){
+  const el=$(sel+' .dk');
+  const vs=()=>({target:[world.cx,world.cy,0],zoom:Math.log2(Math.max(.01,Math.min(el.clientWidth/world.w,el.clientHeight/world.h)))});
+  const d=new D.Deck({parent:el,views:new D.OrthographicView({id:'o'}),viewState:vs(),controller:false,layers:[],style:{position:'absolute',inset:0}});
+  const ro=new ResizeObserver(()=>d.setProps({viewState:vs()}));ro.observe(el);
+  return d;
+}
+function addSim(sel,o){o.vis=false;o.paused=RM;sims.push(o);const io=new IntersectionObserver(es=>{o.vis=es[0].isIntersecting});io.observe($(sel));o.draw();return o}
+function bindPlay(btn,o){const b=$(btn);const set=()=>{b.textContent=o.paused?'Play':'Pause';b.setAttribute('aria-pressed',String(!o.paused))};set();b.onclick=()=>{o.paused=!o.paused;set()}}
+const curve=(a,b,h)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-h,p=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;p.push([u*u*a[0]+2*u*t*mx+t*t*b[0],u*u*a[1]+2*u*t*my+t*t*b[1]])}return p};
+
+// ---------- 1. Geofence growth ----------
+{
+const SP=100,NX=46,NY=30,W=NX*SP,H=NY*SP,dk=mkDeck('#c1',{w:W,h:H+200,cx:0,cy:0});
+const nx=i=>(i-(NX-1)/2)*SP,ny=j=>(j-(NY-1)/2)*SP,id=(i,j)=>j*NX+i;
+const streets=[];for(let j=0;j<NY;j++)streets.push({p:[[nx(0),ny(j)],[nx(NX-1),ny(j)]],w:j%5==2?14:5});for(let i=0;i<NX;i++)streets.push({p:[[nx(i),ny(0)],[nx(i),ny(NY-1)]],w:i%5==2?14:5});
+const river=[];for(let x=-W/2;x<=W/2;x+=60)river.push([x,-0.32*x+260*Math.sin(x/520)+300]);
+const ring=[];for(let a=0;a<=64;a++)ring.push([1380*Math.cos(a/64*2*Math.PI),1080*Math.sin(a/64*2*Math.PI)]);
+const AP=[1900,-1050],TA=Math.atan2(AP[1],AP[0]);
+const runways=[{p:[[AP[0]-260,AP[1]-90],[AP[0]+260,AP[1]+40]],w:40},{p:[[AP[0]-200,AP[1]+110],[AP[0]+220,AP[1]+200]],w:40}];
+const PH=[{R:520,b:0,when:'Year 1',name:'Downtown core',un:'Daytime, fair weather, 25 mph streets'},{R:880,b:0,when:'Year 2',name:'Inner neighborhoods',un:'Adds night driving and light rain'},{R:1330,b:0,when:'Year 3',name:'Freeway ring',un:'Adds highway speeds and merges'},{R:1650,b:850,when:'Year 4',name:'Airport and suburbs',un:'Adds airport curbside pickups'}];
+const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+const rr=(th,R,b)=>R*(1+.13*Math.sin(3*th+.7)+.07*Math.sin(5*th+2.1))+b*Math.exp(-(ad(th,TA)**2)/.05);
+const ph=t=>{const i=Math.min(2,Math.floor(t)),f=t-i,s=f*f*(3-2*f);return{R:PH[i].R+(PH[i+1].R-PH[i].R)*s,b:PH[i].b+(PH[i+1].b-PH[i].b)*s}};
+const poly=P=>{const o=[];for(let k=0;k<120;k++){const th=k/120*2*Math.PI-Math.PI,r=rr(th,P.R,P.b);o.push([r*Math.cos(th),r*Math.sin(th)])}return o};
+const inside=(x,y,P)=>Math.hypot(x,y)<rr(Math.atan2(y,x),P.R,P.b);
+const area=p=>{let s=0;for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2/1e6};
+const rings=PH.map(p=>({p:[...poly(p),poly(p)[0]]}));
+let t=0,hold=0,cars=[],P=ph(0),poly0=poly(P);
+const nb=n=>{const i=n%NX,j=(n/NX)|0,o=[];if(i>0)o.push(n-1);if(i<NX-1)o.push(n+1);if(j>0)o.push(n-NX);if(j<NY-1)o.push(n+NX);return o};
+const pos=n=>[nx(n%NX),ny((n/NX)|0)];
+const inN=n=>{const q=pos(n);return inside(q[0],q[1],P)};
+const slider=$('#g-t');
+const sim=addSim('#c1',{
+  step(dt){
+    if(!this.scrub){if(hold>0)hold-=dt;else{t+=dt*.11;if(t>=3){t=3;hold=3}}if(t>=3&&hold<=0){t=0;cars=[]}slider.value=Math.round(t*100)}
+    P=ph(t);poly0=poly(P);const A=area(poly0),target=Math.round(A*7)+6;
+    cars=cars.filter(c=>inN(c.a)||inN(c.b));
+    let tries=0;while(cars.length<target&&tries++<200){const n=(rnd()*NX*NY)|0;if(inN(n)){const o=nb(n).filter(inN);if(o.length)cars.push({a:n,b:o[(rnd()*o.length)|0],p:rnd(),pr:-1})}}
+    if(cars.length>target)cars.length=target;
+    for(const c of cars){c.p+=dt*70/SP;while(c.p>=1){c.p-=1;let o=nb(c.b).filter(n=>n!==c.a&&inN(n));if(!o.length)o=[c.a];const nn=o[(rnd()*o.length)|0];c.a=c.b;c.b=nn}}
+    const k=Math.min(3,Math.round(t));
+    $('#g-when').textContent=PH[k].when;$('#g-name').textContent=PH[k].name;$('#g-unlock').textContent=PH[k].un;
+    $('#g-area').textContent=A.toFixed(1)+' km²';$('#g-fleet').textContent=cars.length+' cars in service';
+  },
+  draw(){
+    const k=Math.floor(t+1e-6);
+    dk.setProps({layers:[
+      new D.PathLayer({id:'riv',data:[river],getPath:d=>d,getColor:[44,111,158],getWidth:150,widthUnits:'common',capRounded:true,jointRounded:true}),
+      new D.PathLayer({id:'st',data:streets,getPath:d=>d.p,getColor:[255,255,255,30],getWidth:d=>d.w,widthUnits:'common',widthMinPixels:.6}),
+      new D.PathLayer({id:'fw',data:[ring],getPath:d=>d,getColor:[255,255,255,70],getWidth:26,widthUnits:'common',widthMinPixels:1.5}),
+      new D.PathLayer({id:'rw',data:runways,getPath:d=>d.p,getColor:[255,255,255,55],getWidth:d=>d.w,widthUnits:'common'}),
+      new D.PolygonLayer({id:'gf',data:[poly0],getPolygon:d=>d,filled:true,stroked:true,getFillColor:[...SIGN,46],getLineColor:[...SIGN,255],getLineWidth:2.5,lineWidthUnits:'pixels',updateTriggers:{getPolygon:t}}),
+      new D.PathLayer({id:'rg',data:rings.slice(0,Math.min(k,4)),getPath:d=>d.p,getColor:[255,255,255,110],getWidth:1,widthUnits:'pixels'}),
+      new D.ScatterplotLayer({id:'cars',data:cars.map(c=>{const a=pos(c.a),b=pos(c.b);return[a[0]+(b[0]-a[0])*c.p,a[1]+(b[1]-a[1])*c.p]}),getPosition:d=>d,getRadius:24,radiusUnits:'common',radiusMinPixels:2.6,getFillColor:AV}),
+      new D.TextLayer({id:'lab',data:[{p:[AP[0],AP[1]-260],t:'Airport'},{p:[0,-1080-70],t:'Freeway ring'}],getPosition:d=>d.p,getText:d=>d.t,getSize:13,getColor:[255,255,255,170],fontFamily:'Overpass, Arial, sans-serif',fontWeight:600})
+    ]});
+  }});
+slider.oninput=()=>{t=slider.value/100;hold=0;sim.scrub=true;sim.step(0);sim.draw();clearTimeout(sim.to);sim.to=setTimeout(()=>sim.scrub=false,1200)};
+bindPlay('#g-play',sim);
+}
+
+// ---------- 2. Telepresence ----------
+{
+const GX=10,GY=6,S=110,W=(GX-1)*S,H=(GY-1)*S,OX=-330;
+const dk=mkDeck('#c2',{w:W+500,h:H+90,cx:(OX+W)/2+55,cy:H/2-10});
+const P=n=>[(n%GX)*S,((n/GX)|0)*S];
+const nb=n=>{const i=n%GX,j=(n/GX)|0,o=[];if(i>0)o.push(n-1);if(i<GX-1)o.push(n+1);if(j>0)o.push(n-GX);if(j<GY-1)o.push(n+GX);return o};
+const edges=[];for(let n=0;n<GX*GY;n++)for(const m of nb(n))if(m>n)edges.push([n,m]);
+const ek=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const TYPES=['Lane closed for work','Double-parked truck','Officer directing traffic','Fallen tree branch'];
+const OC={x0:OX,x1:OX+250,y0:H/2-120,y1:H/2+120};
+let tp=true,nOps=2,ops=[],queue=[],events=[],evT=2,evId=0,waits=[],clock=0;
+const setOps=n=>{nOps=n;while(ops.length<n)ops.push({car:null,until:0});ops.length=n};setOps(2);
+const seat=i=>[OC.x0+70+(i%3)*55,OC.y0+150];
+const cars=[];for(let k=0;k<30;k++){const n=(rnd()*GX*GY)|0,o=nb(n);cars.push({a:n,b:o[(rnd()*o.length)|0],p:rnd()*.8,st:'drive',ok:new Set(),v:0})}
+const VS=12*2.4;
+const sim=addSim('#c2',{
+  step(dt){
+    clock+=dt;
+    if((evT-=dt)<=0&&events.length<3){evT=5+rnd()*5;const e=edges[(rnd()*edges.length)|0],key=ek(e[0],e[1]);const mid=q=>[(P(q[0])[0]+P(q[1])[0])/2,(P(q[0])[1]+P(q[1])[1])/2],me=mid(e);if(!events.some(x=>{const o=mid(x.e);return Math.hypot(o[0]-me[0],o[1]-me[1])<260}))events.push({id:++evId,key,e,until:clock+40+rnd()*25,known:false,type:TYPES[(rnd()*TYPES.length)|0]})}
+    for(const e of events)if(e.until<=clock)e.gone=true;
+    events=events.filter(e=>!e.gone);
+    const byE=new Map();for(const c of cars){const k=c.a+'>'+c.b;if(!byE.has(k))byE.set(k,[]);byE.get(k).push(c)}
+    for(const c of cars){
+      const ev=events.find(e=>e.key===ek(c.a,c.b));
+      if(c.st!=='drive'){
+        if(!ev){if(c.st==='stuck'||c.st==='help'){waits.push(clock-c.ws);if(c.st==='help'){const o=ops.find(o=>o.car===c);if(o)o.car=null}queue=queue.filter(q=>q!==c)}c.st='drive'}
+        else if(ev.known&&tp&&c.st==='stuck'){waits.push(clock-c.ws);queue=queue.filter(q=>q!==c);c.ok.add(ev.id);c.st='drive'}
+        else continue;
+      }
+      let lim=VS;
+      if(ev&&!c.ok.has(ev.id)&&c.p>.25&&c.p<.42){
+        if(ev.known&&tp){c.ok.add(ev.id);}else{c.st='stuck';c.ws=clock;c.p=Math.max(c.p,.25);if(tp)queue.push(c);continue}
+      }
+      if(ev&&c.ok.has(ev.id)&&c.p>.3&&c.p<.6)lim=VS*.35;
+      const same=byE.get(c.a+'>'+c.b),gap=16/S;
+      let blocked=same.some(o=>o!==c&&o.p>c.p&&o.p-c.p<gap);
+      let np=c.p+dt*lim/S;
+      if(blocked)np=c.p;
+      if(np>=1){
+        let o=nb(c.b).filter(n=>n!==c.a);const nx=o[(rnd()*o.length)|0];
+        const nxt=byE.get(c.b+'>'+nx)||[];if(nxt.some(q=>q.p<gap)){c.p=.999;continue}
+        c.a=c.b;c.b=nx;np-=1;
+      }
+      c.p=np;
+    }
+    for(const o of ops){
+      if(o.car&&o.car.st!=='help')o.car=null;
+      if(o.car&&clock>=o.until){const c=o.car,ev=events.find(e=>e.key===ek(c.a,c.b));if(ev){ev.known=true;c.ok.add(ev.id)}waits.push(clock-c.ws);c.st='drive';o.car=null}
+      if(!o.car&&tp){queue=queue.filter(c=>c.st==='stuck');const c=queue.shift();if(c){o.car=c;c.st='help';o.until=clock+4+rnd()*4}}
+    }
+    if(waits.length>30)waits=waits.slice(-30);
+    const stuck=cars.filter(c=>c.st!=='drive').length;
+    $('#tp-stuck').textContent=stuck;
+    $('#tp-wait').textContent=waits.length?(waits.reduce((a,b)=>a+b,0)/waits.length).toFixed(0)+' s':'–';
+    $('#tp-ratio').textContent=tp?String(Math.round(cars.length/nOps)):'–';
+  },
+  draw(){
+    const cp=c=>{const a=P(c.a),b=P(c.b);const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);return[a[0]+dx*c.p-dy/L*5,a[1]+dy*c.p+dx/L*5]};
+    const cones=[],labels=[];
+    for(const e of events){const a=P(e.e[0]),b=P(e.e[1]);for(const f of[.42,.5,.58])cones.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);const vt=a[0]===b[0],rt=a[0]>W*.6,m=vt?[a[0]+(rt?-12:12),(a[1]+b[1])/2]:[(a[0]+b[0])/2,a[1]-16];labels.push({p:m,an:vt?(rt?'end':'start'):'middle',t:e.known&&tp?'Mapped: fleet updated':e.type,k:e.known&&tp})}
+    const links=ops.filter(o=>o.car).map((o,i)=>curve(seat(ops.indexOf(o)),cp(o.car),120));
+    dk.setProps({layers:[
+      new D.PathLayer({id:'st',data:edges,getPath:e=>[P(e[0]),P(e[1])],getColor:[255,255,255,40],getWidth:16,widthUnits:'common',capRounded:true}),
+      new D.PolygonLayer({id:'oc',data:[[[OC.x0,OC.y0],[OC.x1,OC.y0],[OC.x1,OC.y1],[OC.x0,OC.y1]]],getPolygon:d=>d,getFillColor:tp?[18,44,64]:[40,42,44],getLineColor:tp?AV:[120,120,120],getLineWidth:1.5,lineWidthUnits:'pixels',updateTriggers:{getFillColor:tp,getLineColor:tp}}),
+      new D.TextLayer({id:'ot',data:[{p:[OC.x0+125,OC.y0+40],t:'Remote'},{p:[OC.x0+125,OC.y0+66],t:'assistance'},{p:[OC.x0+125,OC.y0+210],t:tp?'operators':'offline'}],getPosition:d=>d.p,getText:d=>d.t,getSize:14,getColor:[255,255,255,220],fontFamily:'Overpass, Arial, sans-serif',fontWeight:600,updateTriggers:{getText:tp}}),
+      new D.ScatterplotLayer({id:'seats',data:ops.map((o,i)=>({p:seat(i),b:!!o.car})),getPosition:d=>d.p,getRadius:12,radiusUnits:'common',getFillColor:d=>d.b?AV:[110,116,120],radiusMinPixels:5}),
+      new D.PathLayer({id:'ln',data:links,getPath:d=>d,getColor:[...AV,220],getWidth:2,widthUnits:'pixels'}),
+      new D.ScatterplotLayer({id:'cones',data:cones,getPosition:d=>d,getRadius:5,radiusUnits:'common',radiusMinPixels:2.5,getFillColor:CONE}),
+      new D.ScatterplotLayer({id:'cars',data:cars.map(c=>({p:cp(c),s:c.st})),getPosition:d=>d.p,getRadius:7,radiusUnits:'common',radiusMinPixels:3,stroked:true,lineWidthUnits:'pixels',getLineWidth:d=>d.s==='help'?2.5:0,getLineColor:AV,getFillColor:d=>d.s==='drive'?AV:d.s==='help'?WHITE:CONE}),
+      new D.TextLayer({id:'el',data:labels,getPosition:d=>d.p,getText:d=>d.t,getTextAnchor:d=>d.an,getSize:11,getColor:d=>d.k?[160,230,190]:[255,190,150],fontFamily:'Overpass, Arial, sans-serif',fontWeight:600,background:true,getBackgroundColor:[20,22,24,210],backgroundPadding:[4,2]})
+    ]});
+  }});
+const seg=v=>{tp=v;$('#tp-on').setAttribute('aria-pressed',String(v));$('#tp-off').setAttribute('aria-pressed',String(!v));if(!v){for(const o of ops)if(o.car){o.car.st='stuck';o.car=null}queue=[]}else{queue=cars.filter(c=>c.st==='stuck')}};
+$('#tp-on').onclick=()=>seg(true);$('#tp-off').onclick=()=>seg(false);
+$('#tp-n').onchange=e=>setOps(+e.target.value);
+}
+
+// ---------- 3. Intersection twin ----------
+{
+const L=80,BOX=9,SL=-15,CW=-12,CL=4.5,CXs=[-100,100];
+const dk=mkDeck('#c3',{w:380,h:190,cx:0,cy:-6});
+const HP={v0:13,T:1.4,s0:2.5,a:2,b:3},AP={v0:13,T:.9,s0:2,a:2.5,b:3};
+const DIRS=['E','W','S','N'],AX={E:'ew',W:'ew',S:'ns',N:'ns'};
+const xy=(cx,d,s)=>d==='E'?[cx+s,4]:d==='W'?[cx-s,-4]:d==='S'?[cx-4,s]:[cx+4,-s];
+const hd={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]};
+const CYC=[['G','R',11],['Y','R',3],['R','R',1.2],['R','G',11],['R','Y',3],['R','R',1.2]],CT=CYC.reduce((a,c)=>a+c[2],0);
+const sig=(t,ax)=>{let m=((t%CT)+CT)%CT;for(const c of CYC){if(m<c[2])return ax==='ns'?c[0]:c[1];m-=c[2]}return'R'};
+function world(cx,human){return{cx,human,cars:[],vax:null,last:null,since:0,back:{E:0,W:0,S:0,N:0},thru:[],stops:0,nm:0,cr:0,flash:[],del:[],ped:null,armed:false,pairs:new Set()}}
+const Wd=[world(CXs[0],true),world(CXs[1],false)];
+let clock=0,nextSp={E:1,W:2.2,S:.5,N:3},uid=0;
+function idm(v,gap,dv,P){const ss=P.s0+Math.max(0,v*P.T+v*dv/(2*Math.sqrt(P.a*P.b)));return P.a*(1-(v/P.v0)**4-(ss/Math.max(gap,.1))**2)}
+function spawn(w,spec){const lane=w.cars.filter(c=>c.d===spec.d);if(lane.some(c=>c.s<-L+CL+6))return false;w.cars.push({...spec,t0:clock,s:-L,v:11,res:null,stopped:false,dead:0,go:false,hit:false});return true}
+const com=c=>{const f=c.s+CL/2;return f>SL+.3||SL-f<c.v*c.v/12};
+function sched(w){
+  const eta=ax=>{let m=1e9;for(const c of w.cars)if(AX[c.d]===ax&&c.s<-BOX&&c.dead<=0)m=Math.min(m,(-BOX-c.s-CL/2)/Math.max(c.v,3));return m};
+  const inBx=ax=>w.cars.some(c=>AX[c.d]===ax&&c.s<BOX+CL/2&&com(c));
+  const cur=w.vax||w.last||'ns',oth=cur==='ns'?'ew':'ns',ec=eta(cur),eo=eta(oth);
+  if(!w.vax){if(!inBx(w.last||'x')){w.vax=w.last?(w.last==='ns'?'ew':'ns'):(ec<=eo?cur:oth);w.since=clock}return}
+  const need=ec<3.5&&clock-w.since<14;
+  if(!need&&eo<1e9&&clock-w.since>2.5){w.last=w.vax;w.vax=null}
+}
+function stepW(w,dt){
+  const P=w.human?HP:AP;
+  for(const d of DIRS)if(w.back[d]>0&&spawn(w,{d,id:++uid,ds:rnd()<.1,tau:.9+rnd()*.7}))w.back[d]--;
+  const inBox=w.cars.filter(c=>Math.abs(c.s)<BOX+CL/2);
+  if(!w.human)sched(w);
+  for(const c of w.cars){
+    if(c.dead>0){c.dead-=dt;c.v=0;if(c.dead<=0){c.dead=0;if(c.crash)c.gone=true}continue}
+    const lane=w.cars.filter(o=>o.d===c.d&&o.s>c.s);let lead=null;for(const o of lane)if(!lead||o.s<lead.s)lead=o;
+    let a=lead?idm(c.v,lead.s-c.s-CL,c.v-lead.v,P):idm(c.v,1e3,0,P);
+    const front=c.s+CL/2,toLine=SL-front;
+    const stopAt=g=>{a=Math.min(a,idm(c.v,Math.max(g,.05),c.v,P))};
+    if(w.human){
+      if(!c.ds&&toLine>-.5&&!c.go){const st=sig(clock-c.tau,AX[c.d]);if(st==='Y'){if(c.v*c.v/(2*Math.max(toLine,.1))<=3.5)stopAt(toLine);else c.go=true}else if(st==='R')stopAt(toLine)}
+      if(front>SL-16&&c.s<-BOX){if(inBox.some(o=>AX[o.d]!==AX[c.d]&&clock-(o.tin||clock)>c.tau))stopAt(-BOX-front)}
+    }else{
+      const dist=-BOX-front;
+      if(AX[c.d]===w.vax&&com(c))c.cm=true;
+      if(AX[c.d]!==w.vax&&!c.cm){if(com(c))c.cm=true;else stopAt(SL-front)}
+    }
+    if(w.ped&&w.ped.blk&&c.d==='E'){const seen=clock-w.ped.t0>=(w.human?c.tau:.15),dd=CW-front;if(seen&&dd>-1.2&&dd<32&&!c.hit)a=Math.min(a,c.v>.3?-8:0)}
+    if(w.human){if(c.v<.3&&a>0){if(!c.goT)c.goT=clock+c.tau*.6;if(clock<c.goT)a=0}else if(c.v>1)c.goT=0}
+    c.a=Math.max(-8,Math.min(P.a,a));
+  }
+  for(const c of w.cars){if(c.dead>0)continue;const s0=c.s;c.v=Math.max(0,c.v+c.a*dt);c.s+=c.v*dt;if(s0<-BOX&&c.s>=-BOX)c.tin=clock;if(c.v<.3&&c.s<-BOX&&c.s>-40&&!c.stopped){c.stopped=true;w.stops++}}
+  // pedestrian
+  if(w.armed&&!w.ped){const tr=!w.cars.some(o=>o.d==='E'&&o.s+CL/2>CW-7&&o.s-CL/2<CW+2)&&w.cars.find(c=>c.d==='E'&&c.dead<=0&&c.v>8&&CW-(c.s+CL/2)>13&&CW-(c.s+CL/2)<17);if(tr){w.armed=false;w.ped={t0:clock,y:7,blk:true,res:null}}}
+  if(w.ped){const p=w.ped;p.y-=1.4*dt;p.blk=p.y>1.6&&p.y<7.2;
+    for(const c of w.cars)if(c.d==='E'&&p.blk&&!c.hit&&c.s+CL/2>CW-.6&&c.s-CL/2<CW+.6&&c.v>.5){c.hit=true;c.dead=3;p.res='hit';w.flash.push({p:[w.cx+CW,4],t:clock})}
+    if(p.y<-8){if(!p.res)p.res='safe';showPed(w,p.res);w.ped=null}}
+  // conflicts
+  const bx=w.cars.filter(c=>Math.abs(c.s)<BOX+3&&c.dead<=0);
+  for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const A=bx[i],B=bx[j];if(AX[A.d]===AX[B.d])continue;const pa=xy(w.cx,A.d,A.s),pb=xy(w.cx,B.d,B.s),dd=Math.hypot(pa[0]-pb[0],pa[1]-pb[1]),key=A.id+'-'+B.id;
+    if(dd<3.6){w.cr++;A.dead=B.dead=4;A.crash=B.crash=true;A.v=B.v=0;w.flash.push({p:[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],t:clock})}
+    else if(dd<7&&!w.pairs.has(key)){w.pairs.add(key);w.nm++}}
+  w.cars=w.cars.filter(c=>{if(c.s>L){w.thru.push(clock);w.del.push(clock-c.t0-2*L/13);if(w.del.length>40)w.del.shift();return false}return !c.gone});
+  w.thru=w.thru.filter(t=>t>clock-60);w.flash=w.flash.filter(f=>clock-f.t<2.5);
+}
+function showPed(w,r){const el=$(w.human?'#h-res':'#a-res');el.textContent=r==='hit'?'Pedestrian struck: reaction came too late.':'Stopped in time for the pedestrian.';el.style.color=r==='hit'?'var(--cone)':'var(--sign)'}
+const roads=[];for(const cx of CXs){roads.push({p:[[cx-L,0],[cx+L,0]],w:16},{p:[[cx,-L],[cx,L]],w:16})}
+const marks=[];for(const cx of CXs){marks.push({p:[[cx-L,0],[cx-BOX-3,0]]},{p:[[cx+BOX+3,0],[cx+L,0]]},{p:[[cx,-L],[cx,-BOX-3]]},{p:[[cx,BOX+3],[cx,L]]})}
+const lines=[];for(const cx of CXs){lines.push([[cx+SL,0],[cx+SL,8]],[[cx-SL,0],[cx-SL,-8]],[[cx,SL],[cx-8,SL]],[[cx,-SL],[cx+8,-SL]])}
+const zebra=[];for(const cx of CXs)for(let y=-7;y<=7;y+=2.2)zebra.push([[cx+CW-1.2,y],[cx+CW+1.2,y]]);
+const sim=addSim('#c3',{
+  step(dt){
+    const h=1/60;for(let k=0;k<Math.round(dt/h);k++){clock+=h;
+      for(const d of DIRS)if(clock>=nextSp[d]){nextSp[d]=clock+4.2+rnd()*5.5;for(const w of Wd)w.back[d]++}
+      for(const w of Wd)stepW(w,h)}
+    for(const w of Wd){const p=w.human?'#h-':'#a-';$(p+'tp').textContent=w.del.length>3?(w.del.reduce((a,b)=>a+b,0)/w.del.length).toFixed(1)+' s':'–';$(p+'st').textContent=w.stops;$(p+'nm').textContent=w.nm;$(p+'cr').textContent=w.cr}
+  },
+  draw(){
+    const cars=[],sigs=[],flash=[],peds=[],tiles=[];
+    for(const w of Wd){for(const c of w.cars){const q=xy(w.cx,c.d,c.s),h=hd[c.d],n=[-h[1],h[0]],l=CL/2,b=1;cars.push({g:[[q[0]-h[0]*l-n[0]*b,q[1]-h[1]*l-n[1]*b],[q[0]+h[0]*l-n[0]*b,q[1]+h[1]*l-n[1]*b],[q[0]+h[0]*l+n[0]*b,q[1]+h[1]*l+n[1]*b],[q[0]-h[0]*l+n[0]*b,q[1]-h[1]*l+n[1]*b]],c:c.dead>0?CONE:w.human?(c.ds?[255,214,120]:HU):AV})}
+      for(const f of w.flash)flash.push({p:f.p,a:1-(clock-f.t)/2.5});
+      if(w.ped)peds.push([w.cx+CW,w.ped.y]);
+      if(w.human){const col=s=>s==='G'?[60,220,120]:s==='Y'?[255,200,40]:[255,70,60];const ns=sig(clock,'ns'),ew=sig(clock,'ew');sigs.push({p:[w.cx+SL-1,11],c:col(ew)},{p:[w.cx-SL+1,-11],c:col(ew)},{p:[w.cx-11,SL-1],c:col(ns)},{p:[w.cx+11,-SL+1],c:col(ns)})}
+      else if(w.vax){const ns=w.vax==='ns';tiles.push({g:ns?[[w.cx-8,-BOX],[w.cx+8,-BOX],[w.cx+8,BOX],[w.cx-8,BOX]]:[[w.cx-BOX,-8],[w.cx+BOX,-8],[w.cx+BOX,8],[w.cx-BOX,8]],c:[76,195,255,55]})}}
+    dk.setProps({layers:[
+      new D.PathLayer({id:'rd',data:roads,getPath:d=>d.p,getWidth:d=>d.w,widthUnits:'common',getColor:[58,63,68]}),
+      new D.PathLayer({id:'mk',data:marks,getPath:d=>d.p,getWidth:.35,widthUnits:'common',widthMinPixels:1,getColor:[242,194,48,200]}),
+      new D.PathLayer({id:'sl',data:lines,getPath:d=>d,getWidth:.6,widthUnits:'common',getColor:[255,255,255,160]}),
+      new D.PathLayer({id:'zb',data:zebra,getPath:d=>d,getWidth:1,widthUnits:'common',getColor:[255,255,255,70]}),
+      new D.PolygonLayer({id:'tl',data:tiles,getPolygon:d=>d.g,getFillColor:d=>d.c,stroked:false}),
+      new D.PolygonLayer({id:'cars',data:cars,getPolygon:d=>d.g,getFillColor:d=>d.c,stroked:false}),
+      new D.ScatterplotLayer({id:'sg',data:sigs,getPosition:d=>d.p,getRadius:1.4,radiusUnits:'common',radiusMinPixels:3,getFillColor:d=>d.c}),
+      new D.ScatterplotLayer({id:'fl',data:flash,getPosition:d=>d.p,getRadius:d=>4+8*(1-d.a),radiusUnits:'common',filled:false,stroked:true,lineWidthUnits:'pixels',getLineWidth:3,getLineColor:d=>[...CONE,255*d.a]}),
+      new D.ScatterplotLayer({id:'pd',data:peds,getPosition:d=>d,getRadius:1.3,radiusUnits:'common',radiusMinPixels:4,getFillColor:WHITE,stroked:true,getLineColor:CONE,lineWidthUnits:'pixels',getLineWidth:3}),
+      new D.TextLayer({id:'tt',data:[{p:[CXs[0],-L+2],t:'Human + signals'},{p:[CXs[1],-L+2],t:'Autonomous + cooperative scheduling'}],getPosition:d=>d.p,getText:d=>d.t,getSize:13,getColor:[255,255,255,200],fontFamily:'Overpass, Arial, sans-serif',fontWeight:600,getAlignmentBaseline:'top'})
+    ]});
+  }});
+bindPlay('#x-play',sim);
+$('#x-ped').onclick=()=>{for(const w of Wd){w.armed=true;const el=$(w.human?'#h-res':'#a-res');el.textContent='Pedestrian about to step out…';el.style.color=''}if(sim.paused){sim.paused=false;$('#x-play').textContent='Pause'}};
+$('#x-reset').onclick=()=>{for(const w of Wd){w.stops=w.nm=w.cr=0;w.thru=[];w.del=[];w.pairs.clear()}clock=Math.max(clock,0)};
+}
+
+// ---------- 4. Ring road waves ----------
+{
+const N=22,C=230,CL=4.5,RV=58,RC=[-120,0],SX0=-30,SX1=190,TW=45,TY0=-70,TH=140;
+const dk=mkDeck('#c4',{w:446,h:172,cx:8,cy:0});
+const HP={v0:12,T:.55,s0:2,a:1.3,b:2},VEQ=(C/N-CL-HP.s0)/HP.T;
+let cars=[],hist=[],clock=0,lastRec=0,hb=[],forced=0;
+for(let i=0;i<N;i++)cars.push({x:i*C/N+(rnd()-.5)*3,v:6+rnd()*2,a:0,hold:0,tau:.45+rnd()*.35,av:false,allAv:false});
+function setShare(k){cars.forEach((c,i)=>{c.av=k>=N||(k==1&&i==11);c.allAv=k>=N;c.em=c.v})}
+const gapOf=i=>{const j=(i+1)%N;return((cars[j].x-cars[i].x-CL)%C+C)%C};
+function idm(v,gap,dv){const P=HP,ss=P.s0+Math.max(0,v*P.T+v*dv/(2*Math.sqrt(P.a*P.b)));return P.a*(1-(v/P.v0)**4-(ss/Math.max(gap,.1))**2)}
+const ringXY=x=>{const th=x/C*2*Math.PI-Math.PI/2;return[RC[0]+RV*Math.cos(th),RC[1]+RV*Math.sin(th)]};
+const sc=v=>{const f=Math.max(0,Math.min(1,v/9));return[255+(76-255)*f,106+(195-106)*f,19+(255-19)*f]};
+const sim=addSim('#c4',{
+  step(dt){
+    const h=1/30;for(let k=0;k<Math.round(dt*2.5/h);k++){clock+=h;const vm=cars.reduce((q,o)=>q+o.v,0)/N;
+      for(let i=0;i<N;i++){const c=cars[i],L=cars[(i+1)%N],g=gapOf(i);
+        if(c.av){let a;
+          if(c.allAv){let gs=0;for(let m=0;m<3;m++)gs+=gapOf((i+m)%N);gs/=3;const vt=Math.max(0,Math.min(HP.v0,VEQ,vm+1.2,(gs-HP.s0)/HP.T));a=(vt-c.v)/1.5+.5*(L.v-c.v)}
+          else{c.em+=(c.v-c.em)*h/15;const vc=Math.min(c.em*1.15,Math.sqrt(Math.max(0,5*(g-1.5))),HP.v0);a=(vc-c.v)/1.5}
+          if(g<3.2)a=Math.min(a,idm(c.v,g,c.v-L.v));c.a=Math.max(-6,Math.min(1,a))}
+        else{c.hold-=h;if(c.hold<=0){c.hold=c.tau;c.a=idm(c.v,g,c.v-L.v)+(rnd()-.5)*.4}
+          if(g<1.6&&c.v>L.v)c.a=-6}
+        if(i===0&&forced>0)c.a=-6;
+      }
+      if(forced>0)forced-=h;
+      for(const c of cars){c.v=Math.max(0,c.v+c.a*h);if(c.a<-3&&!c.hbOn){c.hbOn=true;hb.push(clock)}if(c.a>-2)c.hbOn=false}
+      for(let i=0;i<N;i++){const c=cars[i];c.nx=c.x+c.v*h}
+      for(let i=0;i<N;i++){const c=cars[i],L=cars[(i+1)%N];const g=((L.nx-c.nx-CL)%C+C)%C;if(g<.3||g>C-20){c.nx=L.nx-CL-.3;c.v=Math.min(c.v,L.v)}}
+      for(const c of cars)c.x=((c.nx%C)+C)%C;
+      if(clock-lastRec>.25){lastRec=clock;for(const c of cars)hist.push({x:c.x,t:clock,c:sc(c.v)})}
+    }
+    hist=hist.filter(p=>clock-p.t<TW);hb=hb.filter(t=>clock-t<60);
+    const m=cars.reduce((a,c)=>a+c.v,0)/N,sd=Math.sqrt(cars.reduce((a,c)=>a+(c.v-m)**2,0)/N);
+    $('#w-v').textContent=Math.round(m*3.6)+' km/h';$('#w-sd').textContent='±'+Math.round(sd*3.6)+' km/h';$('#w-hb').textContent=clock>8?String(Math.round(hb.length*60/Math.min(60,clock))):'–';
+  },
+  draw(){
+    const ring=[];for(let k=0;k<=72;k++)ring.push(ringXY(k/72*C));
+    const tx=x=>SX0+(SX1-SX0)*x/C,ty=t=>TY0+(clock-t)/TW*TH;
+    dk.setProps({layers:[
+      new D.PathLayer({id:'r',data:[ring],getPath:d=>d,getWidth:9,widthUnits:'common',getColor:[58,63,68]}),
+      new D.PolygonLayer({id:'bx',data:[[[SX0,TY0],[SX1,TY0],[SX1,TY0+TH],[SX0,TY0+TH]]],getPolygon:d=>d,getFillColor:[30,33,36],getLineColor:[255,255,255,40],getLineWidth:1,lineWidthUnits:'pixels'}),
+      new D.ScatterplotLayer({id:'h',data:hist,getPosition:d=>[tx(d.x),ty(d.t)],getRadius:.9,radiusUnits:'common',radiusMinPixels:1.2,getFillColor:d=>d.c,updateTriggers:{getPosition:clock}}),
+      new D.ScatterplotLayer({id:'c',data:cars,getPosition:c=>ringXY(c.x),getRadius:3.2,radiusUnits:'common',radiusMinPixels:3,getFillColor:c=>sc(c.v),stroked:true,lineWidthUnits:'pixels',getLineWidth:c=>c.av?2.5:0,getLineColor:WHITE,updateTriggers:{getPosition:clock,getFillColor:clock}}),
+      new D.TextLayer({id:'tx',data:[{p:[SX0,TY0-6],t:'Position around the ring →',a:'start'},{p:[SX1,TY0+TH+4],t:'↓ older (45 s)',a:'end'},{p:[RC[0],RC[1]],t:'230 m ring',a:'middle'}],getPosition:d=>d.p,getText:d=>d.t,getTextAnchor:d=>d.a,getSize:12,getColor:[255,255,255,170],fontFamily:'Overpass, Arial, sans-serif',getAlignmentBaseline:'center',characterSet:'auto'})
+    ]});
+  }});
+$('#w-share').onchange=e=>setShare(+e.target.value);
+$('#w-brake').onclick=()=>{forced=1.3;if(sim.paused)sim.paused=false};
+}
+
+// ---------- loop ----------
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;for(const s of sims){if(s.vis&&!s.paused){s.step(dt);s.draw()}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
