@@ -4,6 +4,7 @@ import {mkdir, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
+import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
@@ -413,6 +414,23 @@ try {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:join(output,'apps-mobile.png'),fullPage:true,animations:'disabled'});
   }
+  // GitHub visualizer: GitHub's API is replayed from test/fixtures/github-api.js, so the
+  // capture spends none of the runner's unsigned budget (60 requests an hour per IP) and the
+  // picture does not change with the live repository.
+  await routeGitHub(page);
+  await page.goto(base + '/github?repo=' + FIXTURE_REPO, {waitUntil:'domcontentloaded'});
+  if (await page.locator('#map').count()) {
+    const settle = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.setViewportSize({width:1440,height:900});
+    await page.waitForFunction(() => document.querySelector('#map')?.dataset.activity === 'ready', null, {timeout: 20000});
+    await settle();
+    await page.screenshot({path:join(output,'github-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await settle();
+    await page.screenshot({path:join(output,'github-mobile.png'),fullPage:true,animations:'disabled'});
+  }
+  await page.unroute('https://api.github.com/**');
+  await page.unroute('https://avatars.githubusercontent.com/**');
   console.log('Captured desktop and mobile screenshots from ' + (remote ? 'Netlify deployment' : 'local PR build'));
 } finally {
   await browser?.close().catch(() => {});

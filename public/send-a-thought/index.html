@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Send a Thought</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a small ritual, sending one thought across the world
+   IDEA the clip's purple eye, with the planet as its glowing orb, floating in a smoky grey room
+   PICTURE full-bleed WebGL globe wrapped in black smoke and magenta light; thoughts fly as little eyes and bloom where they land
+   COLOUR smoke grey #2c2931 to near-black #0d0b11, ink #f4ecff, magenta #e04cff, violet #a07cff, hot white-pink #ffd9fb
+   TYPE Cinzel for the title and city names, Manrope for everything else
+   LAYOUT laptop: title top-left, landed list docked right, compose bar under the globe; phone: title, globe, compose sheet, list behind a button */
+:root{color-scheme:dark;--bg:#0d0b11;--ink:#f4ecff;--muted:#b9aacb;--faint:#8e809f;--panel:rgba(15,11,21,.84);--edge:rgba(214,160,255,.2);--edge2:rgba(214,160,255,.38);--mag:#e04cff;--mag2:#c13df0;--vio:#a07cff;--hot:#ffd9fb;--dock:0px;--compose-h:190px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#gl.point{cursor:pointer}
+#gl:active{cursor:grabbing}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top{position:fixed;top:0;left:0;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,2.4vw,env(safe-area-inset-left,0px)) 0;pointer-events:none;max-width:calc(100% - var(--dock) - 120px)}
+.top h1{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(30px,3.3vw,46px);line-height:1.05;letter-spacing:.01em;margin:0;text-wrap:balance;text-shadow:0 1px 14px rgba(10,6,16,.7)}
+.top p{margin:8px 0 0;color:var(--muted);font-size:16px;max-width:36ch;text-shadow:0 1px 10px rgba(10,6,16,.8)}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.compose{position:fixed;left:calc((100% - var(--dock))/2);bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(800px,calc(100% - var(--dock) - 32px));padding:12px;display:grid;gap:10px;z-index:5}
+.thought{display:block;width:100%;resize:none;border:1px solid var(--edge);border-radius:12px;background:rgba(6,4,10,.6);padding:12px 14px 22px;font-size:17px;line-height:1.45;min-height:74px;max-height:30vh}
+.thought::placeholder,.combo input::placeholder{color:var(--faint)}
+.tw{position:relative}
+.count{position:absolute;right:12px;bottom:6px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;pointer-events:none}
+.row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto auto;gap:8px;align-items:center}
+.fld{position:relative;display:flex;align-items:center;border:1px solid var(--edge);border-radius:12px;background:rgba(6,4,10,.6);height:48px}
+.fld:focus-within,.thought:focus{border-color:var(--mag);outline:2px solid rgba(224,76,255,.35);outline-offset:1px}
+.fld label{flex:none;padding-left:12px;font-size:13px;font-weight:600;color:var(--faint);width:48px}
+.combo{flex:1;position:static}
+.combo input{width:100%;height:46px;border:0;background:transparent;padding:0 10px 0 4px;font-size:16px;outline:none;text-overflow:ellipsis}
+.opts{position:absolute;left:-1px;right:-1px;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;background:rgba(17,12,24,.97);border:1px solid var(--edge2);border-radius:14px;max-height:min(360px,52vh);overflow:auto;z-index:20;min-width:280px}
+.opts[hidden]{display:none}
+.opts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 10px;border-radius:10px;cursor:pointer}
+.opts li[aria-selected=true]{background:rgba(224,76,255,.18)}
+.opts .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opts .sub{grid-column:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opts .km{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.opts .note{display:block;grid-template-columns:none;font-size:13px;color:var(--muted);cursor:default;padding:8px 10px}
+.btn{height:48px;min-width:48px;border-radius:12px;border:1px solid var(--edge);background:rgba(6,4,10,.6);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 12px}
+.btn:hover{border-color:var(--edge2);background:rgba(40,24,56,.7)}
+.btn:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.btn svg{width:22px;height:22px}
+.send{background:#cc42f2;border-color:transparent;color:#fff;font-weight:700;padding:0 18px 0 20px;letter-spacing:.01em}
+.send:hover{background:#dc5cff;border-color:transparent}
+.send:disabled{opacity:.55;cursor:default}
+.send:active{transform:translateY(1px)}
+.hint{margin:-2px 2px 0;font-size:13px;color:var(--muted);min-height:20px}
+.hint.warn{color:#ffb3f3}
+.feed{position:fixed;top:16px;right:16px;bottom:16px;width:320px;display:flex;flex-direction:column;z-index:4;overflow:hidden}
+.feed-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 16px 4px}
+.feed h2{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:22px;line-height:1.1;margin:0}
+.feed h2 span{font-family:Manrope,system-ui,sans-serif;font-size:15px;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.close{display:none}
+.mode{margin:2px 16px 10px;font-size:13px;color:var(--muted)}
+.mode b{color:var(--hot);font-weight:600}
+.list{list-style:none;margin:0;padding:0 8px 8px;overflow:auto;flex:1}
+.item{position:relative;padding:12px 10px 12px 12px;border-radius:12px;border:1px solid transparent;margin-bottom:4px}
+.item:hover{background:rgba(224,76,255,.08);border-color:var(--edge)}
+.item.now{border-color:var(--edge2);background:rgba(224,76,255,.1)}
+.item button.go{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:pointer;border-radius:12px}
+.item button.go:focus-visible{outline:2px solid var(--mag)}
+.item .txt{margin:0;font-size:16px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.item .route{margin:6px 0 0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .route b{color:var(--ink);font-weight:600}
+.item .meta{margin:2px 0 0;font-size:13px;color:var(--faint);display:flex;gap:10px;align-items:center}
+.item .meta .you{color:var(--hot)}
+.item .rm{position:relative;z-index:1;margin-left:auto;border:0;background:transparent;color:var(--faint);font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+.item .rm:hover{color:var(--ink)}
+.empty{margin:8px 16px;color:var(--muted);font-size:15px}
+.credit{margin:0;padding:10px 16px 14px;font-size:13px;color:var(--faint);border-top:1px solid var(--edge)}
+.credit a{color:var(--muted)}
+.feedBtn{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:none;z-index:6;height:44px;border-radius:22px;padding:0 16px;background:var(--panel);font-weight:600}
+.feedBtn span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.landing{position:fixed;left:0;top:0;width:min(310px,calc(100vw - 32px));padding:14px 16px 12px;z-index:3;pointer-events:auto;transition:opacity .35s ease;border-color:var(--edge2)}
+.landing[hidden]{display:block;opacity:0;pointer-events:none;visibility:hidden}
+.landing .lc-city{font-family:Cinzel,Georgia,serif;font-size:24px;font-weight:600;line-height:1.1;margin:0}
+.landing .lc-sub{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.landing .lc-text{margin:0;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.landing .lc-meta{margin:8px 0 0;font-size:13px;color:var(--faint)}
+.landing .lc-more{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--edge);list-style:none;display:grid;gap:8px;max-height:160px;overflow:auto}
+.landing .lc-more li{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.landing .lc-more small{display:block;font-size:13px;color:var(--faint)}
+.landing .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;border-radius:10px;cursor:pointer;color:var(--muted)}
+.landing .x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.tip{position:fixed;left:0;top:0;z-index:7;pointer-events:none;padding:6px 10px;border-radius:10px;background:rgba(17,12,24,.92);border:1px solid var(--edge2);font-size:13px;white-space:nowrap}
+.tip[hidden]{display:none}
+.toast{position:fixed;left:calc((100% - var(--dock))/2);transform:translateX(-50%);top:calc(18px + env(safe-area-inset-top,0px));z-index:8;padding:10px 16px;border-radius:999px;font-size:15px;transition:opacity .4s ease,transform .4s ease;max-width:calc(100% - var(--dock) - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast[hidden]{display:block;opacity:0;transform:translate(-50%,-8px);pointer-events:none}
+.ghostText{position:fixed;z-index:9;pointer-events:none;font-size:17px;line-height:1.45;color:var(--hot);text-shadow:0 0 12px rgba(224,76,255,.9);white-space:pre-wrap;overflow:hidden}
+.loading{position:fixed;left:calc((100% - var(--dock))/2);top:45%;transform:translate(-50%,-50%);color:var(--muted);font-size:15px;pointer-events:none;transition:opacity .6s}
+.loading.done{opacity:0}
+@media (min-width:1100px){:root{--dock:352px}}
+@media (max-width:1099px){
+  .feed{display:none;top:calc(70px + env(safe-area-inset-top,0px));right:16px;left:auto;bottom:auto;max-height:calc(100% - 100px - var(--compose-h));width:min(360px,calc(100% - 32px));z-index:9}
+  .feed.open{display:flex}
+  .feedBtn{display:inline-flex}
+  .close{display:inline-flex;height:36px;min-width:36px;border:0;background:transparent;border-radius:10px;cursor:pointer;color:var(--muted);align-items:center;justify-content:center}
+  .top{max-width:calc(100% - 150px)}
+}
+@media (max-width:600px){
+  .top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .top h1{font-size:28px}
+  .top p{font-size:15px;margin-top:4px}
+  .compose{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:10px;gap:8px}
+  .thought{min-height:64px;font-size:16px;padding:10px 12px 20px}
+  .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"to dice" "from send"}
+  .fld.to{grid-area:to}.fld.from{grid-area:from}.dice{grid-area:dice}.send{grid-area:send}
+  .fld,.btn{height:44px}
+  .combo input{height:42px}
+  .landing{width:min(290px,calc(100vw - 24px))}
+  .landing .lc-text{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){.landing,.toast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A globe wrapped in purple smoke. Drag to turn it, scroll or pinch to zoom, tap a city to send your thought there." tabindex="-1"></canvas>
+<header class="top">
+  <h1>Send a Thought</h1>
+  <p>Write it, pick any city on Earth, and watch it fly there.</p>
+</header>
+<p class="loading" id="loading">Gathering the world…</p>
+
+<button class="btn feedBtn" id="feedBtn" type="button" aria-controls="feed" aria-expanded="false">Landed <span id="feedBtnCount">0</span></button>
+<aside class="feed panel" id="feed" aria-label="Thoughts that landed">
+  <div class="feed-head">
+    <h2>Landed<span id="count">0</span></h2>
+    <button class="close" id="feedClose" type="button" aria-label="Close the list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p class="mode" id="mode">Your thoughts stay on this device.</p>
+  <ol class="list" id="list"></ol>
+  <p class="empty" id="empty">Nothing has landed yet. Your thought will be the first.</p>
+  <p class="credit">City data from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Map from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Effect after a clip by 3waystoquit.</p>
+</aside>
+
+<form class="compose panel" id="compose" autocomplete="off" novalidate>
+  <div class="tw">
+    <label class="sr" for="thought">Your thought</label>
+    <textarea class="thought" id="thought" rows="2" maxlength="180" placeholder="A thought for someone far away…"></textarea>
+    <span class="count" id="counter" aria-hidden="true">0/180</span>
+  </div>
+  <div class="row">
+    <div class="fld from">
+      <label for="fromInput">From</label>
+      <div class="combo">
+        <input id="fromInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fromList" spellcheck="false" placeholder="Your city">
+        <ul class="opts" id="fromList" role="listbox" aria-label="Cities to send from" hidden></ul>
+      </div>
+    </div>
+    <div class="fld to">
+      <label for="toInput">To</label>
+      <div class="combo">
+        <input id="toInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="toList" spellcheck="false" placeholder="Any city in the world">
+        <ul class="opts" id="toList" role="listbox" aria-label="Cities to send to" hidden></ul>
+      </div>
+    </div>
+    <button class="btn dice" id="surprise" type="button" aria-label="Pick a city for me" title="Pick a city for me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+    <button class="btn send" id="send" type="submit">Send<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <p class="hint" id="hint">Tap the globe to pick a city, or type any town.</p>
+</form>
+
+<div class="landing panel" id="landing" hidden role="dialog" aria-label="Thought that landed">
+  <button class="x" id="landingClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="lc-city" id="lcCity"></p>
+  <p class="lc-sub" id="lcSub"></p>
+  <p class="lc-text" id="lcText"></p>
+  <p class="lc-meta" id="lcMeta"></p>
+  <ul class="lc-more" id="lcMore" hidden></ul>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast panel" id="toast" hidden role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photon Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, contemplative, a dark room with one lamp.
+   IDEA: a raked zen garden where the rake lines are photon paths.
+   PICTURE: the live light-traced canvas itself, edge to edge.
+   COLOUR and TYPE: ink black, warm light; Cormorant italic titles, Inter controls.
+   LAYOUT: canvas first and large, controls in a slim side rail, stacked under 900px. */
+:root{color-scheme:dark;--bg:#07080a;--panel:#101216;--line:#23262d;--ink:#ece6da;--dim:#8d8a83;--acc:#ffcf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:18px max(2vw,12px);max-width:1640px;margin:0 auto}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font:italic 500 clamp(30px,4vw,44px)/1.05 "Cormorant Garamond",serif;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--dim);font-size:14px}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px -30px #000}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ui{cursor:crosshair}
+.hud{position:absolute;left:12px;bottom:10px;font-size:13px;color:#cfc8ba;opacity:.75;pointer-events:none;font-variant-numeric:tabular-nums}
+.hint{margin:10px 2px 0;color:var(--dim);font-size:13px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:18px;align-self:start}
+h2{font:500 13px/1.2 Inter,sans-serif;color:var(--dim);margin:0 0 8px}
+.row{display:grid;grid-template-columns:78px minmax(0,1fr) 42px;align-items:center;gap:8px;font-size:14px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:#1a1d23;border:1px solid var(--line);border-radius:5px;padding:9px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:#3a3f48}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#1a1408;border-color:var(--acc)}
+.swatch{display:flex;gap:6px}
+.swatch button{width:34px;min-height:34px;padding:0;border-radius:50%}
+.absorb{font-size:13px;color:var(--dim)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header><h1>Photon Garden</h1><p>A 2D light tracer. Draw walls, move the lamp, watch the light settle.</p></header>
+<div>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1280" height="720"></canvas>
+    <canvas id="ui" width="1280" height="720"></canvas>
+    <div class="hud" id="hud"></div>
+  </div>
+  <p class="hint">Drag on empty space to draw a wall with the current material. Drag the lamp to move it. Shift-click a wall (or use Erase) to delete it. Ctrl/⌘-Z undoes.</p>
+</div>
+<aside>
+  <section>
+    <h2>Tool</h2>
+    <div class="btns"><button id="tDraw" class="on">Draw</button><button id="tErase">Erase</button><button id="undo">Undo</button><button id="clear">Clear</button></div>
+  </section>
+  <section>
+    <h2>Wall material</h2>
+    <div class="row"><span>Diffuse</span><input type="range" id="mD" min="0" max="100" value="0"><output id="oD"></output></div>
+    <div class="row"><span>Reflect</span><input type="range" id="mR" min="0" max="100" value="90"><output id="oR"></output></div>
+    <div class="row"><span>Transmit</span><input type="range" id="mT" min="0" max="100" value="0"><output id="oT"></output></div>
+    <div class="absorb" id="oA"></div>
+    <div class="btns" style="margin-top:8px"><button data-m="0,95,0">Mirror</button><button data-m="90,0,0">Chalk</button><button data-m="0,10,85">Glass</button><button data-m="0,0,0">Black</button><button data-m="0,50,50">Half-silver</button></div>
+  </section>
+  <section>
+    <h2>Lamp</h2>
+    <div class="row"><span>Spread</span><input type="range" id="lS" min="1" max="360" value="360"><output id="oS"></output></div>
+    <div class="row"><span>Aim</span><input type="range" id="lA" min="0" max="359" value="0"><output id="oAim"></output></div>
+    <div class="swatch" id="tints" style="margin-top:8px"></div>
+  </section>
+  <section>
+    <h2>Motion</h2>
+    <div class="btns" id="motions"><button data-mo="none" class="on">Still</button><button data-mo="orbit">Orbit</button><button data-mo="eight">Figure 8</button><button data-mo="sweep">Sweep</button><button data-mo="bob">Bob</button><button data-mo="wander">Wander</button></div>
+    <div class="row" style="margin-top:8px"><span>Speed</span><input type="range" id="sp" min="0.05" max="3" step="0.05" value="0.6"><output id="oSp"></output></div>
+    <div class="row"><span>Size</span><input type="range" id="sz" min="10" max="400" value="140"><output id="oSz"></output></div>
+    <div class="row"><span>Beam spin</span><input type="range" id="bs" min="-180" max="180" value="0"><output id="oBs"></output></div>
+    <div class="row"><span>Trail</span><input type="range" id="tr" min="0" max="0.98" step="0.01" value="0.85"><output id="oTr"></output></div>
+  </section>
+  <section>
+    <h2>Image</h2>
+    <div class="row"><span>Exposure</span><input type="range" id="ex" min="-4" max="6" step="0.1" value="0.5"><output id="oEx"></output></div>
+    <div class="row"><span>Bounces</span><input type="range" id="bn" min="1" max="200" value="60"><output id="oBn"></output></div>
+    <label class="chk"><input type="checkbox" id="showW" checked> Show walls</label>
+    <label class="chk"><input type="checkbox" id="run" checked> Tracing</label>
+  </section>
+  <section>
+    <h2>Gardens</h2>
+    <div class="btns"><button data-p="garden">Garden</button><button data-p="mirrors">Mirror box</button><button data-p="slits">Slits</button><button data-p="glass">Glass rain</button><button data-p="lens">Parabola</button></div>
+  </section>
+  <section>
+    <h2>Moving gardens</h2>
+    <div class="btns"><button data-p="lighthouse">Lighthouse</button><button data-p="orbitGarden">Orbiting lamp</button><button data-p="pendulum">Pendulum slits</button><button data-p="spinner">Spinning mirror</button><button data-p="firefly">Firefly</button><button data-p="searchlight">Searchlight</button><button data-p="kaleido">Kaleidoscope</button></div>
+  </section>
+</aside>
+</div>
+<script>
+{
+const W=1280,H=720;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const ui=document.getElementById('ui'),uctx=ui.getContext('2d');
+const img=ctx.createImageData(W,H),pix=img.data;
+for(let i=3;i<pix.length;i+=4)pix[i]=255;
+const acc=new Float32Array(W*H);
+let rays=0,walls=[],hist=[],light={x:250,y:360};
+let tint=[255,236,205],tool='draw';
+const $=id=>document.getElementById(id);
+const P={spread:360,aim:0,exposure:.5,bounces:60,speed:.6,size:140,spin:0,trail:.85};
+let motion='none',center={x:250,y:360},animT=0,wallAnim=null;
+const animating=()=>motion!=='none'||(P.spin!==0&&P.spread<360)||!!wallAnim;
+function moveLight(t){
+  const R=P.size,c=center;let x=c.x,y=c.y;
+  if(motion==='orbit'){x+=R*Math.cos(t);y+=R*Math.sin(t)}
+  else if(motion==='eight'){x+=R*Math.sin(t);y+=R*.5*Math.sin(2*t)}
+  else if(motion==='sweep'){x+=R*Math.sin(t)}
+  else if(motion==='bob'){y+=R*Math.sin(t)}
+  else if(motion==='wander'){x+=R*(.6*Math.sin(t*1.3)+.4*Math.sin(t*2.9+1));y+=R*(.6*Math.sin(t*1.7+2)+.4*Math.sin(t*3.7))}
+  light.x=Math.max(1,Math.min(W-1,x));light.y=Math.max(1,Math.min(H-1,y));
+}
+
+function reset(){acc.fill(0);rays=0}
+function snapshot(){hist.push(JSON.stringify({walls,light}));if(hist.length>100)hist.shift()}
+
+/* ---------- antialiased line accumulation ---------- */
+function plot(x0,y0,x1,y1,w){
+  let dx=x1-x0,dy=y1-y0;
+  if(Math.abs(dx)>=Math.abs(dy)){
+    if(Math.abs(dx)<1e-9)return;
+    if(x0>x1){[x0,x1]=[x1,x0];[y0,y1]=[y1,y0]}
+    const g=dy/dx,wt=w*Math.sqrt(1+g*g);
+    const a=Math.max(0,Math.floor(x0)),b=Math.min(W-1,Math.floor(x1));
+    for(let x=a;x<=b;x++){
+      const yc=y0+g*(x+.5-x0)-.5,iy=Math.floor(yc),f=yc-iy;
+      if(iy>=0&&iy<H)acc[iy*W+x]+=(1-f)*wt;
+      if(iy+1>=0&&iy+1<H)acc[(iy+1)*W+x]+=f*wt;
+    }
+  }else{
+    if(y0>y1){[x0,x1]=[x1,x0];[y0,y1]=[y1,y0]}
+    const g=dx/dy,wt=w*Math.sqrt(1+g*g);
+    const a=Math.max(0,Math.floor(y0)),b=Math.min(H-1,Math.floor(y1));
+    for(let y=a;y<=b;y++){
+      const xc=x0+g*(y+.5-y0)-.5,ix=Math.floor(xc),f=xc-ix,r=y*W;
+      if(ix>=0&&ix<W)acc[r+ix]+=(1-f)*wt;
+      if(ix+1>=0&&ix+1<W)acc[r+ix+1]+=f*wt;
+    }
+  }
+}
+
+/* ---------- photon tracing ---------- */
+function traceOne(){
+  const half=P.spread*Math.PI/360,aim=P.aim*Math.PI/180;
+  const ang=P.spread>=360?Math.random()*Math.PI*2:aim+(Math.random()*2-1)*half;
+  let ox=light.x,oy=light.y,dx=Math.cos(ang),dy=Math.sin(ang),skip=-1;
+  for(let b=0;b<P.bounces;b++){
+    let best=Infinity,bi=-1;
+    for(let i=0;i<walls.length;i++){
+      if(i===skip)continue;
+      const w=walls[i],ex=w.x1-w.x0,ey=w.y1-w.y0;
+      const den=dx*ey-dy*ex;if(Math.abs(den)<1e-12)continue;
+      const px=w.x0-ox,py=w.y0-oy;
+      const t=(px*ey-py*ex)/den;if(t<=1e-6||t>=best)continue;
+      const s=(px*dy-py*dx)/den;if(s<0||s>1)continue;
+      best=t;bi=i;
+    }
+    if(bi<0){
+      const tx=dx>0?(W-ox)/dx:dx<0?-ox/dx:Infinity;
+      const ty=dy>0?(H-oy)/dy:dy<0?-oy/dy:Infinity;
+      const t=Math.min(tx,ty);
+      plot(ox,oy,ox+dx*t,oy+dy*t,1);return;
+    }
+    const hx=ox+dx*best,hy=oy+dy*best;
+    plot(ox,oy,hx,hy,1);
+    const w=walls[bi],u=Math.random();
+    let nx=-(w.y1-w.y0),ny=w.x1-w.x0;const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;
+    if(dx*nx+dy*ny>0){nx=-nx;ny=-ny}
+    if(u<w.d){ // Lambertian in 2D: sin(theta) uniform
+      const st=Math.random()*2-1,ct=Math.sqrt(1-st*st);
+      dx=nx*ct-ny*st;dy=ny*ct+nx*st;
+    }else if(u<w.d+w.r){
+      const k=2*(dx*nx+dy*ny);dx-=k*nx;dy-=k*ny;
+    }else if(u>=w.d+w.r+w.t)return;
+    ox=hx;oy=hy;skip=bi;
+  }
+}
+
+/* ---------- display ---------- */
+function present(){
+  const sc=rays?Math.pow(2,P.exposure)*180/rays:0;
+  const r=tint[0],g=tint[1],bl=tint[2];
+  for(let i=0,j=0;i<acc.length;i++,j+=4){
+    const v=acc[i]*sc;
+    const t=v>0?Math.pow(1-Math.exp(-v),1/2.2):0;
+    pix[j]=r*t;pix[j+1]=g*t;pix[j+2]=bl*t;
+  }
+  ctx.putImageData(img,0,0);
+}
+function drawUI(){
+  uctx.clearRect(0,0,W,H);
+  if($('showW').checked){
+    uctx.lineCap='round';
+    for(const w of walls){
+      uctx.lineWidth=2;
+      uctx.strokeStyle=`rgba(${120+135*w.r|0},${120+100*w.d+60*w.t|0},${140+115*w.t|0},.45)`;
+      uctx.beginPath();uctx.moveTo(w.x0,w.y0);uctx.lineTo(w.x1,w.y1);uctx.stroke();
+    }
+  }
+  if(drag&&drag.kind==='wall'){
+    uctx.setLineDash([6,6]);uctx.strokeStyle='rgba(255,207,122,.9)';uctx.lineWidth=2;
+    uctx.beginPath();uctx.moveTo(drag.x0,drag.y0);uctx.lineTo(drag.x1,drag.y1);uctx.stroke();uctx.setLineDash([]);
+  }
+  uctx.beginPath();uctx.arc(light.x,light.y,9,0,Math.PI*2);
+  uctx.strokeStyle='rgba(255,207,122,.85)';uctx.lineWidth=2;uctx.stroke();
+  if(P.spread<360){
+    const a=P.aim*Math.PI/180;uctx.beginPath();uctx.moveTo(light.x,light.y);
+    uctx.lineTo(light.x+Math.cos(a)*24,light.y+Math.sin(a)*24);uctx.stroke();
+  }
+}
+
+let last=performance.now(),rate=0,cnt=0,t0=performance.now(),dirtyUI=true;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if($('run').checked&&animating()){
+    animT+=dt*P.speed;
+    if(motion!=='none'&&!(drag&&drag.kind==='light'))moveLight(animT);
+    if(P.spin&&P.spread<360){P.aim=((P.aim+P.spin*dt)%360+360)%360;$('lA').value=Math.round(P.aim);$('oAim').textContent=Math.round(P.aim)+'°'}
+    if(wallAnim)wallAnim(animT);
+    const k=P.trail;for(let i=0;i<acc.length;i++)acc[i]*=k;rays*=k;
+    dirtyUI=true;
+  }
+  if($('run').checked){
+    const budget=drag?6:13,start=performance.now();let n=0;
+    while(performance.now()-start<budget){for(let k=0;k<200;k++)traceOne();n+=200}
+    rays+=n;cnt+=n;
+  }
+  if(now-t0>500){rate=cnt*1000/(now-t0);cnt=0;t0=now}
+  present();
+  if(dirtyUI){drawUI();dirtyUI=false}
+  $('hud').textContent=`${animating()&&$('run').checked?(rays/1e3|0)+'k rays in trail':(rays/1e6).toFixed(2)+' M rays'} ·${(rate/1e3|0)} k/s · ${walls.length} walls`;
+  requestAnimationFrame(frame);
+}
+
+/* ---------- interaction ---------- */
+let drag=null;
+function pos(e){const r=ui.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function segDist(p,w){
+  const ex=w.x1-w.x0,ey=w.y1-w.y0,l=ex*ex+ey*ey||1;
+  let s=((p.x-w.x0)*ex+(p.y-w.y0)*ey)/l;s=Math.max(0,Math.min(1,s));
+  return Math.hypot(p.x-(w.x0+ex*s),p.y-(w.y0+ey*s));
+}
+function erase(p){
+  let bi=-1,bd=14;walls.forEach((w,i)=>{const d=segDist(p,w);if(d<bd){bd=d;bi=i}});
+  if(bi>=0){snapshot();walls.splice(bi,1);reset();dirtyUI=true}
+}
+ui.addEventListener('pointerdown',e=>{
+  const p=pos(e);ui.setPointerCapture(e.pointerId);
+  if(Math.hypot(p.x-light.x,p.y-light.y)<22){snapshot();drag={kind:'light'};return}
+  if(tool==='erase'||e.shiftKey){erase(p);return}
+  drag={kind:'wall',x0:p.x,y0:p.y,x1:p.x,y1:p.y};dirtyUI=true;
+});
+ui.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pos(e);
+  if(drag.kind==='light'){light.x=Math.max(1,Math.min(W-1,p.x));light.y=Math.max(1,Math.min(H-1,p.y));center={x:light.x,y:light.y};reset()}
+  else{drag.x1=p.x;drag.y1=p.y}
+  dirtyUI=true;
+});
+ui.addEventListener('pointerup',()=>{
+  if(drag&&drag.kind==='wall'&&Math.hypot(drag.x1-drag.x0,drag.y1-drag.y0)>4){
+    snapshot();walls.push({x0:drag.x0,y0:drag.y0,x1:drag.x1,y1:drag.y1,...mat()});reset();
+  }
+  drag=null;dirtyUI=true;
+});
+
+/* ---------- controls ---------- */
+const mD=$('mD'),mR=$('mR'),mT=$('mT');
+function mat(){return{d:mD.value/100,r:mR.value/100,t:mT.value/100}}
+function balance(changed){
+  const s=[mD,mR,mT],tot=s.reduce((a,b)=>a+ +b.value,0);
+  if(tot>100){let over=tot-100;for(const o of s){if(o===changed)continue;const take=Math.min(over,+o.value);o.value=+o.value-take;over-=take}}
+  $('oD').textContent=mD.value+'%';$('oR').textContent=mR.value+'%';$('oT').textContent=mT.value+'%';
+  $('oA').textContent=`Absorbs ${100-mD.value-mR.value-mT.value}% of the light that hits it.`;
+}
+[mD,mR,mT].forEach(s=>s.addEventListener('input',()=>balance(s)));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[d,r,t]=b.dataset.m.split(',');mD.value=d;mR.value=r;mT.value=t;balance()});
+function bindRange(id,out,key,fmt,resets){
+  const el=$(id);const f=()=>{P[key]=+el.value;$(out).textContent=fmt(+el.value);if(resets){reset();dirtyUI=true}};
+  el.addEventListener('input',f);f();
+}
+bindRange('lS','oS','spread',v=>v+'°',true);
+bindRange('lA','oAim','aim',v=>v+'°',true);
+bindRange('ex','oEx','exposure',v=>(v>0?'+':'')+v.toFixed(1),false);
+bindRange('bn','oBn','bounces',v=>v,true);
+$('showW').onchange=()=>dirtyUI=true;
+const setTool=t=>{tool=t;$('tDraw').classList.toggle('on',t==='draw');$('tErase').classList.toggle('on',t==='erase')};
+$('tDraw').onclick=()=>setTool('draw');$('tErase').onclick=()=>setTool('erase');
+function undo(){if(!hist.length)return;const s=JSON.parse(hist.pop());walls=s.walls;light=s.light;center={x:light.x,y:light.y};wallAnim=null;reset();dirtyUI=true}
+$('undo').onclick=undo;
+$('clear').onclick=()=>{snapshot();walls=[];wallAnim=null;reset();dirtyUI=true};
+bindRange('sp','oSp','speed',v=>v.toFixed(2)+'×',false);
+bindRange('sz','oSz','size',v=>v+' px',false);
+bindRange('bs','oBs','spin',v=>v+'°/s',false);
+bindRange('tr','oTr','trail',v=>Math.round(v*100)+'%',false);
+function setMotion(m){
+  if(motion==='none')center={x:light.x,y:light.y};
+  motion=m;
+  if(m==='none'){light.x=center.x;light.y=center.y;reset()}
+  document.querySelectorAll('[data-mo]').forEach(b=>b.classList.toggle('on',b.dataset.mo===m));
+  dirtyUI=true;
+}
+document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>setMotion(b.dataset.mo));
+function setRange(id,v){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+
+const tints=[[255,236,205],[255,255,255],[255,190,120],[150,200,255],[190,255,210],[255,150,190]];
+$('tints').innerHTML=tints.map((t,i)=>`<button aria-label="Light colour ${i+1}" data-t="${i}" style="background:rgb(${t})"></button>`).join('');
+$('tints').addEventListener('click',e=>{const i=e.target.dataset.t;if(i!==undefined)tint=tints[i]});
+
+/* ---------- preset gardens ---------- */
+const M={mirror:{d:0,r:.95,t:0},chalk:{d:.9,r:0,t:0},glass:{d:0,r:.1,t:.85},black:{d:0,r:0,t:0},half:{d:0,r:.5,t:.5}};
+const seg=(x0,y0,x1,y1,m)=>({x0,y0,x1,y1,...m});
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const presets={
+  garden(){seed=11;const w=[];
+    for(let i=0;i<26;i++){const cx=320+rnd()*900,cy=60+rnd()*600,a=rnd()*Math.PI,l=30+rnd()*120;
+      const m=[M.mirror,M.chalk,M.glass,M.half][i%4];
+      w.push(seg(cx-Math.cos(a)*l/2,cy-Math.sin(a)*l/2,cx+Math.cos(a)*l/2,cy+Math.sin(a)*l/2,m))}
+    return{w,l:{x:160,y:360}}},
+  mirrors(){const w=[seg(80,80,1200,80,M.mirror),seg(1200,80,1200,640,M.mirror),seg(1200,640,80,640,M.mirror),seg(80,640,80,80,M.mirror),
+    seg(560,250,720,470,M.black),seg(820,180,900,180,M.chalk)];return{w,l:{x:300,y:360},ex:-2.5}},
+  slits(){const w=[];const x=560,gaps=[[300,316],[404,420]];let y=0;
+    for(const[g0,g1]of gaps){w.push(seg(x,y,x,g0,M.black));y=g1}w.push(seg(x,y,x,H,M.black));
+    w.push(seg(1180,40,1180,680,M.chalk));return{w,l:{x:180,y:360}}},
+  glass(){seed=3;const w=[];for(let i=0;i<60;i++){const x=200+rnd()*1000,y=rnd()*700,a=Math.PI/2+(rnd()-.5)*.8,l=20+rnd()*60;
+      w.push(seg(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,i%5?M.glass:M.mirror))}return{w,l:{x:90,y:120}}},
+  lens(){const w=[];const fx=900,N=48;let prev=null;
+    for(let i=0;i<=N;i++){const y=60+600*i/N,x=fx+((y-360)**2)/1100;if(prev)w.push(seg(prev[0],prev[1],x,y,M.mirror));prev=[x,y]}
+    w.push(seg(380,300,380,420,M.chalk));return{w,l:{x:120,y:360}}},
+
+  /* moving gardens */
+  lighthouse(){const w=[];seed=5;
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=200+rnd()*230,x=640+Math.cos(a)*r,y=360+Math.sin(a)*r*.75,l=18+rnd()*30,b=a+Math.PI/2;
+      w.push(seg(x-Math.cos(b)*l,y-Math.sin(b)*l,x+Math.cos(b)*l,y+Math.sin(b)*l,i%3?M.chalk:M.mirror))}
+    w.push(seg(30,30,1250,30,M.chalk),seg(1250,690,30,690,M.chalk));
+    return{w,l:{x:640,y:360},motion:'none',spread:24,spin:70,trail:.8}},
+  orbitGarden(){const p=presets.garden();return{...p,l:{x:640,y:360},motion:'orbit',size:220,speed:.5,trail:.88}},
+  pendulum(){const p=presets.slits();return{...p,motion:'bob',size:220,speed:.9,trail:.8}},
+  spinner(){const w=[seg(560,360,720,360,M.mirror)];
+    for(let i=0;i<36;i++){const a=i/36*Math.PI*2,b=(i+1)/36*Math.PI*2;
+      w.push(seg(640+Math.cos(a)*330,360+Math.sin(a)*330,640+Math.cos(b)*330,360+Math.sin(b)*330,i%2?M.chalk:M.glass))}
+    return{w,l:{x:640,y:200},motion:'none',spread:30,aim:90,trail:.82,speed:.6,
+      anim:t=>{const m=walls[0];if(!m)return;const a=t*1.2,L=90;m.x0=640-Math.cos(a)*L;m.y0=360-Math.sin(a)*L;m.x1=640+Math.cos(a)*L;m.y1=360+Math.sin(a)*L}}},
+  firefly(){const p=presets.glass();return{...p,l:{x:640,y:360},motion:'wander',size:300,speed:.4,trail:.9,tint:2}},
+  searchlight(){const w=[];const N=48;let prev=null;
+    for(let i=0;i<=N;i++){const y=60+600*i/N,x=1200-((y-360)**2)/1100;if(prev)w.push(seg(prev[0],prev[1],x,y,M.mirror));prev=[x,y]}
+    w.push(seg(90,60,90,660,M.chalk));
+    for(let i=0;i<5;i++)w.push(seg(420+i*70,250+i*45,450+i*70,220+i*45,M.glass));
+    return{w,l:{x:925,y:360},motion:'bob',size:45,speed:.8,trail:.78,spread:180,aim:0}},
+  kaleido(){const w=[];
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=(i+1)/6*Math.PI*2;w.push(seg(640+Math.cos(a)*300,360+Math.sin(a)*300,640+Math.cos(b)*300,360+Math.sin(b)*300,{d:0,r:.8,t:0}))}
+    for(let i=0;i<3;i++)w.push(seg(0,0,0,0,M.half));
+    return{w,l:{x:640,y:360},ex:-3,motion:'eight',size:90,speed:.35,trail:.86,
+      anim:t=>{for(let i=0;i<3;i++){const m=walls[6+i];if(!m)return;const a=-t*.8+i*Math.PI*2/3,c=Math.cos(a),s=Math.sin(a);
+        m.x0=640+c*150-s*60;m.y0=360+s*150+c*60;m.x1=640+c*150+s*60;m.y1=360+s*150-c*60}}}}
+};
+function load(name){
+  const p=presets[name]();snapshot();walls=p.w;light={...p.l};center={...p.l};
+  wallAnim=p.anim||null;animT=0;
+  setRange('lS',p.spread||360);setRange('lA',p.aim||0);setRange('bs',p.spin||0);
+  if(p.size)setRange('sz',p.size);if(p.speed)setRange('sp',p.speed);if(p.trail)setRange('tr',p.trail);
+  setRange('ex',p.ex??.5);
+  if(p.tint!==undefined)tint=tints[p.tint];
+  motion='none';setMotion(p.motion||'none');light={...p.l};
+  if(wallAnim)wallAnim(0);
+  reset();dirtyUI=true;
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>load(b.dataset.p));
+
+balance();load('garden');hist=[];
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

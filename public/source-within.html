@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Source Within</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@400;500&display=swap">
+<style>
+/* VOICE: hushed and cinematic, a stoic meditation rather than a tech demo.
+   IDEA: a planetarium short with a chaptered reel you can scrub.
+   PICTURE: full-bleed particle light rising out of one robed figure, moved by WebGPU compute.
+   COLOUR and TYPE: night black, lavender-white light, ember-orange core; Cormorant Garamond italic, Inter labels.
+   LAYOUT: canvas edge to edge; the quote sits under the horizon like a subtitle; one quiet control bar at the foot. */
+:root{color-scheme:dark;--bg:#000;--ink:#ece9f6;--mute:rgba(236,233,246,.6);--faint:rgba(236,233,246,.18);--ember:#ffb07a;--lav:#c3c6ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hd{position:fixed;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top)) max(16px,3.5vw) 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;pointer-events:none;transition:opacity .7s}
+.hd h1{margin:0;font:italic 500 clamp(20px,2.3vw,26px)/1.1 'Cormorant Garamond',Georgia,serif}
+.hd p{margin:0;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.hd a{color:inherit;pointer-events:auto;text-underline-offset:3px}
+.hd a:hover{color:var(--ink)}
+.quote{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));margin:0;padding:0 max(16px,5vw);text-align:center;pointer-events:none}
+.quote::before{content:'';position:absolute;inset:-18px 8% -10px;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0));z-index:-1}
+.quote p{margin:0 auto;max-width:36em;font:italic 400 clamp(19px,2.4vw,31px)/1.32 'Cormorant Garamond',Georgia,serif;text-wrap:balance;text-shadow:0 0 22px #000,0 0 6px #000}
+.quote .line{display:block}
+.quote .w{display:inline-block;padding-right:.26em;opacity:0}
+.quote figcaption{margin-top:6px;font:500 15px/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em;color:var(--ember);opacity:0;text-shadow:0 0 14px #000}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(10px,3vw) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0));transition:opacity .7s}
+.btn{flex:none;height:44px;min-width:44px;padding:0 13px;border:1px solid var(--faint);border-radius:22px;background:rgba(8,8,14,.55);color:var(--ink);font:500 13px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.btn:hover{border-color:rgba(236,233,246,.45)}
+.btn:focus-visible,.reel:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.btn[aria-pressed=true]{border-color:var(--ember);color:#fff}
+.btn svg{width:15px;height:15px;fill:currentColor}
+.reel{flex:1;height:44px;position:relative;cursor:pointer;border-radius:10px;touch-action:none;outline:none}
+.reel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.reel text{font:12.5px Inter,system-ui,sans-serif;fill:var(--mute);pointer-events:none}
+.reel text.on{fill:var(--ink)}
+.idle .bar,.idle .hd{opacity:0}
+.idle{cursor:none}
+.msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:italic 400 22px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--mute);transition:opacity 1.4s;pointer-events:none}
+.msg.gone{opacity:0}
+.msg small{display:block;margin-top:8px;font:13px/1.5 Inter,system-ui,sans-serif}
+@media (max-width:600px){.hd .long{display:none}.btn{padding:0 10px}.quote{bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.bar,.hd,.msg{transition:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage" role="img" aria-label="A robed figure stands on a dotted plain. A woven funnel of light rises from the ground, gathers into a cone of light around the figure, then bursts outward as a fan of rays."></div>
+
+<header class="hd">
+  <h1>The source within</h1>
+  <p><span id="backend">Starting the renderer…</span><span class="long"> · after <a href="https://x.com/StoicEnigmas/status/2126873899186954699" target="_blank" rel="noopener">@StoicEnigmas</a></span></p>
+</header>
+
+<figure class="quote" aria-label="“Look deep into yourself. There’s a source of strength that will always rise up if you keep looking.” Marcus Aurelius">
+  <p id="q" aria-hidden="true"></p>
+  <figcaption id="by" aria-hidden="true">— Marcus Aurelius</figcaption>
+</figure>
+
+<div class="bar" id="bar">
+  <button class="btn" id="play" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playPath" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
+  <div class="reel" id="reel" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0"><svg></svg></div>
+  <button class="btn" id="speed" type="button" aria-label="Playback speed">1×</button>
+  <button class="btn" id="orbit" type="button" aria-pressed="false" title="Drag the scene to look around">Orbit</button>
+  <button class="btn" id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>
+</div>
+
+<div class="msg" id="msg">Waking the light…</div>
+<noscript><div class="msg">This piece needs JavaScript with WebGPU or WebGL 2.</div></noscript>
+<script>
+  // if the module never starts (blocked CDN, very old browser), say so instead of waiting forever
+  setTimeout(function () {
+    if (window.__stoic) return;
+    var m = document.getElementById('msg');
+    m.innerHTML = 'The light could not start here.<small>This piece needs WebGPU or WebGL 2. Try a current Chrome, Edge, Safari or Firefox.</small>';
+  }, 25000);
+</script>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import {
+  Fn, uniform, float, uint, vec2, vec3, vec4, color, hash, instanceIndex, instancedArray,
+  sin, cos, exp, pow, mix, smoothstep, clamp, fract, select, step, sqrt, floor, max, abs, length,
+  normalize, dot, atan, oneMinus, PI, TWO_PI, texture, uv, varying, modelViewMatrix, normalView,
+  screenUV, mx_noise_vec3, pass
+} from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const d3 = window.d3;
+const $ = (id) => document.getElementById(id);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const msg = $('msg');
+
+function fail(err) {
+  console.error(err);
+  msg.classList.remove('gone');
+  msg.innerHTML = 'The light could not start here.<small>This piece needs WebGPU or WebGL 2 — try a current Chrome, Edge, Safari or Firefox.</small>';
+}
+
+/* ------------------------------------------------------------------ *
+ *  Choreography (seconds). Shapes: 0 ground · 1 funnel · 2 cup · 3 cone · 4 fan
+ *  Segment rows: [t0, t1, from, to, stagger along thread (− = far end first), stagger random, swirl, noise]
+ * ------------------------------------------------------------------ */
+const LOOP = 26;
+const PHASES = [
+  { name: 'Stillness', t0: 0, t1: 3 },
+  { name: 'Rising', t0: 3, t1: 7 },
+  { name: 'Within', t0: 7, t1: 10.8 },
+  { name: 'Source', t0: 10.8, t1: 15.2 },
+  { name: 'Radiance', t0: 15.2, t1: 22.6 },
+  { name: 'Return', t0: 22.6, t1: 26 },
+];
+const SEG_L = [
+  [0, 3, 0, 0, 0, 0, 0, 0],
+  [3, 6.9, 0, 1, 0.55, 0.25, 0.5, 0.6],
+  [6.9, 10.8, 1, 1, 0, 0, 0, 0],
+  [10.8, 13.9, 1, 3, 0.45, 0.3, 0.6, 1.5],
+  [13.9, 15.2, 3, 3, 0, 0, 0, 0],
+  [15.2, 18, 3, 4, 0.55, 0.2, 0.25, 0.7],
+  [18, 22.6, 4, 4, 0, 0, 0, 0],
+  [22.6, 25.8, 4, 0, -0.25, 0.55, 1.2, 2.8],
+  [25.8, 26, 0, 0, 0, 0, 0, 0],
+];
+const SEG_C = [
+  [0, 7.2, 0, 0, 0, 0, 0, 0],
+  [7.2, 9.8, 0, 2, 0.6, 0.2, 1.4, 0.5],
+  [9.8, 10.8, 2, 2, 0, 0, 0, 0],
+  [10.8, 13.6, 2, 3, 0.5, 0.2, 0.8, 0.6],
+  [13.6, 15.2, 3, 3, 0, 0, 0, 0],
+  [15.2, 17.6, 3, 4, 0.5, 0.2, 0.2, 0.4],
+  [17.6, 22.6, 4, 4, 0, 0, 0, 0],
+  [22.6, 25.2, 4, 0, -0.3, 0.5, 1.0, 1.4],
+  [25.2, 26, 0, 0, 0, 0, 0, 0],
+];
+const PULSES = [3, 10.8, 15.2];
+
+// smooth keyframe envelopes, eased with d3
+function envelope(keys, ease = d3.easeSinInOut) {
+  return (t) => {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let n = 1; n < keys.length; n++) {
+      if (t <= keys[n][0]) {
+        const [a, va] = keys[n - 1], [b, vb] = keys[n];
+        return va + (vb - va) * ease((t - a) / Math.max(b - a, 1e-6));
+      }
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+const ENV = {
+  band: envelope([[0, 1], [3, 1], [6.5, 0.3], [15.2, 0.22], [18, 0.5], [22.6, 0.5], [25.6, 1], [26, 1]]),
+  pool: envelope([[0, 0], [9, 0], [11, 0.3], [14, 0.65], [16.6, 1], [22.6, 0.9], [25, 0], [26, 0]]),
+  motes: envelope([[0, 0], [3.6, 0], [6.6, 1], [15.4, 1], [18.2, 0], [26, 0]]),
+  lit: envelope([[0, 0], [9, 0], [10.8, 0.3], [13.8, 0.7], [16.6, 1], [22.6, 0.85], [25, 0], [26, 0]]),
+  rim: envelope([[0, 0.06], [3, 0.12], [9, 0.25], [14, 0.8], [17, 1.15], [22.6, 1], [25, 0.06], [26, 0.06]]),
+  core: envelope([[0, 0], [8.6, 0], [10, 0.22], [13.6, 0.65], [16.8, 1.0], [22.6, 0.9], [24.8, 0], [26, 0]]),
+  heat: envelope([[0, 0], [9, 0.2], [13.6, 0.85], [16.8, 1], [22.6, 1], [25, 0], [26, 0]]),
+  flare: envelope([[0, 0.4], [3.5, 0.4], [7, 0.12], [15, 0.1], [17.5, 0.25], [22.6, 0.22], [25.6, 0.4], [26, 0.4]]),
+  haze: envelope([[0, 0.06], [14, 0.1], [16.8, 0.45], [22.6, 0.4], [25, 0.06], [26, 0.06]]),
+  bloom: envelope([[0, 0.55], [14, 0.62], [17, 0.8], [22.6, 0.75], [26, 0.55]]),
+  rateL: envelope([[0, 0.004], [3, 0.006], [7, 0.012], [10.8, 0.012], [14, 0.022], [15.2, 0.022], [18, 0.05], [22.6, 0.05], [25, 0.006], [26, 0.004]]),
+  rateC: envelope([[0, 0.01], [7, 0.02], [10.8, 0.02], [14, 0.035], [18, 0.06], [22.6, 0.06], [26, 0.01]]),
+  push: envelope([[0, 0], [15.2, 0], [19, 1.6], [22.6, 2.2], [26, 0]]),
+  ringA: { reveal: envelope([[0, 0], [7.8, 0], [10.2, 1], [26, 1]]), tilt: envelope([[0, 0], [10.8, 0], [14, -0.18], [26, -0.18]]) },
+  ringB: { reveal: envelope([[0, 0], [10.9, 0], [12.9, 1], [26, 1]]) },
+  ringC: { reveal: envelope([[0, 0], [11.5, 0], [13.7, 1], [26, 1]]) },
+  ringScale: envelope([[0, 1], [15.2, 1], [18.6, 2.1], [26, 2.1]], d3.easeCubicIn),
+  ringAlpha: envelope([[0, 1], [15.2, 1], [18.4, 0], [26, 0]]),
+};
+function segAt(rows, t) {
+  for (const r of rows) if (t >= r[0] && t < r[1]) return { from: r[2], to: r[3], p: (t - r[0]) / (r[1] - r[0]), su: r[4], sh: r[5], swirl: r[6], noise: r[7] };
+  const r = rows[rows.length - 1];
+  return { from: r[3], to: r[3], p: 1, su: 0, sh: 0, swirl: 0, noise: 0 };
+}
+const phaseAt = (t) => PHASES.find((p) => t >= p.t0 && t < p.t1) || PHASES[PHASES.length - 1];
+
+/* ------------------------------------------------------------------ *
+ *  Renderer
+ * ------------------------------------------------------------------ */
+const stage = $('stage');
+let query;
+try { query = new URLSearchParams(location.search); } catch { query = new URLSearchParams(); }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let renderer;
+try {
+  renderer = new THREE.WebGPURenderer({ antialias: false, forceWebGL: query.has('webgl'), powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  stage.appendChild(renderer.domElement);
+  await renderer.init();
+} catch (err) { fail(err); throw err; }
+
+const isWebGPU = !!renderer.backend.isWebGPUBackend;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const tier = query.get('tier') || (isWebGPU ? (coarse ? 'mid' : 'high') : (coarse ? 'low' : 'mid'));
+const COUNTS = {
+  high: { L: [256, 512], C: [128, 256], R: [3, 8, 1024], G: 65536, M: 3072 },
+  mid: { L: [192, 448], C: [96, 224], R: [3, 7, 768], G: 49152, M: 2048 },
+  low: { L: [160, 320], C: [96, 160], R: [3, 6, 640], G: 32768, M: 1536 },
+}[tier] || null;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+
+/* ------------------------------------------------------------------ *
+ *  Shared uniforms
+ * ------------------------------------------------------------------ */
+const uClock = uniform(0), uFlowL = uniform(0), uFlowC = uniform(0);
+const uCam = uniform(new THREE.Vector3(0, 1, 24));
+const uProj = uniform(500);
+const uHeat = uniform(0), uMotes = uniform(0), uBand = uniform(1), uPool = uniform(0);
+const uPulseR = uniform(new THREE.Vector3(-99, -99, -99)), uPulseA = uniform(new THREE.Vector3());
+const uRingA = uniform(new THREE.Vector4()), uRingB = uniform(new THREE.Vector4()), uRingC = uniform(new THREE.Vector4());
+const uLit = uniform(0), uRim = uniform(0), uCore = uniform(0), uFlare = uniform(1), uHaze = uniform(0);
+const segUniforms = () => ({ from: uniform(0), to: uniform(0), p: uniform(1), su: uniform(0), sh: uniform(0), swirl: uniform(0), noise: uniform(0) });
+const UL = segUniforms(), UC = segUniforms();
+
+// heat ramp built with d3: cool periwinkle → lavender white → warm white → amber → ember red
+const lut = (() => {
+  const ramp = d3.interpolateRgbBasis(['#6f7dff', '#aab1ff', '#e6e3ff', '#fff3e6', '#ffc58a', '#ff8640', '#ff4a1e']);
+  const n = 256, data = new Uint8Array(n * 4);
+  for (let x = 0; x < n; x++) { const c = d3.rgb(ramp(x / (n - 1))); data.set([c.r, c.g, c.b, 255], x * 4); }
+  const tex = new THREE.DataTexture(data, n, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+})();
+
+/* ------------------------------------------------------------------ *
+ *  TSL helpers
+ * ------------------------------------------------------------------ */
+const polar = (th, r, y) => vec3(cos(th).mul(r), y, sin(th).mul(r));
+const ray = (th, ph) => vec3(cos(th).mul(sin(ph)), cos(ph), sin(th).mul(sin(ph)));
+const smoother = (x) => x.mul(x).mul(x).mul(x.mul(x.mul(6).sub(15)).add(10));
+const fadeOut = (x, a, b) => oneMinus(smoothstep(a, b, x));
+const rotX = (p, a) => vec3(p.x, p.y.mul(cos(a)).sub(p.z.mul(sin(a))), p.y.mul(sin(a)).add(p.z.mul(cos(a))));
+const rotY = (p, a) => vec3(p.x.mul(cos(a)).sub(p.z.mul(sin(a))), p.y, p.x.mul(sin(a)).add(p.z.mul(cos(a))));
+const rotZ = (p, a) => vec3(p.x.mul(cos(a)).sub(p.y.mul(sin(a))), p.x.mul(sin(a)).add(p.y.mul(cos(a))), p.z);
+const camFade = (p) => smoothstep(2.5, 8.0, length(p.sub(uCam)));
+const pick = (idx, arr) => select(idx.lessThan(0.5), arr[0], select(idx.lessThan(1.5), arr[1], select(idx.lessThan(2.5), arr[2], select(idx.lessThan(3.5), arr[3], arr[4]))));
+
+// staggered morph between two of five shapes, per particle
+function morph(U, shapes, ints, u, hs) {
+  const along = select(U.su.lessThan(0.0), oneMinus(u), u);
+  const span = abs(U.su).add(U.sh);
+  const delay = abs(U.su).mul(along).add(U.sh.mul(hs));
+  const e = smoother(clamp(U.p.sub(delay).div(max(oneMinus(span), 0.2)), 0.0, 1.0)).toVar();
+  const pos = mix(pick(U.from, shapes), pick(U.to, shapes), e).toVar();
+  const bell = sin(e.mul(PI));
+  return { pos, inten: mix(pick(U.from, ints), pick(U.to, ints), e), bell };
+}
+function settle(pos, U, bell, h) {
+  pos.assign(rotY(pos, bell.mul(U.swirl).mul(h.mul(0.8).add(0.6))));
+  pos.addAssign(mx_noise_vec3(pos.mul(0.06).add(vec3(h.mul(13.0), uClock.mul(0.07), 0.0))).mul(bell.mul(U.noise)));
+  pos.assign(vec3(pos.x, max(pos.y, 0.02), pos.z));
+}
+
+/* ------------------------------------------------------------------ *
+ *  Particle groups (compute kernels write position+intensity and warmth+size)
+ * ------------------------------------------------------------------ */
+function lattice(T, P) {
+  const N = T * P, posB = instancedArray(N, 'vec4'), datB = instancedArray(N, 'vec4');
+  const kernel = Fn(() => {
+    const i = instanceIndex;
+    const k = i.div(uint(P)), j = i.mod(uint(P));
+    const h = hash(k.add(uint(11))), h2 = hash(k.add(uint(5003))), h3 = hash(k.add(uint(9001))), hp = hash(i.add(uint(77777)));
+    const dir = float(k.mod(uint(2))).mul(2.0).sub(1.0);
+    const th = float(k.div(uint(2))).mul((4 * Math.PI) / T).add(h.mul(0.12)).toVar();
+    const u = fract(float(j).add(hp.mul(0.25)).div(P).add(uFlowL)).toVar();
+    const spin = uClock.mul(0.035);
+    // 0 · ground: a bright band on the plain
+    const sG = polar(th.add(dir.mul(u).mul(0.35)).add(spin), mix(25.5, 29.5, pow(u, 0.8)), float(0.035)).toVar();
+    // 1 · funnel: two families of helices on a flared surface of revolution
+    const yF = pow(u, 1.3).mul(46.0);
+    const fl = exp(yF.div(-2.3));
+    const sF = polar(th.add(dir.mul(yF.mul(0.045).add(oneMinus(fl).mul(0.95)))).add(spin), mix(4.2, 15.4, fl), yF).toVar();
+    // 3 · cone: twisted rays from the figure; some threads linger on the funnel
+    const linger = oneMinus(step(0.28, h2));
+    const sCone = ray(th.add(dir.mul(u).mul(0.9)).add(spin), mix(0.14, 0.5, pow(h3, 0.7))).mul(pow(u, 1.2).mul(46.0)).add(vec3(0, 0.12, 0));
+    const sC = mix(sCone, sF, linger).toVar();
+    // 4 · fan: straight rays opening wide
+    const sN = ray(th.add(spin.mul(0.5)), mix(0.17, 1.3, pow(h3, 0.85))).mul(pow(u, 1.45).mul(62.0)).add(vec3(0, 0.12, 0)).toVar();
+
+    const { pos, inten, bell } = morph(UL, [sG, sF, sF, sC, sN], [float(0.16), float(1), float(1), mix(1.0, 0.4, linger), float(1)], u, h2);
+    settle(pos, UL, bell, h);
+
+    const spark = step(0.988, hp);
+    const twinkle = sin(uClock.mul(3.1).add(hp.mul(60.0))).mul(0.22).add(0.78);
+    const ends = smoothstep(0.0, 0.04, u).mul(fadeOut(u, 0.8, 1.0));
+    const I = inten.mul(ends).mul(twinkle).mul(camFade(pos)).mul(spark.mul(0.5).add(1.0));
+    const apex = length(pos.sub(vec3(0, 0.3, 0)));
+    const warm = max(max(exp(pos.y.div(-0.9)).mul(0.62), exp(apex.div(-3.2)).mul(uHeat)), h.mul(0.22).add(0.08));
+    posB.element(i).assign(vec4(pos, I));
+    datB.element(i).assign(vec4(mix(warm, 0.97, spark), spark.mul(0.03).add(0.05), 0.0, 0.0));
+  })().compute(N);
+  return { N, posB, datB, kernel };
+}
+
+function core(T, P) {
+  const N = T * P, posB = instancedArray(N, 'vec4'), datB = instancedArray(N, 'vec4');
+  const kernel = Fn(() => {
+    const i = instanceIndex;
+    const k = i.div(uint(P)), j = i.mod(uint(P));
+    const h = hash(k.add(uint(41))), h2 = hash(k.add(uint(7307))), h3 = hash(k.add(uint(1231))), hp = hash(i.add(uint(424242)));
+    const dir = float(k.mod(uint(2))).mul(2.0).sub(1.0);
+    const th = float(k.div(uint(2))).mul((4 * Math.PI) / T).add(h.mul(0.2)).toVar();
+    const u = fract(float(j).add(hp.mul(0.25)).div(P).add(uFlowC)).toVar();
+    // 0 · dormant: folded into the ground at the figure's feet
+    const sD = polar(th.add(dir.mul(u).mul(2.0)), u.mul(0.55).add(0.12), u.mul(0.05).add(0.04)).toVar();
+    // 2 · cup: a woven bowl around the figure
+    const sCup = polar(th.add(dir.mul(u).mul(2.6)).add(uClock.mul(0.12)), sqrt(u).mul(2.9), u.mul(6.3)).toVar();
+    // 3 · cone: a tight bright cone rising from the figure
+    const sCone = ray(th.add(dir.mul(u).mul(1.1)).add(uClock.mul(0.06)), mix(0.035, 0.22, pow(h3, 0.75))).mul(pow(u, 1.25).mul(44.0)).add(vec3(0, 0.15, 0)).toVar();
+    // 4 · fan core
+    const sFan = ray(th.add(uClock.mul(0.02)), mix(0.05, 0.3, pow(h3, 0.8))).mul(pow(u, 1.4).mul(64.0)).add(vec3(0, 0.15, 0)).toVar();
+
+    const { pos, inten, bell } = morph(UC, [sD, sD, sCup, sCone, sFan], [float(0), float(0), float(1), float(1.15), float(1.05)], u, h2);
+    settle(pos, UC, bell, h);
+
+    const twinkle = sin(uClock.mul(2.3).add(hp.mul(40.0))).mul(0.2).add(0.8);
+    const ends = smoothstep(0.0, 0.03, u).mul(fadeOut(u, 0.82, 1.0));
+    const apex = length(pos.sub(vec3(0, 0.3, 0)));
+    const warm = max(exp(apex.div(-2.4)), max(exp(pos.y.div(-1.6)).mul(0.75), h.mul(0.2).add(0.12)));
+    posB.element(i).assign(vec4(pos, inten.mul(ends).mul(twinkle).mul(camFade(pos))));
+    datB.element(i).assign(vec4(warm, float(0.048), 0.0, 0.0));
+  })().compute(N);
+  return { N, posB, datB, kernel };
+}
+
+function rings(SETS, RPS, P) {
+  const N = SETS * RPS * P, posB = instancedArray(N, 'vec4'), datB = instancedArray(N, 'vec4');
+  const kernel = Fn(() => {
+    const i = instanceIndex;
+    const rk = i.div(uint(P)), j = i.mod(uint(P));
+    const fs = float(rk.div(uint(RPS))), m = float(rk.mod(uint(RPS)));
+    const s3 = (a, b, c) => select(fs.lessThan(0.5), float(a), select(fs.lessThan(1.5), float(b), float(c)));
+    const S = select(fs.lessThan(0.5), uRingA, select(fs.lessThan(1.5), uRingB, uRingC)); // reveal, scale, alpha, extra tilt
+    const hr = hash(rk.add(uint(313)));
+    const f = float(j).add(hash(i).mul(0.5)).div(P);
+    const R = s3(8.6, 10.0, 12.4).add(m.mul(s3(0.3, 0.24, 0.24))).add(hr.mul(0.1)).mul(S.y);
+    const a = f.mul(TWO_PI).add(uClock.mul(s3(0.16, -0.11, 0.085)).mul(m.mul(0.05).add(1.0)));
+    const tX = s3(0.13, -0.3, 0.22).add(S.w), tZ = s3(0.05, 0.42, -0.55);
+    const yaw = s3(0.0, 0.5, -0.9).add(uClock.mul(s3(0.02, -0.03, 0.025)));
+    const pos = rotY(rotZ(rotX(vec3(cos(a).mul(R), 0.0, sin(a).mul(R)), tX), tZ), yaw).add(vec3(0.0, s3(10.6, 12.8, 15.0), 0.0)).toVar();
+    const tg = rotY(rotZ(rotX(vec3(sin(a).negate(), 0.0, cos(a)), tX), tZ), yaw);
+    const reveal = S.x.mul(1.03);
+    const drawn = fadeOut(fract(f.add(hr)), reveal.sub(0.02), reveal);
+    const edgeOn = abs(dot(tg, normalize(pos.sub(uCam))));
+    const twinkle = sin(uClock.mul(2.0).add(hash(i.add(uint(9))).mul(50.0))).mul(0.2).add(0.8);
+    const I = S.z.mul(drawn).mul(oneMinus(m.div(RPS).mul(0.45))).mul(s3(1.0, 1.9, 2.1)).mul(twinkle).mul(camFade(pos));
+    posB.element(i).assign(vec4(pos, I));
+    datB.element(i).assign(vec4(smoothstep(0.8, 0.985, edgeOn).mul(0.9).add(hr.mul(0.1)).add(0.08), float(0.05), 0.0, 0.0));
+  })().compute(N);
+  return { N, posB, datB, kernel };
+}
+
+function ground(N) {
+  // concentric dotted rings: invert the running dot count to find ring m for index i
+  const r0 = 1.2, sr = 0.9, sd = 0.2;
+  const A = Math.PI * sr / sd, B = (2 * Math.PI / sd) * (r0 - sr / 2);
+  const posB = instancedArray(N, 'vec4'), datB = instancedArray(N, 'vec4');
+  const kernel = Fn(() => {
+    const i = instanceIndex;
+    const fi = float(i);
+    const m = floor(sqrt(fi.mul(4 * A).add(B * B)).sub(B).div(2 * A));
+    const r = m.mul(sr).add(r0);
+    const a = fi.sub(m.mul(m).mul(A).add(m.mul(B))).div(r.mul((2 * Math.PI) / sd)).mul(TWO_PI).add(m.mul(0.61));
+    const pos = vec3(cos(a).mul(r), 0.0, sin(a).mul(r));
+    const base = exp(r.div(-34.0)).mul(0.55).add(0.05);
+    const band = exp(r.sub(27.0).div(1.4).pow(2.0).negate()).mul(0.45).mul(uBand);
+    const pulse = exp(r.sub(uPulseR.x).div(1.1).pow(2.0).negate()).mul(uPulseA.x)
+      .add(exp(r.sub(uPulseR.y).div(1.1).pow(2.0).negate()).mul(uPulseA.y))
+      .add(exp(r.sub(uPulseR.z).div(1.1).pow(2.0).negate()).mul(uPulseA.z)).mul(0.9);
+    const pool = exp(r.div(-2.6)).mul(1.0).mul(uPool);
+    const total = base.add(band).add(pulse).add(pool);
+    const warm = base.mul(0.3).add(band.mul(0.72)).add(pulse.mul(0.55)).add(pool.mul(0.95)).div(total);
+    const twinkle = sin(uClock.mul(1.7).add(hash(i).mul(40.0))).mul(0.15).add(0.85);
+    posB.element(i).assign(vec4(pos, total.mul(twinkle).mul(camFade(pos))));
+    datB.element(i).assign(vec4(warm, float(0.05), 0.0, 0.0));
+  })().compute(N);
+  return { N, posB, datB, kernel };
+}
+
+function motes(N) {
+  const posB = instancedArray(N, 'vec4'), datB = instancedArray(N, 'vec4');
+  const kernel = Fn(() => {
+    const i = instanceIndex;
+    const h1 = hash(i), h2 = hash(i.add(uint(17))), h3 = hash(i.add(uint(29))), h4 = hash(i.add(uint(43))), h5 = hash(i.add(uint(61))), h6 = hash(i.add(uint(83)));
+    const R = h1.mul(30.0).add(15.0);
+    const sgn = step(0.5, h3).mul(2.0).sub(1.0);
+    const a = h4.mul(TWO_PI).add(uClock.mul(float(5.0).div(R)).mul(sgn));
+    const pos = vec3(cos(a).mul(R), pow(h2, 1.3).mul(28.0).add(1.2).add(sin(uClock.mul(0.4).add(h5.mul(6.3))).mul(0.4)), sin(a).mul(R));
+    const tg = vec3(sin(a).negate(), 0.0, cos(a)).mul(sgn);
+    posB.element(i).assign(vec4(pos, uMotes.mul(h5.mul(0.65).add(0.35)).mul(camFade(pos))));
+    datB.element(i).assign(vec4(select(h6.greaterThan(0.9), float(0.85), h6.mul(0.2).add(0.1)), float(0.035), tg.x, tg.z));
+  })().compute(N);
+  return { N, posB, datB, kernel };
+}
+
+// one look for every dot: soft round sprite, colour from the d3 ramp, never thinner than ~1.6 px
+function dotMaterial(g, gain, dash = false) {
+  const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const P = g.posB.toAttribute(), D = g.datB.toAttribute();
+  m.positionNode = P.xyz;
+  const depth = max(modelViewMatrix.mul(vec4(P.xyz, 1.0)).z.negate(), 0.05);
+  const drawn = max(D.y, depth.mul(1.6).div(uProj));
+  const energy = D.y.div(drawn);
+  if (dash) {
+    const tv = modelViewMatrix.mul(vec4(D.z, 0.0, D.w, 0.0));
+    m.rotationNode = atan(tv.y, tv.x);
+    m.scaleNode = vec2(drawn.mul(7.0), drawn);
+  } else {
+    m.scaleNode = vec2(drawn, drawn);
+  }
+  const vE = varying(energy.mul(energy));
+  const d = length(uv().sub(0.5).mul(2.0));
+  m.colorNode = texture(lut, vec2(clamp(D.x, 0.004, 0.996), 0.5)).rgb.mul(P.w).mul(vE).mul(gain);
+  m.opacityNode = pow(clamp(oneMinus(d), 0.0, 1.0), 1.7);
+  return m;
+}
+
+function glow(hex, amount, sx, sy, k, x, y, z) {
+  const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const d = uv().sub(0.5).mul(2.0);
+  const r2 = dot(d, d);
+  m.colorNode = color(hex).mul(amount).mul(exp(r2.mul(-k)));
+  m.opacityNode = fadeOut(r2, 0.55, 1.0);
+  const s = new THREE.Sprite(m);
+  s.scale.set(sx, sy, 1);
+  s.position.set(x, y, z);
+  scene.add(s);
+  return s;
+}
+
+function figure() {
+  const mat = new THREE.MeshBasicNodeMaterial();
+  const rim = pow(oneMinus(abs(normalView.z)), 2.6);
+  mat.colorNode = vec3(0.004, 0.0035, 0.005)
+    .add(vec3(0.55, 0.13, 0.04).mul(uLit).mul(rim.mul(0.7).add(0.3)))
+    .add(vec3(1.0, 0.42, 0.16).mul(rim).mul(uRim));
+  const prof = [[0.001, 0], [0.27, 0], [0.285, 0.03], [0.27, 0.14], [0.252, 0.45], [0.238, 0.8], [0.228, 1.08], [0.238, 1.27], [0.226, 1.38], [0.182, 1.45], [0.112, 1.5], [0.075, 1.535], [0.001, 1.54]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  const group = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.108, 24, 16), mat);
+  head.position.set(0, 1.63, 0);
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.128, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), mat);
+  hood.position.set(0, 1.6, -0.012);
+  hood.scale.set(1, 1.12, 1.04);
+  group.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 40), mat), head, hood);
+  return group;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Build the scene
+ * ------------------------------------------------------------------ */
+const C = COUNTS || { L: [256, 512], C: [128, 256], R: [3, 8, 1024], G: 65536, M: 3072 };
+const groups = [
+  { g: ground(C.G), gain: uniform(1.0) },
+  { g: lattice(...C.L), gain: uniform(0.5) },
+  { g: core(...C.C), gain: uniform(1.0) },
+  { g: rings(...C.R), gain: uniform(1.0) },
+  { g: motes(C.M), gain: uniform(0.8), dash: true },
+];
+for (const { g, gain, dash } of groups) {
+  const s = new THREE.Sprite(dotMaterial(g, gain, dash));
+  s.count = g.N;
+  s.frustumCulled = false;
+  scene.add(s);
+}
+const kernels = groups.map(({ g }) => g.kernel);
+const total = groups.reduce((n, { g }) => n + g.N, 0);
+scene.add(figure());
+glow(0xffb27a, uCore, 6, 6, 6.5, 0, 0.75, -0.6);
+glow(0xfff1e2, uCore, 1.8, 2.6, 4, 0, 0.9, -0.4);
+glow(0xff9a5c, uFlare, 56, 0.9, 4, 0, 0.05, -3);
+glow(0x1d5f7a, uHaze, 90, 5, 2.6, 0, 0.4, -16);
+
+const pipeline = new THREE.RenderPipeline(renderer);
+const scenePass = pass(scene, camera);
+const sceneColor = scenePass.getTextureNode('output');
+const bloomPass = bloom(sceneColor, 0.6, 0.5, 0.12);
+const vignette = oneMinus(length(screenUV.sub(0.5)).mul(1.15).pow(2.4).mul(0.55));
+pipeline.outputNode = vec4(sceneColor.rgb.add(bloomPass.rgb).mul(vignette), 1.0);
+
+$('backend').textContent = `${isWebGPU ? 'WebGPU' : 'WebGL 2 fallback'} · ${d3.format('.3~s')(total)} particles`;
+
+/* ------------------------------------------------------------------ *
+ *  Camera
+ * ------------------------------------------------------------------ */
+let horizonFrac = 0.8;
+function resize() {
+  const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+  const dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Number(query.get('dpr')) || 9);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  const aspect = w / h;
+  camera.aspect = aspect;
+  camera.fov = aspect >= 1 ? 50 : Math.min(50 / Math.pow(aspect, 0.6), 74);
+  camera.updateProjectionMatrix();
+  // keep ~190px of plain below the horizon for the quote and the controls
+  horizonFrac = Math.min(aspect >= 1 ? 0.77 : 0.7, Math.max(0.58, 1 - 190 / h));
+  uProj.value = (h / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  drawReel();
+}
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function cinematic(t, clock) {
+  const pitch = Math.atan((2 * horizonFrac - 1) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  const sway = reduceMotion ? 0 : 1;
+  const x = Math.sin(clock * 0.11) * 1.3 * sway;
+  const y = 1.0 + Math.sin(clock * 0.17) * 0.16 * sway;
+  const d = 24 - ENV.push(t) * sway;
+  camPos.set(x, y, d);
+  camLook.set(x * 0.25, y + d * Math.tan(pitch), 0);
+}
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enabled = false;
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 6;
+controls.maxDistance = 70;
+controls.maxPolarAngle = Math.PI * 0.495;
+let orbitOn = false, blendBack = 1;
+const fromPos = new THREE.Vector3(), fromQuat = new THREE.Quaternion(), toQuat = new THREE.Quaternion(), tmpCam = new THREE.PerspectiveCamera();
+
+/* ------------------------------------------------------------------ *
+ *  Timeline state
+ * ------------------------------------------------------------------ */
+let tl = Number(query.get('t')) || (reduceMotion ? 19.5 : 2.0);
+let playing = !(reduceMotion || query.has('paused'));
+let speed = 1, scrubbing = false, clock = 0, flowL = 0, flowC = 0;
+
+function applySeg(U, s) {
+  U.from.value = s.from; U.to.value = s.to; U.p.value = s.p;
+  U.su.value = s.su; U.sh.value = s.sh; U.swirl.value = s.swirl; U.noise.value = s.noise;
+}
+function tick(dt) {
+  const adv = playing && !scrubbing ? dt * speed : 0;
+  tl = (tl + adv) % LOOP;
+  clock += adv;
+  flowL = (flowL + adv * ENV.rateL(tl)) % 1;
+  flowC = (flowC + adv * ENV.rateC(tl)) % 1;
+  uClock.value = clock % 3600;
+  uFlowL.value = flowL;
+  uFlowC.value = flowC;
+  applySeg(UL, segAt(SEG_L, tl));
+  applySeg(UC, segAt(SEG_C, tl));
+  uHeat.value = ENV.heat(tl); uMotes.value = ENV.motes(tl); uBand.value = ENV.band(tl); uPool.value = ENV.pool(tl);
+  uLit.value = ENV.lit(tl); uRim.value = ENV.rim(tl); uCore.value = ENV.core(tl); uFlare.value = ENV.flare(tl); uHaze.value = ENV.haze(tl);
+  const pr = PULSES.map((ts) => { const a = tl - ts; return a >= 0 && a < 7 ? [a * 12, Math.pow(1 - a / 7, 1.6)] : [-99, 0]; });
+  uPulseR.value.set(pr[0][0], pr[1][0], pr[2][0]);
+  uPulseA.value.set(pr[0][1], pr[1][1], pr[2][1]);
+  const sc = ENV.ringScale(tl), al = ENV.ringAlpha(tl);
+  uRingA.value.set(ENV.ringA.reveal(tl), sc, al, ENV.ringA.tilt(tl));
+  uRingB.value.set(ENV.ringB.reveal(tl), sc, al, 0);
+  uRingC.value.set(ENV.ringC.reveal(tl), sc, al, 0);
+  bloomPass.strength.value = ENV.bloom(tl);
+
+  cinematic(tl, clock);
+  if (orbitOn) {
+    controls.update();
+  } else if (blendBack < 1) {
+    blendBack = Math.min(1, blendBack + dt / 1.4);
+    const e = d3.easeCubicInOut(blendBack);
+    tmpCam.position.copy(camPos); tmpCam.lookAt(camLook); toQuat.copy(tmpCam.quaternion);
+    camera.position.lerpVectors(fromPos, camPos, e);
+    camera.quaternion.slerpQuaternions(fromQuat, toQuat, e);
+  } else {
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
+  uCam.value.copy(camera.position);
+  updateQuote(tl);
+  updateReel(tl);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Quote, revealed word by word (d3 data join, driven by the timeline)
+ * ------------------------------------------------------------------ */
+const QUOTE = [
+  { line: 0, t: 7.7, text: 'Look deep into yourself.' },
+  { line: 0, t: 11.3, text: 'There’s a source of strength' },
+  { line: 1, t: 15.9, text: 'that will always rise up if you keep looking.' },
+];
+const words = QUOTE.flatMap((s) => s.text.split(' ').map((w, n) => ({ w, line: s.line, t: s.t + n * 0.17 })));
+const wordSel = d3.select('#q').selectAll('span.line').data([0, 1]).join('span').attr('class', 'line')
+  .selectAll('span.w').data((li) => words.filter((d) => d.line === li)).join('span').attr('class', 'w').text((d) => d.w);
+const byEl = $('by');
+function updateQuote(t) {
+  const out = 1 - d3.easeCubicIn(clamp01((t - 22.8) / 1.3));
+  wordSel.each(function (d) {
+    const a = Math.round(d3.easeCubicOut(clamp01((t - d.t) / 0.9)) * out * 1000) / 1000;
+    if (this._a === a) return;
+    this._a = a;
+    this.style.opacity = a;
+    this.style.transform = a >= 1 ? 'none' : `translateY(${((1 - a) * 0.35).toFixed(3)}em)`;
+    this.style.filter = a >= 1 || a <= 0 ? 'none' : `blur(${((1 - a) * 5).toFixed(2)}px)`;
+  });
+  byEl.style.opacity = (d3.easeCubicOut(clamp01((t - 19) / 1.2)) * out).toFixed(3);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Reel: chaptered timeline you can scrub (d3 scale + drag)
+ * ------------------------------------------------------------------ */
+const reelEl = $('reel');
+const svg = d3.select(reelEl).select('svg');
+const xs = d3.scaleLinear().domain([0, LOOP]);
+const defs = svg.append('defs');
+const clipRect = defs.append('clipPath').attr('id', 'reel-clip').append('rect').attr('y', -20).attr('height', 80);
+const gBase = svg.append('g'), gProg = svg.append('g').attr('clip-path', 'url(#reel-clip)'), gLab = svg.append('g');
+const head = svg.append('circle').attr('r', 6).attr('fill', '#fff3e6').style('filter', 'drop-shadow(0 0 6px #ff9a5c)');
+let compact = false, reelY = 30, lastAriaSec = -1;
+function drawReel() {
+  const W = reelEl.clientWidth, H = reelEl.clientHeight;
+  if (!W) return;
+  xs.range([8, W - 8]);
+  reelY = H - 13;
+  const bars = (g, fill) => g.selectAll('rect').data(PHASES).join('rect')
+    .attr('x', (d) => xs(d.t0) + 1.5).attr('width', (d) => Math.max(xs(d.t1) - xs(d.t0) - 3, 1))
+    .attr('y', reelY - 2).attr('height', 4).attr('rx', 2).attr('fill', fill);
+  bars(gBase, 'rgba(236,233,246,.2)');
+  bars(gProg, '#ffcfa8');
+  compact = PHASES.some((d) => xs(d.t1) - xs(d.t0) < d.name.length * 7.4 + 10);
+  gLab.selectAll('text').data(PHASES).join('text').attr('y', reelY - 11).attr('text-anchor', 'middle').text((d) => d.name);
+  head.attr('cy', reelY);
+  updateReel(tl);
+}
+function updateReel(t) {
+  const X = xs(t), cur = phaseAt(t), W = reelEl.clientWidth;
+  clipRect.attr('width', Math.max(0, X));
+  head.attr('cx', X);
+  gLab.selectAll('text')
+    .classed('on', (d) => d === cur)
+    .attr('display', (d) => (!compact || d === cur ? null : 'none'))
+    .attr('x', (d) => {
+      const mid = xs((d.t0 + d.t1) / 2);
+      if (!compact) return mid;
+      const half = d.name.length * 3.7 + 4;
+      return Math.min(Math.max(X, half), W - half);
+    });
+  const sec = Math.floor(t);
+  if (sec !== lastAriaSec) {
+    lastAriaSec = sec;
+    reelEl.setAttribute('aria-valuenow', String(sec));
+    reelEl.setAttribute('aria-valuetext', `${cur.name}, ${sec} of ${LOOP} seconds`);
+  }
+}
+const seek = (t) => { tl = ((t % LOOP) + LOOP) % LOOP; };
+d3.select(reelEl).call(d3.drag().container(reelEl)
+  .on('start', (e) => { scrubbing = true; seek(xs.invert(e.x)); })
+  .on('drag', (e) => seek(Math.min(LOOP - 0.001, Math.max(0, xs.invert(e.x)))))
+  .on('end', () => { scrubbing = false; }));
+reelEl.addEventListener('keydown', (e) => {
+  const i = PHASES.indexOf(phaseAt(tl));
+  const jumps = { ArrowLeft: tl - 1, ArrowRight: tl + 1, PageUp: PHASES[Math.max(0, i - 1)].t0, PageDown: PHASES[(i + 1) % PHASES.length].t0, Home: 0, End: LOOP - 0.01 };
+  if (!(e.key in jumps)) return;
+  e.preventDefault();
+  seek(jumps[e.key]);
+});
+
+/* ------------------------------------------------------------------ *
+ *  Controls
+ * ------------------------------------------------------------------ */
+const playBtn = $('play'), playPath = $('playPath');
+function setPlaying(v) {
+  playing = v;
+  playBtn.setAttribute('aria-label', v ? 'Pause' : 'Play');
+  playPath.setAttribute('d', v ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4.5 2.5v11l9-5.5z');
+}
+setPlaying(playing);
+playBtn.addEventListener('click', () => setPlaying(!playing));
+const SPEEDS = [1, 2, 0.5];
+$('speed').addEventListener('click', (e) => {
+  speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+  e.currentTarget.textContent = `${speed === 0.5 ? '½' : speed}×`;
+});
+$('orbit').addEventListener('click', (e) => {
+  orbitOn = !orbitOn;
+  e.currentTarget.setAttribute('aria-pressed', String(orbitOn));
+  if (orbitOn) {
+    controls.target.copy(camLook);
+    controls.enabled = true;
+    controls.update();
+  } else {
+    controls.enabled = false;
+    fromPos.copy(camera.position);
+    fromQuat.copy(camera.quaternion);
+    blendBack = 0;
+  }
+});
+const fullBtn = $('full');
+if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+  fullBtn.hidden = false;
+  fullBtn.addEventListener('click', () => {
+    const go = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    go?.catch?.(() => { fullBtn.hidden = true; });
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ' && (e.target === document.body || e.target === reelEl)) { e.preventDefault(); setPlaying(!playing); }
+});
+let idleTimer = 0;
+function wake() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (playing && !orbitOn && !document.querySelector('.bar :focus-visible')) document.body.classList.add('idle');
+  }, 3200);
+}
+for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) addEventListener(ev, wake, { passive: true });
+wake();
+
+/* ------------------------------------------------------------------ *
+ *  Loop
+ * ------------------------------------------------------------------ */
+const ro = new ResizeObserver(resize);
+ro.observe(stage);
+ro.observe(reelEl);
+resize();
+tick(0);
+
+let last = performance.now(), frames = 0;
+window.__stoic = {
+  ready: false,
+  seek: (t) => seek(t),
+  play: (v) => setPlaying(!!v),
+  info: () => ({ backend: isWebGPU ? 'webgpu' : 'webgl2', tier, total, tl, frames }),
+};
+
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  tick(dt);
+  renderer.compute(kernels);
+  pipeline.render();
+  if (++frames === 2) { msg.classList.add('gone'); window.__stoic.ready = true; }
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forkworld</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#dff1f7}
+html{scroll-behavior:smooth}
+a{color:#06222e}a:hover{color:#b0124f;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #06222e;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #dff1f7; color: #06222e; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Forkworld home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #06222e; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M7 9v10M7 15c0-3.5 4-5 10.5-5" fill="none" stroke="#06222e" stroke-width="2.4" stroke-linecap="round"></path><circle cx="7" cy="6" r="3.3" fill="none" stroke="#06222e" stroke-width="2.4"></circle><circle cx="7" cy="22" r="3.3" fill="none" stroke="#06222e" stroke-width="2.4"></circle><circle cx="21" cy="10" r="3.6" fill="{{accent}}"></circle></svg>
+<span>Forkworld</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #06222e; text-decoration: none; padding: 10px 0">How it works</a>
+<a href="#diffs" style="color: #06222e; text-decoration: none; padding: 10px 0">Outcome diffs</a>
+<a href="#start" style="color: #06222e; text-decoration: none; padding: 10px 0">Docs</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #06222e; color: #dff1f7">Fork the demo</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Fork a world, not just a repo</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #3d5a66; max-width: 33em">Forkworld is version control for simulations. Every commit is a runnable world: branch a city, change one rule, run both timelines side by side, and open a pull request that shows what changed in the world, not in the code.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #06222e">Fork the demo city</a>
+<a href="#how" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #06222e; box-shadow: inset 0 0 0 1.5px #06222e">Read the spec</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #3d5a66">Runs in the browser on WebGPU. Scenes are JSON you can diff.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(165deg, #ffffff 0%, #f2fafc 55%, #d2ebf2 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="main" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #06222e; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">main</span>
+<span data-lab="branch" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #06222e; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">branch: congestion-tax</span>
+<span data-lab="merge" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #06222e; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">merge, PR #12</span>
+<span data-lab="exp" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #06222e; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">experiment, unmerged</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #3d5a66">Each cube is a commit you can step. The pink branch changes one traffic rule, runs alongside main, then merges back.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #dff1f7">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">How a world gets versioned</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #06222e; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Commit a state</h3>
+<p style="margin: 0; color: #3d5a66">A commit stores the scene JSON, the random seed and every parameter, so it replays the same way on any machine.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #06222e; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Branch a rule</h3>
+<p style="margin: 0; color: #3d5a66">Change a speed limit, a tax or a physics constant on a branch. Both worldlines keep stepping in parallel.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #06222e; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Review the outcome diff</h3>
+<p style="margin: 0; color: #3d5a66">Pull requests compare outcomes: commute time, emissions, cost, wellbeing. Merge the branch that made the world better.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="diffs" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-start">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">Pull requests show what changed in the world</h2>
+<p style="margin: 0 0 14px; color: #3d5a66">A code diff tells you which lines moved. An outcome diff runs both worldlines through the same simulated week and compares what residents would feel.</p>
+<p style="margin: 0; font-size: 14px; color: #3d5a66">Sample run on the demo city, for illustration.</p>
+</div>
+<div style="flex: 1.4 1 480px; min-width: 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 16px">
+<caption style="text-align: left; padding-bottom: 12px; font-weight: 600; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 19px">PR #12: congestion-tax into main</caption>
+<thead><tr><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #3d5a66; border-bottom: 1.5px solid #06222e">Metric</th><th style="text-align: right; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #3d5a66; border-bottom: 1.5px solid #06222e">main</th><th style="text-align: right; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #3d5a66; border-bottom: 1.5px solid #06222e">congestion-tax</th><th style="text-align: right; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #3d5a66; border-bottom: 1.5px solid #06222e">Change</th></tr></thead>
+<tbody>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top">Median commute</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">31.0 min</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">26.4 min</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums">−15%</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top">Peak-hour CO₂</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">412 t</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">377 t</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums">−8%</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top">Transit trips per day</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">18,200</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">21,900</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums">+20%</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top">Resident wellbeing, 0 to 10</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">6.4</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums">6.7</td><td style="text-align: right; padding: 13px 12px; border-bottom: 1px solid #bcd3db; vertical-align: top; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums">+0.3</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="start" style="background: #06222e; color: #dff1f7">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Branch your first world</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #a9c6d1">Start from the demo city, or import a scene JSON from your own editor and commit it as day zero.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #dff1f7; color: #06222e">Fork the demo city</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #3d5a66">
+<p style="margin: 0">Forkworld. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #3d5a66">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#ff2e7e","options":["#ff2e7e","#1a7f9c","#f59e0b"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#ff2e7e';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#ff2e7e', pa = prev.accent ?? '#ff2e7e';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"bg":"#dff1f7","ink":"#06222e","mid":"#5d8a99"},
+      accent: this.props.accent ?? '#ff2e7e',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffffff', ground: P.bg, hemi: 1.9, dir: 1.6, pos: [4, 9, 8] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    const main = [-6, -4, -2, 0, 2, 4, 6].map((x) => V(x, 0, 0));
+    const br = [V(-2, 2.2, -0.5), V(0, 2.45, -0.7), V(2, 2.2, -0.5)];
+    const ex = [V(2, -2.0, 0.9)];
+    const inkM = api.std(P.ink, { roughness: 0.55 });
+    const accM = api.std(A, { roughness: 0.45 });
+    const midM = api.std(P.mid, { roughness: 0.6 });
+  
+    // edges: straight along a branch, S-curves where a branch forks or merges
+    function sCurve(a, b) {
+      const dx = (b.x - a.x) * 0.55;
+      return new THREE.CubicBezierCurve3(a.clone(), V(a.x + dx, a.y, a.z), V(b.x - dx, b.y, b.z), b.clone());
+    }
+    const mainPath = new THREE.CurvePath();
+    for (let i = 0; i < main.length - 1; i++) mainPath.add(new THREE.LineCurve3(main[i], main[i + 1]));
+    const brPath = new THREE.CurvePath();
+    brPath.add(sCurve(main[1], br[0]));
+    brPath.add(new THREE.LineCurve3(br[0], br[1]));
+    brPath.add(new THREE.LineCurve3(br[1], br[2]));
+    brPath.add(sCurve(br[2], main[5]));
+    const exPath = sCurve(main[3], ex[0]);
+    scene.add(api.tube(mainPath, 0.05, inkM, 160, 8));
+    scene.add(api.tube(brPath, 0.045, accM, 200, 8));
+    scene.add(api.tube(exPath, 0.035, midM, 60, 8));
+  
+    // commits: glass cubes, each holding a tiny running world
+    const cubes = [];
+    const boxG = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+    const edgeG = new THREE.EdgesGeometry(boxG);
+    function commit(p, kind) {
+      const tint = kind === 'br' ? A : kind === 'ex' ? P.mid : P.ink;
+      const glass = new THREE.Mesh(boxG, new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }));
+      glass.position.copy(p);
+      const edges = new THREE.LineSegments(edgeG, new THREE.LineBasicMaterial({ color: tint }));
+      edges.position.copy(p);
+      scene.add(glass, edges);
+      cubes.push({ p, kind, glass, edges });
+    }
+    main.forEach((p) => commit(p, 'main'));
+    br.forEach((p) => commit(p, 'br'));
+    ex.forEach((p) => commit(p, 'ex'));
+  
+    const PER = 16;
+    const dots = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.055, 1), new THREE.MeshStandardMaterial({ roughness: 0.4 }), cubes.length * PER);
+    const parts = [];
+    const r = api.rand;
+    const cA = new THREE.Color(A), cI = new THREE.Color(P.ink), cM = new THREE.Color(P.mid);
+    cubes.forEach((c, ci) => {
+      for (let k = 0; k < PER; k++) {
+        const q = { c, pos: V((r() - 0.5) * 0.7, (r() - 0.5) * 0.7, (r() - 0.5) * 0.7), vel: V(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(0.35 + r() * 0.35) };
+        parts.push(q);
+        dots.setColorAt(ci * PER + k, c.kind === 'br' ? cA : c.kind === 'ex' ? cM : cI);
+      }
+    });
+    scene.add(dots);
+  
+    // pulses travelling along history
+    const pulseG = new THREE.SphereGeometry(0.1, 16, 12);
+    const pulses = [
+      { path: mainPath, m: new THREE.Mesh(pulseG, api.basic(P.ink)), speed: 0.06, off: 0 },
+      { path: mainPath, m: new THREE.Mesh(pulseG, api.basic(P.ink)), speed: 0.06, off: 0.5 },
+      { path: brPath, m: new THREE.Mesh(pulseG, api.basic(A)), speed: 0.09, off: 0.2 }
+    ];
+    pulses.forEach((p) => scene.add(p.m));
+  
+    // merge ring
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.025, 8, 64), api.basic(A, { transparent: true }));
+    ring.position.copy(main[5]);
+    scene.add(ring);
+  
+    // faint floor grid
+    const grid = new THREE.GridHelper(18, 18, P.ink, P.ink);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.08;
+    grid.position.y = -3.2;
+    scene.add(grid);
+  
+    const tmp = V(0, 0, 0);
+    api.lab('main', () => tmp.copy(main[0]).add(V(-0.7, 0, 0)), 'left');
+    const tB = V(0, 0, 0), tM = V(0, 0, 0), tE = V(0, 0, 0);
+    api.lab('branch', () => tB.copy(br[1]).add(V(0, 0.7, 0)), 'top');
+    api.lab('merge', () => tM.copy(main[5]).add(V(0, -0.85, 0)), 'bottom');
+    api.lab('exp', () => tE.copy(ex[0]).add(V(0.65, 0, 0)), 'right');
+  
+    const target = V(0.2, 0.25, 0);
+    const baseDir = V(0.16, 0.3, 1).normalize();
+    let dist = 20;
+    const dir = V(0, 0, 0);
+    const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = V(1, 1, 1), p4 = V(0, 0, 0);
+  
+    return {
+      scene, camera, still: 4.2,
+      fit() { dist = api.frameBox(camera, target, baseDir, 13.4, 6.0, 2.2); },
+      update(t, dt) {
+        const a = Math.sin(t * 0.16) * 0.14;
+        dir.copy(baseDir).applyAxisAngle(V(0, 1, 0), a);
+        camera.position.copy(target).addScaledVector(dir, dist);
+        camera.lookAt(target);
+        const step = Math.min(dt, 0.033);
+        parts.forEach((q, i) => {
+          if (q.c.kind === 'br') { const sw = 1.6 * step; const x = q.vel.x; q.vel.x = x * Math.cos(sw) - q.vel.z * Math.sin(sw); q.vel.z = x * Math.sin(sw) + q.vel.z * Math.cos(sw); }
+          q.pos.addScaledVector(q.vel, step);
+          for (const k of ['x', 'y', 'z']) { if (q.pos[k] > 0.36) { q.pos[k] = 0.36; q.vel[k] *= -1; } if (q.pos[k] < -0.36) { q.pos[k] = -0.36; q.vel[k] *= -1; } }
+          p4.copy(q.c.p).add(q.pos);
+          m4.compose(p4, q4, s4);
+          dots.setMatrixAt(i, m4);
+        });
+        dots.instanceMatrix.needsUpdate = true;
+        pulses.forEach((p) => p.path.getPointAt((t * p.speed + p.off) % 1, p.m.position));
+        const k = (t * 0.5) % 1;
+        ring.scale.setScalar(1 + k * 0.5);
+        ring.material.opacity = 1 - k;
+        ring.rotation.y = t * 0.6;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

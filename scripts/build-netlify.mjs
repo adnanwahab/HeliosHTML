@@ -43,6 +43,7 @@ const pages = [
   'rainbow_brain.html',
   'morphlab.html',
   'morphlab-offline-demo.html',
+  'study_buds.html',
   // Crawlers look for these at the site root.
   'robots.txt',
   'sitemap.xml',

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hundredfold</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0f3b2c}
+html{scroll-behavior:smooth}
+a{color:#f6f1e3}a:hover{color:#f2c14e;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #f6f1e3;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #0f3b2c; color: #f6f1e3; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Hundredfold home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f6f1e3; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="#f6f1e3"><rect x="3" y="14" width="5" height="11" rx="1"></rect><rect x="11.5" y="7" width="5" height="18" rx="1"></rect></g><rect x="20" y="3" width="5" height="22" rx="1" fill="{{accent}}"></rect></svg>
+<span>Hundredfold</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#list" style="color: #f6f1e3; text-decoration: none; padding: 10px 0">The list</a>
+<a href="#how" style="color: #f6f1e3; text-decoration: none; padding: 10px 0">How ideas cross</a>
+<a href="#start" style="color: #f6f1e3; text-decoration: none; padding: 10px 0">Pick one</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #f6f1e3; color: #0f3b2c">See all 100</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(40px, 4.4vw, 84px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">One list in, a hundred ideas out</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #bcd0c4; max-width: 33em">Hundredfold crosses every idea on a list with every other one and keeps the crossings worth building. These are the first hundred grown from today’s list: simulators, memory, civic games, cities, biotech and the law.</p>
+<p style="margin: 0; padding: 14px 18px; border-radius: 14px; background: #134a37; font-size: 17px; line-height: 1.4"><span style="display: block; font-size: 14px; color: #bcd0c4">Lit now</span><strong style="font-weight: 600">{{curN}}. {{curT}}</strong></p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" onClick="{{pick}}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #0f3b2c; border: 0; cursor: pointer; font-family: inherit">Pick one for today</button>
+<a href="#list" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #f6f1e3; box-shadow: inset 0 0 0 1.5px #f6f1e3">See all 100</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #bcd0c4">Each idea is sized to become one landing page and one diagram.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1d5d45 0%, #11402f 55%, #0a2b20 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="pick" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #f6f1e3; color: #0f3b2c; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">{{curT}}</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #bcd0c4">One pillar per idea, rows grouped by family, height by how much it would unlock. The lit pillar is the idea named on the left.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #0f3b2c">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">How two ideas cross</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #f6f1e3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Take two</h3>
+<p style="margin: 0; color: #bcd0c4">Pick any two ideas from the list, like a simulator and a court.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #f6f1e3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Blend what they make</h3>
+<p style="margin: 0; color: #bcd0c4">Keep what each one is for and fuse the thing it produces: a simulator for courts, or a court for simulations.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #f6f1e3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Keep what unlocks more</h3>
+<p style="margin: 0; color: #bcd0c4">Crossings that make other ideas easier score higher, and the best of them seed tomorrow’s list.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="list" style="background: #0c3226">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 56px; align-items: flex-end; margin-bottom: 24px">
+<h2 style="margin: 0 0 16px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; flex: 1 1 360px; min-width: 0; margin: 0">The first hundred</h2>
+<p style="flex: 1 1 420px; min-width: 0; margin: 0; color: #bcd0c4">Five families of twenty, in the same order as the pillars. The highlighted idea matches the lit pillar.</p>
+</div>
+<ul style="margin: 0 0 24px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: #bcd0c4">
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #f2c14e"></span>Simulation and worlds</li>
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #f3ead3"></span>Civic and law</li>
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #ff9a76"></span>Games and play</li>
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #9ad7ff"></span>Memory and self</li>
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #cdb8ff"></span>Cities and biotech</li>
+</ul>
+<ol style="margin: 0; padding: 0; list-style: none; columns: 4 230px; column-gap: 32px; font-size: 15px; line-height: 1.35">
+<sc-for list="{{ideas}}" as="it" hint-placeholder-count="100">
+<sc-if value="{{it.on}}" hint-placeholder-val="{{false}}"><li style="break-inside: avoid; padding: 5px 8px; margin: 0 -8px 2px; border-radius: 6px; background: {{accent}}; color: #0f3b2c; font-weight: 600">{{it.n}}. {{it.t}}</li></sc-if>
+<sc-if value="{{it.off}}" hint-placeholder-val="{{true}}"><li style="break-inside: avoid; padding: 5px 0; margin-bottom: 2px">{{it.n}}. {{it.t}}</li></sc-if>
+</sc-for>
+</ol>
+</div>
+</section>
+<section id="start" style="background: #f2c14e; color: #0f3b2c">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Build one today</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #3d4a2a">Pick an idea, give it a name, and it becomes tomorrow’s landing page.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #0f3b2c; color: #f2c14e">Back to the top</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #bcd0c4">
+<p style="margin: 0">Hundredfold. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #bcd0c4">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#f2c14e","options":["#f2c14e","#ff9a76","#9ad7ff"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#f2c14e';
+    return { setFig: this._setFig, accent, ...this._vals() };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#f2c14e', pa = prev.accent ?? '#f2c14e';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ground":"#0d3326","grid":"#2a6a52","cats":["#f2c14e","#f3ead3","#ff9a76","#9ad7ff","#cdb8ff"],"hi":"#ffffff"},
+      accent: this.props.accent ?? '#f2c14e',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+    if (name === 'idea' && !(this.state && this.state.cur === value)) this.setState({ cur: value });
+  }
+  _vals() {
+    const ideas = this._ideas();
+    const cur = (this.state && this.state.cur != null) ? this.state.cur : 36;
+    if (!this._pick) this._pick = () => { const i = Math.floor(Math.random() * ideas.length); this.setState({ cur: i }); if (this.h) this.h.poke({ pick: i, pickAt: performance.now() }); };
+    return { ideas: ideas.map((t, i) => ({ n: i + 1, t, on: i === cur, off: i !== cur })), curN: cur + 1, curT: ideas[cur], pick: this._pick };
+  }
+  _ideas() {
+    return this.__ideas || (this.__ideas = ["Kelp-farm tide simulator","Weather you can fork","Flood twin for Houston’s bayous","Evacuation drills in the browser","Supply chain as a marble run","Kerbal Space Program for zoning","Sim replays as bug reports","Ecosystem in a jar, on WebGPU","Heat island painter","Raindrop tracer for storm drains","Crowd flow for stadium exits","Street noise map you can listen to","Drag-the-sun shade planner","Wind tunnel for one city block","Seed registry for reproducible worlds","Wildfire smoke forecast you can steer","One block’s digital twin, diffed weekly","Power grid you can trip and restore","Ant-colony delivery routing","Tide-pool life sim for classrooms","One-day small claims court","Bill diff viewer for the Constitution","Daily vote, weekly patch","Email a law, get a pull request back","City budget as a playable game","Practice jury with a simulated trial","Zoning appeals in one afternoon","Permit wait-time leaderboard","Citizen journals to a needs map","Consensus thermometer for a city","Plain-language mode for every statute","Ten moonshots, tracked weekly","Courtroom latency dashboard","Policy A/B test registry","Neighborhood constitution builder","Campaign promise tracker with diffs","Town meeting by text message","Records requests on autopilot","Statutes with unit tests","Simulate-before-you-legislate as a service","Two-player dream heist","Conversation duel with an AI judge","MMO quests that fix real potholes","Dwarf Fortress for a family tree","Stage-fright pigeon rhythm game","Corgi lawsuit courtroom game","Goldfish funeral eulogy game","Lonely houseplant companion","Projectile homework as mini golf","Bridge builder for physics class","Co-op cooking on one grocery budget","Museum Mode scavenger hunt","A comic that writes back","Escape room made of contracts","Tower defense for flood walls","DMV speedrun leaderboard","Penguin town square, multiplayer","Card game of portmanteau buildings","Capture the flag in your block’s twin","Orbit puzzles with real gravity","Journal that drafts your needs","Gratitude ledger that tracks returns","Memory palace from your photos","A Pensieve for meetings","Reading tracker as a skyline","Streaks that slow down, never break","Letters to future you, with forecasts","Counterfactual diary","Belief ledger with probabilities","Dream journal to minigame","Week map of what went well","Unsent message vault","Life timeline you can scrub","Love notes on a schedule","Conversation replays with margin notes","Personal changelog, published weekly","Book club with the narrator","One-paragraph-a-day essay coach","Attention budget planner","Friendship ledger that nudges you to give back","Arcology floor-plan generator","A bioreactor on every block","Rooftop algae farm planner","Adopt a street tree, watch it grow","Mushroom brick factory on a vacant lot","Compost-to-power heat map","Four-city digital twin","Transit line sketcher with ridership sim","Vertical farm in a parking garage","A clinic in every café","Tool library network map","Block-by-block heat pump planner","Wastewater health dashboard","Bike lane what-if painter","Garage biotech lab co-op","Pocket park from one parking spot","Server heat for a public bathhouse","Water reuse loop for a tower","Night-market city simulator","Neighborhoods named by portmanteau"]);
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#fff6de', ground: '#0d3326', hemi: 1.35, dir: 2.3, pos: [6, 11, 4] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.12, 10.4), api.std(P.ground, { roughness: 0.95 }));
+    ground.position.y = -0.06;
+    const grid = new THREE.GridHelper(9.5, 10, P.grid, P.grid);
+    grid.position.y = 0.003;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.7;
+    scene.add(ground, grid);
+  
+    // one pillar per idea: rows grouped by family, height by how much it unlocks
+    const NI = 100, S = 0.95;
+    const geo = new THREE.BoxGeometry(0.7, 1, 0.7);
+    geo.translate(0, 0.5, 0);
+    const pillars = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.5 }), NI);
+    scene.add(pillars);
+    const cats = P.cats.map((c) => new THREE.Color(c));
+    const hi = new THREE.Color(P.hi);
+    const items = [];
+    for (let i = 0; i < NI; i++) {
+      const row = Math.floor(i / 10), col = i % 10;
+      const it = { x: (col - 4.5) * S, z: (row - 4.5) * S, h: 0.35 + 2.3 * Math.pow(0.2 + 0.8 * rand(), 1.4), cat: Math.floor(row / 2), lift: 0 };
+      items.push(it);
+      pillars.setColorAt(i, cats[it.cat]);
+    }
+    const order = items.map((_, i) => i).sort(() => rand() - 0.5);
+    const glow = api.glow(A, 1.9, 0.95);
+    scene.add(glow);
+  
+    let cur = 36, shown = -1, step = 0, tNext = null, lastPick = 0;
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = V(0, 0, 0), sv = V(1, 1, 1);
+    const lp = V(0, 0, 0);
+    api.lab('pick', () => { const it = items[cur]; return lp.set(it.x, it.h + it.lift + 0.45, it.z); }, 'top');
+  
+    const target = V(0, 0.75, 0.2), base = V(0.85, 0.92, 1).normalize(), dir = V(0, 0, 0);
+    let dist = 20;
+    return {
+      scene, camera, still: 0.5,
+      fit() { dist = api.frameBox(camera, target, base, 12.6, 9.6, 3); },
+      update(t, dt) {
+        dir.copy(base).applyAxisAngle(V(0, 1, 0), Math.sin(t * 0.1) * 0.3);
+        camera.position.copy(target).addScaledVector(dir, dist);
+        camera.lookAt(target);
+        const o = api.opts;
+        if (tNext === null) tNext = t + 2.6;
+        if (o.pickAt && o.pickAt !== lastPick) { lastPick = o.pickAt; cur = o.pick; tNext = t + 5; }
+        else if (dt && t >= tNext) { step++; cur = order[step % NI]; tNext = t + 2.6; api.emit('idea', cur); }
+        if (shown !== cur) {
+          if (shown >= 0) pillars.setColorAt(shown, cats[items[shown].cat]);
+          pillars.setColorAt(cur, hi);
+          pillars.instanceColor.needsUpdate = true;
+          shown = cur;
+        }
+        items.forEach((it, i) => {
+          const goal = i === cur ? 0.9 : 0;
+          it.lift = dt ? api.damp(it.lift, goal, 6, dt) : goal;
+          pv.set(it.x, 0, it.z);
+          sv.set(1, it.h * (1 + 0.05 * Math.sin(t * 1.1 + i * 0.7)) + it.lift, 1);
+          m4.compose(pv, q, sv);
+          pillars.setMatrixAt(i, m4);
+        });
+        pillars.instanceMatrix.needsUpdate = true;
+        const c = items[cur];
+        glow.position.set(c.x, c.h + c.lift + 0.2, c.z);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

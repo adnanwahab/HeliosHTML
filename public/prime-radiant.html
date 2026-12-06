@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prime Radiant Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<style>
+/* VOICE: a precise instrument with a little theatre from the books; calm, exact, never decorative
+   IDEA: the Radiant room in Second Foundation: walls that glow, the Plan written on them in Seldon Black and Speaker Red
+   PICTURE: an ink cloud of simulated futures in a white room; history as one heavy line; the crisis knot and the split
+   COLOUR and TYPE: white light, ink #121212, Speaker Red #cc2a1d; Archivo for the instrument, STIX Two italic for the equations
+   LAYOUT: the Radiant fills the first screen with its record under it; Speakers' desk and the Plan in a rail, stacked under 1100px */
+:root{color-scheme:light;--bg:#fbfbfa;--paper:#fff;--ink:#121212;--ink2:#474745;--ink3:#76766f;--rule:#dddcd6;--soft:#f1f1ee;--red:#cc2a1d;--redtx:#b2231a;--redbg:#fcefed;--font:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;--math:'STIX Two Text','Cambria Math','Times New Roman',serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;padding:14px max(2vw,16px) 12px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.ttl h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.ttl p{margin-top:4px;max-width:62ch;color:var(--ink2);font-size:15px;text-wrap:pretty}
+.ttl small{display:block;margin-top:2px;color:var(--ink3);font-size:13px}
+.status{display:grid;grid-template-columns:repeat(5,minmax(0,auto));gap:4px 26px;margin:0}
+.status div{display:flex;flex-direction:column}
+.status dt{font-size:13px;color:var(--ink2);white-space:nowrap}
+.status dd{margin:0;font-size:22px;font-weight:600;line-height:1.2;white-space:nowrap}
+.status dd .to{color:var(--redtx)}
+.status dd small{display:block;font-size:13px;font-weight:400;color:var(--ink2)}
+.status .warn dd{color:var(--ink)}
+.status .warn dd small{color:var(--ink);font-weight:600}
+.stage{display:flex;flex-direction:column;min-height:0}
+.radiant{position:relative;flex:1 1 auto;min-height:300px;overflow:hidden;background:radial-gradient(120% 90% at 55% 45%,#fff 0%,#fbfbfa 60%,#f1f1ed 100%)}
+.radiant canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.radiant canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink);white-space:nowrap;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff,0 0 12px #fbfbfa;will-change:transform}
+.lbl b{font-weight:700}
+.lbl.dim{color:var(--ink2);font-weight:400}
+.lbl.red{color:var(--redtx)}
+.lbl.big{font-size:14px}
+.views{position:absolute;top:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.chip{min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:18px;background:rgba(255,255,255,.92);font-size:13px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.chip:hover{border-color:var(--ink)}
+.key{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 16px;max-width:calc(100% - 24px);font-size:13px;color:var(--ink2);pointer-events:none}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-shadow:0 0 4px #fff,0 0 8px #fff}
+.key i{display:inline-block;flex:none}
+.k-hist{width:18px;height:3px;background:var(--ink)}
+.k-call{width:2px;height:12px;background:#9b9b95}
+.k-cloud{width:18px;height:10px;background:repeating-linear-gradient(100deg,rgba(18,18,18,.35) 0 1px,transparent 1px 4px)}
+.k-red{width:18px;height:10px;background:repeating-linear-gradient(100deg,rgba(204,42,29,.55) 0 1px,transparent 1px 4px)}
+.k-dot{width:7px;height:7px;border-radius:50%;background:rgba(18,18,18,.55)}
+.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--ink2);pointer-events:none;text-shadow:0 0 4px #fff}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink2)}
+.dock{flex:none;border-top:1px solid var(--rule);background:var(--paper);padding:10px max(2vw,16px) 8px}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#2c2c2a}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#b3241a}
+.btn.quiet{border-color:var(--rule);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.say{flex:1 1 220px;font-size:14px;color:var(--ink2);text-wrap:pretty}
+.readout{margin-top:8px;font-size:15px;line-height:1.45;min-height:2.9em;text-wrap:pretty}
+.readout .red{color:var(--redtx)}
+.readout button{min-height:30px;margin-left:6px;padding:0 10px;border:1px solid var(--rule);border-radius:15px;background:var(--paper);font-size:13px;cursor:pointer}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tl{height:178px;margin-top:6px}
+@media (min-width:1100px) and (max-height:980px){.tl{height:150px}.readout{min-height:0}}
+.tlnote{margin-top:4px;font-size:13px;color:var(--ink2)}
+#tl{cursor:ew-resize;touch-action:pan-y}
+svg text{font-family:var(--font);font-size:13px;fill:var(--ink2)}
+svg .lab{fill:var(--ink)}
+svg .redt{fill:var(--redtx)}
+.rail{grid-row:2;grid-column:2;overflow-y:auto;border-left:1px solid var(--rule);background:var(--paper)}
+.sec{padding:18px 20px 22px;border-bottom:1px solid var(--rule)}
+.sec h2{font-size:20px;font-weight:700;line-height:1.2}
+.sec h3{font-size:15px;font-weight:600;margin:16px 0 6px}
+.lede{margin-top:6px;font-size:14px;color:var(--ink2);text-wrap:pretty}
+.pols{margin:12px 0 0;padding:0;border:0}
+.pols legend{display:flex;justify-content:space-between;width:100%;padding:0 0 4px;font-size:13px;color:var(--ink2)}
+.pol{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:2px 10px;min-height:52px;padding:6px 8px;border-top:1px solid var(--rule);cursor:pointer}
+.pol:last-child{border-bottom:1px solid var(--rule)}
+.pol input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.pol b{display:block;font-weight:600;font-size:15px}
+.pol small{display:block;font-size:13px;color:var(--ink2)}
+.pol .nums{text-align:right;font-size:14px;white-space:nowrap}
+.pol .nums em{font-style:normal;color:var(--ink2)}
+.pol.enacted b::after{content:" · enacted";font-weight:400;font-size:13px;color:var(--ink2)}
+.pol.sel{background:var(--redbg)}
+.pol.sel b{color:var(--redtx)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.tog input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+.slider{width:100%;height:32px;accent-color:var(--red);cursor:pointer}
+.lev{height:120px;margin-top:4px}
+.lev rect{cursor:pointer}
+.note{font-size:13px;color:var(--ink2);text-wrap:pretty}
+.draft{margin-top:16px;padding:14px;border:1px solid var(--rule);border-radius:8px;background:var(--soft)}
+.draft.live{border-color:var(--red);background:var(--redbg)}
+.draft ul{margin:6px 0 10px;padding-left:18px;font-size:14px}
+.draft ul li::marker{color:var(--redtx)}
+.eff{display:grid;grid-template-columns:auto auto;justify-content:start;gap:2px 14px;margin:4px 0 12px;font-size:14px}
+.eff span:nth-child(odd){color:var(--ink2)}
+.eff .to{color:var(--redtx);font-weight:600}
+.graph{height:272px;margin-top:10px}
+.eqs{list-style:none;margin:14px 0 0;padding:0}
+.eq{padding:10px 0;border-top:1px solid var(--rule)}
+.eq.hl{background:linear-gradient(90deg,var(--soft),transparent)}
+.eqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.eqh b{font-size:14px;font-weight:600}
+.tag{display:inline-block;margin-right:6px;padding:0 5px;border:1px solid currentColor;border-radius:3px;font-size:12px;font-weight:600;line-height:1.5}
+.sr{color:var(--redtx)}
+.live{font-size:13px;color:var(--ink2);white-space:nowrap}
+.live b{color:var(--ink);font-weight:600}
+.m{margin-top:4px;font-family:var(--math);font-size:17.5px;line-height:1.6;overflow-wrap:anywhere}
+.m i{font-style:italic}
+.m .sr{color:var(--redtx)}
+.kb{padding:0 2px;border:0;border-bottom:1.5px dotted currentColor;background:none;font-family:var(--math);font-size:inherit;line-height:1.2;cursor:pointer}
+.kb.merged{color:var(--redtx)}
+.kb.draft{color:#fff;background:var(--red);border-radius:2px;border-bottom-color:transparent}
+.amendbtn{min-height:36px;margin-top:6px;padding:0 12px;border:1px solid var(--rule);border-radius:18px;background:var(--paper);font-size:13px;font-weight:500;cursor:pointer}
+.amendbtn:hover{border-color:var(--ink)}
+.amend{margin-top:8px;padding:10px 12px;border-left:2px solid var(--red);background:var(--redbg)}
+.amend label{display:block;font-size:13px;color:var(--ink2)}
+.amend .row{justify-content:space-between}
+.amend output{font-weight:600;color:var(--redtx)}
+.amend .lnk{min-height:32px;padding:0 8px;border:0;background:none;font-size:13px;text-decoration:underline;cursor:pointer}
+.log{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px solid var(--rule)}
+.log .id{font-weight:600}
+.log .st{grid-column:2;color:var(--ink2)}
+.about summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.about p{margin-top:8px;font-size:14px;color:var(--ink2);text-wrap:pretty}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1180px){.status{grid-template-columns:repeat(3,minmax(0,auto))}}
+@media (max-width:1099px){
+  .app{display:block;height:auto}
+  .radiant{height:clamp(380px,64vh,640px);flex:none}
+  .rail{border-left:0;overflow:visible}
+  .rail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .sec{border-right:1px solid var(--rule)}
+}
+@media (max-width:760px){
+  .rail{display:block}
+  .sec{border-right:0}
+  .status{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .ttl h1{font-size:30px}
+  .key{display:none}
+  .hint{display:none}
+}
+@media (max-width:560px){.status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.status dd{font-size:19px}.btn{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="ttl">
+      <h1>Prime Radiant</h1>
+      <p>2,000 futures of one simulated country, run from what the Radiant knows today.</p>
+      <small>The Prime Radiant dashboard's toy world. Not real data.</small>
+    </div>
+    <dl class="status" id="status" aria-live="polite"></dl>
+  </header>
+
+  <main class="stage">
+    <section class="radiant" id="radiant" aria-label="Three-dimensional cloud of simulated futures. Left to right is time, up is stress, toward you is recovery and away is interregnum.">
+      <canvas id="gl"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <p class="hint">Drag to turn · scroll to zoom · click a line to follow one future</p>
+      <div class="views" role="group" aria-label="Camera">
+        <button class="chip" data-view="oblique" aria-pressed="true">Overview</button>
+        <button class="chip" data-view="front" aria-pressed="false">Stress over time</button>
+        <button class="chip" data-view="end" aria-pressed="false">From the future</button>
+        <button class="chip" id="vr" hidden>Enter VR</button>
+      </div>
+      <div class="key" aria-hidden="true">
+        <span><i class="k-hist"></i>The world so far</span>
+        <span><i class="k-call"></i>The Radiant's call a year earlier, ±2σ</span>
+        <span><i class="k-cloud"></i>Futures under the Plan</span>
+        <span><i class="k-red"></i>Futures under your draft</span>
+        <span><i class="k-dot"></i>Where a future's crisis breaks</span>
+      </div>
+    </section>
+
+    <section class="dock" aria-label="Time">
+      <div class="transport">
+        <button class="btn primary" id="observe">Observe 2027</button>
+        <button class="btn" id="mule">Unleash the Mule</button>
+        <button class="btn quiet" id="reset">Reset to 2026</button>
+        <p class="say" id="say" aria-live="polite">Each year you observe, the world moves one step, the Radiant scores last year's call, and every future is run again.</p>
+      </div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="fig tl"><svg id="tl" tabindex="0" role="slider" aria-label="Year to inspect" aria-valuemin="1951"></svg></div>
+      <p class="tlnote">Drag to inspect a year. Top: stress, then the Plan's futures (median dashed; 50% and 90% bands). Bottom: each year's miss against the call made a year earlier.</p>
+    </section>
+  </main>
+
+  <aside class="rail">
+    <section class="sec" aria-labelledby="deskh">
+      <h2 id="deskh">Speakers' desk</h2>
+      <p class="lede">Every change lands in Speaker Red first, as a draft cloud beside the Plan. Enact it and it becomes part of the world.</p>
+      <fieldset class="pols" id="pols">
+        <legend><span>Policy</span><span id="polcols">Crisis by 2036 · fast recovery</span></legend>
+      </fieldset>
+      <h3>One-off push</h3>
+      <div class="row">
+        <label class="tog"><input type="checkbox" id="pushOn"> Push in <output id="pushYearOut">2035</output></label>
+      </div>
+      <input class="slider" type="range" id="pushYear" min="2027" max="2055" value="2035" aria-label="Year of the push">
+      <p class="note" id="levnote">A push props up capacity in a society that has just had its crisis, and eases stress in one that hasn't. Bars: what it adds to the odds of a fast recovery, by year.</p>
+      <div class="fig lev"><svg id="lev" role="img" aria-label="Value of a push by year"></svg></div>
+      <h3>Publish the forecast</h3>
+      <label class="tog"><input type="checkbox" id="pubOn"> Publish the crisis odds</label>
+      <p class="note" id="pubnote"></p>
+      <div class="draft" id="draft"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="planh">
+      <h2 id="planh">The Plan</h2>
+      <p class="lede">Cause and effect, with live values for the year you inspect. Click a dotted number to amend it.</p>
+      <div class="fig graph"><svg id="graph" role="img" aria-label="Cause and effect graph of the model"></svg></div>
+      <ol class="eqs" id="eqs"></ol>
+      <h3>Change log</h3>
+      <ol class="log" id="log"></ol>
+    </section>
+
+    <section class="sec about">
+      <details>
+        <summary>How the toy world works</summary>
+        <p>One step per year from 1950. Demographic pressure follows a 64-year cycle; elites multiply while it is high; surplus elites drain the treasury; stress drifts toward a weighted sum of all three. Each year a crisis can break out, with odds that climb steeply as stress nears the threshold. A crisis resets elites and the treasury and starts a race between recovery and interregnum: a ball balanced on a ridge that rolls one way or the other.</p>
+        <p>It is the Prime Radiant dashboard's model, ported to run in your browser. Every forecast runs 2,000 futures that share their random draws, so policies differ only by what they change; in 2026 it reproduces the dashboard's figures. The years after 2026 are new: the world unfolds from its own draws as you observe, and the Radiant never sees them in advance.</p>
+        <p>Seldon Black, Speaker Red, the Mule and Gendibal are borrowed from Isaac Asimov's Foundation novels.</p>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Prime Radiant toy world: a JavaScript port of radiant_sim.py from the Prime Radiant dashboard.
+// One step per year. D demographic pressure, E elite overproduction, F fiscal distress,
+// Psi stress, C capacity after a crisis (+1 fast recovery, -1 interregnum, 0 the branch point).
+
+const N_MEMBERS = 2000;
+const PUSH = { c_add_post: 0.15, psi_add_pre: -0.04 };   // the dashboard's one-off push
+
+function makeRng(seed) {
+  let a = 0x9e3779b9 | 0, b = 0x243f6a88 | 0, c = 0xb7e15162 | 0, d = (seed | 0) ^ 0x5bd1e995;
+  const next = () => {
+    a |= 0; b |= 0; c |= 0; d |= 0;
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11); c = (c + t) | 0;
+    return (t >>> 0) / 4294967296;
+  };
+  for (let i = 0; i < 24; i++) next();
+  let spare = 0, has = false;
+  next.normal = () => {
+    if (has) { has = false; return spare; }
+    let u, v, s;
+    do { u = next() * 2 - 1; v = next() * 2 - 1; s = u * u + v * v; } while (s >= 1 || s === 0);
+    const m = Math.sqrt(-2 * Math.log(s) / s);
+    spare = v * m; has = true; return u * m;
+  };
+  return next;
+}
+
+const dBase = (Q, year) => 0.5 + Q.d_amp * Math.cos(2 * Math.PI * (year - Q.d_peak) / Q.d_period);
+const hazard = (Q, psi, psic = Q.psi_c) => Q.h_max / (1 + Math.exp(-Q.h_k * (psi - psic)));
+
+function mergePol(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  const o = {};
+  for (const k of ['f_add', 'psi_add', 'psi_shock', 'c_add_post', 'psi_add_pre']) o[k] = (a[k] || 0) + (b[k] || 0);
+  for (const k of ['e_mult', 'h_mult']) o[k] = (a[k] ?? 1) * (b[k] ?? 1);
+  return o;
+}
+
+function makeEns(n) {
+  return {
+    n, dn: new Float64Array(n), E: new Float64Array(n), F: new Float64Array(n), Psi: new Float64Array(n),
+    C: new Float64Array(n), post: new Int16Array(n), first: new Int16Array(n), rec: new Uint8Array(n),
+    psic: new Float64Array(n), r: new Float64Array(n),
+  };
+}
+
+// Advance every member one year. Z holds 7 normals per member at zo + k*n, U one uniform at uo.
+// Returns nothing; writes the year's crises into `hit` when given (1 = fresh crisis, 2 = repeat).
+function stepEns(s, year, Z, zo, U, uo, pol, Q, hit, pre) {
+  const n = s.n, Db = dBase(Q, year);
+  const em = pol ? pol.e_mult ?? 1 : 1, fa = pol ? pol.f_add || 0 : 0, pa = pol ? pol.psi_add || 0 : 0;
+  const ps = pol ? pol.psi_shock || 0 : 0, hm = pol ? pol.h_mult ?? 1 : 1;
+  const cap = pol ? pol.c_add_post || 0 : 0, pap = pol ? pol.psi_add_pre || 0 : 0;
+  for (let i = 0; i < n; i++) {
+    const dn = Q.d_phi * s.dn[i] + Q.d_sigma * Z[zo + i];
+    s.dn[i] = dn;
+    const D = Db + dn;
+    let E = s.E[i] + Q.e_k * (D - 0.5) * em + Q.e_sigma * Z[zo + n + i];
+    if (E < Q.e_min) E = Q.e_min;
+    let F = s.F[i] + Q.f_k * (E - 1) + Q.f_drift + fa + Q.f_sigma * Z[zo + 2 * n + i];
+    if (F < 0) F = 0;
+    let post = s.post[i];
+    const wasPost = post >= 0;
+    let C = s.C[i];
+    C = wasPost ? C + Q.mu * (C - C * C * C) + cap + Q.c_sigma * Z[zo + 3 * n + i] : C * Q.c_fade;
+    const target = Q.a0 + Q.aD * D + Q.aE * (E - 1) + Q.aF * F - Q.aC * C + pa + (wasPost ? 0 : pap);
+    let Psi = s.Psi[i] + s.r[i] * (target - s.Psi[i]) + Q.psi_sigma * Z[zo + 4 * n + i] + ps;
+    if (Psi < 0) Psi = 0;
+    const h = hazard(Q, Psi, s.psic[i]) * hm;
+    if (hit) hit[i] = 0;
+    if (U[uo + i] < h) {
+      const fPre = F;
+      if (pre && !wasPost && s.first[i] === 0) { pre.psi[i] = Psi; pre.C[i] = C; }
+      Psi -= Q.drop_mean + Q.drop_sd * Z[zo + 5 * n + i];
+      if (Psi < 0) Psi = 0;
+      E = Q.e_floor + (E - Q.e_floor) * Q.e_keep;
+      F *= Q.f_keep;
+      if (!wasPost) {
+        C = Q.c0_base - Q.c0_f * fPre + Q.c0_sd * Z[zo + 6 * n + i];
+        if (s.first[i] === 0) s.first[i] = year;
+        post = 0;
+        if (hit) hit[i] = 1;
+      } else {
+        C -= Q.c_hit;
+        if (hit) hit[i] = 2;
+      }
+    }
+    if (post >= 0) post++;
+    if (post > Q.post_len && C > 0.5) { s.rec[i] = 1; post = -1; }
+    s.E[i] = E; s.F[i] = F; s.C[i] = C; s.Psi[i] = Psi; s.post[i] = post;
+  }
+}
+
+// Shared random draws for one "today": every forecast made today uses the same draws,
+// so policies and amendments differ only by what they change.
+function makeBase(truth, now, psiHat, psiSd, horizon, seed, n = N_MEMBERS) {
+  const rng = makeRng(seed);
+  const H = horizon - now;
+  const Z = new Float32Array(H * 7 * n), U = new Float32Array(H * n);
+  for (let i = 0; i < Z.length; i++) Z[i] = rng.normal();
+  for (let i = 0; i < U.length; i++) U[i] = rng();
+  const pert = {};
+  for (const k of ['dn', 'E', 'F', 'Psi', 'pc', 'r']) {
+    const a = new Float32Array(n);
+    for (let i = 0; i < n; i++) a[i] = rng.normal();
+    pert[k] = a;
+  }
+  return { now, H, n, Z, U, pert, truth: { ...truth }, psiHat, psiSd };
+}
+
+// The Radiant's estimate of today's state: the truth seen through noisy feeds,
+// with stress centred on the Kalman update of last year's forecast.
+function analysis(base, Q) {
+  const { n, truth: t, pert: p } = base, s = makeEns(n);
+  for (let i = 0; i < n; i++) {
+    s.dn[i] = t.dn + 0.01 * p.dn[i];
+    s.E[i] = t.E + 0.008 * p.E[i];
+    s.F[i] = Math.max(0, t.F + 0.008 * p.F[i]);
+    s.Psi[i] = base.psiHat + base.psiSd * p.Psi[i];
+    s.C[i] = t.C;
+    s.post[i] = t.post;
+    s.first[i] = t.post >= 0 ? t.episode : 0;
+    s.psic[i] = Q.psi_c + 0.015 * p.pc[i];
+    s.r[i] = Q.r + 0.03 * p.r[i];
+  }
+  return s;
+}
+
+// Run every member from today to the horizon. keep=true stores each year's state for drawing.
+function run(base, Q, pol, keep = true) {
+  const { n, H } = base, s = analysis(base, Q);
+  const rows = H + 1;
+  const out = { n, H, now: base.now, first: null, out: new Uint8Array(n) };
+  let psi, C, D, E, F, pre;
+  if (keep) {
+    psi = new Float32Array(rows * n); C = new Float32Array(rows * n);
+    D = new Float32Array(rows * n); E = new Float32Array(rows * n); F = new Float32Array(rows * n);
+    pre = { psi: new Float32Array(n).fill(NaN), C: new Float32Array(n).fill(NaN) };
+    const Db = dBase(Q, base.now);
+    for (let i = 0; i < n; i++) { psi[i] = s.Psi[i]; C[i] = s.C[i]; D[i] = Db + s.dn[i]; E[i] = s.E[i]; F[i] = s.F[i]; }
+  }
+  for (let k = 0; k < H; k++) {
+    const year = base.now + k + 1;
+    stepEns(s, year, base.Z, k * 7 * n, base.U, k * n, pol ? pol(year) : null, Q, null, pre);
+    if (keep) {
+      const o = (k + 1) * n, Db = dBase(Q, year);
+      for (let i = 0; i < n; i++) { psi[o + i] = s.Psi[i]; C[o + i] = s.C[i]; D[o + i] = Db + s.dn[i]; E[o + i] = s.E[i]; F[o + i] = s.F[i]; }
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const had = s.first[i] > 0, rec = s.rec[i] || s.C[i] > 0.3;
+    out.out[i] = had ? (rec ? 1 : 2) : 0;
+  }
+  out.first = s.first;
+  if (keep) Object.assign(out, { psi, C, D, E, F, pre });
+  return out;
+}
+
+const pctl = (sorted, q) => {
+  if (!sorted.length) return NaN;
+  const x = (sorted.length - 1) * q, lo = Math.floor(x), hi = Math.ceil(x);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (x - lo);
+};
+
+function summarize(r, crisisBy) {
+  const { n, first, out, now } = r;
+  let cb = 0, rec = 0, intr = 0;
+  const fs = [];
+  for (let i = 0; i < n; i++) {
+    const f = first[i];
+    if (f > 0 && f <= crisisBy) cb++;
+    if (f > now) fs.push(f);
+    if (out[i] === 1) rec++; else if (out[i] === 2) intr++;
+  }
+  fs.sort((a, b) => a - b);
+  return {
+    pCrisis: 100 * cb / n, pRec: 100 * rec / n, pInt: 100 * intr / n, pNone: 100 * (n - rec - intr) / n, pAny: 100 * fs.length / n,
+    median: fs.length ? Math.trunc(pctl(fs, 0.5)) : null,
+    p10: fs.length ? Math.trunc(pctl(fs, 0.1)) : null,
+    p90: fs.length ? Math.trunc(pctl(fs, 0.9)) : null,
+  };
+}
+
+// Percentile bands of stress for each year of a kept run.
+function bands(r) {
+  const { n, H, psi } = r, res = [];
+  const col = new Float32Array(n);
+  for (let k = 0; k <= H; k++) {
+    for (let i = 0; i < n; i++) col[i] = psi[k * n + i];
+    col.sort();
+    res.push({ year: r.now + k, p05: pctl(col, 0.05), p25: pctl(col, 0.25), p50: pctl(col, 0.5), p75: pctl(col, 0.75), p95: pctl(col, 0.95) });
+  }
+  return res;
+}
+
+// What a one-off push is worth, by the year it lands: change in fast-recovery odds.
+function leverage(base, Q, pol, years) {
+  const ref = summarize(run(base, Q, pol, false), 0).pRec;
+  return years.map(tau => {
+    const p = y => mergePol(pol ? pol(y) : null, y === tau ? PUSH : null);
+    return { year: tau, lev: summarize(run(base, Q, p, false), 0).pRec - ref };
+  });
+}
+
+// Publishing a forecast: people react, and crises get less likely while they do.
+function reflexivity(base, Q, pol, crisisBy) {
+  const rows = [];
+  for (let k = 0; k <= 20; k++) {
+    const pub = k / 20;
+    const p = y => mergePol(pol ? pol(y) : null, y <= crisisBy ? { h_mult: 1 - 0.5 * pub } : null);
+    rows.push({ published: 100 * pub, happens: summarize(run(base, Q, p, false), crisisBy).pCrisis });
+  }
+  let fixed = null;
+  for (let i = 0; i < rows.length - 1; i++) {
+    const a = rows[i], b = rows[i + 1];
+    const ga = a.happens - a.published, gb = b.happens - b.published;
+    if (ga >= 0 && gb <= 0) { const t = ga !== gb ? ga / (ga - gb) : 0; fixed = a.published + t * (b.published - a.published); break; }
+  }
+  return { rows, fixed };
+}
+
+const W = {"seed":3948,"y0":1950,"now":2026,"y1":2060,"P":{"d_amp":0.3,"d_period":64.0,"d_peak":1966.0,"d_phi":0.9,"d_sigma":0.02,"e_k":0.035,"e_sigma":0.008,"e_floor":0.8,"e_keep":0.3,"e_min":0.75,"f_k":0.045,"f_drift":0.002,"f_sigma":0.008,"f_keep":0.3,"a0":0.1,"aD":0.55,"aE":1.1,"aF":0.9,"aC":0.22,"r":0.35,"psi_sigma":0.035,"obs_sigma":0.02,"h_max":0.6,"h_k":22.0,"psi_c":0.78,"drop_mean":0.3,"drop_sd":0.06,"mu":0.12,"c_sigma":0.06,"c0_base":0.2,"c0_f":0.8,"c0_sd":0.12,"c_hit":0.1,"c_fade":0.93,"post_len":25},"mule":{"2019":0.12,"2020":0.16,"2021":-0.08},"leak":[2009,2014],"tolerance":2.0,"alarm":0.4,"crisis_by":2036,"hist_cols":["year","psi","D","E","F","C","crisis","obs","fc","sd","miss","era"],"hist":[[1951,0.5078,0.509,1.002,0.1134,0.0,0,0.504,0.528,0.045,-0.54,0],[1952,0.5192,0.5405,1.0003,0.1178,0.0,0,0.535,0.504,0.045,0.69,0],[1953,0.5692,0.573,1.0003,0.1298,0.0,0,0.589,0.522,0.046,1.46,0],[1954,0.616,0.6105,1.0187,0.1184,0.0,0,0.643,0.562,0.047,1.74,0],[1955,0.5923,0.6501,1.03,0.1177,0.0,0,0.583,0.599,0.056,-0.29,0],[1956,0.6257,0.6776,1.0444,0.1178,0.0,0,0.636,0.598,0.049,0.76,0],[1957,0.6365,0.7304,1.044,0.1191,0.0,0,0.652,0.626,0.061,0.44,0],[1958,0.642,0.7415,1.06,0.1205,0.0,0,0.608,0.641,0.068,-0.49,0],[1959,0.6958,0.756,1.0702,0.1217,0.0,0,0.679,0.645,0.081,0.42,0],[1960,0.5006,0.794,0.8861,0.0368,0.0367,1,0.504,0.665,0.109,-1.47,0],[1961,0.466,0.8254,0.8988,0.0317,0.0599,0,0.438,0.482,0.043,-1.03,0],[1962,0.4997,0.8306,0.9259,0.024,0.0731,0,0.501,0.471,0.042,0.7,0],[1963,0.5458,0.8255,0.9329,0.0157,0.1239,0,0.582,0.498,0.041,2.04,0],[1964,0.5299,0.8011,0.9289,0.0098,0.0767,0,0.571,0.518,0.048,1.1,0],[1965,0.4882,0.8417,0.9539,0.0,0.1024,0,0.472,0.507,0.043,-0.8,0],[1966,0.4472,0.8401,0.9681,0.0,0.0852,0,0.436,0.494,0.042,-1.39,0],[1967,0.533,0.8286,0.9807,0.0029,0.0462,0,0.533,0.472,0.042,1.47,0],[1968,0.5029,0.8387,0.9907,0.0126,0.0453,0,0.517,0.533,0.042,-0.4,0],[1969,0.5296,0.8641,1.0006,0.0175,0.0828,0,0.536,0.523,0.043,0.3,0],[1970,0.58,0.8573,1.0109,0.0295,0.1885,0,0.572,0.544,0.052,0.54,0],[1971,0.5523,0.8469,1.0293,0.0271,0.1868,0,0.531,0.572,0.046,-0.89,0],[1972,0.5362,0.836,1.0448,0.0505,0.3862,0,0.54,0.561,0.046,-0.46,0],[1973,0.5443,0.7906,1.0551,0.0776,0.3942,0,0.538,0.543,0.043,-0.11,0],[1974,0.5016,0.7826,1.0685,0.0818,0.4635,0,0.508,0.553,0.046,-0.98,0],[1975,0.5335,0.7738,1.0794,0.0872,0.5316,0,0.529,0.525,0.041,0.09,0],[1976,0.5543,0.7333,1.0831,0.0989,0.5624,0,0.554,0.541,0.049,0.25,0],[1977,0.5661,0.6872,1.0905,0.1188,0.6951,0,0.571,0.55,0.045,0.47,0],[1978,0.5059,0.645,1.0996,0.1316,0.6703,0,0.494,0.546,0.043,-1.21,0],[1979,0.4963,0.6181,1.1058,0.135,0.6564,0,0.507,0.51,0.045,-0.08,0],[1980,0.535,0.5657,1.1025,0.1446,0.7263,0,0.538,0.502,0.047,0.77,0],[1981,0.5646,0.5355,1.1079,0.153,0.7434,0,0.582,0.517,0.042,1.54,0],[1982,0.5673,0.5091,1.1223,0.1699,0.7019,0,0.577,0.53,0.046,1.03,0],[1983,0.5242,0.4403,1.1139,0.1812,0.6089,0,0.51,0.54,0.044,-0.68,0],[1984,0.5286,0.4421,1.1168,0.1868,0.6351,0,0.529,0.505,0.046,0.52,0],[1985,0.4729,0.4077,1.1228,0.1887,0.6731,0,0.466,0.511,0.04,-1.13,0],[1986,0.4954,0.3214,1.1125,0.201,0.626,0,0.504,0.474,0.041,0.74,0],[1987,0.4516,0.3082,1.0985,0.208,0.5822,0,0.462,0.477,0.038,-0.4,0],[1988,0.3831,0.2875,1.0995,0.2091,0.5414,0,0.383,0.446,0.042,-1.52,0],[1989,0.3421,0.2791,1.0825,0.2261,0.5035,0,0.34,0.401,0.041,-1.5,0],[1990,0.3226,0.2623,1.0797,0.2219,0.4683,0,0.294,0.373,0.04,-1.99,0],[1991,0.3805,0.2679,1.0803,0.2444,0.4355,0,0.378,0.353,0.043,0.56,0],[1992,0.5004,0.2563,1.0724,0.2484,0.405,0,0.485,0.408,0.04,1.9,0],[1993,0.4751,0.2013,1.0606,0.248,0.3766,0,0.488,0.481,0.042,0.16,0],[1994,0.4903,0.1952,1.0441,0.2546,0.3503,0,0.52,0.452,0.042,1.6,0],[1995,0.4403,0.1729,1.043,0.2672,0.3258,0,0.44,0.459,0.041,-0.46,0],[1996,0.3776,0.1855,1.0171,0.2656,0.303,0,0.411,0.425,0.04,-0.36,0],[1997,0.3989,0.1751,1.0049,0.2651,0.2818,0,0.362,0.379,0.039,-0.46,0],[1998,0.3646,0.1441,0.9815,0.2658,0.262,0,0.424,0.387,0.04,0.94,0],[1999,0.358,0.1516,0.974,0.2761,0.2437,0,0.35,0.353,0.041,-0.08,0],[2000,0.3422,0.1605,0.9658,0.2689,0.2266,0,0.316,0.358,0.042,-0.99,0],[2001,0.3005,0.1934,0.9687,0.2598,0.2108,0,0.298,0.343,0.042,-1.07,0],[2002,0.3229,0.2187,0.9597,0.27,0.196,0,0.314,0.323,0.039,-0.24,0],[2003,0.3713,0.2268,0.9677,0.2722,0.1823,0,0.406,0.347,0.04,1.46,0],[2004,0.3717,0.2622,0.9627,0.2784,0.1695,0,0.346,0.379,0.042,-0.8,0],[2005,0.4405,0.3151,0.9543,0.2704,0.1577,0,0.43,0.39,0.041,0.97,0],[2006,0.4792,0.2988,0.951,0.2698,0.1466,0,0.476,0.441,0.041,0.87,0],[2007,0.4248,0.3107,0.9273,0.2668,0.1364,0,0.427,0.462,0.04,-0.86,0],[2008,0.4427,0.3114,0.9177,0.2627,0.1268,0,0.428,0.416,0.041,0.28,0],[2009,0.4196,0.3549,0.9183,0.2525,0.1179,0,0.427,0.428,0.04,-0.02,1],[2010,0.4918,0.4311,0.9266,0.2494,0.1097,0,0.425,0.419,0.042,0.16,1],[2011,0.4837,0.5098,0.9437,0.2365,0.102,0,0.481,0.484,0.041,-0.08,1],[2012,0.5355,0.5078,0.9424,0.2382,0.0949,0,0.504,0.498,0.041,0.15,1],[2013,0.5334,0.5242,0.9393,0.2247,0.0882,0,0.53,0.532,0.046,-0.02,1],[2014,0.4567,0.5288,0.9401,0.2191,0.082,0,0.523,0.528,0.043,-0.11,1],[2015,0.4596,0.5165,0.9566,0.2205,0.0763,0,0.435,0.477,0.045,-0.91,0],[2016,0.4786,0.5489,0.9519,0.2344,0.071,0,0.474,0.485,0.047,-0.24,0],[2017,0.5396,0.5485,0.9435,0.2524,0.066,0,0.548,0.509,0.041,0.95,0],[2018,0.5129,0.577,0.9378,0.2494,0.0614,0,0.519,0.548,0.045,-0.65,0],[2019,0.6039,0.5635,0.9351,0.2479,0.0571,0,0.622,0.537,0.043,1.96,2],[2020,0.7417,0.5958,0.9294,0.2446,0.0531,0,0.752,0.59,0.049,3.32,2],[2021,0.6012,0.6237,0.9269,0.2523,0.0494,0,0.576,0.664,0.08,-1.1,2],[2022,0.6048,0.6362,0.9404,0.253,0.0459,0,0.636,0.594,0.054,0.76,0],[2023,0.599,0.6641,0.9576,0.2499,0.0427,0,0.593,0.604,0.062,-0.18,0],[2024,0.5536,0.6681,0.9671,0.2384,0.0397,0,0.545,0.613,0.062,-1.09,0],[2025,0.6137,0.6929,0.9867,0.2335,0.0369,0,0.609,0.586,0.05,0.46,0],[2026,0.704,0.7126,1.0036,0.2323,0.0343,0,0.685,0.629,0.071,0.79,0]],"truth":{"dn":-0.0645782081047966,"E":1.0036158506453248,"F":0.23231006088471473,"Psi":0.7039831002131618,"C":0.03434569472225404,"post":-1,"first":1960,"n":1,"rec":true,"psi_c":0.78,"r":0.35},"psi_hat":0.68088,"psi_sd":0.01925};
+
+// ------------------------------------------------------------------ constants and helpers
+const P0 = Object.freeze({ ...W.P });
+const NOW0 = W.now, HZ = 34, MAX_NOW = 2090, DRAW = 520, OBS = P0.obs_sigma;
+const BASE_SEED = 669;                       // shared draws that reproduce the dashboard's 2026 figures
+const seedFor = now => (BASE_SEED + (now - NOW0) * 104729) >>> 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const f2 = v => (Math.round(v * 100) / 100).toFixed(2);
+const pc = v => Math.round(v) + '%';
+const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + 'σ';
+const pts = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + ' pts';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const COEF = {
+  d_amp: { label: 'Swing of the demographic cycle', min: 0, max: 0.6, step: 0.01, d: 2 },
+  e_k: { label: 'How fast elites multiply under pressure', min: 0, max: 0.08, step: 0.001, d: 3 },
+  f_k: { label: 'How fast surplus elites drain the treasury', min: 0, max: 0.1, step: 0.001, d: 3 },
+  aD: { label: 'Weight of demographic pressure in stress', min: 0, max: 1.2, step: 0.01, d: 2 },
+  aE: { label: 'Weight of elite overproduction in stress', min: 0, max: 2.2, step: 0.01, d: 2 },
+  aF: { label: 'Weight of fiscal distress in stress', min: 0, max: 1.8, step: 0.01, d: 2 },
+  aC: { label: 'How much capacity relieves stress', min: 0, max: 0.6, step: 0.01, d: 2 },
+  r: { label: 'Share of the gap stress closes each year', min: 0.05, max: 0.8, step: 0.01, d: 2 },
+  h_max: { label: 'Highest yearly odds of a crisis', min: 0.1, max: 0.95, step: 0.01, d: 2 },
+  psi_c: { label: 'Stress level where crises take off', min: 0.6, max: 0.95, step: 0.005, d: 3 },
+  mu: { label: 'How fast a society commits to recovery or collapse', min: 0.02, max: 0.3, step: 0.005, d: 3 },
+  c0_f: { label: 'How far fiscal distress tilts a crisis toward interregnum', min: 0, max: 1.6, step: 0.01, d: 2 },
+};
+const fk = (k, v) => { const t = v.toFixed(COEF[k].d); return COEF[k].d === 3 && t.endsWith('0') ? t.slice(0, -1) : t; };
+
+const POLICIES = [
+  { id: 'none', name: 'No action', lever: 'Leave the world alone' },
+  { id: 'wage_floor', name: 'Wage floor', lever: 'Lowers mass stress', eff: { psi_add: -0.025 }, win: now => [now + 1, 9999] },
+  { id: 'credential_cap', name: 'Credential cap', lever: 'Slows elite overproduction', eff: { e_mult: 0.6 }, win: now => [now + 1, 9999] },
+  { id: 'austerity', name: 'Austerity', lever: 'Cuts the deficit, raises stress', eff: { f_add: -0.02, psi_add: 0.06 }, win: now => [now + 1, now + 4] },
+  { id: 'institutions', name: 'Institution building', lever: 'Builds capacity after a crisis', eff: { c_add_post: 0.05 }, win: (now, br) => [Math.max(now + 1, br - 2), Math.max(now + 1, br + 1)] },
+];
+const polDef = id => POLICIES.find(p => p.id === id);
+const polInst = id => { const p = polDef(id); if (!p.win) return { id }; const [from, to] = p.win(S.now, S.branch || S.now + 9); return { id, from, to }; };
+const whenTxt = p => !p || p.id === 'none' ? 'Now and on' : p.to >= 9999 ? `From ${p.from}` : p.from === p.to ? `${p.from}` : `${p.from}–${p.to}`;
+
+const BASE_LOG = [
+  ['SB-0001', 1950, 'Founding model: demographic pressure, elite overproduction, fiscal distress', 'Founding', 0],
+  ['SB-0002', 1950, 'Crisis hazard, and the reset that follows a crisis', 'Founding', 0],
+  ['SR-0137', 1979, 'Capacity after a crisis: recovery or interregnum', 'Merged 1981 · adds the branch point', 1],
+  ['SR-0412', 2015, 'Quarantine the poll aggregator: it was copying our own forecasts', 'Merged 2017 · residual ratio 0.11 → 0.74', 1],
+  ['SR-0560', 2021, 'Add an exogenous-shock channel after the Mule', 'Merged 2023 · worst miss 3.3σ → 1.6σ', 1],
+  ['SR-0603', 2025, 'Widen the ensemble spread by 50% (overconfidence)', 'Second review until 2027 · Brier 0.090 → 0.087', 1],
+  ['SR-0611', 2026, 'Add AI agents as a class of actors', 'First review · not measured yet', 1],
+];
+
+// ------------------------------------------------------------------ state
+const S = {};
+const freshDraft = () => ({ policy: undefined, push: null, publish: false, amend: {} });
+function initState() {
+  Object.assign(S, {
+    now: NOW0, truth: { ...W.truth, episode: 0 }, truthRng: makeRng(W.seed),
+    record: W.hist.map(r => ({ year: r[0], psi: r[1], D: r[2], E: r[3], F: r[4], C: r[5], crisis: r[6], obs: r[7], fc: r[8], sd: r[9], miss: r[10], era: r[11] })),
+    psiHat: W.psi_hat, psiSd: W.psi_sd, model: { ...P0 },
+    enacted: { policy: null, pushes: [], publish: null }, draft: freshDraft(), pubDraft: null,
+    amends: [], acts: [], nextSR: 612, mule: [], inspect: 2035, picked: null, openEq: null,
+    branch: 2035, best: null, lev: null, planLev: null, polTable: null, reflex: null, keys: {},
+  });
+}
+const crisisBy = () => S.now + 10;
+const rec = y => S.record[clamp(y, S.record[0].year, S.now) - S.record[0].year];
+const ratio5 = () => { const r = S.record.slice(-5); return Math.sqrt(r.reduce((a, q) => a + q.miss * q.miss, 0) / r.length); };
+
+function polFn(policy, pushes, publish) {
+  const def = policy && policy.id !== 'none' ? polDef(policy.id) : null;
+  if (!def && !pushes.length && !publish) return null;
+  return year => {
+    let p = null;
+    if (def && year >= policy.from && year <= policy.to) p = mergePol(p, def.eff);
+    if (pushes.includes(year)) p = mergePol(p, PUSH);
+    if (publish && year <= publish.until) p = mergePol(p, { h_mult: 1 - 0.5 * publish.p });
+    return p;
+  };
+}
+const planPol = () => polFn(S.enacted.policy, S.enacted.pushes, S.enacted.publish);
+const effPolicy = () => S.draft.policy !== undefined ? S.draft.policy : S.enacted.policy;
+const draftModel = () => ({ ...S.model, ...S.draft.amend });
+const hasDraft = () => S.draft.policy !== undefined || S.draft.push != null || S.draft.publish || Object.keys(S.draft.amend).length > 0;
+function draftPol({ push = true, publish = true } = {}) {
+  const pushes = push && S.draft.push != null ? [...S.enacted.pushes, S.draft.push] : S.enacted.pushes;
+  const pub = publish && S.draft.publish ? S.pubDraft : S.enacted.publish;
+  return polFn(effPolicy(), pushes, pub);
+}
+function truthPol(y) {
+  const f = planPol();
+  let p = f ? f(y) : null;
+  if (S.mule.length) p = mergePol(p, { psi_shock: S.mule[0] });
+  return p;
+}
+function oneStep(base, Q, pol) {
+  const s = analysis(base, Q), n = s.n;
+  stepEns(s, base.now + 1, base.Z, 0, base.U, 0, pol ? pol(base.now + 1) : null, Q);
+  let m = 0, v = 0;
+  for (let i = 0; i < n; i++) m += s.Psi[i];
+  m /= n;
+  for (let i = 0; i < n; i++) v += (s.Psi[i] - m) ** 2;
+  return { m, sd: Math.sqrt(v / n + OBS * OBS) };
+}
+
+// ------------------------------------------------------------------ computing the futures
+let sideToken = 0;
+function runDraft() {
+  if (hasDraft()) {
+    S.dr = run(S.base, draftModel(), draftPol(), true);
+    S.drSum = summarize(S.dr, crisisBy());
+    S.drBands = bands(S.dr);
+  } else {
+    S.dr = S.drSum = S.drBands = null;
+    if (S.picked && S.picked.which === 'draft') S.picked = null;
+  }
+}
+function recompute(level) {
+  if (level === 'world') S.base = makeBase(S.truth, S.now, S.psiHat, S.psiSd, S.now + HZ, seedFor(S.now));
+  if (level === 'world' || level === 'plan') {
+    S.plan = run(S.base, S.model, planPol(), true);
+    S.planSum = summarize(S.plan, crisisBy());
+    S.planBands = bands(S.plan);
+  }
+  runDraft();
+  S.inspect = clamp(S.inspect, 1951, S.now + HZ);
+  sceneUpdate(level);
+  renderAll();
+  scheduleSide();
+}
+function leverYears() { const ys = []; for (let y = S.now + 1; y <= S.now + 29; y++) ys.push(y); return ys; }
+const keyOf = (...a) => JSON.stringify(a);
+const draftCtxIsPlan = () => S.draft.policy === undefined && !S.draft.publish && !Object.keys(S.draft.amend).length;
+function reflexNow() {
+  return reflexivity(S.base, draftModel(), draftPol({ publish: false }), crisisBy());
+}
+// Slower side questions: where a push is worth most, every policy's odds, and what publishing does.
+// Each is recomputed only when the context it depends on has changed.
+function sideSteps() {
+  const planKey = keyOf(S.now, S.model, S.enacted);
+  const pubKey = S.draft.publish ? S.pubDraft : null;
+  const kLev = keyOf(planKey, S.draft.amend, S.draft.policy ?? null, pubKey);
+  const kPol = keyOf(planKey, S.draft.amend, S.draft.push, pubKey);
+  const kPub = keyOf(planKey, S.draft.amend, S.draft.policy ?? null, S.draft.push);
+  const steps = [];
+  if (S.keys.plan !== planKey) steps.push(() => {
+    S.planLev = leverage(S.base, S.model, planPol(), leverYears());
+    S.best = S.planLev.reduce((a, b) => (b.lev > a.lev ? b : a), S.planLev[0]);
+    S.branch = S.best.year;
+    S.keys.plan = planKey;
+    renderStatus(); cloudLabels();
+  });
+  if (S.keys.lev !== kLev) steps.push(() => {
+    S.lev = draftCtxIsPlan() ? S.planLev : leverage(S.base, draftModel(), draftPol({ push: false }), leverYears());
+    S.keys.lev = kLev;
+    renderLev();
+  });
+  if (S.keys.pol !== kPol) steps.push(() => {
+    const pushes = S.draft.push != null ? [...S.enacted.pushes, S.draft.push] : S.enacted.pushes;
+    const pub = S.draft.publish ? S.pubDraft : S.enacted.publish;
+    S.polTable = POLICIES.map(p => ({ id: p.id, ...summarize(run(S.base, draftModel(), polFn(polInst(p.id), pushes, pub), false), crisisBy()) }));
+    S.keys.pol = kPol;
+    renderPolicies();
+  });
+  if (S.keys.pub !== kPub) steps.push(() => {
+    S.keys.pub = kPub;
+    if (S.enacted.publish) { S.reflex = null; renderPublish(); return; }
+    S.reflex = reflexNow();
+    if (S.draft.publish && S.reflex.fixed != null && Math.abs(S.reflex.fixed - S.pubDraft.p * 100) > 0.5) {
+      S.pubDraft = { p: S.reflex.fixed / 100, until: crisisBy() };
+      runDraft(); sceneUpdate('draft'); renderAll();
+    }
+    renderPublish();
+  });
+  return steps;
+}
+function scheduleSide() {
+  const tok = ++sideToken, steps = sideSteps();
+  let i = 0;
+  const next = () => { if (tok !== sideToken || i >= steps.length) return; steps[i++](); setTimeout(next, 0); };
+  if (steps.length) setTimeout(next, 40);
+}
+
+// ------------------------------------------------------------------ actions
+function say(t) { $('say').textContent = t; }
+function observe() {
+  if (S.now >= MAX_NOW) return;
+  const y = S.now + 1, n = S.plan.n, ps = S.plan.psi;
+  let m = 0, v = 0;
+  for (let i = 0; i < n; i++) m += ps[n + i];
+  m /= n;
+  for (let i = 0; i < n; i++) v += (ps[n + i] - m) ** 2;
+  const sd = Math.sqrt(v / n + OBS * OBS);
+  for (const a of S.amends) if (a.status === 'review') {
+    const Q = { ...S.model };
+    for (const k in a.ch) Q[k] = a.ch[k][0];
+    const o = oneStep(S.base, Q, planPol());
+    a.ev.push([m, sd, o.m, o.sd]);
+  }
+  const t = S.truth, T = makeEns(1);
+  T.dn[0] = t.dn; T.E[0] = t.E; T.F[0] = t.F; T.Psi[0] = t.Psi; T.C[0] = t.C; T.post[0] = t.post;
+  T.first[0] = t.first; T.rec[0] = t.rec ? 1 : 0; T.psic[0] = P0.psi_c; T.r[0] = P0.r;
+  const z = new Float32Array(7), u = new Float32Array(1), hit = new Uint8Array(1);
+  for (let k = 0; k < 7; k++) z[k] = S.truthRng.normal();
+  u[0] = S.truthRng();
+  const shock = S.mule.length ? S.mule[0] : 0;
+  stepEns(T, y, z, 0, u, 0, truthPol(y), P0, hit);
+  if (S.mule.length) S.mule.shift();
+  const obs = T.Psi[0] + OBS * S.truthRng.normal(), miss = (obs - m) / sd;
+  S.truth = { dn: T.dn[0], E: T.E[0], F: T.F[0], Psi: T.Psi[0], C: T.C[0], post: T.post[0], first: T.first[0], rec: !!T.rec[0],
+    episode: hit[0] === 1 ? y : T.post[0] >= 0 ? t.episode : 0 };
+  S.record.push({ year: y, psi: T.Psi[0], D: dBase(P0, y) + T.dn[0], E: T.E[0], F: T.F[0], C: T.C[0], crisis: hit[0] ? 1 : 0, obs, fc: m, sd, miss, era: shock ? 2 : 0 });
+  for (const a of S.amends) if (a.status === 'review') a.ev[a.ev.length - 1].push(obs);
+  const gain = sd * sd / (sd * sd + OBS * OBS);
+  S.psiHat = m + gain * (obs - m);
+  S.psiSd = Math.sqrt(1 - gain) * sd;
+  const wasFuture = S.inspect > S.now;
+  S.now = y;
+  if (S.draft.push != null && S.draft.push <= S.now) S.draft.push = null;
+  if (wasFuture && S.inspect <= S.now) S.inspect = S.now + 1;
+  const verdicts = reviewAmendments();
+  recompute('world');
+  shiftCamera();
+  let msg = `${y}: stress came in at ${f2(obs)}. A year ago the Radiant said ${f2(m)} ± ${f2(sd)}, a miss of ${sg(miss)}`;
+  msg += Math.abs(miss) > 2 ? ', outside tolerance.' : '.';
+  if (hit[0] === 1) msg += ` A crisis has broken out. Capacity now decides between recovery and interregnum.`;
+  else if (hit[0] === 2) msg += ' Another crisis hits while the country is still recovering.';
+  if (shock) msg += ' The Mule did that; no equation in the Plan has a term for him.';
+  if (t.post >= 0 && S.truth.post < 0) msg += ' The recovery is complete.';
+  if (verdicts.length) msg += ' ' + verdicts.join(' ');
+  say(msg);
+}
+function reviewAmendments() {
+  const out = [];
+  for (const a of S.amends) {
+    if (a.status !== 'review' || S.now < a.reviewAt) continue;
+    const ev = a.ev.filter(e => e.length === 5);
+    const rms = j => Math.sqrt(ev.reduce((s, e) => s + ((e[4] - e[j]) / e[j + 1]) ** 2, 0) / Math.max(1, ev.length));
+    const w = rms(0), wo = rms(2);
+    if (w <= wo * 1.05) { a.status = 'merged'; a.verdict = `Passed second review in ${S.now}: misses ${w.toFixed(1)}σ with it, ${wo.toFixed(1)}σ without.`; }
+    else {
+      a.status = 'reverted';
+      for (const k in a.ch) S.model[k] = a.ch[k][0];
+      a.verdict = `Failed second review in ${S.now}: misses ${w.toFixed(1)}σ with it, ${wo.toFixed(1)}σ without. Reverted.`;
+    }
+    out.push(`${a.id} ${a.verdict.charAt(0).toLowerCase()}${a.verdict.slice(1)}`);
+  }
+  return out;
+}
+function unleash() {
+  if (S.mule.length) return;
+  S.mule = [0.13, 0.17, -0.07];
+  renderTransport();
+  say('The Mule is loose. For three years he will push stress where no equation says it should go. Observe a year and watch the world leave the cloud.');
+}
+function resetAll() {
+  ++sideToken;
+  start();
+  setView('oblique');
+  say('Back to 2026, the day the dashboard was drawn. Your drafts, acts and amendments are gone.');
+}
+function enact() {
+  if (!hasDraft()) return;
+  const done = [];
+  const ks = Object.keys(S.draft.amend);
+  if (ks.length) {
+    const ch = {};
+    for (const k of ks) { ch[k] = [S.model[k], S.draft.amend[k]]; S.model[k] = S.draft.amend[k]; }
+    const id = `SR-0${S.nextSR++}`;
+    S.amends.push({ id, ch, year: S.now, reviewAt: S.now + 2, status: 'review', ev: [] });
+    done.push(`${id} is merged and stays in second review until ${S.now + 2}`);
+  }
+  if (S.draft.policy !== undefined) {
+    const p = S.draft.policy.id === 'none' ? null : S.draft.policy;
+    S.enacted.policy = p;
+    S.acts.push({ year: S.now, text: p ? `${polDef(p.id).name}, ${whenTxt(p).toLowerCase()}` : 'Policy withdrawn' });
+    done.push(p ? `${polDef(p.id).name} is law` : 'the policy is withdrawn');
+  }
+  if (S.draft.push != null) {
+    S.enacted.pushes.push(S.draft.push);
+    S.acts.push({ year: S.now, text: `One-off push in ${S.draft.push}` });
+    done.push(`a push is booked for ${S.draft.push}`);
+  }
+  if (S.draft.publish) {
+    S.enacted.publish = { ...S.pubDraft, year: S.now };
+    S.acts.push({ year: S.now, text: `Crisis odds published at ${pc(S.pubDraft.p * 100)}` });
+    done.push(`the forecast is public at ${pc(S.pubDraft.p * 100)}`);
+  }
+  S.draft = freshDraft();
+  S.picked = null;
+  recompute('plan');
+  say(`Enacted: ${done.join('; ')}. The Plan's cloud now includes it, and so will the world as you observe.`);
+}
+function discard() { S.draft = freshDraft(); recompute('draft'); say('Draft discarded.'); }
+function setPolicy(id) {
+  const cur = S.enacted.policy ? S.enacted.policy.id : 'none';
+  S.draft.policy = id === cur ? undefined : polInst(id);
+  recompute('draft');
+}
+let pushRaf = 0;
+function setPush(on, year) {
+  S.draft.push = on ? year : null;
+  if (!pushRaf) pushRaf = requestAnimationFrame(() => { pushRaf = 0; recompute('draft'); });
+}
+function setPublish(on) {
+  if (on) {
+    const rf = S.reflex && S.keys.pub === keyOf(keyOf(S.now, S.model, S.enacted), S.draft.amend, S.draft.policy ?? null, S.draft.push) ? S.reflex : reflexNow();
+    S.reflex = rf;
+    S.pubDraft = { p: (rf.fixed ?? rf.rows[0].happens) / 100, until: crisisBy() };
+  }
+  S.draft.publish = on;
+  recompute('draft');
+}
+let amendRaf = 0;
+function setAmend(k, v) {
+  if (Math.abs(v - S.model[k]) < 1e-9) delete S.draft.amend[k]; else S.draft.amend[k] = v;
+  if (!amendRaf) amendRaf = requestAnimationFrame(() => { amendRaf = 0; recompute('draft'); });
+}
+
+// ------------------------------------------------------------------ the 3D Radiant
+const KX = 0.13, KY = 3.2, KZ = 1.0, ZW = 1.35;
+const X = y => (y - NOW0) * KX, Yp = v => v * KY, Zc = c => c * KZ;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const host = $('radiant'), canvas = $('gl'), labelsHost = $('labels');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { renderer = null; }
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1.6, 0.05, 200), root = new THREE.Group();
+scene.add(root);
+scene.fog = new THREE.Fog(0xfbfbfa, 11, 30);
+const G = {};
+for (const k of ['stat', 'hist', 'plan', 'draft', 'slice', 'pick']) { G[k] = new THREE.Group(); root.add(G[k]); }
+const mat = (Cls, o) => { const m = new Cls({ transparent: true, depthWrite: false, ...o }); m.userData.shared = true; return m; };
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2); g.fill();
+  return new THREE.CanvasTexture(c);
+})();
+const M = {
+  plan: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.08 }),
+  planDim: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.045 }),
+  draft: mat(THREE.LineBasicMaterial, { color: 0xcc2a1d, opacity: 0.12 }),
+  dot: mat(THREE.PointsMaterial, { color: 0x121212, size: 2.5, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.28 }),
+  dotRed: mat(THREE.PointsMaterial, { color: 0xcc2a1d, size: 2.5, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.45 }),
+  end: mat(THREE.PointsMaterial, { color: 0x121212, size: 3, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.4 }),
+  endRed: mat(THREE.PointsMaterial, { color: 0xcc2a1d, size: 3, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.5 }),
+  slice: mat(THREE.PointsMaterial, { color: 0x121212, size: 3, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.4 }),
+  sliceRed: mat(THREE.PointsMaterial, { color: 0xcc2a1d, size: 3, sizeAttenuation: false, map: dotTex, alphaTest: 0.2, opacity: 0.5 }),
+  floor: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.1 }),
+  thrFill: mat(THREE.MeshBasicMaterial, { color: 0x121212, opacity: 0.028, side: THREE.DoubleSide }),
+  thrEdge: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.22 }),
+  band: mat(THREE.MeshBasicMaterial, { color: 0x121212, opacity: 0.07, side: THREE.DoubleSide }),
+  bandEdge: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.45 }),
+  thrRed: mat(THREE.LineBasicMaterial, { color: 0xcc2a1d, opacity: 0.7 }),
+  now: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.35 }),
+  nowFill: mat(THREE.MeshBasicMaterial, { color: 0x121212, opacity: 0.025, side: THREE.DoubleSide }),
+  call: mat(THREE.LineBasicMaterial, { color: 0x8f8f89, opacity: 0.7 }),
+  tube: new THREE.MeshBasicMaterial({ color: 0x121212 }),
+  bead: new THREE.MeshBasicMaterial({ color: 0x121212 }),
+  sliceEdge: mat(THREE.LineBasicMaterial, { color: 0x121212, opacity: 0.5 }),
+  sliceFill: mat(THREE.MeshBasicMaterial, { color: 0x121212, opacity: 0.03, side: THREE.DoubleSide }),
+  pickInk: new THREE.MeshBasicMaterial({ color: 0x121212 }),
+  pickRed: new THREE.MeshBasicMaterial({ color: 0xcc2a1d }),
+};
+for (const k of ['tube', 'bead', 'pickInk', 'pickRed']) M[k].userData.shared = true;
+const BEAD = new THREE.SphereGeometry(0.06, 16, 12);
+BEAD.userData.shared = true;
+const PLANE = new THREE.PlaneGeometry(1, 1);
+PLANE.userData.shared = true;
+
+function clear(g) {
+  for (const c of [...g.children]) {
+    g.remove(c);
+    if (c.geometry && !c.geometry.userData.shared) c.geometry.dispose();
+    if (c.material && !c.material.userData.shared) c.material.dispose();
+  }
+}
+function lines(arr, m) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+  const l = new THREE.LineSegments(g, m); l.frustumCulled = false; return l;
+}
+function points(arr, m) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+  const p = new THREE.Points(g, m); p.frustumCulled = false; return p;
+}
+function tubeThrough(pts, r, m) {
+  const path = new THREE.CurvePath();
+  for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+  return new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(8, pts.length * 4), r, 6, false), m);
+}
+function box(x, top) { return [x, 0, -ZW, x, 0, ZW, x, 0, ZW, x, top, ZW, x, top, ZW, x, top, -ZW, x, top, -ZW, x, 0, -ZW]; }
+
+// labels: HTML pinned to 3D points
+// Each label has a priority; a label that would overlap one of higher priority is hidden.
+const LBL = new Map(), tmp = new THREE.Vector3();
+function setLabel(key, content, pos, { cls = '', anchor = 'c', html = false, pri = 5, hideIn = null } = {}) {
+  let L = LBL.get(key);
+  if (!L) { const el = document.createElement('div'); labelsHost.append(el); L = { el, pos: new THREE.Vector3(), on: true, w: 0, h: 0 }; LBL.set(key, L); }
+  if (L.c !== content) { if (html) L.el.innerHTML = content; else L.el.textContent = content; L.c = content; L.w = 0; }
+  if (L.cls !== cls) { L.el.className = 'lbl ' + cls; L.cls = cls; L.w = 0; }
+  L.anchor = anchor; L.pri = pri; L.hideIn = hideIn;
+  L.pos.copy(pos);
+  needsRender = true;
+}
+function dropLabels(prefix) { for (const [k, L] of LBL) if (k.startsWith(prefix)) { L.el.remove(); LBL.delete(k); } }
+function placeLabels() {
+  const w = host.clientWidth, h = host.clientHeight, placed = [], hr = host.getBoundingClientRect();
+  for (const el of host.querySelectorAll('.hint,.views,.key')) {
+    const r = el.getBoundingClientRect();
+    if (r.width) placed.push([r.left - hr.left, r.top - hr.top, r.right - hr.left, r.bottom - hr.top]);
+  }
+  root.updateMatrixWorld();
+  const list = [...LBL.values()].sort((a, b) => a.pri - b.pri);
+  for (const L of list) {
+    tmp.copy(L.pos).applyMatrix4(root.matrixWorld).project(camera);
+    let on = !inXR && tmp.z > -1 && tmp.z < 1 && Math.abs(tmp.x) < 1.03 && Math.abs(tmp.y) < 1.03;
+    let x = 0, y = 0, measured = false;
+    if (on) {
+      if (!L.w) { L.el.style.display = ''; L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; measured = true; }
+      const sx = (tmp.x * 0.5 + 0.5) * w, sy = (-tmp.y * 0.5 + 0.5) * h, a = L.anchor;
+      x = a === 'e' ? sx + 9 : a === 'w' ? sx - L.w - 9 : sx - L.w / 2;
+      y = a === 'n' ? sy - L.h - 4 : a === 's' ? sy + 4 : sy - L.h / 2;
+      if (a === 'e' && x + L.w > w - 4) x = sx - L.w - 9;
+      if (a === 'w' && x < 4) x = sx + 9;
+      if (L.hideIn && L.hideIn === S.view) on = false;
+      if (x < 2 || y < 2 || x + L.w > w - 2 || y + L.h > h - 2) on = false;
+      if (on) for (const r of placed) if (x < r[2] && x + L.w > r[0] && y < r[3] && y + L.h > r[1]) { on = false; break; }
+    }
+    if (L.on !== on || measured) { L.el.style.display = on ? '' : 'none'; L.on = on; }
+    if (on) { L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; placed.push([x - 4, y - 2, x + L.w + 4, y + L.h + 2]); }
+  }
+}
+
+function buildStatic() {
+  clear(G.stat); dropLabels('st');
+  const y1 = S.now + HZ, x0 = X(1950), x1 = X(y1), cx = (x0 + x1) / 2, w = x1 - x0;
+  const f = [];
+  for (let d = 1950; d <= y1; d += 10) f.push(X(d), 0, -ZW, X(d), 0, ZW);
+  f.push(x0, 0, ZW, x1, 0, ZW, x0, 0, -ZW, x1, 0, -ZW);
+  G.stat.add(lines(f, M.floor));
+  const th = Yp(S.model.psi_c);
+  const pl = new THREE.Mesh(PLANE, M.thrFill);
+  pl.scale.set(w, 2 * ZW, 1); pl.rotation.x = -Math.PI / 2; pl.position.set(cx, th, 0);
+  G.stat.add(pl);
+  G.stat.add(lines([x0, th, ZW, x1, th, ZW, x0, th, -ZW, x1, th, -ZW], M.thrEdge));
+  if (S.draft.amend.psi_c != null) {
+    const td = Yp(S.draft.amend.psi_c);
+    G.stat.add(lines([x0, td, ZW, x1, td, ZW, x0, td, -ZW, x1, td, -ZW], M.thrRed));
+  }
+  const xn = X(S.now), top = Yp(1.05);
+  G.stat.add(lines([xn, 0, ZW, xn, top, ZW, xn, top, ZW, xn, top, -ZW, xn, top, -ZW, xn, 0, -ZW, xn, 0, -ZW, xn, 0, ZW], M.now));
+  const s0 = S.planSum;
+  if (s0 && s0.p10 && s0.pAny >= 30 && S.truth.post < 0) {
+    const a = X(s0.p10 - 0.5), b = X(s0.p90 + 0.5), band = new THREE.Mesh(PLANE, M.band);
+    band.scale.set(b - a, 2 * ZW, 1); band.rotation.x = -Math.PI / 2; band.position.set((a + b) / 2, th + 0.002, 0);
+    G.stat.add(band);
+    G.stat.add(lines([a, th, ZW, b, th, ZW, a, th, -ZW, b, th, -ZW, a, th, -ZW, a, th, ZW, b, th, -ZW, b, th, ZW], M.bandEdge));
+  }
+  const ru = [];
+  for (const v of [0.25, 0.5, 0.75, 1]) ru.push(xn, Yp(v), ZW, xn + 0.14, Yp(v), ZW);
+  G.stat.add(lines(ru, M.now));
+  for (let d = 1960; d <= y1; d += 10) setLabel('st-d' + d, String(d), V(X(d), 0, ZW + 0.3), { cls: 'dim', pri: 6, hideIn: 'end' });
+  for (const v of [0.25, 0.5, 0.75, 1]) setLabel('st-r' + v, v.toFixed(2), V(xn + 0.16, Yp(v), ZW), { cls: 'dim', anchor: 'e', pri: 5 });
+  setLabel('st-ry', 'Stress', V(xn, top + 0.05, ZW), { cls: 'dim', anchor: 'n', pri: 5 });
+  setLabel('st-now', `Now · ${S.now}`, V(xn, top, -ZW), { cls: 'big', anchor: 'n', pri: 2, hideIn: 'end' });
+  setLabel('st-thr', `Crisis threshold, stress ${f2(S.model.psi_c)}`, V(X(S.now - 24), th, ZW), { cls: 'dim', anchor: 'n', pri: 4, hideIn: 'end' });
+}
+
+function buildHistory() {
+  clear(G.hist); dropLabels('hi');
+  const R = S.record;
+  G.hist.add(tubeThrough(R.map(r => V(X(r.year), Yp(r.obs), Zc(r.C))), 0.022, M.tube));
+  const t = [];
+  for (const r of R) { const x = X(r.year), z = Zc(r.C); t.push(x, Yp(r.fc - 2 * r.sd), z, x, Yp(r.fc + 2 * r.sd), z); }
+  G.hist.add(lines(t, M.call));
+  for (let i = 1; i < R.length; i++) if (R[i].crisis) {
+    const p = R[i - 1], b = new THREE.Mesh(BEAD, M.bead);
+    b.position.set(X(p.year), Yp(p.obs), Zc(p.C));
+    G.hist.add(b);
+    setLabel('hi-c' + R[i].year, `Crisis ${R[i].year}`, b.position, { anchor: 'n', pri: 3, hideIn: 'end' });
+  }
+  const runs = era => { const out = []; let cur = null; for (const r of R) { if (r.era === era) { if (cur && r.year === cur[1] + 1) cur[1] = r.year; else { cur = [r.year, r.year]; out.push(cur); } } } return out; };
+  for (const [a, b] of runs(2)) {
+    const peak = R.filter(r => r.year >= a && r.year <= b).reduce((p, q) => (q.obs > p.obs ? q : p));
+    setLabel('hi-m' + a, a === b ? `The Mule ${a}` : `The Mule ${a}–${String(b).slice(2)}`, V(X(peak.year), Yp(peak.obs), Zc(peak.C)), { anchor: 'n', pri: 3, hideIn: 'end' });
+  }
+  for (const [a, b] of runs(1)) {
+    const mid = R.find(r => r.year === Math.round((a + b) / 2));
+    setLabel('hi-l' + a, `Too well ${a}–${String(b).slice(2)}`, V(X(mid.year), Yp(mid.obs) - 0.3, Zc(mid.C)), { anchor: 's', cls: 'dim', pri: 4, hideIn: 'end' });
+  }
+}
+
+function buildCloud(group, run, lineMat, dotMat) {
+  clear(group);
+  if (!run) return;
+  const { n, H, psi, C } = run, m = Math.min(DRAW, n);
+  const pos = new Float32Array(H * m * 6);
+  let o = 0;
+  for (let k = 0; k < H; k++) {
+    const x0 = X(run.now + k), x1 = X(run.now + k + 1), a = k * n, b = a + n;
+    for (let i = 0; i < m; i++) {
+      pos[o++] = x0; pos[o++] = Yp(psi[a + i]); pos[o++] = Zc(C[a + i]);
+      pos[o++] = x1; pos[o++] = Yp(psi[b + i]); pos[o++] = Zc(C[b + i]);
+    }
+  }
+  const l = lines(pos, lineMat);
+  l.userData = { H, per: m * 2 };
+  group.add(l);
+  const idx = [];
+  for (let i = 0; i < m; i++) if (run.first[i] > run.now) idx.push(i);
+  idx.sort((a, b) => run.first[a] - run.first[b]);
+  const dp = new Float32Array(idx.length * 3);
+  idx.forEach((i, j) => {
+    const k = run.first[i] - run.now - 1;
+    dp[j * 3] = X(run.first[i] - 1); dp[j * 3 + 1] = Yp(psi[k * n + i]); dp[j * 3 + 2] = Zc(C[k * n + i]);
+  });
+  const p = points(dp, dotMat);
+  p.userData = { years: idx.map(i => run.first[i]) };
+  group.add(p);
+  const ep = new Float32Array(m * 3);
+  for (let i = 0; i < m; i++) { ep[i * 3] = X(run.now + H); ep[i * 3 + 1] = Yp(psi[H * n + i]); ep[i * 3 + 2] = Zc(C[H * n + i]); }
+  const e = points(ep, dotMat === M.dot ? M.end : M.endRed);
+  e.userData = { years: new Array(m).fill(run.now + H) };
+  group.add(e);
+}
+
+function lobe(run, cls) {
+  const { n, H, psi, C, out } = run, ps = [], cs = [];
+  for (let i = 0; i < n; i++) if (out[i] === cls) { ps.push(psi[H * n + i]); cs.push(C[H * n + i]); }
+  if (!ps.length) return null;
+  ps.sort((a, b) => a - b); cs.sort((a, b) => a - b);
+  return V(X(run.now + H) + 0.1, Yp(pctl(ps, 0.5)), Zc(pctl(cs, 0.5)));
+}
+function cloudLabels() {
+  dropLabels('cl');
+  const run = S.plan, s = S.planSum, d = S.drSum;
+  if (!run) return;
+  const two = (a, b) => `${esc(a)}${b != null && b !== a ? ` <span class="to" style="color:var(--redtx)">→ ${esc(b)}</span>` : ''}`;
+  if (s.median && s.pAny >= 30 && S.truth.post < 0) {
+    setLabel('cl-cr', `<b>Seldon crisis</b> · ${s.p10}–${s.p90}`, V(X(s.median), Yp(S.model.psi_c) + 0.62, -0.2), { anchor: 'c', cls: 'big', html: true, pri: 1 });
+  }
+  if (S.best && S.best.lev >= 1 && S.best.year > run.now && S.best.year <= run.now + run.H) {
+    const k = S.best.year - run.now, b = S.planBands[k];
+    setLabel('cl-br', `<b>Branch point</b> · ${S.best.year}`, V(X(S.best.year), Math.max(0.15, Yp(b.p05) - 0.35), 0), { anchor: 'c', cls: 'big', html: true, pri: 1 });
+  }
+  const up = s.pRec >= 3 ? lobe(run, 1) : null, dn = s.pInt >= 3 ? lobe(run, 2) : null;
+  if (up) setLabel('cl-up', `Fast recovery ${two(pc(s.pRec), d && pc(d.pRec))}`, up, { anchor: 'e', html: true, pri: 1 });
+  if (dn) setLabel('cl-dn', `Interregnum ${two(pc(s.pInt), d && pc(d.pInt))}`, dn, { anchor: 'e', html: true, pri: 1 });
+}
+
+function buildSlice() {
+  clear(G.slice); dropLabels('sl');
+  const Y = S.inspect, x = X(Y), top = Yp(1.05);
+  G.slice.add(lines(box(x, top), M.sliceEdge));
+  const f = new THREE.Mesh(PLANE, M.sliceFill);
+  f.scale.set(2 * ZW, top, 1); f.rotation.y = Math.PI / 2; f.position.set(x, top / 2, 0);
+  G.slice.add(f);
+  if (Y > S.now) {
+    for (const [run, m] of [[S.plan, M.slice], [S.dr, M.sliceRed]]) {
+      if (!run) continue;
+      const k = Y - run.now, n = run.n, cnt = Math.min(DRAW, n), a = new Float32Array(cnt * 3);
+      for (let i = 0; i < cnt; i++) { a[i * 3] = x; a[i * 3 + 1] = Yp(run.psi[k * n + i]); a[i * 3 + 2] = Zc(run.C[k * n + i]); }
+      G.slice.add(points(a, m));
+    }
+  } else {
+    const r = rec(Y), b = new THREE.Mesh(BEAD, M.bead);
+    b.position.set(x, Yp(r.obs), Zc(r.C)); b.scale.setScalar(1.4);
+    G.slice.add(b);
+  }
+  setLabel('sl', String(Y), V(x, top, ZW), { anchor: 'n', cls: 'big', pri: 2 });
+  needsRender = true;
+}
+
+function buildPick() {
+  clear(G.pick); dropLabels('pk');
+  if (!S.picked) return;
+  const run = S.picked.which === 'draft' ? S.dr : S.plan;
+  if (!run) { S.picked = null; return; }
+  const { n, H } = run, i = S.picked.i, pts3 = [];
+  for (let k = 0; k <= H; k++) pts3.push(V(X(run.now + k), Yp(run.psi[k * n + i]), Zc(run.C[k * n + i])));
+  G.pick.add(tubeThrough(pts3, 0.016, S.picked.which === 'draft' ? M.pickRed : M.pickInk));
+  setLabel('pk', `Future #${i + 1}`, pts3[pts3.length - 1], { anchor: 'e', cls: S.picked.which === 'draft' ? 'red big' : 'big', pri: 0 });
+  needsRender = true;
+}
+
+let reveal = null, needsRender = true, inXR = false, tween = null;
+function sceneUpdate(level) {
+  buildStatic();
+  if (level === 'world') buildHistory();
+  if (level !== 'draft') buildCloud(G.plan, S.plan, S.dr ? M.planDim : M.plan, M.dot);
+  else for (const o of G.plan.children) if (o.isLineSegments) o.material = S.dr ? M.planDim : M.plan;
+  buildCloud(G.draft, S.dr, M.draft, M.dotRed);
+  buildSlice(); buildPick(); cloudLabels();
+  reveal = reduceMotion ? null : { t0: performance.now(), d: 900, groups: level === 'draft' ? [G.draft] : [G.plan, G.draft] };
+  applyReveal(reveal ? 0 : 1, reveal ? reveal.groups : [G.plan, G.draft]);
+  needsRender = true;
+}
+function applyReveal(k, groups) {
+  for (const g of groups) for (const o of g.children) {
+    if (o.isLineSegments && o.userData.per) o.geometry.setDrawRange(0, Math.ceil(k * o.userData.H) * o.userData.per);
+    else if (o.isPoints && o.userData.years) {
+      const lim = S.now + k * HZ, ys = o.userData.years;
+      let c = 0; while (c < ys.length && ys[c] <= lim) c++;
+      o.geometry.setDrawRange(0, c);
+    }
+  }
+}
+
+// camera
+let controls = null;
+// Each view: where to look, from which direction, and how much of the scene must fit.
+// Wide screens show recent history beside the futures; narrow ones frame the futures alone.
+const wideness = () => clamp((camera.aspect - 0.8) / 1.1, 0, 1);
+const mix = (a, b) => a + (b - a) * wideness();
+const VIEWS = {
+  oblique: () => ({ t: V(X(S.now + mix(16, 11)), Yp(0.44), 0), dir: V(mix(0.42, 0.2), mix(0.4, 0.36), mix(0.86, 0.91)), hw: mix(2.7, 5.4), hh: 2.05, fov: 34 }),
+  front: () => ({ t: V(X(S.now + mix(10, 1)), Yp(0.47), 0), dir: V(0, 0.04, 1), hw: mix(3.2, 5.7), hh: 1.8, fov: 24 }),
+  end: () => ({ t: V(X(S.now + 34), Yp(0.42), 0), dir: V(1, 0.09, 0.0001), hw: 1.8, hh: 2.0, fov: 9 }),
+};
+function viewPose(name) {
+  const v = VIEWS[name](), tv = Math.tan(THREE.MathUtils.degToRad(v.fov / 2)), th = tv * camera.aspect;
+  const dist = Math.max(v.hw / th, v.hh / tv) + 0.6;
+  return [v.t.clone().add(v.dir.normalize().multiplyScalar(dist)), v.t, v.fov];
+}
+function setView(name, instant) {
+  S.view = name;
+  const endish = name === 'end';
+  M.plan.opacity = endish ? 0.035 : 0.08; M.planDim.opacity = endish ? 0.022 : 0.045; M.draft.opacity = endish ? 0.06 : 0.12;
+  G.hist.visible = !endish;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === name));
+  if (!controls) return;
+  const [p, t, fov] = viewPose(name);
+  if (instant || reduceMotion) { camera.position.copy(p); controls.target.copy(t); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); needsRender = true; tween = null; return; }
+  tween = { t0: performance.now(), d: 800, p0: camera.position.clone(), q0: controls.target.clone(), f0: camera.fov, p, t, f: fov };
+}
+function shiftCamera() {
+  if (!controls) return;
+  const dx = X(S.now + 10) - controls.target.x;
+  const p = camera.position.clone().add(V(dx, 0, 0)), t = controls.target.clone().add(V(dx, 0, 0));
+  if (reduceMotion) { camera.position.copy(p); controls.target.copy(t); needsRender = true; return; }
+  tween = { t0: performance.now(), d: 600, p0: camera.position.clone(), q0: controls.target.clone(), f0: camera.fov, p, t, f: camera.fov };
+}
+function frame(now) {
+  if (tween) {
+    const k = Math.min(1, (now - tween.t0) / tween.d), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    camera.position.lerpVectors(tween.p0, tween.p, e);
+    controls.target.lerpVectors(tween.q0, tween.t, e);
+    if (tween.f !== tween.f0) { camera.fov = tween.f0 + (tween.f - tween.f0) * e; camera.updateProjectionMatrix(); }
+    if (k >= 1) tween = null;
+    needsRender = true;
+  }
+  if (reveal) {
+    const k = Math.min(1, (now - reveal.t0) / reveal.d);
+    applyReveal(k * (2 - k), reveal.groups);
+    if (k >= 1) reveal = null;
+    needsRender = true;
+  }
+  if (controls.update()) needsRender = true;
+  if (needsRender || inXR) {
+    const d = camera.position.distanceTo(controls.target);
+    scene.fog.near = Math.max(1, d - 3); scene.fog.far = d + 17;
+    renderer.render(scene, camera);
+    if (!inXR) placeLabels();
+    needsRender = false;
+  }
+}
+
+// picking a single future
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function pickAt(cx, cy) {
+  const r = canvas.getBoundingClientRect(), px = cx - r.left, py = cy - r.top, w = r.width, h = r.height;
+  let best = { d: 9, which: null, i: -1 };
+  for (const [which, run] of [['draft', S.dr], ['plan', S.plan]]) {
+    if (!run) continue;
+    const { n, H } = run, m = Math.min(DRAW, n);
+    for (let i = 0; i < m; i++) {
+      let ax = 0, ay = 0;
+      for (let k = 0; k <= H; k++) {
+        tmp.set(X(run.now + k), Yp(run.psi[k * n + i]), Zc(run.C[k * n + i])).project(camera);
+        const sx = (tmp.x * 0.5 + 0.5) * w, sy = (-tmp.y * 0.5 + 0.5) * h;
+        if (k) { const d = segDist(px, py, ax, ay, sx, sy); if (d < best.d) best = { d, which, i }; }
+        ax = sx; ay = sy;
+      }
+    }
+  }
+  S.picked = best.which ? { which: best.which, i: best.i } : null;
+  buildPick(); renderReadout();
+}
+function story(run, i) {
+  const f = run.first[i], o = run.out[i], H = run.H, n = run.n, end = run.psi[H * n + i];
+  let t = f > run.now ? `crisis in ${f}` : f ? `crisis already under way` : 'no crisis before ' + (run.now + H);
+  if (o === 1) t += ', then a fast recovery';
+  if (o === 2) { let y = null; for (let k = 0; k <= H; k++) if (run.C[k * n + i] < -0.5) { y = run.now + k; break; } t += y ? `, sliding into interregnum by ${y}` : ', stuck in a long interregnum'; }
+  return `${t}; stress ${f2(end)} in ${run.now + H}`;
+}
+
+// VR, where the browser allows it
+async function initXR() {
+  if (!renderer || !navigator.xr) return;
+  let ok = false;
+  try { ok = await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { ok = false; }
+  if (!ok) return;
+  const b = $('vr');
+  b.hidden = false;
+  renderer.xr.enabled = true;
+  for (const i of [0, 1]) { const c = renderer.xr.getController(i); c.addEventListener('select', observe); scene.add(c); }
+  b.addEventListener('click', async () => {
+    const cur = renderer.xr.getSession();
+    if (cur) { cur.end(); return; }
+    try {
+      const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(s);
+      inXR = true; b.textContent = 'Exit VR';
+      const sc = 0.16, a = V(X(S.now + 6), Yp(0.45), 0);
+      root.scale.setScalar(sc); root.position.set(-a.x * sc, 1.1 - a.y * sc, -1.5);
+      for (const L of LBL.values()) { L.el.style.display = 'none'; L.on = false; }
+      s.addEventListener('end', () => { inXR = false; b.textContent = 'Enter VR'; root.scale.setScalar(1); root.position.set(0, 0, 0); needsRender = true; });
+      say('In VR: pull the trigger to observe a year.');
+    } catch (e) { say('VR could not start in this window. Open the page on its own in a headset browser.'); }
+  });
+}
+
+// ------------------------------------------------------------------ interface
+function renderAll() { renderStatus(); renderTransport(); renderReadout(); drawTimeline(); renderPolicies(); renderLev(); renderPublish(); renderDraft(); drawGraph(); renderEqs(); renderLog(); }
+
+function renderStatus() {
+  if (!S.planSum) return;
+  const last = S.record[S.record.length - 1], r5 = ratio5(), s = S.planSum, d = S.drSum;
+  const items = [
+    { dt: `Off the Plan, ${last.year}`, dd: sg(last.miss), sub: Math.abs(last.miss) <= 2 ? 'within ±2σ' : 'outside ±2σ', warn: Math.abs(last.miss) > 2 },
+    { dt: 'Gendibal check', dd: r5.toFixed(2), sub: r5 < 0.4 ? 'too well: look for a leak' : r5 > 1.6 ? 'misses run large' : 'normal, alarm below 0.40', warn: r5 < 0.4 || r5 > 1.6 },
+    S.truth.post >= 0
+      ? { dt: 'Seldon crisis', dd: 'Under way', sub: `since ${S.truth.episode}` }
+      : { dt: `Crisis by ${crisisBy()}`, dd: pc(s.pCrisis), to: d && pc(d.pCrisis), sub: s.pAny >= 50 ? `most likely ${s.median}` : s.pAny >= 1 ? `${pc(s.pAny)} have one by ${S.now + HZ}` : 'none expected' },
+    s.pRec + s.pInt < 10
+      ? { dt: 'Fast recovery', dd: '—', sub: 'no crisis to recover from' }
+      : { dt: 'Fast recovery', dd: pc(s.pRec), to: d && pc(d.pRec), sub: `interregnum ${pc(s.pInt)}` },
+    S.best && S.best.lev < 1
+      ? { dt: 'Best year to push', dd: 'None', sub: 'no push moves the odds now' }
+      : { dt: 'Best year to push', dd: S.best ? String(S.best.year) : '…', sub: S.best ? `${pts(S.best.lev)} to fast recovery` : 'working it out' },
+  ];
+  $('status').innerHTML = items.map(it => `<div class="${it.warn ? 'warn' : ''}"><dt>${esc(it.dt)}</dt><dd>${esc(it.dd)}${it.to && it.to !== it.dd ? ` <span class="to">→ ${esc(it.to)}</span>` : ''}<small>${esc(it.sub)}</small></dd></div>`).join('');
+}
+
+function renderTransport() {
+  const ob = $('observe');
+  ob.textContent = S.now >= MAX_NOW ? 'End of the record' : `Observe ${S.now + 1}`;
+  ob.disabled = S.now >= MAX_NOW;
+  const mu = $('mule');
+  mu.textContent = S.mule.length ? `The Mule is loose · ${S.mule.length} yr${S.mule.length > 1 ? 's' : ''} left` : 'Unleash the Mule';
+  mu.disabled = S.mule.length > 0 || S.now >= MAX_NOW;
+  $('reset').disabled = S.now === NOW0 && !hasDraft() && !S.acts.length && !S.amends.length && !S.mule.length;
+}
+
+function sliceStats(run, Y) {
+  const k = Y - run.now, n = run.n, col = new Float32Array(n);
+  let had = 0, up = 0, dn = 0;
+  for (let i = 0; i < n; i++) {
+    col[i] = run.psi[k * n + i];
+    const f = run.first[i];
+    if (f > 0 && f <= Y) { had++; const c = run.C[k * n + i]; if (c > 0.3) up++; else if (c < -0.3) dn++; }
+  }
+  col.sort();
+  return { had: 100 * had / n, p10: pctl(col, 0.1), p50: pctl(col, 0.5), p90: pctl(col, 0.9), up: had ? 100 * up / had : 0, dn: had ? 100 * dn / had : 0, mid: had ? 100 * (had - up - dn) / had : 0 };
+}
+function renderReadout() {
+  const Y = S.inspect;
+  let h;
+  if (Y <= S.now) {
+    const r = rec(Y);
+    h = `<b>${Y}</b> · stress came in at ${f2(r.obs)}; a year earlier the Radiant said ${f2(r.fc)} ± ${f2(r.sd)}, a miss of ${sg(r.miss)}`;
+    if (r.crisis) h += ' · a crisis broke out';
+    if (r.era === 2) h += ' · the Mule';
+    if (r.era === 1) h += ' · the poll feed was copying the forecast';
+  } else {
+    const a = sliceStats(S.plan, Y);
+    h = `<b>${Y}</b> · ${pc(a.had)} of futures have had their crisis; of those, ${pc(a.up)} are recovering, ${pc(a.mid)} are on the ridge, ${pc(a.dn)} are sliding. Stress median ${f2(a.p50)} (10–90%: ${f2(a.p10)}–${f2(a.p90)})`;
+    if (S.dr) { const b = sliceStats(S.dr, Y); h += `<br><span class="red">Your draft: ${pc(b.had)} have had their crisis; ${pc(b.up)} recovering, ${pc(b.mid)} on the ridge, ${pc(b.dn)} sliding. Stress median ${f2(b.p50)}</span>`; }
+  }
+  if (S.picked) {
+    const run = S.picked.which === 'draft' ? S.dr : S.plan;
+    if (run) h += `<br><span class="${S.picked.which === 'draft' ? 'red' : ''}"><b>Future #${S.picked.i + 1}</b> (${S.picked.which === 'draft' ? 'your draft' : 'the Plan'}): ${esc(story(run, S.picked.i))}</span><button type="button" id="unpick">Let go</button>`;
+  }
+  $('readout').innerHTML = h;
+  const tl = $('tl');
+  tl.setAttribute('aria-valuemax', String(S.now + HZ));
+  tl.setAttribute('aria-valuenow', String(Y));
+  tl.setAttribute('aria-valuetext', String(Y));
+}
+
+let TLG = null;
+function drawTimeline() {
+  const svg = $('tl'), Wd = svg.clientWidth, Ht = svg.clientHeight;
+  if (!Wd || !Ht || !S.planBands) return;
+  const nar = Wd < 560, y0 = 1950, y1 = S.now + HZ;
+  const ml = nar ? 34 : 42, mr = nar ? 8 : 14, mt = 6, mb = 20;
+  const iw = Wd - ml - mr, fanH = Math.round((Ht - mt - mb) * 0.6), gap = 10, devH = Ht - mt - mb - fanH - gap;
+  const x = yr => ml + (yr - y0) / (y1 - y0) * iw;
+  const ys = v => mt + fanH - clamp(v, 0, 1.1) / 1.1 * fanH;
+  const dTop = mt + fanH + gap, dMid = dTop + devH / 2, yd = z => dMid - clamp(z, -4, 4) / 4 * (devH / 2);
+  TLG = { ml, iw, y0, y1 };
+  const o = [];
+  const P = arr => 'M' + arr.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join('L');
+  for (const v of [0, 0.5, 1]) o.push(`<line x1="${ml}" x2="${ml + iw}" y1="${ys(v)}" y2="${ys(v)}" stroke="#ecebe6"/><text x="${ml - 6}" y="${ys(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`);
+  const step = nar ? 20 : 10;
+  for (let dd = 1960; dd <= y1; dd += step) o.push(`<text x="${x(dd)}" y="${Ht - 4}" text-anchor="middle">${dd}</text>`);
+  const B = S.planBands, area = (lo, hi) => P(B.map(b => [x(b.year), ys(b[hi])]).concat(B.slice().reverse().map(b => [x(b.year), ys(b[lo])]))) + 'Z';
+  o.push(`<path d="${area('p05', 'p95')}" fill="#121212" opacity=".07"/><path d="${area('p25', 'p75')}" fill="#121212" opacity=".12"/>`);
+  o.push(`<path d="${P(B.map(b => [x(b.year), ys(b.p50)]))}" fill="none" stroke="#121212" stroke-width="1.4" stroke-dasharray="4 3"/>`);
+  if (S.drBands) {
+    const D = S.drBands;
+    o.push(`<path d="${P(D.map(b => [x(b.year), ys(b.p25)]))}" fill="none" stroke="#cc2a1d" stroke-width="1" opacity=".7"/><path d="${P(D.map(b => [x(b.year), ys(b.p75)]))}" fill="none" stroke="#cc2a1d" stroke-width="1" opacity=".7"/><path d="${P(D.map(b => [x(b.year), ys(b.p50)]))}" fill="none" stroke="#cc2a1d" stroke-width="1.8"/>`);
+  }
+  const th = ys(S.model.psi_c);
+  o.push(`<line x1="${ml}" x2="${ml + iw}" y1="${th}" y2="${th}" stroke="#121212" stroke-dasharray="2 3" opacity=".55"/>`);
+  if (!nar) o.push(`<text x="${x(1952)}" y="${th - 5}">Crisis threshold</text>`);
+  o.push(`<path d="${P(S.record.map(r => [x(r.year), ys(r.obs)]))}" fill="none" stroke="#121212" stroke-width="2" stroke-linejoin="round"/>`);
+  for (let i = 1; i < S.record.length; i++) if (S.record[i].crisis) { const p = S.record[i - 1]; o.push(`<circle cx="${x(p.year)}" cy="${ys(p.obs)}" r="3.5" fill="#121212"/>`); }
+  const xn = x(S.now);
+  o.push(`<line x1="${ml}" x2="${xn}" y1="${dMid}" y2="${dMid}" stroke="#bdbdb7"/>`);
+  for (const zz of [-2, 2]) o.push(`<line x1="${ml}" x2="${xn}" y1="${yd(zz)}" y2="${yd(zz)}" stroke="#121212" stroke-dasharray="2 3" opacity=".45"/>`);
+  o.push(`<text x="${ml - 6}" y="${yd(2) + 4}" text-anchor="end">+2σ</text><text x="${ml - 6}" y="${yd(-2) + 4}" text-anchor="end">−2σ</text>`);
+  const bw = Math.max(1, iw / (y1 - y0) - 0.8);
+  for (const r of S.record) {
+    const yy = yd(r.miss), big = Math.abs(r.miss) > 2;
+    o.push(`<rect x="${(x(r.year) - bw / 2).toFixed(1)}" width="${bw.toFixed(1)}" y="${Math.min(yy, dMid).toFixed(1)}" height="${Math.max(0.5, Math.abs(yy - dMid)).toFixed(1)}" fill="${big ? '#121212' : '#a9a9a3'}"/>`);
+  }
+  if (!nar) for (const r of S.record) if (Math.abs(r.miss) > 2 && r.era === 2) { o.push(`<text x="${x(r.year)}" y="${Math.max(dTop + 10, yd(r.miss) - 3)}" text-anchor="middle" class="lab">Mule</text>`); break; }
+  o.push(`<line x1="${xn}" x2="${xn}" y1="${mt}" y2="${dTop + devH}" stroke="#121212"/><text x="${xn - 5}" y="${mt + 11}" text-anchor="end" class="lab">Now</text>`);
+  const xi = x(S.inspect), lw = 40;
+  const lx = clamp(xi - lw / 2, ml, ml + iw - lw);
+  o.push(`<line x1="${xi}" x2="${xi}" y1="${mt}" y2="${dTop + devH}" stroke="#121212" stroke-width="2"/><rect x="${lx}" y="${mt + fanH - 16}" width="${lw}" height="18" rx="3" fill="#121212"/><text x="${lx + lw / 2}" y="${mt + fanH - 3}" text-anchor="middle" style="fill:#fff;font-weight:600">${S.inspect}</text>`);
+  svg.innerHTML = o.join('');
+}
+function setInspect(Y) {
+  Y = clamp(Math.round(Y), 1951, S.now + HZ);
+  if (Y === S.inspect) return;
+  S.inspect = Y;
+  buildSlice(); renderReadout(); drawTimeline(); drawGraph(); renderEqs();
+}
+
+function renderPolicies() {
+  const fs = $('pols');
+  $('polcols').textContent = `Crisis by ${crisisBy()} · fast recovery`;
+  if (!fs.querySelector('.pol')) {
+    fs.insertAdjacentHTML('beforeend', POLICIES.map(p => `<label class="pol" data-id="${p.id}"><input type="radio" name="pol" value="${p.id}"><span><b>${esc(p.name)}</b><small></small></span><span class="nums">…</span></label>`).join(''));
+    fs.addEventListener('change', e => { if (e.target.name === 'pol') setPolicy(e.target.value); });
+  }
+  const eff = effPolicy(), effId = eff ? eff.id : 'none', enId = S.enacted.policy ? S.enacted.policy.id : 'none';
+  for (const row of fs.querySelectorAll('.pol')) {
+    const id = row.dataset.id, inp = row.querySelector('input');
+    inp.checked = id === effId;
+    row.classList.toggle('enacted', id === enId);
+    row.classList.toggle('sel', S.draft.policy !== undefined && id === effId);
+    const inst = id === effId && eff ? eff : polInst(id);
+    row.querySelector('small').textContent = `${polDef(id).lever} · ${whenTxt(inst)}`;
+    const t = S.polTable && S.polTable.find(q => q.id === id);
+    row.querySelector('.nums').innerHTML = t ? `${pc(t.pCrisis)} <em>·</em> ${pc(t.pRec)}` : '…';
+  }
+}
+
+function renderLev() {
+  const sl = $('pushYear'), on = $('pushOn');
+  sl.min = S.now + 1; sl.max = S.now + 29;
+  if (S.draft.push != null) sl.value = S.draft.push; else if (document.activeElement !== sl && S.best && !sl.dataset.touched) sl.value = S.best.year;
+  on.checked = S.draft.push != null;
+  $('pushYearOut').textContent = sl.value;
+  const svg = $('lev'), Wd = svg.clientWidth, Ht = svg.clientHeight;
+  if (!Wd || !Ht) return;
+  const L = S.lev;
+  if (!L) { svg.innerHTML = `<text x="0" y="16">Working out what a push is worth…</text>`; return; }
+  const mt = 18, mb = 18, ml = 4, mr = 4, iw = Wd - ml - mr, ih = Ht - mt - mb;
+  const lo = Math.min(0, ...L.map(q => q.lev)), hi = Math.max(1, ...L.map(q => q.lev));
+  const y = v => mt + (hi - v) / (hi - lo) * ih, bw = iw / L.length;
+  const best = L.reduce((a, b) => (b.lev > a.lev ? b : a), L[0]), sel = +sl.value;
+  const o = [`<line x1="${ml}" x2="${ml + iw}" y1="${y(0)}" y2="${y(0)}" stroke="#bdbdb7"/>`];
+  L.forEach((q, i) => {
+    const x0 = ml + i * bw + 1, h = Math.abs(y(q.lev) - y(0)), isSel = on.checked && q.year === sel;
+    const fill = isSel ? '#cc2a1d' : q.year === best.year ? '#121212' : '#b9b9b3';
+    o.push(`<rect data-y="${q.year}" x="${x0.toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" y="${Math.min(y(q.lev), y(0)).toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" fill="${fill}"><title>${q.year}: ${pts(q.lev)}</title></rect>`);
+    if (q.year % 5 === 0) o.push(`<text x="${(x0 + bw / 2).toFixed(1)}" y="${Ht - 3}" text-anchor="middle">${q.year}</text>`);
+  });
+  const bi = L.indexOf(best), bx = clamp(ml + bi * bw + bw / 2, 60, Wd - 60);
+  o.push(`<text x="${bx}" y="${mt - 5}" text-anchor="middle" class="lab">${best.year}: ${pts(best.lev)}</text>`);
+  if (on.checked) {
+    const q = L.find(z => z.year === sel);
+    if (q && q.year !== best.year) { const si = L.indexOf(q), sx = clamp(ml + si * bw + bw / 2, 50, Wd - 50); if (Math.abs(sx - bx) > 90) o.push(`<text x="${sx}" y="${mt - 5}" text-anchor="middle" class="redt">${q.year}: ${pts(q.lev)}</text>`); }
+  }
+  svg.innerHTML = o.join('');
+}
+
+function renderPublish() {
+  const cb = $('pubOn'), note = $('pubnote');
+  if (S.enacted.publish) {
+    cb.checked = true; cb.disabled = true;
+    note.textContent = `Published in ${S.enacted.publish.year} at ${pc(S.enacted.publish.p * 100)}. People keep reacting to it until ${S.enacted.publish.until}; a published forecast can't be taken back.`;
+    return;
+  }
+  cb.disabled = false; cb.checked = S.draft.publish;
+  if (!S.reflex) { note.textContent = 'Working out how people would react…'; return; }
+  const first = S.reflex.rows[S.reflex.rows.length - 1].happens, fx = S.reflex.fixed;
+  note.textContent = fx != null
+    ? `Once people read the odds, they act to avoid the crisis, so publishing changes the number. Even a 100% forecast would come true only ${pc(first)} of the time; the odds settle at ${pc(fx)}, the one forecast that stays true once it is out.`
+    : 'Publishing would change behaviour, but no published number stays true here.';
+}
+
+function renderDraft() {
+  const el = $('draft');
+  if (!hasDraft()) {
+    el.classList.remove('live');
+    el.innerHTML = `<h3 style="margin-top:0">Draft</h3><p class="note">Nothing drafted. Pick a policy, a push, publishing, or amend a number in the Plan, and it appears here and in red in the Radiant.</p>`;
+    return;
+  }
+  el.classList.add('live');
+  const items = [];
+  if (S.draft.policy !== undefined) items.push(S.draft.policy.id === 'none' ? 'Withdraw the current policy' : `${polDef(S.draft.policy.id).name}, ${whenTxt(S.draft.policy).toLowerCase()}`);
+  if (S.draft.push != null) items.push(`One-off push in ${S.draft.push}`);
+  if (S.draft.publish && S.pubDraft) items.push(`Publish the crisis odds at ${pc(S.pubDraft.p * 100)}`);
+  for (const k of Object.keys(S.draft.amend)) items.push(`Amend ${k}: ${fk(k, S.model[k])} → ${fk(k, S.draft.amend[k])} (${COEF[k].label.toLowerCase()})`);
+  const s = S.planSum, d = S.drSum;
+  const row = (lab, a, b) => `<span>${esc(lab)}</span><span>${pc(a)} <span class="to">→ ${pc(b)}</span></span>`;
+  el.innerHTML = `<h3 style="margin-top:0">Draft, in Speaker Red</h3><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="eff">${S.truth.post < 0 ? row(`Crisis by ${crisisBy()}`, s.pCrisis, d.pCrisis) : ''}${row('Fast recovery', s.pRec, d.pRec)}${row('Interregnum', s.pInt, d.pInt)}</div>
+    <div class="row"><button class="btn red" type="button" data-act="enact">Enact draft</button><button class="btn quiet" type="button" data-act="discard">Discard</button></div>
+    ${Object.keys(S.draft.amend).length ? `<p class="note" style="margin-top:8px">An amendment changes what the Radiant believes, not the world. It merges at once, then faces a second review in ${S.now + 2} against the misses it would have avoided.</p>` : ''}`;
+}
+
+const NODES = [
+  { id: 'D', sym: 'D', name: 'Demography', fx: 0.13, fy: 0.25 },
+  { id: 'E', sym: 'E', name: 'Elites', fx: 0.5, fy: 0.25 },
+  { id: 'F', sym: 'F', name: 'Treasury', fx: 0.87, fy: 0.25 },
+  { id: 'C', sym: 'C', name: 'Capacity', fx: 0.13, fy: 0.64, red: true },
+  { id: 'Psi', sym: 'Ψ', name: 'Stress', fx: 0.5, fy: 0.64 },
+  { id: 'h', sym: 'h', name: 'Crisis odds', fx: 0.87, fy: 0.64 },
+];
+function liveAt(Y) {
+  if (Y <= S.now) { const r = rec(Y); return { past: true, D: r.D, E: r.E, F: r.F, Psi: r.psi, C: r.C, h: hazard(P0, r.psi), crisis: r.crisis }; }
+  const run = S.plan, k = Y - run.now, n = run.n;
+  const med = a => pctl(Float32Array.from(a.subarray(k * n, (k + 1) * n)).sort(), 0.5);
+  let h = 0, had = 0;
+  for (let i = 0; i < n; i++) { h += hazard(S.model, run.psi[k * n + i]); if (run.first[i] > 0 && run.first[i] <= Y) had++; }
+  return { past: false, D: med(run.D), E: med(run.E), F: med(run.F), Psi: med(run.psi), C: med(run.C), h: h / n, had: 100 * had / n };
+}
+function drawGraph() {
+  const svg = $('graph'), Wd = svg.clientWidth, Ht = svg.clientHeight;
+  if (!Wd || !Ht || !S.plan) return;
+  const v = liveAt(S.inspect), Q = S.model, R = Wd < 360 ? 15 : 18;
+  const at = id => { const nd = NODES.find(q => q.id === id); return [nd.fx * Wd, nd.fy * Ht]; };
+  const E = [
+    ['D', 'E', Q.e_k * (v.D - 0.5), 0, 'a year'], ['E', 'F', Q.f_k * (v.E - 1), 0, 'a year'],
+    ['D', 'Psi', Q.aD * v.D, 0], ['E', 'Psi', Q.aE * (v.E - 1), 0], ['F', 'Psi', Q.aF * v.F, 0],
+    ['C', 'Psi', -Q.aC * v.C, 1], ['Psi', 'h', null, 0],
+  ];
+  const o = [`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#121212"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#cc2a1d"/></marker></defs>`];
+  for (const [a, b, c, red, unit] of E) {
+    const [x1, y1] = at(a), [x2, y2] = at(b), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    const sx = x1 + ux * (R + 2), sy = y1 + uy * (R + 2), ex = x2 - ux * (R + 4), ey = y2 - uy * (R + 4);
+    const wdt = c == null ? 1.6 : 1 + Math.min(5, Math.abs(c) * 9);
+    o.push(`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${red ? '#cc2a1d' : '#121212'}" stroke-width="${wdt.toFixed(1)}" marker-end="url(#${red ? 'ahr' : 'ah'})" opacity="${c != null && Math.abs(c) < 0.01 ? 0.35 : 0.85}"/>`);
+    if (c != null) {
+      const mx = x1 + (x2 - x1) * 0.45, my = y1 + (y2 - y1) * 0.45, horiz = Math.abs(uy) < 0.3;
+      const tx = horiz ? mx : mx + (ux > 0.2 ? -8 : ux < -0.2 ? 8 : 10), ty = horiz ? my - 8 : my;
+      const anchor = horiz ? 'middle' : ux > 0.2 ? 'end' : 'start';
+      o.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" class="${red ? 'redt' : ''}">${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(c < 0.1 && c > -0.1 && unit ? 3 : 2)}${unit && Wd > 380 ? ' ' + unit : ''}</text>`);
+    }
+  }
+  const [hx, hy] = at('h'), [cx, cy] = at('C'), by = Ht - 30;
+  const ax = Math.min(Wd - 3, hx + R + 26), bx = Math.max(3, cx - R - 26);
+  o.push(`<path d="M${hx + R + 2},${hy} C${ax},${hy + 30} ${ax},${by} ${hx},${by} L${cx},${by} C${bx},${by} ${bx},${cy + 30} ${cx - R - 4},${cy + 2}" fill="none" stroke="#cc2a1d" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ahr)"/>`);
+  o.push(`<text x="${Wd / 2}" y="${Ht - 8}" text-anchor="middle" class="redt">a crisis resets the rest and starts C</text>`);
+  for (const nd of NODES) {
+    const [x, y] = at(nd.id), val = { D: v.D, E: v.E, F: v.F, C: v.C, Psi: v.Psi, h: v.h }[nd.id];
+    const valTxt = nd.id === 'h' ? `${Math.round(val * 100)}%` : f2(val);
+    const ty = nd.fy < 0.5 ? y - R - 8 : y + R + 17;
+    const ta = nd.fx < 0.3 ? 'start' : nd.fx > 0.7 ? 'end' : 'middle', tx = ta === 'start' ? x - R : ta === 'end' ? x + R : x;
+    o.push(`<g data-node="${nd.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${nd.red ? '#cc2a1d' : '#121212'}" stroke-width="1.5"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font-family:var(--math);font-style:italic;font-size:${R + 1}px;fill:${nd.red ? '#b2231a' : '#121212'}">${nd.sym}</text><text x="${tx}" y="${ty}" text-anchor="${ta}" class="lab">${nd.name} <tspan style="font-weight:600">${valTxt}</tspan></text></g>`);
+  }
+  o.push(`<text x="0" y="12">${S.inspect <= S.now ? `${S.inspect}, as it was` : `${S.inspect}, median of the futures`}</text>`);
+  svg.innerHTML = o.join('');
+}
+
+const EQS = [
+  { node: 'D', id: 'SB-0001', name: 'Demographic pressure', coefs: ['d_amp'], m: k => `<i>D</i> = 0.5 + ${k('d_amp')} cos 2π(<i>t</i> − 1966)/64 + <i>d</i>`, val: v => f2(v.D) },
+  { node: 'E', id: 'SB-0001', name: 'Elite overproduction', coefs: ['e_k'], m: k => `<i>E</i><sub>t</sub> = <i>E</i><sub>t−1</sub> + ${k('e_k')} (<i>D</i> − 0.5) + <i>ε</i>`, val: v => f2(v.E) },
+  { node: 'F', id: 'SB-0001', name: 'Fiscal distress', coefs: ['f_k'], m: k => `<i>F</i><sub>t</sub> = <i>F</i><sub>t−1</sub> + ${k('f_k')} (<i>E</i> − 1) + 0.002 + <i>ε</i>`, val: v => f2(v.F) },
+  { node: 'Psi', id: 'SB-0001', red: 'SR-0137', name: 'Stress', coefs: ['aD', 'aE', 'aF', 'aC', 'r'], m: k => `<i>Ψ</i> closes ${k('r')} of its gap to 0.10 + ${k('aD')} <i>D</i> + ${k('aE')} (<i>E</i> − 1) + ${k('aF')} <i>F</i> <span class="sr">− ${k('aC')} <i>C</i></span>`, val: v => f2(v.Psi) },
+  { node: 'h', id: 'SB-0002', name: 'Crisis odds this year', coefs: ['h_max', 'psi_c'], m: k => `<i>h</i> = ${k('h_max')} / (1 + <i>e</i><sup>−22(<i>Ψ</i> − ${k('psi_c')})</sup>)`, val: v => `${Math.round(v.h * 100)}%` },
+  { node: 'reset', id: 'SB-0002', name: 'When a crisis breaks', coefs: [], m: () => `<i>Ψ</i> − 0.30,&ensp;<i>E</i> → 0.80 + 0.30(<i>E</i> − 0.80),&ensp;<i>F</i> → 0.30 <i>F</i>`, val: v => v.past ? (v.crisis ? 'a crisis' : 'no crisis') : `${pc(v.had)} have had one` },
+  { node: 'C', id: 'SR-0137', red: 'SR-0137', all: true, name: 'Capacity after a crisis', coefs: ['mu', 'c0_f'], m: k => `<i>C</i><sub>t</sub> = <i>C</i><sub>t−1</sub> + ${k('mu')} (<i>C</i> − <i>C</i><sup>3</sup>) + <i>ε</i>, starting at <i>C</i><sub>0</sub> = 0.20 − ${k('c0_f')} <i>F</i>`, val: v => f2(v.C) },
+];
+function kbtn(k) {
+  const d = S.draft.amend[k], v = d ?? S.model[k];
+  const cls = d != null ? 'draft' : S.model[k] !== P0[k] ? 'merged' : '';
+  return `<button type="button" class="kb ${cls}" data-k="${k}" title="${esc(COEF[k].label)}">${fk(k, v)}</button>`;
+}
+function renderEqs() {
+  const ol = $('eqs');
+  if (!ol.children.length) {
+    ol.innerHTML = EQS.map(e => `<li class="eq" data-node="${e.node}"><div class="eqh"><b class="${e.all ? 'sr' : ''}"><span class="tag ${e.all ? 'sr' : ''}">${e.id}</span>${e.red && !e.all ? `<span class="tag sr">${e.red}</span>` : ''}${esc(e.name)}</b><span class="live"></span></div><div class="m ${e.all ? 'sr' : ''}"></div>${e.coefs.length ? `<button type="button" class="amendbtn" data-open="${e.node}" aria-expanded="false">Amend</button><div class="amend" hidden>${e.coefs.map(k => `<div class="am-k"><div class="row"><label for="am-${k}">${esc(COEF[k].label)}</label><output id="out-${k}"></output></div><input class="slider" type="range" id="am-${k}" data-k="${k}" min="${COEF[k].min}" max="${COEF[k].max}" step="${COEF[k].step}"><div class="row"><span class="note">Seldon's value ${fk(k, P0[k])}</span><button type="button" class="lnk" data-revert="${k}">Back to the Plan's value</button></div></div>`).join('')}</div>` : ''}</li>`).join('');
+  }
+  const v = liveAt(S.inspect);
+  for (const li of ol.children) {
+    const e = EQS.find(q => q.node === li.dataset.node);
+    li.querySelector('.m').innerHTML = e.m(kbtn);
+    li.querySelector('.live').innerHTML = `<b>${esc(e.val(v))}</b> in ${S.inspect}`;
+    const open = S.openEq === e.node, pane = li.querySelector('.amend'), btn = li.querySelector('.amendbtn');
+    if (pane) { pane.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Amend'; }
+    for (const k of e.coefs) {
+      const inp = li.querySelector(`#am-${k}`), val = S.draft.amend[k] ?? S.model[k];
+      if (document.activeElement !== inp) inp.value = val;
+      li.querySelector(`#out-${k}`).textContent = fk(k, val);
+    }
+  }
+}
+
+function renderLog() {
+  const rows = BASE_LOG.map(([id, y, t, st, red]) => ({ id, y, t, st, red }));
+  for (const a of S.amends) rows.push({ id: a.id, y: a.year, red: 1, t: Object.entries(a.ch).map(([k, [f, t]]) => `${k} ${fk(k, f)} → ${fk(k, t)}`).join('; '), st: a.status === 'review' ? `Merged ${a.year} · second review in ${a.reviewAt}` : a.verdict });
+  for (const a of S.acts) rows.push({ id: 'Act', y: a.year, red: 1, t: a.text, st: `Enacted ${a.year}` });
+  $('log').innerHTML = rows.map(r => `<li><span class="id ${r.red ? 'sr' : ''}">${esc(r.id)}</span><span>${esc(r.t)} <span class="note">· ${r.y}</span></span><span class="st">${esc(r.st)}</span></li>`).join('');
+}
+
+// ------------------------------------------------------------------ wiring
+function bind() {
+  if (matchMedia('(pointer: coarse)').matches) host.querySelector('.hint').textContent = 'Drag to turn · pinch to zoom · tap a line to follow one future';
+  $('observe').addEventListener('click', observe);
+  $('mule').addEventListener('click', unleash);
+  $('reset').addEventListener('click', resetAll);
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
+  $('pushOn').addEventListener('change', e => setPush(e.target.checked, +$('pushYear').value));
+  $('pushYear').addEventListener('input', e => { e.target.dataset.touched = '1'; $('pushYearOut').textContent = e.target.value; if ($('pushOn').checked) setPush(true, +e.target.value); else renderLev(); });
+  $('lev').addEventListener('click', e => { const y = e.target.dataset && e.target.dataset.y; if (y) { $('pushYear').value = y; $('pushYear').dataset.touched = '1'; setPush(true, +y); } });
+  $('pubOn').addEventListener('change', e => setPublish(e.target.checked));
+  $('draft').addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; if (a.dataset.act === 'enact') enact(); else discard(); });
+  $('readout').addEventListener('click', e => { if (e.target.id === 'unpick') { S.picked = null; buildPick(); renderReadout(); } });
+  const eqs = $('eqs');
+  eqs.addEventListener('click', e => {
+    const kb = e.target.closest('.kb'), ob = e.target.closest('[data-open]'), rv = e.target.closest('[data-revert]');
+    if (kb) { S.openEq = kb.closest('.eq').dataset.node; renderEqs(); const s = $('am-' + kb.dataset.k); if (s) s.focus(); }
+    else if (ob) { S.openEq = S.openEq === ob.dataset.open ? null : ob.dataset.open; renderEqs(); }
+    else if (rv) { const k = rv.dataset.revert; delete S.draft.amend[k]; recompute('draft'); }
+  });
+  eqs.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; $('out-' + k).textContent = fk(k, +e.target.value); setAmend(k, +e.target.value); });
+  $('graph').addEventListener('click', e => {
+    const g = e.target.closest('[data-node]'); if (!g) return;
+    const li = eqs.querySelector(`[data-node="${g.dataset.node}"]`);
+    if (li) { for (const x of eqs.children) x.classList.toggle('hl', x === li); li.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+  });
+  const tl = $('tl');
+  const yearAt = cx => { const r = tl.getBoundingClientRect(); return TLG.y0 + (cx - r.left - TLG.ml) / TLG.iw * (TLG.y1 - TLG.y0); };
+  let drag = false;
+  tl.addEventListener('pointerdown', e => { drag = true; tl.setPointerCapture(e.pointerId); setInspect(yearAt(e.clientX)); });
+  tl.addEventListener('pointermove', e => { if (drag) setInspect(yearAt(e.clientX)); });
+  tl.addEventListener('pointerup', () => { drag = false; });
+  tl.addEventListener('pointercancel', () => { drag = false; });
+  tl.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 5 : 1, m = { ArrowLeft: -step, ArrowRight: step, ArrowDown: -step, ArrowUp: step }[e.key];
+    if (m) { setInspect(S.inspect + m); e.preventDefault(); }
+    else if (e.key === 'Home') { setInspect(1951); e.preventDefault(); }
+    else if (e.key === 'End') { setInspect(S.now + HZ); e.preventDefault(); }
+  });
+  const ro = new ResizeObserver(() => { drawTimeline(); renderLev(); drawGraph(); });
+  for (const id of ['tl', 'lev', 'graph']) ro.observe($(id));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.picked) { S.picked = null; buildPick(); renderReadout(); } });
+}
+
+function init3D() {
+  if (!renderer) {
+    labelsHost.hidden = true;
+    host.insertAdjacentHTML('beforeend', '<p class="nogl">This browser can’t draw the 3D Radiant here. The record, the desk and the Plan below still work.</p>');
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xffffff, 0);
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.09;
+  controls.minDistance = 2.5; controls.maxDistance = 34; controls.maxPolarAngle = Math.PI * 0.5;
+  controls.addEventListener('change', () => { needsRender = true; });
+  const fit = () => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    const before = camera.aspect;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (!tween && Math.abs(before - camera.aspect) > 0.05 && !userMoved && VIEWS[S.view || 'oblique']) setView(S.view || 'oblique', true);
+    needsRender = true;
+  };
+  let userMoved = false;
+  controls.addEventListener('start', () => {
+    userMoved = true; tween = null; S.view = 'custom'; G.hist.visible = true;
+    for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', 'false');
+  });
+  new ResizeObserver(fit).observe(host);
+  fit();
+  let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) pickAt(e.clientX, e.clientY); down = null; });
+  renderer.setAnimationLoop(frame);
+  initXR();
+}
+
+function start() {
+  initState();
+  S.base = makeBase(S.truth, S.now, S.psiHat, S.psiSd, S.now + HZ, seedFor(S.now));
+  S.plan = run(S.base, S.model, null, true);
+  S.planSum = summarize(S.plan, crisisBy());
+  S.planBands = bands(S.plan);
+  for (const f of sideSteps()) f();
+  recompute('world');
+}
+bind();
+init3D();
+start();
+setView('oblique', true);
+window.__radiant = { S, camera, get controls() { return controls; }, redraw() { needsRender = true; }, observe, unleash, enact, discard, setPolicy, setPush, setPublish, setAmend, setInspect, setView };
+
+</script>
+</body>
+</html>

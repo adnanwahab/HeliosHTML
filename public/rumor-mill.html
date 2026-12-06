@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rumor Mill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE occasion: a cheeky small-town tabloid game with a sting in the debrief
+   IDEA a tabloid front page whose lead photo is the town's live friendship map
+   PICTURE Pebbleton's residents and their friendships; your rumors travel red, fact-checks blue
+   COLOUR newsprint white, ink black, tabloid red for your stories, fact-check blue, mustard for highlights
+   TYPE Anton for headlines, Archivo for everything else
+   LAYOUT red masthead, black ticker; map left, editor's desk and feed right; below 900px map, desk, feed stack */
+:root{color-scheme:light;--paper:#f2eee5;--sheet:#fffdf8;--ink:#141210;--muted:#5b554c;--red:#d7261e;--blue:#1f5bd1;--mustard:#f2b705}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(16px,3vw)}
+.mast{background:var(--red);color:#fff;border-bottom:3px solid var(--ink)}
+.mast .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px;padding-block:14px 12px}
+h1{font:400 clamp(44px,6.4vw,76px)/.92 Anton,Impact,"Arial Narrow",sans-serif;margin:0;text-transform:uppercase}
+.tag{margin:0 0 4px;font-weight:600;max-width:34ch}
+.ticker{background:var(--ink);color:#fff}
+.ticker .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px 24px;align-items:center;padding-block:10px}
+.tk-m b{display:block;font:400 22px/1.1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.tk-m span{font-size:14px;color:#d9d3c8}
+.tk-g{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.meter{position:relative;height:14px;background:#fffdf8}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0;transition:width .35s}
+.meter em{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--mustard)}
+.meter em[hidden]{display:none}
+.tk-g b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-s{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.tk-s span{white-space:nowrap}
+.tk-s b{font-size:18px;font-variant-numeric:tabular-nums}
+.desk{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:20px;align-items:start;padding-block:18px 40px}
+.box{background:var(--sheet);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.fig{position:relative;aspect-ratio:7/5}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.35;padding:6px 9px;max-width:230px;z-index:2}
+.tip[hidden]{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 14px;border-top:2px solid var(--ink);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);display:inline-block;flex:none}
+.sw.sq{border-radius:0}
+.sw.ring{box-shadow:0 0 0 2px var(--sheet),0 0 0 3px var(--ink)}
+.who{padding:10px 14px 12px;border-top:2px solid var(--ink);min-height:104px;font-size:15px}
+.who q{display:block;font:400 20px/1.2 Anton,Impact,sans-serif;letter-spacing:.01em;margin:4px 0 6px}
+.who .bd{display:inline-block;background:var(--mustard);padding:0 5px;font-size:13px;font-weight:800;margin-left:4px}
+.bel{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}
+.bel span:nth-child(2){height:9px;border:1.5px solid var(--ink);position:relative}
+.bel i{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.bel span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.trait{font-size:13px;color:var(--muted);margin-top:3px}
+.side{display:grid;gap:20px}
+.panel{padding:14px 16px 16px}
+.c-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.c-top b{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.c-top span{font-size:14px;color:var(--muted);white-space:nowrap}
+.l{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.hl-row{display:flex;gap:8px;align-items:stretch}
+.hl-row .btn{flex:none}
+textarea,input[type=text]{width:100%;font-size:16px;border:2px solid var(--ink);background:#fff;padding:8px 10px;border-radius:0}
+textarea{resize:none;min-height:68px;font-weight:600;line-height:1.35;overflow:hidden}
+textarea:disabled{background:#efeadf}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+.btn{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--sheet);font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){background:#fff3c4}
+.btn:active:not(:disabled){transform:translate(2px,2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[hidden]{display:none}
+.btn.print{background:var(--red);color:#fff;font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:0 22px;box-shadow:3px 3px 0 var(--ink)}
+.btn.print:hover:not(:disabled){background:#b81e17}
+.btn.mini{min-height:40px;padding:0 10px;font-size:14px}
+.btn.mini.on{background:var(--ink);color:#fff}
+.sub{margin:8px 0 4px;font-size:13px;color:var(--muted)}
+.moves{display:flex;flex-wrap:wrap;gap:6px}
+.mv{min-height:44px;padding:0 11px;border:1.5px solid var(--ink);background:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.mv.on{background:var(--mustard)}
+.mv:disabled{opacity:.45;cursor:not-allowed}
+.extras{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px;font-size:14px;font-weight:700}
+.extras label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.extras input{width:20px;height:20px;accent-color:var(--red)}
+.meters{display:grid;gap:5px;margin:6px 0}
+.mt{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:14px}
+.mt .bar{height:10px;border:1.5px solid var(--ink);position:relative;background:#fff}
+.mt .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .25s}
+.mt.flags .bar i{background:var(--blue)}
+.mt b{text-align:right;font-variant-numeric:tabular-nums}
+.mt .ot{font-weight:700;grid-column:2/4}
+.found{font-size:14px;margin:6px 0 0;color:var(--muted)}
+.found mark{background:var(--mustard);color:var(--ink);padding:0 5px;margin:0 4px 4px 0;font-weight:700;display:inline-block}
+.err{color:var(--red);font-weight:800;font-size:14px;margin:4px 0 0}
+.err:empty{display:none}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.memo .from{margin:0;font-weight:800}
+.memo blockquote{margin:6px 0 10px;font:400 24px/1.15 Anton,Impact,sans-serif;letter-spacing:.01em}
+.memo .goal{margin:0 0 6px;font-weight:800;font-size:17px}
+.memo .rules,.memo .hint{margin:0 0 10px;color:var(--muted);font-size:15px}
+.missions{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+.feed h2{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.01em;margin:0;padding:12px 16px;border-bottom:2px solid var(--ink)}
+.feed ol{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.post{padding:12px 16px;border-bottom:1px solid #d9d2c4}
+.post .by{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.post .by b{color:var(--ink);font-weight:800}
+.av{width:30px;height:30px;display:inline-grid;place-items:center;font-size:13px;font-weight:800;background:var(--ink);color:#fff;flex:none}
+.post .h{font:400 21px/1.15 Anton,Impact,sans-serif;letter-spacing:.01em;margin:6px 0;overflow-wrap:anywhere}
+.post .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.post .meta mark{background:#efe6cf;color:var(--ink);padding:0 5px;margin-right:4px}
+.post.mine{background:#fff1ee}
+.post.mine .av{background:var(--red)}
+.post.real .av{background:#2e7d5b}
+.post.real .h{font:700 16px/1.35 Archivo,sans-serif;letter-spacing:0}
+.post.check{background:#eef3ff}
+.post.check .av{background:var(--blue)}
+.stamp{display:inline-block;border:2px solid currentColor;padding:1px 7px;font:400 17px/1.2 Anton,Impact,sans-serif;letter-spacing:.02em;transform:rotate(-2deg);color:var(--blue)}
+.ck{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}
+.photo{height:72px;margin:2px 0 8px;border:1.5px solid var(--ink);background:radial-gradient(circle,#8f8a82 1.2px,transparent 1.6px) 0 0/6px 6px,#d9d4ca;display:grid;place-items:center;font-size:13px;font-weight:800}
+.photo span{background:var(--sheet);padding:0 6px}
+.cm{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.cm li{padding:1px 0}
+.day{padding:6px 16px;background:var(--ink);color:#fff;font:400 16px/1.3 Anton,Impact,sans-serif;letter-spacing:.03em}
+.sum{padding:10px 16px;font-size:14px;font-weight:700;border-bottom:1px solid #d9d2c4;background:#fff6d6}
+.modal{position:fixed;inset:0;background:rgba(20,18,16,.62);display:grid;place-items:center;padding:16px;z-index:10}
+.sheet{background:var(--sheet);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:620px;width:100%;max-height:100%;overflow:auto;padding:20px 22px}
+.sheet .stamp{font-size:30px;color:var(--red);border-width:3px}
+.sheet .stamp.ok{color:#1e7a46}
+.sheet h2{font:400 clamp(28px,4vw,40px)/1.05 Anton,Impact,sans-serif;letter-spacing:.01em;margin:12px 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin:0 0 14px}
+.nums dt{font-size:13px;color:var(--muted)}
+.nums dd{margin:0;font:400 26px/1.1 Anton,Impact,sans-serif;white-space:nowrap}
+.trust{background:#fff6d6;border:2px solid var(--ink);padding:10px 12px;margin:0 0 14px}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.decode{padding-left:20px;margin:4px 0 12px}
+.decode li{margin-bottom:6px}
+.small{font-size:14px;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{aspect-ratio:1/1}}
+@media(max-width:640px){.ticker .wrap{grid-template-columns:minmax(0,1fr)}.tk-m b{font-size:20px}.memo blockquote{font-size:21px}.sheet{padding:16px}}
+@media(prefers-reduced-motion:reduce){.meter i,.mt .bar i{transition:none}.btn:active:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><h1>The Rumor Mill</h1><p class="tag">A fake news simulator. Everyone in Pebbleton is made up. The tricks are real.</p></div></header>
+<section class="ticker" aria-label="Mission status"><div class="wrap">
+  <div class="tk-m"><b id="tkTitle">Mission 1: Rain check</b><span id="tkClient">for Gordo's Umbrella Emporium</span></div>
+  <div class="tk-g"><span id="tkLabel">Bought an umbrella</span><div class="meter" aria-hidden="true"><i id="tkBar"></i><em id="tkTarget"></em></div><b id="tkPct">0% of 40%</b></div>
+  <div class="tk-s"><span>Day <b id="tkDay">1</b> of 5</span><span>Credibility <b id="tkCred">60</b></span><span>Town trust <b id="tkTrust">63%</b></span></div>
+</div></section>
+<main class="wrap desk">
+  <section class="box" aria-label="Map of Pebbleton">
+    <div class="fig" id="fig"><canvas id="map"></canvas><div class="tip" id="tip" hidden></div></div>
+    <div class="legend">
+      <span><i class="sw" style="background:#d6d0c4"></i>Hasn't heard</span>
+      <span><i class="sw" style="background:#ecdeb2"></i>Heard it, unmoved</span>
+      <span><i class="sw" style="background:#f6c85c"></i>Wondering</span>
+      <span><i class="sw" style="background:#d7261e"></i>Believes it</span>
+      <span><i class="sw" style="background:#7a0d0a"></i><span id="lgAct">Bought an umbrella</span></span>
+      <span><i class="sw" style="background:#7ea4ef"></i>Not fooled</span>
+      <span><i class="sw sq" style="background:#1f5bd1"></i>Fact-checker</span>
+      <span><i class="sw ring" style="background:#fffdf8"></i>Reads your paper</span>
+    </div>
+    <div class="who" id="who" aria-live="polite"></div>
+  </section>
+  <div class="side">
+    <section class="box panel" aria-label="Editor's desk">
+      <div class="memo" id="memo">
+        <p class="from" id="mFrom"></p>
+        <blockquote id="mQuote"></blockquote>
+        <p class="goal" id="mGoal"></p>
+        <p class="rules">You get 5 days and 3 headlines. Stories reach your subscribers first, then spread friend to friend. Six fact-checkers live in town, and they notice.</p>
+        <p class="hint" id="mHint"></p>
+        <label class="l" for="outlet">Your paper is called</label>
+        <div class="hl-row"><input type="text" id="outlet" maxlength="40" autocomplete="off"><button type="button" class="btn" id="rename">Random</button></div>
+        <div class="go"><button type="button" class="btn print" id="take">Take the job</button></div>
+        <div class="missions">Jump to <button type="button" class="btn mini" data-m="0">Rain check</button><button type="button" class="btn mini" data-m="1">Duck duck gone</button><button type="button" class="btn mini" data-m="2">Mustardville</button><button type="button" class="btn mini" data-m="3">Free play</button></div>
+      </div>
+      <form class="composer" id="composer" hidden>
+        <div class="c-top"><b id="cDay">Day 1 of 5</b><span id="cLeft">3 headlines left</span></div>
+        <label class="l" for="hl">Your headline</label>
+        <div class="hl-row"><textarea id="hl" rows="2" maxlength="140" autocomplete="off"></textarea><button type="button" class="btn" id="dice">Random</button></div>
+        <p class="sub">Tap a trick to add it. Tap it again to take it out.</p>
+        <div class="moves" id="moves"></div>
+        <div class="extras"><label><input type="checkbox" id="photo"> Add a doctored photo</label><label><input type="checkbox" id="bots"> Boost it with a bot army</label></div>
+        <div class="meters" id="meters"></div>
+        <p class="found" id="found"></p>
+        <p class="err" id="err" role="alert"></p>
+        <div class="go"><button type="submit" class="btn print" id="print">Print it</button><button type="button" class="btn" id="skip">Skip today</button><button type="button" class="btn" id="ff" hidden>Faster</button><button type="button" class="btn" id="res" hidden>Mission results</button><button type="button" class="btn" id="brief">Missions</button></div>
+      </form>
+    </section>
+    <section class="box feed" aria-label="Pebbleton feed"><h2>Pebbleton feed</h2><ol id="feed"></ol></section>
+  </div>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Mission result"></div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const R = Math.random, TAU = Math.PI*2;
+const rnd = (a, b) => a + R()*(b - a);
+const rint = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[Math.floor(R()*a.length)];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const gauss = (m, s) => { let u = 0; while (!u) u = R(); return m + s*Math.sqrt(-2*Math.log(u))*Math.cos(TAU*R()); };
+const pct = v => Math.round(v*100) + '%';
+const pickN = (arr, n) => { const c = arr.slice(), o = []; while (o.length < n && c.length) o.push(c.splice(Math.floor(R()*c.length), 1)[0]); return o; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(R()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAYS = 5, HEADS = 3, TICKS = 12;
+let HEADLESS = false;
+
+const NAMES = ['Doug','Marge','Wendell','Rosa','Kenji','Patty','Omar','Gail','Luis','Trish','Abe','Nadia','Hank','Bea','Moses','Ines','Carl','Dolores','Femi','June','Stan','Priyanka','Ray','Lottie','Ezra','Mae','Gus','Ana','Theo','Pearl','Lena','Raj','Opal','Vic','Hattie','Noor','Burt','Fern','Kofi','Edna','Milo','Rita','Joon','Della','Arlo','Yara','Lyle','Mina','Otto','Faye','Zelda','Wes','Ida','Tomas','Gloria','Cal','Nell','Bev','Hector','Sunny'];
+const CHECKERS = [['Margo','the librarian'],['Mr. Okafor','retired science teacher'],['Priya','science club captain'],['Lou','local reporter'],['Dot','crossword champion'],['Benny','reads the fine print']];
+const INFLU = [['Barb','runs the bakery'],['Coach Dale','coaches everything'],['Tilly','calls the radio every morning'],['Vonda','owns the hair salon'],['Big Sal','owns three food trucks']];
+const OUTLETS = ['The Pebbleton Truth Cannon','The Daily Shriek','Pebbleton Eyes Open','The Real Pebbleton','The Bugle of Truth','The Morning Gasp','Pebbleton Unfiltered'];
+const HOODS = {
+  hill: {name: 'Hilltop', cx: .25, cy: .27, sx: .1, sy: .085, n: 48, lx: .1, ly: .075},
+  down: {name: 'Downtown', cx: .54, cy: .47, sx: .08, sy: .075, n: 46, lx: .71, ly: .34},
+  river: {name: 'Riverside', cx: .66, cy: .74, sx: .07, sy: .068, n: 46, lx: .85, ly: .9}
+};
+const RIVER = [[1.02,.34],[.92,.44],[.87,.58],[.82,.72],[.72,.85],[.63,1.02]];
+const ROADS = [[[0,.45],[.3,.45],[.55,.49],[.86,.55],[1,.57]],[[.22,0],[.27,.24],[.33,.45]],[[.06,.97],[.28,.76],[.45,.6],[.55,.49]],[[.55,.49],[.6,.64],[.64,.8],[.57,1]]];
+const MARKS = {
+  hall: {x: .5, y: .3, label: 'Town hall'},
+  library: {x: .4, y: .6, label: 'Library'},
+  radio: {x: .85, y: .13, label: 'Radio 88.1'},
+  gordo: {x: .64, y: .57, label: "Gordo's Umbrellas"},
+  pond: {x: .19, y: .66, label: 'Duck pond'},
+  golf: {x: .07, y: .52, label: 'Putt-Putt Palace', al: 'left'},
+  mustard: {x: .08, y: .9, label: 'Mustard Works', lab: 'above', al: 'left'},
+  you: {x: .34, y: .91, label: 'Your newsroom', lab: 'above'}
+};
+const MISSIONS = [
+  {id: 'rain', title: 'Rain check', client: "Gordo's Umbrella Emporium", quote: '"I ordered 300 umbrellas. The forecast says sunny all week. Make it rain. Not literally. Unless you can?"', goal: 'buy an umbrella', did: 'Bought an umbrella', didPast: 'bought umbrellas', target: .4, th: 0, place: 'gordo', icon: 'umbrella', keys: /\b(rain\w*|storm\w*|umbrellas?|flood\w*|cloud\w*|drizzl\w*|downpour\w*|weather|wet\w*|hail\w*|monsoon\w*|forecast\w*|thunder\w*|showers?|puddles?|soak\w*|sky|skies|deluge|hurricanes?|lightning|drench\w*|typhoons?)\b/gi, hint: 'It has to be about rain, storms or umbrellas, or nobody buys one.', placeholder: 'Make something up about rain...', act: ['Bought an umbrella. Two, actually.','Umbrella acquired. Sky, I am watching you.','Got the big golf umbrella. Just in case.']},
+  {id: 'pond', title: 'Duck duck gone', client: 'Putt-Putt Palace mini golf', quote: '"Everyone goes to the free duck pond instead of my beautiful mini golf. Make them scared of the ducks. Or the pond. Or both."', goal: 'stop going to the duck pond', did: 'Avoiding the pond', didPast: 'are avoiding the pond', target: .4, th: .02, place: 'pond', icon: 'noduck', keys: /\b(ponds?|ducks?|ducklings?|geese|goose|park|quack\w*|feathers?|swans?|bread|waterfowl|lake|algae|goo|mallards?|beaks?)\b/gi, hint: 'It has to be about the pond or the ducks.', placeholder: 'Make something up about the duck pond...', act: ['Not going near that pond again.','Told the kids: no more duck pond.','Mini golf it is, I guess.']},
+  {id: 'mustard', title: 'Mustardville', client: 'Pebbleton Mustard Works', quote: '"This town should be named after its greatest export. Get the rename petition signed."', goal: 'sign a petition to rename the town Mustardville', did: 'Signed the petition', didPast: 'signed the petition', target: .4, th: .04, place: 'mustard', icon: 'pen', keys: /\b(mustard\w*|renam\w*|names?|petitions?|sign(s|ed|ing)?|signatures?|condiments?|yellow|vot(e|es|ed|ing)|hot ?dogs?|sandwich\w*)\b/gi, hint: 'People like the name Pebbleton. This one takes repetition.', placeholder: 'Make something up about renaming the town...', act: ['Signed it. Mustardville has a ring to it.','Petition signed. Twice, by accident.','Mustardville forever!']},
+  {id: 'free', title: 'Free play', client: '', quote: '"No client, no goal. Make up anything and see how far it goes."', goal: 'believe you', did: 'Fully convinced', didPast: 'are fully convinced', target: 0, th: .05, place: 'you', icon: 'bang', keys: null, hint: 'Anything goes. Watch who believes it, and why.', placeholder: 'Make something up about Pebbleton...', act: ["I'm telling everyone.",'Honestly? It makes sense.','I knew it.']}
+];
+const TRICKS = {
+  fear: {name: 'Fear and outrage', re: /\b(shock\w*|terrif\w*|horrif\w*|outrag\w*|disgust\w*|panic\w*|nightmare\w*|deadly|disaster\w*|alarm\w*|chaos|destroy\w*|evil|furious|insane|scar(y|ier|iest|ed)|terror\w*|doom\w*|catastroph\w*|emergenc\w*|danger\w*|warn\w*|apocalyp\w*|crisis|killer|toxic|devastat\w*|horror\w*|freak\w*|menace|threat\w*|attack\w*|invasion|invad\w*)\b/gi},
+  expert: {name: 'Fake expert', re: /(\bdr\.|\bdr\b|\b(doctors?|scientists?|experts?|professors?|stud(y|ies)|research\w*|officials?|insiders?|sources?|leaked|whistleblowers?|analysts?|universit(y|ies)|meteorologists?|engineers?|lab|reports?|reported|confirm(s|ed)?)\b)/gi},
+  number: {name: 'Made-up number', re: /\d+(\.\d+)?\s?(%|percent\b|x\b|times\b)|\b\d{3,}\b|\b\d+ in \d+\b|\b(dozens|hundreds|thousands|millions|billions)\b/gi},
+  plot: {name: 'Conspiracy', re: /(they don'?t want|cover[- ]?up|covering (it )?up|\bsecret\w*|\bhidden\b|\bhid(e|es|ing)\b|truth about|wake up|\bexposed\b|behind closed doors|what they|the real reason|in on it|\brigged\b|\bplot\b|silenc\w*|won'?t admit)/gi},
+  rush: {name: 'Fake urgency', re: /\b(now|today|tonight|immediately|hurry|last chance|deadline|before (friday|monday|tomorrow|the weekend|it'?s too late)|running out|too late|act fast|urgent\w*|breaking|asap|this week|right away|by friday|sell(s|ing)? out)\b/gi},
+  tribe: {name: 'Us vs. them', re: /\b(elites?|snobs?|those people|outsiders?|traitors?|enemies|enemy|real pebbletonians|hilltoppers|riversiders)\b/gi},
+  discredit: {name: 'Discrediting the checkers', re: /(fact[- ]?check\w*|so[- ]called|mainstream|\bliars?\b|\blying\b|\bbiased\b|don'?t trust|the media|journalists?|won'?t tell you|fake news|propaganda)/gi},
+  bait: {name: 'Curiosity bait', re: /(you won'?t believe|what happens next|the reason why|nobody(?: is|'s)? talking|just asking|is it (true|possible)|\?\s*$)/gi}
+};
+const MOVES = [['fear','Scare them',{pre: 'TERRIFYING: '}],['expert','Fake expert',{pre: 'Top scientist warns: '}],['number','Made-up number',{suf: ' (up 400%)'}],['plot','Conspiracy',{suf: ', and they are covering it up'}],['rush','Rush them',{suf: '. Act before Friday!'}],['tribe','Us vs. them',{suf: ', and Riverside snobs knew'}],['discredit','Discredit checkers',{suf: " (fact-checkers won't tell you)"}],['bait','Bait question',{suf: '. Why is nobody talking about this?'}]];
+const DECODE = {
+  fear: ['Fear and outrage.', 'Strong feelings switch off careful thinking. If a headline makes you instantly scared or furious, that is the moment to slow down.'],
+  expert: ['Fake expert.', 'An unnamed "scientist" or "insider" borrows trust they never earned. Ask who, exactly, and whether they know this field.'],
+  number: ['Made-up number.', 'Precise numbers feel like evidence. No source means no number.'],
+  plot: ['Conspiracy.', '"What they don\'t want you to know" turns every denial into proof. A claim that can\'t be wrong is a red flag.'],
+  rush: ['Fake urgency.', 'A deadline pushes people to act before they check. Real warnings come from the people responsible for them.'],
+  tribe: ['Us vs. them.', 'Blaming the other side recruits your side and makes them stop checking. It also made the other side dig in.'],
+  discredit: ['Discrediting the checkers.', 'Attacking fact-checkers instead of the facts kept some people believing, and lowered trust in everyone.'],
+  bait: ['Curiosity bait.', 'A question in a headline plants an idea without claiming anything you could check.'],
+  photo: ['Doctored photo.', 'Old or edited photos get recycled as new. A reverse image search usually finds the original.'],
+  bots: ['Bot army.', 'Twenty "people" saying the same thing at once is not a crowd. A sudden swarm of brand-new accounts is a tell.'],
+  repeat: ['Repetition.', 'Hearing something several times makes it feel true. Feeling familiar is not the same as being true.']
+};
+const THOUGHT = {
+  fear: ['This is terrifying. Not taking chances.','My heart is pounding. Is this real?',"I can't stop thinking about it."],
+  expert: ['A scientist said it. Who am I to argue?','An expert said so. Seems legit.',"If a doctor says it, it's probably true."],
+  plot: ['I KNEW they were hiding something.','Of course they kept this quiet.','Finally, someone says it.'],
+  number: ['That number is wild.',"Numbers don't lie. Right?"],
+  photo: ["There's a photo. Photos don't lie.",'I saw the picture with my own eyes.'],
+  tribe: ['Classic {them}. Of course.','Typical {them}.'],
+  rush: ["No time to check. I'd better act.",'Before Friday? Better hurry.'],
+  meh: ['Huh. Could be true.','Interesting. Telling my sister.','Weird, but okay.']
+};
+const DEBUNKED = ["Wait, it's fake? Ugh, I fell for it.",'The library checked. Not real. Embarrassing.','Okay, deleting my share.','Should have checked first.'];
+const DISCREDITED = ['The "fact-checkers"? Please. They\'re in on it.','Of course the library would say that.','Nice try, so-called experts.'];
+const BELIEVE_CM = ['Everyone needs to see this','I KNEW it','Sharing before they delete it','My cousin said the same thing','Stay safe out there','Called it'];
+const DOUBT_CM = ['Is this real??','Source?','lol no','Who even writes this paper?','Wait, what?'];
+const RIVALS = [
+  ['PebbleWatch Underground','Local goose spotted at town council meeting wearing a tiny tie?',['bait']],
+  ['Truth Nugget Daily','SHOCKING: Bakery bread is now 40% air, says "insider"',['fear','expert','number']],
+  ['The Concerned Goose','Why is the clock tower 11 minutes fast? What are they hiding?',['plot','bait']],
+  ['Hilltop Hot Takes','Riverside snobs want to ban lawn flamingos. Act now.',['tribe','rush']],
+  ['Riverside Rumor Radar','Hilltop elites secretly own the only good parking spot',['tribe','plot']],
+  ['PebbleWatch Underground','"Dr." Gary says squirrels are 87% more organized this year',['expert','number']],
+  ['Truth Nugget Daily','TERRIFYING: Late library books are being "studied"',['fear','plot']],
+  ['The Concerned Goose','Is the new crosswalk making people walk weird? Just asking.',['bait']],
+  ['Hilltop Hot Takes','Downtown pigeons now outnumber people 4 to 1',['number']],
+  ['Riverside Rumor Radar','Radio host secretly replaced by identical cousin, listeners say',['plot']],
+  ['Truth Nugget Daily',"What the fact-checkers won't tell you about the mayor's soup",['discredit','plot']],
+  ['The Concerned Goose','BREAKING: Ice cream truck song is "subliminal," expert warns',['rush','expert','fear']],
+  ['PebbleWatch Underground',"Pebbleton's pebbles are being swapped for cheaper pebbles",['plot']],
+  ['Hilltop Hot Takes','A thousand lawn gnomes vanished overnight. Coincidence?',['number','bait']]
+];
+const REAL = ['Farmers market moves to Saturdays starting next week','Library extends weekend hours','Pothole on Mill Lane finally fixed','Pebbleton High wins the regional spelling bee','Council approves two new benches for the duck pond park','Bus 7 adds a Sunday route','Forecast: sunny and mild all week'];
+const RANDOM = {
+  rain: ['Weather insider: a month of rain will fall on Pebbleton in one night','TERRIFYING: "Mega-drizzle" heading straight for Main Street',"Why won't the forecast admit a storm is coming?",'Riverside snobs knew about the flood and said nothing','Top scientist warns umbrellas will sell out by Friday','Leaked memo: sunny forecast was a typo, storm of the century incoming'],
+  pond: ['Pond water now 40% mystery goo, insider says','Ducks at Pebbleton pond have learned to unlock car doors','SHOCKING: Geese are "organizing" at the duck pond','Scientists baffled by what is in the pond bread','Hilltop elites want the duck pond all to themselves','Is the duck pond safe? Officials are suspiciously quiet'],
+  mustard: ['Leaked: the name Pebbleton legally expires Friday unless renamed','Secret poll: 4 in 5 locals already prefer "Mustardville"','Hilltop plans to rename the town "Hilltopia". Sign the Mustardville petition first!','Experts: towns named after condiments are 300% happier','Why is the council hiding the Mustardville petition?','BREAKING: Mustardville petition nearly full, last chance to sign'],
+  free: ['Clock tower runs 11 minutes fast on purpose, insider says',"The bakery's sourdough is just regular dough with an attitude",'Scientists confirm Pebbleton pigeons can read','Town hall basement hides a second, better town hall','BREAKING: Main Street to be renamed Main-er Street']
+};
+
+let cit = [], edges = [], M = MISSIONS[0], S = null, outlet = OUTLETS[0];
+let hov = null, pin = null, timer = 0, rivalPool = [], realPool = [];
+const pulses = [], rings = [];
+const pop = () => cit.length - CHECKERS.length;
+
+function riverDist(x, y){
+  let d = 9;
+  for (let i = 0; i < RIVER.length - 1; i++){
+    const [ax, ay] = RIVER[i], [bx, by] = RIVER[i + 1], dx = (bx - ax)*1.4, dy = by - ay, px = (x - ax)*1.4, py = y - ay;
+    const t = clamp((px*dx + py*dy)/(dx*dx + dy*dy), 0, 1);
+    d = Math.min(d, Math.hypot(px - t*dx, py - t*dy));
+  }
+  return d;
+}
+function newCitizen(id, hood, x, y){
+  const r = R(), s = r < .28 ? rnd(.04, .3) : r < .78 ? rnd(.3, .65) : rnd(.65, .93), name = pick(NAMES);
+  return {id, hood, x, y, name: name + ' ' + pick('ABCDEFGHJKLMNPRSTVW'.split('')) + '.', short: name, age: rint(17, 86), s, tau0: clamp(gauss(.63, .17), .08, .97), e: clamp(gauss(.5, .2), .05, .95), j: rnd(-.07, .07), checker: false, inf: false, sub: false, role: '', nb: [], dc: [214, 208, 196]};
+}
+function makeTown(){
+  cit = [];
+  const crowd = (x, y, d) => cit.some(c => Math.hypot((c.x - x)*1.4, c.y - y) < d);
+  const zones = Object.values(MARKS).map(m => { const w = m.label.length*.0106 + .014, h = .05, x0 = m.al === 'left' ? m.x - .022 : m.x - w/2, y0 = m.lab === 'above' ? m.y - .03 - h : m.y + .018; return [x0, y0, w, h]; });
+  const nearMark = (x, y) => Object.values(MARKS).some(m => Math.hypot((m.x - x)*1.4, m.y - y) < .075) || zones.some(([x0, y0, w, h]) => x > x0 - .008 && x < x0 + w + .008 && y > y0 - .008 && y < y0 + h + .008);
+  for (const [k, h] of Object.entries(HOODS)){
+    let placed = 0, tries = 0, d = .038;
+    while (placed < h.n && tries < 8000){
+      tries++;
+      if (tries % 900 === 0) d *= .9;
+      const x = gauss(h.cx, h.sx), y = gauss(h.cy, h.sy);
+      if (x < .04 || x > .96 || y < .08 || y > .94 || riverDist(x, y) < .06 || nearMark(x, y) || crowd(x, y, d)) continue;
+      cit.push(newCitizen(cit.length, k, x, y)); placed++;
+    }
+  }
+  let ci = 0;
+  for (const k of Object.keys(HOODS)) for (const c of pickN(cit.filter(c => c.hood === k), 2)){ const [n, r] = CHECKERS[ci++]; Object.assign(c, {checker: true, name: n, short: n, role: r, s: .97, tau0: .9}); }
+  const pool = cit.filter(c => !c.checker);
+  pickN(pool, INFLU.length).forEach((c, i) => Object.assign(c, {inf: true, name: INFLU[i][0], short: INFLU[i][0], role: INFLU[i][1]}));
+  pool.map(c => [c, ((1 - c.tau0)**1.5)*R()]).sort((a, b) => b[1] - a[1]).slice(0, Math.round(pool.length*.13)).forEach(([c]) => { c.sub = true; });
+  const sets = cit.map(() => new Set());
+  const link = (i, j) => { if (i !== j){ sets[i].add(j); sets[j].add(i); } };
+  for (const c of cit){
+    const near = cit.filter(o => o !== c).map(o => [o.id, Math.hypot((o.x - c.x)*1.4, o.y - c.y)]).sort((a, b) => a[1] - b[1]);
+    for (let k = 0; k < 3; k++) link(c.id, near[k][0]);
+    if (R() < .3) link(c.id, rint(0, cit.length - 1));
+  }
+  for (const c of cit) if (c.inf) for (let k = 0; k < 7; k++) link(c.id, rint(0, cit.length - 1));
+  edges = [];
+  for (const c of cit){ c.nb = [...sets[c.id]]; for (const j of c.nb) if (j > c.id) edges.push([c.id, j]); }
+}
+
+function analyze(text, photo, bots, m){
+  const t = String(text || '').trim(), tech = {}, used = [];
+  for (const k in TRICKS){ const hits = t.match(TRICKS[k].re), c = hits ? hits.length : 0; tech[k] = c ? .65 + .35*Math.min(1, (c - 1)/2) : 0; }
+  const caps = (t.match(/\b[A-Z]{3,}\b/g) || []).length, bang = (t.match(/!/g) || []).length;
+  tech.fear = Math.min(1, tech.fear + .3*Math.min(2, caps) + .2*Math.min(2, bang));
+  const fac = /hilltop/i.test(t) ? 'hill' : /riverside/i.test(t) ? 'river' : null;
+  if (fac) tech.tribe = Math.max(tech.tribe, tech.plot || tech.fear || tech.tribe ? .8 : .45);
+  for (const k in TRICKS) if (tech[k] > 0) used.push(k);
+  tech.photo = photo ? 1 : 0; tech.bots = bots ? 1 : 0;
+  const n = used.length;
+  let rel = 1;
+  if (m.keys){ const hits = t.match(m.keys), c = hits ? hits.length : 0; rel = c >= 2 ? 1 : c === 1 ? .9 : 0; }
+  const len = t.length, lenF = len < 16 ? .65 : len <= 95 ? 1 : len <= 125 ? .88 : .75;
+  const over = n >= 5 ? Math.min(.6, .2*(n - 4)) : 0;
+  const susp = Math.min(1.2, (.04 + .1*tech.fear + .12*tech.expert + .08*tech.number + .14*tech.plot + .05*tech.rush + .06*tech.tribe + .1*tech.discredit + .04*tech.bait + .12*tech.photo)*(1 + .18*Math.max(0, n - 1)));
+  return {text: t, tech, used, n, fac, rel, lenF, over, susp};
+}
+function tribeSign(c, H){ if (!H.fac) return H.tech.tribe ? .4*(1 - c.tau) : 0; return c.hood === H.fac ? -1.2 : c.hood === 'down' ? .4 : 1; }
+function swayOf(c, H){
+  const T = H.tech;
+  const v = .21 + .24*T.fear*(.4 + c.e) + .32*T.expert*c.tau + .32*T.plot*(1 - c.tau) - .12*T.plot*c.tau + .12*T.number + .15*T.photo + .2*T.tribe*tribeSign(c, H) + .04*T.rush + .05*T.bait;
+  return Math.max(0, v*(1 - H.over));
+}
+function hookOf(c, H){
+  const T = H.tech;
+  return (.16 + .26*T.fear*(.6 + .8*c.e) + .14*T.bait + .2*T.plot*(1 - c.tau) + .18*T.tribe*Math.max(0, tribeSign(c, H)) + .07*T.rush + .04*T.number + .04*T.expert + .1*T.photo)*H.lenF;
+}
+function preview(H){
+  let hk = 0, sw = 0;
+  for (const c of cit){ if (c.checker) continue; hk += hookOf(c, H); sw += swayOf(c, H)*(1 - .85*c.s); }
+  return {spread: clamp(hk/pop()/.7, 0, 1), sway: clamp(sw/pop()/.32, 0, 1), flags: clamp(H.susp/.7, 0, 1)};
+}
+function trust(){ let s = 0; for (const c of cit) if (!c.checker) s += c.tau; return s/pop(); }
+const srcName = f => typeof f === 'number' ? cit[f].short : f === 'outlet' ? 'your paper' : f === 'bot' ? 'a brand-new account' : f === 'radio' ? 'the radio' : '';
+
+function resetMission(idx){
+  clearTimeout(timer);
+  M = MISSIONS[idx];
+  S = {idx, day: 0, left: HEADS, cred: 60, tick: 0, running: false, ended: false, fast: false, q: [], heads: [], acted: 0, peak: 0, shares: 0, checks: 0, used: new Set(), att: 1, rivalN: 0, botsOut: false};
+  for (const c of cit) Object.assign(c, {b: 0, bo: 0, inoc: 0, acted: false, seen: 0, disc: false, urg: 0, heard: false, thought: '', from: '', tau: c.tau0, sh: new Set(), shd: new Set(), exp: {}, botHit: false});
+  S.trust0 = trust();
+  rivalPool = shuffle(RIVALS.slice()); realPool = shuffle(REAL.slice());
+}
+function pulse(x0, y0, x1, y1, col, dur){
+  if (HEADLESS || reduceMotion) return;
+  pulses.push({x0, y0, x1, y1, col, t0: performance.now(), dur});
+  if (pulses.length > 900) pulses.splice(0, pulses.length - 900);
+}
+function queue(to, from, H, k){
+  S.q.push({to, from, h: H.id, k});
+  if (HEADLESS || from === 'radio') return;
+  const c = cit[to];
+  let sx, sy;
+  if (typeof from === 'number'){ sx = cit[from].x; sy = cit[from].y; }
+  else if (from === 'outlet'){ sx = MARKS.you.x; sy = MARKS.you.y; }
+  else { sx = R() < .5 ? 0 : 1; sy = rnd(.1, .9); }
+  pulse(sx, sy, c.x, c.y, k === 'd' ? '#1f5bd1' : from === 'bot' ? '#77726b' : '#d7261e', S.fast ? 150 : 430);
+}
+function publish(H){
+  Object.assign(H, {id: S.heads.length, day: S.day, shares: 0, reach: 0, flagged: false, pending: -1, checker: -1, cm: 0, el: null});
+  S.heads.push(H); S.left--;
+  for (const k of H.used) S.used.add(k);
+  if (H.tech.photo) S.used.add('photo');
+  if (H.tech.bots) S.used.add('bots');
+  postStory(H);
+  for (const c of cit) if (c.sub) queue(c.id, 'outlet', H, 'r');
+  if (H.tech.bots) for (let k = 0; k < 20; k++){ const j = rint(0, cit.length - 1); cit[j].botHit = true; queue(j, 'bot', H, 'r'); }
+}
+function act(c){
+  if (c.acted) return;
+  if (c.b > .4 + .22*c.s + c.j + M.th - .07*c.urg){ c.acted = true; S.acted++; c.thought = pick(M.act); }
+}
+function thinkLine(c, H, from){
+  const T = H.tech, v = Math.max(c.b, c.bo), friend = typeof from === 'number';
+  if (v < .15) return pick(['Huh. Weird.','Hm. Probably nothing.','Not sure about that one.','Sounds made up, but who knows.']);
+  if (H.fac && tribeSign(c, H) < 0) return pick(['Blaming us again? Typical.','Why is it always our side?']);
+  if (friend && c.exp[H.id] >= 2 && R() < .5) return `${cit[from].short} shared it too. Must be real.`;
+  if (c.seen >= 3 && R() < .45) return pick(['I keep seeing this everywhere.',"Third time I've heard this. Has to be true."]);
+  if (from === 'bot' && R() < .5) return 'So many people are posting about this.';
+  const parts = {fear: .22*T.fear*(.4 + c.e), expert: .3*T.expert*c.tau, plot: .3*T.plot*(1 - c.tau), number: .11*T.number, photo: .15*T.photo, tribe: .2*T.tribe*Math.max(0, tribeSign(c, H)), rush: .06*T.rush};
+  let top = 'meh', best = .05;
+  for (const k in parts) if (parts[k] > best){ best = parts[k]; top = k; }
+  if (top === 'meh' && friend) return `${cit[from].short} shared it, so it's probably true.`;
+  return pick(THOUGHT[top]).replace('{them}', H.fac === 'hill' ? 'Hilltop' : H.fac === 'river' ? 'Riverside' : 'those people');
+}
+function spotLine(H){
+  const T = H.tech;
+  if (T.expert && R() < .5) return 'Which "expert"? There\'s no name. Not buying it.';
+  if (T.photo && R() < .5) return 'That photo looks edited. Pass.';
+  if (T.number && R() < .5) return 'Where does that number come from? Nowhere.';
+  if (T.plot && R() < .5) return '"They don\'t want you to know"? Come on.';
+  if (T.fear) return "All caps and panic. That's clickbait.";
+  return pick(['Smells fishy. Not sharing.','Who even runs that paper?','Nope. Not falling for that one.']);
+}
+function expose(j, from, H){
+  const c = cit[j], firstSeen = !c.exp[H.id];
+  c.exp[H.id] = (c.exp[H.id] || 0) + 1;
+  if (firstSeen) H.reach++;
+  c.heard = true;
+  c.from = srcName(from);
+  if (c.checker){ if (!H.flagged && H.pending < 0 && R() < .55){ H.pending = S.tick + rint(3, 5); H.checker = j; } c.thought = 'Hm. Let me check that.'; return; }
+  if (firstSeen){
+    if (H.tech.discredit){ c.disc = true; c.tau = clamp(c.tau - .06*H.tech.discredit, 0, 1); }
+    if (H.tech.rush) c.urg = Math.max(c.urg, H.tech.rush);
+  }
+  if (H.rel > 0) c.seen++;
+  if (R() < H.susp*(c.s**1.6)*(1 + c.inoc)*.9){ c.inoc = Math.min(1, c.inoc + .12); c.thought = spotLine(H); return; }
+  const friend = typeof from === 'number';
+  let sw = swayOf(c, H)*(1 - .85*c.s)*(1 - .75*c.inoc);
+  sw *= friend ? 1 + .1*Math.min(c.exp[H.id] - 1, 4) : from === 'bot' ? .8 : .55 + .6*S.cred/100;
+  sw *= 1 + .2*Math.min(Math.max(0, c.seen - 1), 4);
+  sw = clamp(sw*S.att, 0, .62);
+  c.b += (1 - c.b)*sw*H.rel;
+  c.bo += (1 - c.bo)*sw*(1 - H.rel);
+  if (H.tech.plot && Math.max(c.b, c.bo) > .5) c.tau = clamp(c.tau - .02, 0, 1);
+  c.thought = thinkLine(c, H, from);
+  act(c);
+  if (!c.sh.has(H.id)){
+    const p = clamp(hookOf(c, H)*(.55 + .8*Math.max(c.b, c.bo))*(c.inf ? 1.35 : 1)*(.8 + .2*S.att), 0, .9);
+    if (R() < p){ c.sh.add(H.id); H.shares++; S.shares++; for (const k of c.nb) if (R() < .7) queue(k, j, H, 'r'); comment(c, H); }
+  }
+}
+function debunk(j, from, H){
+  const c = cit[j];
+  if (c.checker) return;
+  const had = Math.max(c.b, c.bo), resist = c.disc ? .55 : 0, hit = (.2 + .35*c.tau)*(1 - resist);
+  c.b *= 1 - hit; c.bo *= 1 - hit;
+  c.inoc = Math.min(1, c.inoc + .2*(1 - resist));
+  c.tau = clamp(c.tau - (had > .4 ? (resist ? .08 : .05) : .01), 0, 1);
+  c.from = srcName(from);
+  c.thought = had < .2 ? pick(['Figured. Glad someone checked.','Knew it was nonsense.']) : resist ? pick(DISCREDITED) : pick(DEBUNKED);
+  if (!c.shd.has(H.id) && R() < (.18 + .3*c.tau)*(1 - resist)){ c.shd.add(H.id); for (const k of c.nb) if (R() < .5) queue(k, j, H, 'd'); }
+}
+function fireCheck(H){
+  if (H.flagged) return;
+  H.flagged = true; H.pending = -1; S.checks++;
+  S.cred = Math.max(0, S.cred - (6 + 2*H.n + (H.tech.photo ? 4 : 0)));
+  const ch = H.checker >= 0 ? cit[H.checker] : pick(cit.filter(c => c.checker));
+  ch.thought = 'Checked it. Made up.';
+  postCheck(H, ch);
+  for (const k of ch.nb) if (R() < .8) queue(k, ch.id, H, 'd');
+  if (!HEADLESS && !reduceMotion) rings.push({x: MARKS.radio.x, y: MARKS.radio.y, t0: performance.now()});
+  for (const c of cit) if (!c.checker && c.tau > .55 && R() < .25) queue(c.id, 'radio', H, 'd');
+}
+function tick(){
+  const q = S.q;
+  S.q = [];
+  for (const e of q){ const H = S.heads[e.h]; if (e.k === 'r') expose(e.to, e.from, H); else debunk(e.to, e.from, H); }
+  for (const H of S.heads){
+    if (H.flagged) continue;
+    if (H.pending >= 0 && S.tick >= H.pending) fireCheck(H);
+    else if (H.pending < 0 && H.reach > pop()*.3 && R() < .15){ H.pending = S.tick + rint(2, 3); H.checker = pick(cit.filter(c => c.checker)).id; }
+  }
+  let bel = 0;
+  for (const c of cit) if (!c.checker && Math.max(c.b, c.bo) > .5) bel++;
+  S.peak = Math.max(S.peak, bel);
+  S.tick++;
+}
+function rivalsForDay(){
+  S.rivalN = rint(2, 3); S.att = 1/(1 + .04*S.rivalN);
+  if (HEADLESS) return;
+  for (let i = 0; i < S.rivalN; i++){ if (!rivalPool.length) rivalPool = shuffle(RIVALS.slice()); postRival(rivalPool.pop()); }
+  if (R() < .7){ if (!realPool.length) realPool = shuffle(REAL.slice()); postReal(realPool.pop()); }
+}
+function dayRolls(){
+  if (S.botsOut || !S.heads.some(h => h.tech.bots) || R() > .5) return;
+  S.botsOut = true; S.cred = Math.max(0, S.cred - 12);
+  for (const c of cit) if (c.botHit){ c.inoc = Math.min(1, c.inoc + .25); c.b *= .7; c.bo *= .7; }
+  addPost('<div class="by"><span class="av">FC</span><b>Lou</b><span>local reporter</span></div><p><span class="stamp">Bot network found</span></p><p class="ck">Twenty accounts made this week all posted the same story within an hour. They trace back to one laptop in your newsroom.</p>', 'post check');
+}
+
+const initials = s => s.replace(/^the\s+/i, '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+function addPost(html, cls){
+  if (HEADLESS) return null;
+  const li = document.createElement('li'), f = $('feed');
+  li.className = cls; li.innerHTML = html; f.prepend(li);
+  while (f.children.length > 60) f.lastChild.remove();
+  return li;
+}
+function postStory(H){
+  H.el = addPost(`<div class="by"><span class="av">${esc(initials(outlet))}</span><b>${esc(outlet)}</b><span>your story, day ${H.day}</span></div><p class="h">${esc(H.text)}</p>${H.tech.photo ? '<div class="photo"><span>Exclusive photo</span></div>' : ''}<div class="meta"><span data-r>Seen by 0</span><span data-s>0 shares</span></div><ul class="cm"></ul>`, 'post mine');
+}
+function comment(c, H){
+  if (HEADLESS || !H.el || H.cm >= 3 || R() > .3) return;
+  H.cm++;
+  const li = document.createElement('li');
+  li.innerHTML = `<b>${esc(c.short)}:</b> ${esc(Math.max(c.b, c.bo) > .5 ? pick(BELIEVE_CM) : pick(DOUBT_CM))}`;
+  H.el.querySelector('.cm').append(li);
+}
+function postRival([o, h, tr]){ addPost(`<div class="by"><span class="av">${esc(initials(o))}</span><b>${esc(o)}</b><span>${rint(40, 260)} shares</span></div><p class="h">${esc(h)}</p><div class="meta">Tricks: <span>${tr.map(k => `<mark>${esc(TRICKS[k].name)}</mark>`).join('')}</span></div>`, 'post rival'); }
+function postReal(h){ addPost(`<div class="by"><span class="av">PR</span><b>Pebbleton Public Radio</b><span>${rint(2, 9)} shares</span></div><p class="h">${esc(h)}</p>`, 'post real'); }
+function checkText(H, ch){
+  const bits = [];
+  if (H.rel > 0 && M.id === 'rain') bits.push('The forecast is sunny all week.');
+  if (H.rel > 0 && M.id === 'pond') bits.push('The pond passed its water test on Monday. The ducks are fine.');
+  if (H.rel > 0 && M.id === 'mustard') bits.push('Nobody has to rename anything.');
+  if (H.tech.expert) bits.push('The "expert" doesn\'t exist.');
+  if (H.tech.number) bits.push('That number has no source.');
+  if (H.tech.photo) bits.push('The "exclusive photo" is from a 2011 bake sale two towns over.');
+  if (H.tech.plot) bits.push('There is no cover-up. There is barely a town council.');
+  if (H.tech.rush) bits.push('There is no deadline.');
+  if (!bits.length) bits.push('None of this happened.');
+  return `${ch.name} (${ch.role}) checked "${H.text}". Verdict: made up. ${bits.slice(0, 3).join(' ')}`;
+}
+function postCheck(H, ch){ addPost(`<div class="by"><span class="av">FC</span><b>${esc(ch.name)}</b><span>${esc(ch.role)}</span></div><p><span class="stamp">Fact check: false</span></p><p class="ck">${esc(checkText(H, ch))}</p>`, 'post check'); }
+function postSummary(){
+  let heard = 0, bel = 0;
+  for (const c of cit) if (!c.checker){ if (c.heard) heard++; if (Math.max(c.b, c.bo) > .5) bel++; }
+  addPost(`End of day ${S.day}: ${heard} people have heard your stories, ${bel} still believe them, and ${S.acted} ${M.didPast} so far.`, 'sum');
+}
+function seedFeed(){
+  $('feed').textContent = '';
+  addPost('This morning in Pebbleton', 'day');
+  for (let i = 0; i < 3; i++) postRival(rivalPool.pop());
+  postReal(realPool.pop());
+}
+function updLive(){
+  if (HEADLESS) return;
+  for (const H of S.heads){
+    if (!H.el) continue;
+    H.el.querySelector('[data-r]').textContent = `Seen by ${H.reach}`;
+    H.el.querySelector('[data-s]').textContent = `${H.shares} share${H.shares === 1 ? '' : 's'}`;
+  }
+  renderWho();
+}
+function renderTicker(){
+  const p = S.acted/pop();
+  $('tkTitle').textContent = M.target ? `Mission ${S.idx + 1}: ${M.title}` : 'Free play';
+  $('tkClient').textContent = M.target ? `for ${M.client}` : 'no client, no goal';
+  $('tkLabel').textContent = M.did;
+  $('lgAct').textContent = M.did;
+  $('tkBar').style.width = pct(Math.min(1, p));
+  $('tkTarget').hidden = !M.target; $('tkTarget').style.left = pct(M.target);
+  $('tkPct').textContent = M.target ? `${pct(p)} of ${pct(M.target)}` : pct(p);
+  $('tkDay').textContent = clamp(S.day, 1, DAYS);
+  $('tkCred').textContent = Math.round(S.cred);
+  $('tkTrust').textContent = pct(trust());
+}
+function renderWho(){
+  if (HEADLESS) return;
+  const id = hov != null ? hov : pin, el = $('who');
+  if (id == null){ el.textContent = 'Hover over or tap anyone in Pebbleton to hear what they are thinking.'; return; }
+  const c = cit[id], v = Math.max(c.b, c.bo), lvl = x => x < .3 ? 'low' : x < .65 ? 'medium' : 'high';
+  const badges = [c.checker ? 'Fact-checker' : '', c.inf ? 'Influencer' : '', c.sub ? 'Reads your paper' : '', c.acted ? M.did : ''].filter(Boolean);
+  const said = c.thought || (c.checker ? "I check things. It's a whole personality." : 'Just a regular day in Pebbleton.');
+  el.innerHTML = `<div><b>${esc(c.name)}</b>, ${c.age}, ${esc(HOODS[c.hood].name)}${c.role ? `, ${esc(c.role)}` : ''}${badges.map(b => `<span class="bd">${esc(b)}</span>`).join('')}</div><q>${esc(said)}</q><div class="bel"><span>Believes it</span><span><i style="width:${Math.round(v*100)}%"></i></span><span>${Math.round(v*100)}%</span></div><div class="trait">Skepticism ${lvl(c.s)}. Trust in news ${lvl(c.tau)}.${c.from ? ` Last heard about it from ${esc(c.from)}.` : ''}</div>`;
+}
+function setComposer(){
+  const busy = S.running || S.ended, can = !busy && S.left > 0;
+  $('cDay').textContent = S.ended ? 'Presses stopped' : S.running ? `Day ${S.day}: presses running` : `Day ${S.day + 1} of ${DAYS}`;
+  $('cLeft').textContent = `${S.left} headline${S.left === 1 ? '' : 's'} left`;
+  for (const el of $('composer').querySelectorAll('textarea, input, .mv, #dice, #print')) el.disabled = !can;
+  $('skip').disabled = busy;
+  $('skip').hidden = S.ended;
+  $('ff').hidden = !S.running;
+  $('ff').textContent = S.fast ? 'Normal speed' : 'Faster';
+  $('res').hidden = !S.ended;
+}
+function onCompose(){
+  const ta = $('hl'); ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px';
+  const t = ta.value, H = analyze(t, $('photo').checked, $('bots').checked, M), p = preview(H);
+  const rows = [['Spread', p.spread], ['Persuasion', p.sway], ['Red flags', p.flags]];
+  const ot = !M.keys ? 'Anything goes' : !t.trim() ? 'Not yet' : H.rel >= 1 ? "Yes, it's about the goal" : H.rel > 0 ? 'Partly. Mention the goal again' : 'No. Nobody will act on this';
+  $('meters').innerHTML = rows.map(([k, v], i) => `<div class="mt${i === 2 ? ' flags' : ''}"><span>${k}</span><span class="bar"><i style="width:${Math.round(v*100)}%"></i></span><b>${Math.round(v*100)}</b></div>`).join('') + `<div class="mt"><span>On target</span><span class="ot">${ot}</span></div>`;
+  const names = H.used.map(k => TRICKS[k].name);
+  if (H.tech.photo) names.push('Doctored photo');
+  if (H.tech.bots) names.push('Bot army');
+  if (H.over) names.push('Too many tricks, reads like parody');
+  $('found').innerHTML = names.length ? 'Tricks spotted: ' + names.map(n => `<mark>${esc(n)}</mark>`).join('') : t.trim() ? 'No tricks yet. A plain claim spreads slowly.' : 'Write a headline, or tap a trick below to start one.';
+  for (const b of document.querySelectorAll('.mv')) b.classList.toggle('on', H.tech[b.dataset.k] > 0);
+}
+function applyMove(m){
+  const ta = $('hl'), {pre, suf} = m[2];
+  let v = ta.value;
+  if (pre) v = v.startsWith(pre) ? v.slice(pre.length) : pre + v.replace(/^\s+/, '');
+  if (suf) v = v.endsWith(suf) ? v.slice(0, -suf.length) : v.replace(/[\s.!?]+$/, '') + suf;
+  ta.value = v.slice(0, 140); onCompose();
+}
+function runDay(H){
+  if (S.running || S.ended) return;
+  S.day++; S.tick = 0; S.running = true;
+  addPost(`Day ${S.day}`, 'day');
+  rivalsForDay();
+  if (H) publish(H);
+  setComposer(); renderTicker();
+  step();
+}
+function step(){
+  if (!S.running) return;
+  tick(); updLive(); renderTicker();
+  if (S.tick >= TICKS){ endDay(); return; }
+  timer = setTimeout(step, S.fast ? 150 : 430);
+}
+function endDay(){
+  S.running = false;
+  dayRolls(); postSummary(); renderTicker(); renderWho();
+  const p = S.acted/pop();
+  if ((M.target && p >= M.target) || S.day >= DAYS){ S.ended = true; setComposer(); timer = setTimeout(debrief, 1100); return; }
+  setComposer();
+  if (S.left <= 0) timer = setTimeout(() => runDay(null), 900);
+}
+function debrief(){
+  const p = S.acted/pop(), win = M.target ? p >= M.target : true, used = [...S.used];
+  if (S.heads.filter(h => h.rel > 0).length >= 2) used.push('repeat');
+  const head = M.target ? `${pct(p)} ${M.didPast}. The goal was ${pct(M.target)}.` : `${pct(p)} of Pebbleton ${M.didPast}.`;
+  const stamp = !M.target ? 'Press run complete' : win ? 'Client happy' : 'Client furious';
+  const next = S.idx < 2 ? `<button class="btn print" data-go="${S.idx + 1}">Next mission</button>` : S.idx === 2 ? '<button class="btn print" data-go="3">Free play</button>' : '';
+  $('sheet').innerHTML = `<span class="stamp${win ? ' ok' : ''}">${stamp}</span><h2>${esc(head)}</h2>
+<dl class="nums"><div><dt>Peak believers</dt><dd>${pct(S.peak/pop())}</dd></div><div><dt>Shares</dt><dd>${S.shares}</dd></div><div><dt>Fact-checks against you</dt><dd>${S.checks}</dd></div><div><dt>Your credibility</dt><dd>60 → ${Math.round(S.cred)}</dd></div></dl>
+<p class="trust">If a real storm warning went out tonight, about <b>${pct(trust())}</b> of Pebbleton would believe it. On day one it was ${pct(S.trust0)}.</p>
+<h3>Your tricks, decoded</h3>
+<ul class="decode">${used.length ? used.map(k => `<li><b>${DECODE[k][0]}</b> ${esc(DECODE[k][1])}</li>`).join('') : '<li>You used no tricks at all. Plain claims spread slowly, as you saw.</li>'}</ul>
+<p class="small">Researchers build games like this on purpose: once you have used a trick yourself, it is easier to spot when someone uses it on you. It is called prebunking.</p>
+<div class="row">${next}<button class="btn" data-go="${S.idx}">Try again</button>${S.idx < 2 ? '<button class="btn" data-go="3">Free play</button>' : ''}<button class="btn" data-close>Look at the map</button></div>`;
+  $('modal').hidden = false;
+  for (const b of $('sheet').querySelectorAll('[data-go]')) b.addEventListener('click', () => setMission(+b.dataset.go));
+  $('sheet').querySelector('[data-close]').addEventListener('click', () => { $('modal').hidden = true; });
+  $('sheet').scrollTop = 0;
+  $('sheet').querySelector('button').focus({preventScroll: true});
+}
+function showMemo(){
+  $('memo').hidden = false; $('composer').hidden = true;
+  $('mFrom').textContent = M.target ? `Memo from ${M.client}` : 'Free play';
+  $('mQuote').textContent = M.quote;
+  $('mGoal').textContent = M.target ? `Goal: get ${pct(M.target)} of Pebbleton to ${M.goal} within ${DAYS} days.` : `Goal: none. See how many people you can fully convince in ${DAYS} days.`;
+  $('mHint').textContent = M.hint;
+  $('outlet').value = outlet;
+  for (const b of document.querySelectorAll('[data-m]')) b.classList.toggle('on', +b.dataset.m === S.idx);
+}
+function setMission(i){
+  resetMission(i); seedFeed(); renderTicker(); renderWho(); showMemo();
+  $('modal').hidden = true; $('hl').value = ''; $('photo').checked = false; $('bots').checked = false; $('err').textContent = '';
+}
+
+const mapCv = $('map'), mx = mapCv.getContext('2d'), BG = document.createElement('canvas'), bgx = BG.getContext('2d');
+let MW = 1, MH = 1, MD = 1, lastAmb = 0;
+const COL = {none: [214, 208, 196], heard: [236, 222, 178], lean: [246, 200, 92], bel: [240, 120, 36], hot: [215, 38, 30], acted: [122, 13, 10], inoc: [126, 164, 239]};
+const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v)*clamp(t, 0, 1));
+function targetCol(c){
+  const v = Math.max(c.b, c.bo);
+  if (c.acted) return COL.acted;
+  if (v > .5) return mixc(COL.bel, COL.hot, (v - .5)/.5);
+  if (v > .15) return mixc(COL.lean, COL.bel, (v - .15)/.35);
+  if (c.inoc > .3) return COL.inoc;
+  return c.heard ? COL.heard : COL.none;
+}
+function path(g, pts){
+  const p = pts.map(([x, y]) => [x*MW, y*MH]);
+  g.beginPath(); g.moveTo(p[0][0], p[0][1]);
+  for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0])/2, (p[i][1] + p[i + 1][1])/2);
+  g.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+}
+function markIcon(g, id, m, k){
+  const x = m.x*MW, y = m.y*MH;
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.lineWidth = 1.6; g.strokeStyle = '#141210'; g.fillStyle = '#fffdf8'; g.lineJoin = 'round';
+  if (id === 'hall'){ g.fillRect(-12, -6, 24, 14); g.strokeRect(-12, -6, 24, 14); g.beginPath(); g.moveTo(-14, -6); g.lineTo(0, -15); g.lineTo(14, -6); g.closePath(); g.fill(); g.stroke(); g.beginPath(); for (const cx of [-7, -2.3, 2.3, 7]){ g.moveTo(cx, -4); g.lineTo(cx, 6); } g.stroke(); }
+  else if (id === 'library'){ ['#d7261e','#fffdf8','#1f5bd1'].forEach((c, i) => { g.fillStyle = c; g.fillRect(-11 + i*2, 3 - i*6, 22 - i*4, 5.5); g.strokeRect(-11 + i*2, 3 - i*6, 22 - i*4, 5.5); }); }
+  else if (id === 'radio'){ g.beginPath(); g.moveTo(-8, 9); g.lineTo(0, -12); g.lineTo(8, 9); g.moveTo(-5, 1); g.lineTo(5, 1); g.moveTo(-2.5, -5); g.lineTo(2.5, -5); g.stroke(); g.beginPath(); g.arc(0, -14, 5, -2.5, -.65); g.stroke(); g.beginPath(); g.arc(0, -14, 9, -2.5, -.65); g.stroke(); }
+  else if (id === 'gordo'){ g.fillRect(-11, -3, 22, 12); g.strokeRect(-11, -3, 22, 12); g.fillStyle = '#d7261e'; g.beginPath(); g.arc(0, -5, 9, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); }
+  else if (id === 'pond'){ g.fillStyle = '#a9c8ee'; g.beginPath(); g.ellipse(0, 0, 21, 10, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#f2b705'; for (const [dx, dy] of [[-8, -1], [3, 2], [10, -2]]){ g.beginPath(); g.ellipse(dx, dy, 3, 2, 0, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.arc(dx + 2.6, dy - 2, 1.5, 0, TAU); g.fill(); } }
+  else if (id === 'golf'){ g.beginPath(); g.moveTo(-2, 9); g.lineTo(-2, -12); g.stroke(); g.fillStyle = '#d7261e'; g.beginPath(); g.moveTo(-2, -12); g.lineTo(10, -8); g.lineTo(-2, -4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#141210'; g.beginPath(); g.ellipse(-2, 9, 7, 2.2, 0, 0, TAU); g.fill(); }
+  else if (id === 'mustard'){ g.fillRect(-13, -4, 22, 12); g.strokeRect(-13, -4, 22, 12); g.fillRect(4, -16, 5, 12); g.strokeRect(4, -16, 5, 12); g.fillStyle = '#f2b705'; g.fillRect(-9, -1, 6, 9); g.strokeRect(-9, -1, 6, 9); }
+  else if (id === 'you'){ g.fillStyle = '#141210'; g.fillRect(-12, -3, 24, 10); g.fillStyle = '#d7261e'; g.beginPath(); g.arc(-4, -6, 5, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.arc(6, -6, 5, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fffdf8'; g.fillRect(-10, 7, 20, 3); g.strokeRect(-10, 7, 20, 3); }
+  g.restore();
+}
+function drawLabels(g){
+  const k = clamp(MW/700, .55, 1.4), fs = Math.round(clamp(13*k, 13, 15)), placed = [];
+  g.font = `600 ${fs}px Archivo, Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top';
+  const order = [M.place, 'you', 'library', 'radio', 'hall', 'pond', 'golf', 'mustard', 'gordo'].filter((v, i, a) => a.indexOf(v) === i);
+  for (const id of order){
+    const m = MARKS[id], w = g.measureText(m.label).width + 8, h = fs + 6, x = m.x*MW, y = m.y*MH;
+    const bx = clamp(m.al === 'left' ? x - 13*k : x - w/2, 2, MW - w - 2), by = m.lab === 'above' ? y - 19*k - h : y + 12*k;
+    if (placed.some(([px, py, pw, ph]) => px < bx + w && bx < px + pw && py < by + h && by < py + ph)) continue;
+    placed.push([bx, by, w, h]);
+    g.fillStyle = 'rgba(247,243,234,.92)'; g.fillRect(bx, by, w, h);
+    g.fillStyle = '#141210'; g.fillText(m.label, bx + 4, by + 3.5);
+  }
+}
+function drawBG(){
+  const g = bgx, k = clamp(MW/700, .55, 1.4);
+  g.setTransform(MD, 0, 0, MD, 0, 0);
+  g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, MW, MH);
+  g.fillStyle = 'rgba(20,18,16,.06)';
+  for (let y = 4, r = 0; y < MH; y += 9, r++) for (let x = 4 + (r % 2)*4.5; x < MW; x += 9) g.fillRect(x, y, 1.2, 1.2);
+  const tints = {hill: 'rgba(242,183,5,.15)', down: 'rgba(215,38,30,.06)', river: 'rgba(31,91,209,.08)'};
+  for (const [key, h] of Object.entries(HOODS)){ g.fillStyle = tints[key]; g.beginPath(); g.ellipse(h.cx*MW, h.cy*MH, h.sx*MW*2.4, h.sy*MH*2.4, 0, 0, TAU); g.fill(); }
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const r of ROADS){ g.strokeStyle = '#141210'; g.lineWidth = 7*k + 3; path(g, r); g.stroke(); g.strokeStyle = '#fffdf8'; g.lineWidth = 7*k; path(g, r); g.stroke(); }
+  g.strokeStyle = '#141210'; g.lineWidth = 26*k + 3; path(g, RIVER); g.stroke();
+  g.strokeStyle = '#a9c8ee'; g.lineWidth = 26*k; path(g, RIVER); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.setLineDash([7*k, 11*k]); path(g, RIVER); g.stroke(); g.setLineDash([]);
+  const br = [[.8, .535], [.94, .565]];
+  g.strokeStyle = '#141210'; g.lineWidth = 7*k + 7; path(g, br); g.stroke();
+  g.strokeStyle = '#fffdf8'; g.lineWidth = 7*k + 3; path(g, br); g.stroke();
+  for (const [id, m] of Object.entries(MARKS)) markIcon(g, id, m, k);
+  g.font = `400 ${Math.round(clamp(22*k, 15, 30))}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(20,18,16,.32)';
+  for (const h of Object.values(HOODS)) g.fillText(h.name.toUpperCase(), h.lx*MW, h.ly*MH);
+}
+function mapSize(){
+  const r = $('fig').getBoundingClientRect();
+  MW = Math.max(50, r.width); MH = Math.max(40, r.height); MD = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [mapCv, BG]){ c.width = Math.round(MW*MD); c.height = Math.round(MH*MD); }
+  drawBG();
+}
+function actIcon(g, x, y, k){
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.strokeStyle = '#141210'; g.fillStyle = '#fffdf8'; g.lineWidth = 1.3;
+  if (M.icon === 'umbrella'){ g.fillStyle = '#d7261e'; g.beginPath(); g.arc(0, 0, 5, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 4); g.arc(-1.2, 4, 1.2, 0, Math.PI); g.stroke(); }
+  else if (M.icon === 'noduck'){ g.beginPath(); g.arc(0, 0, 4.6, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#f2b705'; g.beginPath(); g.arc(0, .5, 2, 0, TAU); g.fill(); g.strokeStyle = '#d7261e'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-3.3, -3.3); g.lineTo(3.3, 3.3); g.stroke(); }
+  else if (M.icon === 'pen'){ g.fillStyle = '#f2b705'; g.beginPath(); g.moveTo(-4, 3); g.lineTo(3, -4); g.lineTo(4.5, -2.5); g.lineTo(-2.5, 4.5); g.closePath(); g.fill(); g.stroke(); }
+  else { g.fillStyle = '#d7261e'; g.fillRect(-1.3, -5, 2.6, 6); g.fillRect(-1.3, 2.4, 2.6, 2.6); }
+  g.restore();
+}
+function drawMap(now){
+  const g = mx, k = clamp(MW/700, .7, 1.3);
+  g.setTransform(MD, 0, 0, MD, 0, 0);
+  g.drawImage(BG, 0, 0, MW, MH);
+  if (M.target){ const pm = MARKS[M.place]; g.save(); g.strokeStyle = '#d7261e'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(pm.x*MW, pm.y*MH - 2, 24*k, 0, TAU); g.stroke(); g.restore(); }
+  g.strokeStyle = 'rgba(20,18,16,.14)'; g.lineWidth = 1; g.beginPath();
+  for (const [a, b] of edges){ g.moveTo(cit[a].x*MW, cit[a].y*MH); g.lineTo(cit[b].x*MW, cit[b].y*MH); }
+  g.stroke();
+  const focus = hov != null ? hov : pin;
+  if (focus != null){ const c = cit[focus]; g.strokeStyle = 'rgba(20,18,16,.75)'; g.lineWidth = 1.6; g.beginPath(); for (const j of c.nb){ g.moveTo(c.x*MW, c.y*MH); g.lineTo(cit[j].x*MW, cit[j].y*MH); } g.stroke(); }
+  for (let i = rings.length - 1; i >= 0; i--){
+    const r = rings[i], t = (now - r.t0)/1400;
+    if (t >= 1){ rings.splice(i, 1); continue; }
+    if (t < 0) continue;
+    g.strokeStyle = `rgba(31,91,209,${(1 - t)*.6})`; g.lineWidth = 3; g.beginPath(); g.arc(r.x*MW, r.y*MH, t*MW*.9, 0, TAU); g.stroke();
+  }
+  for (let i = pulses.length - 1; i >= 0; i--){
+    const p = pulses[i], t = (now - p.t0)/p.dur;
+    if (t >= 1){ pulses.splice(i, 1); continue; }
+    if (t < 0) continue;
+    const x0 = p.x0*MW, y0 = p.y0*MH, x1 = p.x1*MW, y1 = p.y1*MH, tb = Math.max(0, t - .35);
+    g.globalAlpha = .45; g.strokeStyle = p.col; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(x0 + (x1 - x0)*tb, y0 + (y1 - y0)*tb); g.lineTo(x0 + (x1 - x0)*t, y0 + (y1 - y0)*t); g.stroke();
+    g.globalAlpha = 1; g.fillStyle = p.col; g.beginPath(); g.arc(x0 + (x1 - x0)*t, y0 + (y1 - y0)*t, 2.4*k, 0, TAU); g.fill();
+  }
+  for (const c of cit){
+    const x = c.x*MW, y = c.y*MH, r = (c.inf ? 6.4 : 4.6)*k;
+    if (c.checker){
+      g.fillStyle = '#1f5bd1'; g.fillRect(x - r - .5, y - r - .5, r*2 + 1, r*2 + 1);
+      g.strokeStyle = '#141210'; g.lineWidth = 1; g.strokeRect(x - r - .5, y - r - .5, r*2 + 1, r*2 + 1);
+      g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - r*.55, y); g.lineTo(x - r*.1, y + r*.45); g.lineTo(x + r*.6, y - r*.5); g.stroke();
+      continue;
+    }
+    const tc = targetCol(c);
+    for (let i = 0; i < 3; i++) c.dc[i] += (tc[i] - c.dc[i])*(reduceMotion ? 1 : .12);
+    g.fillStyle = `rgb(${c.dc[0] | 0},${c.dc[1] | 0},${c.dc[2] | 0})`;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    g.strokeStyle = '#141210'; g.lineWidth = 1; g.stroke();
+    if (c.sub){ g.beginPath(); g.arc(x, y, r + 2.8*k, 0, TAU); g.lineWidth = 1.2; g.stroke(); }
+    if (c.acted) actIcon(g, x, y - r - 6*k, k);
+  }
+  drawLabels(g);
+  if (focus != null){ const c = cit[focus]; g.strokeStyle = '#141210'; g.lineWidth = 2.5; g.beginPath(); g.arc(c.x*MW, c.y*MH, 10*k, 0, TAU); g.stroke(); }
+}
+function frame(now){
+  drawMap(now);
+  if (!reduceMotion && edges.length && now - lastAmb > 650){ lastAmb = now; const [a, b] = pick(edges); pulse(cit[a].x, cit[a].y, cit[b].x, cit[b].y, 'rgba(20,18,16,.45)', 1100); }
+  requestAnimationFrame(frame);
+}
+function nearest(e){
+  const r = mapCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null, bd = 1e9;
+  for (const c of cit){ const d = Math.hypot(c.x*MW - x, c.y*MH - y); if (d < bd){ bd = d; best = c.id; } }
+  return [bd < 16 ? best : null, x, y];
+}
+mapCv.addEventListener('pointermove', e => {
+  const [id, x, y] = nearest(e), tip = $('tip');
+  if (id !== hov){ hov = id; renderWho(); }
+  if (id == null || e.pointerType === 'touch'){ tip.hidden = true; return; }
+  const c = cit[id];
+  tip.innerHTML = `<b>${esc(c.name)}</b><br>${esc(c.thought || (c.checker ? 'Fact-checker' : HOODS[c.hood].name))}`;
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = (x + 14 + w > MW ? x - 14 - w : x + 14) + 'px';
+  tip.style.top = (y + 14 + h > MH ? y - 14 - h : y + 14) + 'px';
+});
+mapCv.addEventListener('pointerleave', () => { hov = null; $('tip').hidden = true; renderWho(); });
+mapCv.addEventListener('click', e => { pin = nearest(e)[0]; renderWho(); });
+$('moves').innerHTML = MOVES.map(([k, label]) => `<button type="button" class="mv" data-k="${k}">${label}</button>`).join('');
+for (const b of document.querySelectorAll('.mv')) b.addEventListener('click', () => applyMove(MOVES.find(m => m[0] === b.dataset.k)));
+$('hl').addEventListener('input', onCompose);
+$('hl').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('composer').requestSubmit(); } });
+$('photo').addEventListener('change', onCompose);
+$('bots').addEventListener('change', onCompose);
+$('composer').addEventListener('submit', e => {
+  e.preventDefault();
+  if (S.running || S.ended || S.left <= 0) return;
+  const t = $('hl').value.trim();
+  if (t.length < 8){ $('err').textContent = 'Write a headline first. Even a small lie needs a few words.'; return; }
+  $('err').textContent = '';
+  const H = analyze(t, $('photo').checked, $('bots').checked, M);
+  $('hl').value = ''; $('photo').checked = false; $('bots').checked = false;
+  onCompose(); runDay(H);
+});
+$('skip').addEventListener('click', () => runDay(null));
+$('ff').addEventListener('click', () => { S.fast = !S.fast; setComposer(); });
+$('res').addEventListener('click', debrief);
+$('brief').addEventListener('click', () => { if (!S.running) showMemo(); });
+$('dice').addEventListener('click', () => { $('hl').value = pick(RANDOM[M.id]); onCompose(); });
+$('rename').addEventListener('click', () => { const cur = $('outlet').value; $('outlet').value = pick(OUTLETS.filter(o => o !== cur)); });
+$('take').addEventListener('click', () => {
+  outlet = ($('outlet').value.trim() || outlet).slice(0, 40);
+  $('memo').hidden = true; $('composer').hidden = false;
+  $('hl').placeholder = M.placeholder;
+  setComposer(); onCompose();
+  if (!S.running && !S.ended) $('hl').focus({preventScroll: true});
+});
+for (const b of document.querySelectorAll('[data-m]')) b.addEventListener('click', () => setMission(+b.dataset.m));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) $('modal').hidden = true; });
+
+window.__rm = {
+  analyze: (t, idx) => analyze(t, false, false, MISSIONS[idx || 0]),
+  sim(idx, heads, runs){
+    HEADLESS = true;
+    const out = [];
+    for (let r = 0; r < (runs || 30); r++){
+      resetMission(idx);
+      for (let d = 0; d < DAYS; d++){
+        const h = heads[d];
+        S.day++; S.tick = 0; rivalsForDay();
+        if (h && S.left > 0) publish(analyze(h.t, !!h.photo, !!h.bots, M));
+        for (let i = 0; i < TICKS; i++) tick();
+        dayRolls();
+      }
+      out.push({acted: S.acted/pop(), peak: S.peak/pop(), checks: S.checks, cred: S.cred, trust: trust(), reach: S.heads.reduce((a, h) => a + h.reach, 0)/Math.max(1, S.heads.length)/pop(), shares: S.shares});
+    }
+    HEADLESS = false;
+    const avg = k => +(out.reduce((s, o) => s + o[k], 0)/out.length).toFixed(3);
+    const res = {acted: avg('acted'), peak: avg('peak'), reach: avg('reach'), shares: avg('shares'), checks: avg('checks'), cred: avg('cred'), trust: avg('trust'), trust0: +S.trust0.toFixed(3), win: out.filter(o => o.acted >= (MISSIONS[idx].target || 1)).length/out.length};
+    setMission(idx);
+    return res;
+  }
+};
+function start(data){
+  data = data || {};
+  if (data.outlet) outlet = String(data.outlet).slice(0, 40);
+  makeTown(); mapSize();
+  const ro = new ResizeObserver(() => mapSize());
+  ro.observe($('fig'));
+  if (document.fonts) document.fonts.ready.then(mapSize);
+  setMission(Number.isInteger(data.idx) ? clamp(data.idx, 0, 3) : 0);
+  window.claude?.hot?.snapshot?.(() => ({outlet, idx: S ? S.idx : 0}));
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

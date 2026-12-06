@@ -5,7 +5,7 @@ import {join} from 'node:path';
 const root = new URL('../', import.meta.url).pathname;
 const source = name => readFileSync(join(root, name), 'utf8');
 
-test('Therapy for 8B is the first slide of the homepage carousel, before the chain reaction', () => {
+test('Therapy for 8B comes before the chain reaction in the homepage carousel', () => {
   const carousel = source('public/feature-carousel.js');
   const therapy = carousel.indexOf("page: './therapy-for-8-billion.html'");
   const subway = carousel.indexOf("page: './subway-chain-reaction.html'");

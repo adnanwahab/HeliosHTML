@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensieve Key Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   playful speculative demo, finished like a museum diorama
+   IDEA    a library card catalogue for memory: every query comes back as an index card
+   PICTURE the cutaway flat in three.js where the keys get found, plus a memory viewfinder
+   COLOUR  night-ink ground and paper cards; silver = neural, signal orange = webcam, rose = telepathy, gold = found
+   TYPE    Space Grotesk for the interface, Courier Prime for cards and queries
+   LAYOUT  laptop: console left, diorama centre, viewfinder and readout right; phone: title, diorama, controls */
+:root{color-scheme:dark;--bg:#0b1013;--panel:#11191d;--raise:#162127;--edge:#26343b;--ink:#e9eeec;--dim:#a3aeb1;--paper:#f6f3ea;--cardink:#1f1d19;--rule:#cf4430;--neural:#cfe3ff;--webcam:#ff7a2e;--tele:#ff7eb0;--gold:#ffcc4d;--miss:#ff6a5c;--mode:var(--neural);--sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"Courier Prime","Courier New",ui-monospace,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mode);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;padding:3px 9px;border-radius:999px;background:rgba(10,15,18,.88);border:1px solid var(--edge);color:var(--ink);font:500 13px/1.3 var(--sans);white-space:nowrap;opacity:0;transition:opacity .25s}
+.lbl.m{border-color:var(--mode);color:var(--mode)}
+.lbl.ok{border-color:var(--gold);color:var(--gold)}
+.lbl.no{border-color:var(--miss);color:var(--miss)}
+.lbl.mute{color:var(--dim)}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:320px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"con head side" "con stage side";gap:12px 18px;padding:18px;pointer-events:none}
+.dock{display:contents}
+.head,.con,.side{pointer-events:auto}
+.con{grid-area:con;overflow:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.side{grid-area:side;overflow:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:13px 15px}
+h2{margin:0 0 10px;font:600 15px/1.3 var(--sans)}
+h2 small{font-weight:400;color:var(--dim);font-size:13px}
+@media (max-width:1080px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,52fr) minmax(0,48fr);grid-template-areas:"head head" "stage stage" "con side";padding:12px;gap:10px 12px}}
+@media (max-width:620px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,44fr) minmax(0,56fr);grid-template-areas:"head" "stage" "dock";padding:10px;gap:8px}.dock{display:flex;flex-direction:column;gap:10px;grid-area:dock;overflow:auto;pointer-events:auto;padding-bottom:12px}.con,.side{overflow:visible}}
+</style>
+<canvas id="c" tabindex="-1" aria-label="Cutaway apartment in 3D. Drag to orbit, scroll to zoom."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div class="app">
+
+<style>
+.head{grid-area:head;padding:2px 4px 8px;margin:-18px -18px 0;padding:20px 22px 8px;background:var(--scene,var(--bg))}
+.head h1{margin:0;font:700 clamp(30px,2.7vw,42px)/1.05 var(--sans);letter-spacing:-.02em;text-wrap:balance}
+.head p{margin:6px 0 0;max-width:62ch;color:var(--dim);font-size:15px;line-height:1.45}
+@media (max-width:1080px){.head{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin:-12px -12px 0;padding:14px 16px 6px}.head h1{font-size:30px}.head p{margin:0}}
+@media (max-width:620px){.head{margin:-10px -10px 0;padding:12px 12px 4px}.head h1{font-size:26px}.head p{font-size:13px}}
+</style>
+<header class="head">
+<h1>Where are my keys?</h1>
+<p>A Pensieve demo. Pretend everyone's hippocampus keeps a near-perfect log you can query like a database.</p>
+</header>
+
+<style>
+.stage{grid-area:stage;position:relative;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--dim);font-size:15px;text-align:center}
+.hint{position:absolute;right:10px;top:8px;margin:0;color:var(--dim);font-size:13px;transition:opacity .4s}
+.card:not([hidden]) ~ .hint{opacity:0}
+.card{position:absolute;left:10px;top:10px;width:min(400px,calc(100% - 20px));padding:10px 16px 26px;border-radius:6px;background:var(--paper) repeating-linear-gradient(transparent 0 25px,#d3e0ec 25px 26px);background-position:0 46px;color:var(--cardink);font:15px/26px var(--mono);box-shadow:0 14px 34px rgba(0,0,0,.45);pointer-events:auto}
+.card.in{animation:cardin .4s ease-out}
+.card::before{content:"";position:absolute;left:0;right:0;top:44px;height:2px;background:var(--rule)}
+.card::after{content:"";position:absolute;left:50%;bottom:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg)}
+.card .ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;height:34px}
+.card .ct b{font-size:17px}
+.card .ct span{white-space:nowrap;font-size:14px}
+.card .cw{margin-top:6px;font-weight:700;font-size:18px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;margin:0}
+.card dt{color:#6d675d}
+.card dd{margin:0}
+.meter{display:inline-block;width:84px;height:10px;margin-right:8px;border:1.5px solid var(--cardink);vertical-align:-1px}
+.meter i{display:block;height:100%;background:var(--cardink)}
+.card .cn{margin:0;font-size:14px}
+.card .ca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.card .ca:empty{display:none}
+.card .try{font:600 14px var(--sans)}
+.card .ca button{min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--cardink);background:transparent;color:var(--cardink);font:700 14px var(--sans);cursor:pointer}
+.stamp{margin-left:auto;padding:0 8px;border:3px solid currentColor;border-radius:6px;font:700 18px/30px var(--mono);transform:rotate(-6deg);opacity:.9;animation:stamp .32s cubic-bezier(.2,1.5,.4,1)}
+.stamp.found{color:#946000}
+.stamp.no{color:#c13426}
+.stamp.part{color:#9a4f00}
+@keyframes cardin{from{opacity:0;transform:translateY(-10px) rotate(-1.2deg)}}
+@keyframes stamp{from{opacity:0;transform:rotate(-6deg) scale(1.9)}}
+.tl{position:absolute;left:50%;bottom:10px;width:min(520px,calc(100% - 20px));transform:translateX(-50%);padding:8px 12px;border-radius:12px;background:rgba(10,15,18,.9);border:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.tl .th{display:flex;justify-content:space-between;gap:10px}
+.tl .th b{color:var(--ink);font:700 14px/1.4 var(--mono)}
+.tl .bar{position:relative;height:6px;margin:6px 0 4px;border-radius:3px;background:#26343b}
+.tl .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--mode)}
+.tl .mk{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--ink)}
+.tl .te{display:flex;justify-content:space-between}
+[hidden]{display:none!important}
+@media (max-width:620px){.hint{display:none}.card{position:relative;left:auto;top:auto;width:100%}.tl{bottom:6px}}
+</style>
+<main class="stage" id="stage">
+<div class="loading" id="loading">Building the flat…</div>
+<article class="card" id="card" hidden aria-live="polite"></article>
+<p class="hint" id="hint">Drag to orbit, scroll to zoom</p>
+<div class="tl" id="tl" hidden><div class="th"><span id="tlDay"></span><b id="tlClock"></b><span id="tlSpeed"></span></div><div class="bar"><div class="fill" id="tlFill"></div><div id="tlMarks"></div></div><div class="te"><span id="tlA"></span><span id="tlB"></span></div></div>
+</main>
+
+<div class="dock" id="dock">
+<style>
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:72px;padding:10px;border-radius:12px;border:1.5px solid var(--edge);background:var(--raise);text-align:left;cursor:pointer}
+.mode svg{flex:none;width:28px;height:28px;color:var(--c)}
+.mode b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.mdesc{margin:10px 0 0;min-height:38px;color:var(--dim);font-size:13px;line-height:1.45}
+.mode[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--raise))}
+.scens{display:grid;gap:6px}
+.scen{display:block;width:100%;min-height:46px;padding:7px 12px;border-radius:10px;border:1.5px solid var(--edge);background:transparent;text-align:left;cursor:pointer}
+.scen b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.scen small{display:block;color:var(--dim);font-size:13px;line-height:1.35}
+.scen[aria-pressed=true]{border-color:var(--ink);background:var(--raise)}
+.qbar{display:flex;gap:8px}
+.qbar input{flex:1;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--edge);background:#0a1114;color:var(--ink);font:16px var(--mono)}
+.qbar button{flex:none;min-height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--mode);color:#101418;font-weight:700;cursor:pointer}
+#sql{margin:10px 0 0;padding:10px 12px;min-height:110px;border-radius:10px;background:#0a1114;border:1px solid var(--edge);color:var(--ink);font:14px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#sql .kw{color:var(--mode);font-weight:700}
+#sql .cm{color:var(--dim)}
+.qs{margin:8px 0 12px;min-height:20px;color:var(--dim);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--raise);font-size:14px;text-align:left;cursor:pointer}
+.chip:hover,.mode:hover,.scen:hover{border-color:var(--dim)}
+.fine{margin:0;padding:0 4px;color:var(--dim);font-size:13px}
+@media (max-width:620px){.mode{min-height:64px}}
+</style>
+<section class="con" aria-label="Query console">
+<div class="panel">
+<h2>Data source</h2>
+<div class="modes">
+<button class="mode" type="button" data-mode="neural" style="--c:var(--neural)" aria-pressed="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15h5l2.5-8 4 14 3-10 2 4h7.5"/></svg><b>Neural</b></button>
+<button class="mode" type="button" data-mode="webcam" style="--c:var(--webcam)" aria-pressed="false"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="12.5" r="7.5"/><circle cx="14" cy="12.5" r="2.6" fill="currentColor"/><path d="M8 24h12"/></svg><b>Webcam</b></button>
+<button class="mode" type="button" data-mode="telepathy" style="--c:var(--tele)" aria-pressed="false"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="19" r="3.5"/><circle cx="21.5" cy="19" r="3.5"/><path d="M7 12c2.5-6 11.5-6 14 0" stroke-dasharray="2.5 3.5"/></svg><b>Telepathy</b></button>
+</div>
+<p class="mdesc" id="mdesc"></p>
+</div>
+<div class="panel">
+<h2>What really happened last night</h2>
+<div class="scens">
+<button class="scen" type="button" data-scen="couch" aria-pressed="true"><b>Slipped into the couch</b><small>On a call, with Sam on the sofa</small></button>
+<button class="scen" type="button" data-scen="dog" aria-pressed="false"><b>The dog took them</b><small>Left on the table, Biscuit up at 23:10</small></button>
+<button class="scen" type="button" data-scen="pocket" aria-pressed="false"><b>Left in a coat pocket</b><small>Nobody home, no hall camera</small></button>
+</div>
+</div>
+<div class="panel">
+<form class="qbar" id="qf" autocomplete="off"><input id="q" name="q" value="where are my keys?" spellcheck="false" aria-label="Ask your memory"><button id="run" type="submit">Ask</button></form>
+<pre id="sql" aria-label="Compiled query"></pre>
+<p class="qs" id="qs" role="status">Ready.</p>
+<h2>More everyday queries</h2>
+<div class="chips" id="chips"></div>
+</div>
+<p class="fine">Sample household and timestamps: you, your roommate Sam and Biscuit the dog. Speculative fiction, not real neural data.</p>
+</section>
+
+<style>
+.pip{position:relative;flex:none;aspect-ratio:16/10;border-radius:14px;border:1.5px solid var(--edge);background:#0a1013;overflow:hidden}
+.pip.live{background:transparent;border-color:var(--mode)}
+.pip .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font:500 13px/1.3 var(--sans);background:linear-gradient(rgba(0,0,0,.62),transparent);z-index:2}
+.pip .rec{color:#ff6257;white-space:nowrap}
+.pip .foot{position:absolute;left:0;right:0;bottom:0;min-height:26px;padding:5px 10px;font:13px/1.3 var(--mono);background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:2}
+.pip .msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--dim);font-size:14px}
+.pip.live .msg{display:none}
+.bb{position:absolute;border:2px solid var(--webcam);z-index:1}
+.bb span{position:absolute;left:-2px;bottom:100%;padding:0 5px;background:var(--webcam);color:#111;font:700 13px/18px var(--mono);white-space:nowrap}
+.bb.lost{border-style:dashed;border-color:#ffd2b0}
+.bb.lost span{background:#ffd2b0}
+.dock > .pip{width:100%}
+#readout canvas{display:block;width:100%;height:104px;border-radius:8px;background:#0a1013}
+.cap{margin:8px 0 0;color:var(--dim);font-size:13px;line-height:1.45}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.srcs li{display:flex;align-items:center;gap:8px}
+.srcs span{margin-left:auto;color:var(--dim);font-size:13px;text-align:right}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:#56646b}
+.dot.live{background:#ff4a3d}
+.dot.yes{background:var(--tele)}
+.log{margin-top:8px;min-height:82px;font:13px/1.55 var(--mono);color:var(--dim)}
+.log div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log .hi{color:var(--ink)}
+.score{width:100%;border-collapse:collapse;font-size:14px}
+.score th{padding:4px;font-weight:500;color:var(--dim);text-align:center}
+.score th[scope=row]{text-align:left}
+.score td{padding:2px}
+.score td button{width:100%;min-height:40px;border-radius:8px;border:1px solid var(--edge);background:transparent;color:var(--dim);font-size:13px;cursor:pointer}
+.score td button.found{background:var(--gold);border-color:var(--gold);color:#16130b;font-weight:700}
+.score td button.miss{border-color:var(--miss);color:var(--miss);font-weight:700}
+.score td button.cur{outline:2px solid var(--mode);outline-offset:1px}
+</style>
+<section class="side" aria-label="Evidence">
+<div class="pip" id="pip"><div class="bar"><span id="pipT">Memory viewfinder</span><span class="rec" id="pipR"></span></div><div id="pipB"></div><div class="msg">Ask a question and the moment it answers from replays here.</div><div class="foot" id="pipF"></div></div>
+<div class="panel" id="readout"></div>
+<div class="panel"><h2>Scorecard <small>tap a cell to run it</small></h2><table class="score" id="score"></table></div>
+</section>
+</div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>setTimeout(function(){if(!window.__pv){var l=document.getElementById('loading');if(l)l.textContent='Still loading three.js from cdn.jsdelivr.net…'}},12000)</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+{
+const $ = s => document.querySelector(s);
+const MODES = ['neural', 'webcam', 'telepathy'], SCENS = ['couch', 'dog', 'pocket'];
+const NAME = { neural: 'Neural', webcam: 'Webcam', telepathy: 'Telepathy' };
+const SRC = { neural: 'your hippocampus', webcam: 'the home cameras', telepathy: 'the minds in range' };
+const HEX = { neural: 0xcfe3ff, webcam: 0xff7a2e, telepathy: 0xff7eb0, gold: 0xffcc4d, miss: 0xff6a5c, dim: 0x7d8a90 };
+const hdr = (h, k) => new THREE.Color(h).multiplyScalar(k);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const L_NOW = 2, L_FX = 3, noop = () => {};
+const setLayer = (o, l) => o.traverse(c => c.layers.set(l));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const state = { mode: 'neural', scen: 'couch', busy: false, score: {}, phase: 'idle' };
+const TEST = !!window.__pvTest;
+let SPEED = 1, T = 0;
+
+/* ---------- renderer, scene, camera ---------- */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 700 ? 1.5 : 1.75);
+renderer.setPixelRatio(DPR);
+Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFSoftShadowMap, autoUpdate: false });
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+function ctex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+scene.background = new THREE.Color(0x1b252b);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.2, 140);
+camera.layers.enable(L_NOW); camera.layers.enable(L_FX);
+const DIR = V(0.5, 0.68, 0.56).normalize();
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 4, maxDistance: 70, maxPolarAngle: 1.35, screenSpacePanning: true });
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 1.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+scene.add(new THREE.HemisphereLight(0xe2ebff, 0x3d3229, 1.15));
+const sun = new THREE.DirectionalLight(0xfff0dd, 2.5);
+sun.position.set(-5, 16, 11); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 11, bottom: -11, near: 2, far: 45 }); sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+scene.add(sun);
+
+/* ---------- building blocks ---------- */
+const apt = new THREE.Group(); scene.add(apt);
+const mats = new Map();
+const M = (c, r = 0.8, x) => { const k = c + '/' + r + (x ? JSON.stringify(x) : ''); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, x))); return mats.get(k); };
+function mesh(geo, mat, x, y, z, parent = apt) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+function box(x0, x1, y0, y1, z0, z1, c, r = 0, mat) { const w = x1 - x0, h = y1 - y0, d = z1 - z0, rr = Math.min(r, Math.min(w, h, d) / 2 - 0.002); return mesh(rr > 0.003 ? new RoundedBoxGeometry(w, h, d, 2, rr) : new THREE.BoxGeometry(w, h, d), mat || M(c), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); }
+function cyl(x, y0, z, rt, rb, h, c, mat, seg = 20) { return mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat || M(c), x, y0 + h / 2, z); }
+const shade = (hex, v) => { const c = new THREE.Color(hex); c.multiplyScalar(v); return '#' + c.getHexString(); };
+const woodTex = base => ctex(512, 512, (g, w, h) => { const ph = h / 8; for (let r = 0; r < 8; r++) { let x = -rnd() * 220; while (x < w) { const len = 150 + rnd() * 230; g.fillStyle = shade(base, 0.86 + rnd() * 0.22); g.fillRect(x, r * ph, len, ph); g.fillStyle = 'rgba(60,35,20,.06)'; for (let k = 0; k < 7; k++) g.fillRect(x, r * ph + rnd() * ph, len, 1.2); g.fillStyle = 'rgba(40,24,14,.4)'; g.fillRect(x, r * ph, 2, ph); x += len; } g.fillStyle = 'rgba(40,24,14,.35)'; g.fillRect(0, r * ph, w, 2); } });
+const tileTex = (a, b, grout, n = 8) => ctex(512, 512, (g, w) => { const s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = shade((i + j) % 2 ? a : b, 0.95 + rnd() * 0.08); g.fillRect(i * s, j * s, s, s); } g.fillStyle = grout; for (let i = 0; i <= n; i++) { g.fillRect(i * s - 1.5, 0, 3, w); g.fillRect(0, i * s - 1.5, w, 3); } });
+function floor(x0, x1, z0, z1, tex, unit) { const t = tex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / unit, (z1 - z0) / unit); const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.receiveShadow = true; apt.add(m); return m; }
+function textTex(text, w, h, bg, fg, font) { return ctex(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); }); }
+
+/* ---------- the flat ---------- */
+floor(-7, -2.4, -4.5, 0.4, tileTex('#ece6da', '#ddd4c3', '#c4baa7'), 2.4);
+floor(-7, -2.4, 0.4, 4.5, tileTex('#5d6469', '#555c61', '#3f4549', 4), 2.4);
+floor(-2.4, 2.6, -4.5, 4.5, woodTex('#c89c6c'), 3.2);
+floor(2.6, 7, -4.5, 4.5, woodTex('#9c7150'), 3.2);
+box(-7.45, 7.45, -0.55, -0.012, -4.95, 4.95, 0x161d22);
+const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(14.9, 0.54, 9.9)), new THREE.LineBasicMaterial({ color: hdr(HEX.neural, 1.1), transparent: true, opacity: 0.75 }));
+rim.position.y = -0.28; rim.layers.set(L_FX); scene.add(rim);
+
+const WALL = 0xe7e1d6, CAP = 0x30363c;
+const wallX = (z, x0, x1, h) => { box(x0, x1, 0, h, z - 0.07, z + 0.07, WALL); box(x0, x1, h, h + 0.03, z - 0.075, z + 0.075, CAP); };
+const wallZ = (x, z0, z1, h) => { box(x - 0.07, x + 0.07, 0, h, z0, z1, WALL); box(x - 0.075, x + 0.075, h, h + 0.03, z0, z1, CAP); };
+wallX(-4.5, -7.07, 7.07, 2.7); wallZ(-7, -4.57, 4.57, 2.7); wallX(4.5, -7.07, 7.07, 0.24); wallZ(7, -4.57, 4.57, 0.24);
+wallZ(-2.4, 2.7, 4.43, 1.5); wallZ(2.6, -4.43, 0.1, 1.5); wallZ(2.6, 1.5, 4.43, 1.5);
+
+const skyT = ctex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fc1f2'); gr.addColorStop(0.7, '#d3e5f0'); gr.addColorStop(1, '#ffe2b8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+function windowOn(x0, x1, y0, y1) { const glass = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.02, 1.02, 1.02) })); glass.position.set((x0 + x1) / 2, (y0 + y1) / 2, -4.424); apt.add(glass); const F = 0xf4f0e8; box(x0 - 0.06, x1 + 0.06, y0 - 0.06, y0, -4.43, -4.35, F); box(x0 - 0.06, x1 + 0.06, y1, y1 + 0.06, -4.43, -4.38, F); box(x0 - 0.06, x0, y0, y1, -4.43, -4.38, F); box(x1, x1 + 0.06, y0, y1, -4.43, -4.38, F); box((x0 + x1) / 2 - 0.025, (x0 + x1) / 2 + 0.025, y0, y1, -4.43, -4.4, F); }
+windowOn(0.4, 1.9, 1.0, 2.25); windowOn(4.45, 5.75, 1.3, 2.35);
+
+// entry: door, key hook, coat, bench
+const TRIM = 0xf1ede5;
+box(-6.93, -6.87, 0, 2.08, 2.02, 3.18, 0x2f5f63, 0.01);
+box(-6.95, -6.85, 0, 2.16, 1.94, 2.02, TRIM); box(-6.95, -6.85, 0, 2.16, 3.18, 3.26, TRIM); box(-6.95, -6.85, 2.08, 2.16, 1.94, 3.26, TRIM);
+const brassM = M(0xd4a94f, 0.3, { metalness: 1 });
+mesh(new THREE.SphereGeometry(0.04, 14, 10), brassM, -6.83, 1.0, 2.16);
+const bolt = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), brassM, -6.85, 1.2, 2.16); bolt.rotation.z = Math.PI / 2;
+box(-6.86, -6.1, 0, 0.015, 2.2, 3.0, 0x7b5b45, 0.005);
+box(-6.93, -6.9, 1.3, 1.6, 1.2, 1.7, 0x8a5a3b, 0.008);
+const keysPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.1), new THREE.MeshStandardMaterial({ map: textTex('KEYS', 256, 58, '#8a5a3b', '#f3e7d3', '700 40px sans-serif'), roughness: 0.8 }));
+keysPlate.rotation.y = Math.PI / 2; keysPlate.position.set(-6.898, 1.52, 1.45); apt.add(keysPlate);
+for (const z of [1.32, 1.45, 1.58]) { const h = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), brassM, -6.86, 1.38, z); h.rotation.z = Math.PI / 2; }
+box(-6.93, -6.88, 1.74, 1.82, 3.45, 4.35, 0x8a5a3b, 0.01);
+const coat = new THREE.Group(); coat.position.set(-6.8, 0, 3.92); apt.add(coat);
+const coatM = M(0x9b4434, 0.9);
+mesh(new RoundedBoxGeometry(0.16, 0.95, 0.5, 2, 0.06), coatM, 0, 1.25, 0, coat);
+for (const s of [-1, 1]) { const sl = mesh(new THREE.CapsuleGeometry(0.06, 0.6, 4, 8), coatM, 0.01, 1.28, s * 0.28, coat); sl.rotation.x = s * 0.06; }
+mesh(new RoundedBoxGeometry(0.18, 0.1, 0.32, 2, 0.03), M(0x7d3328, 0.9), 0, 1.72, 0, coat);
+mesh(new THREE.BoxGeometry(0.014, 0.05, 0.17), M(0x6e2c22, 0.9), 0.085, 1.0, 0.1, coat);
+box(-3.05, -2.47, 0, 0.45, 3.0, 4.3, 0x8a5a3b, 0.02); box(-3.05, -2.47, 0.45, 0.52, 3.0, 4.3, 0xd8cbb4, 0.03);
+for (const [x, z, c] of [[-3.3, 3.3, 0x2b2f36], [-3.3, 3.48, 0x2b2f36], [-3.35, 3.9, 0xd9d4c8], [-3.35, 4.08, 0xd9d4c8]]) box(x - 0.13, x + 0.13, 0, 0.09, z - 0.06, z + 0.06, c, 0.03);
+
+// kitchen
+const SAGE = 0x7d9e94, TOP = 0xf3f0ea;
+box(-6.93, -3.4, 0, 0.88, -4.43, -3.76, SAGE, 0.015); box(-6.93, -3.38, 0.88, 0.93, -4.43, -3.72, TOP, 0.01);
+box(-6.93, -3.4, 0.93, 1.56, -4.43, -4.42, 0, 0, new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#f2efe8', '#e9e4da', '#c9c2b4', 6); t.repeat.set(4.5, 1); return t; })(), roughness: 0.5 }));
+box(-6.93, -3.4, 1.6, 2.3, -4.43, -4.08, SAGE, 0.015);
+for (const x of [-6.55, -6.0, -4.3, -3.75]) box(x - 0.12, x + 0.12, 0.76, 0.785, -3.77, -3.745, 0x2b2b2b, 0.005);
+box(-5.7, -4.8, 0.93, 0.945, -4.32, -3.84, 0x1c1f24, 0.005);
+for (const [x, z] of [[-5.48, -4.18], [-5.02, -4.18], [-5.48, -3.97], [-5.02, -3.97]]) { const b = mesh(new THREE.TorusGeometry(0.075, 0.01, 6, 24), M(0x55585e, 0.5), x, 0.95, z); b.rotation.x = Math.PI / 2; }
+for (const x of [-5.6, -5.4, -5.1, -4.9]) { const k = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.035, 14), M(0xdcdcdc, 0.35), x, 0.82, -3.735); k.rotation.x = Math.PI / 2; }
+box(-5.68, -4.82, 0.14, 0.72, -3.77, -3.75, 0x262a30, 0.005); box(-5.6, -4.9, 0.64, 0.665, -3.75, -3.72, 0xb9bec4, 0.005);
+box(-6.65, -5.95, 0.931, 0.937, -4.3, -3.86, 0, 0, M(0x9aa4ac, 0.25, { metalness: 0.8 }));
+cyl(-6.3, 0.93, -4.33, 0.015, 0.015, 0.25, 0, M(0xb9bec4, 0.25, { metalness: 0.9 })); box(-6.315, -6.285, 1.15, 1.175, -4.34, -4.18, 0, 0, M(0xb9bec4, 0.25, { metalness: 0.9 }));
+box(-4.3, -3.95, 0.93, 1.3, -4.38, -4.08, 0x2a2d33, 0.03); cyl(-4.12, 0.95, -3.98, 0.06, 0.06, 0.16, 0, M(0x4a3426, 0.3));
+box(-6.93, -4.7, 0, 0.9, 0.12, 0.68, SAGE, 0.015); box(-6.93, -4.66, 0.9, 0.95, 0.08, 0.72, TOP, 0.01);
+for (const [x0, x1, c] of [[-5.75, -5.45, 0xf2f0ea], [-5.73, -5.47, 0xd9c7a3]]) box(x0, x1, 0.95, 0.97 + (c === 0xd9c7a3 ? 0.02 : 0), 0.28, 0.52, c, 0.004);
+const bowl = mesh(new THREE.SphereGeometry(0.16, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0x2f5d62, 0.5, { side: THREE.DoubleSide }), -6.3, 1.1, 0.4);
+for (const [dx, dz] of [[0, 0], [0.07, 0.05], [-0.06, 0.04]]) mesh(new THREE.SphereGeometry(0.055, 12, 10), M(0xf08a2e, 0.6), -6.3 + dx, 1.0, 0.4 + dz);
+for (const x of [-6.2, -5.4]) { cyl(x, 0, -0.18, 0.02, 0.02, 0.64, 0x2b2b2b); cyl(x, 0.64, -0.18, 0.18, 0.18, 0.05, 0xc9a072); }
+cyl(-5.0, 0.95, 0.45, 0.045, 0.04, 0.1, 0xe3dccf);
+// fridge with a door that opens
+const FW = 0xe9edf0;
+box(-3.36, -2.56, 0, 2.0, -4.43, -4.38, FW); box(-3.36, -3.31, 0, 2.0, -4.43, -3.84, FW); box(-2.61, -2.56, 0, 2.0, -4.43, -3.84, FW);
+box(-3.36, -2.56, 1.95, 2.0, -4.43, -3.84, FW); box(-3.36, -2.56, 0, 0.08, -4.43, -3.84, 0xd3d8dc); box(-3.31, -2.61, 1.3, 1.33, -4.38, -3.84, FW);
+box(-3.31, -2.61, 0.72, 0.735, -4.38, -3.86, 0xdde8ee);
+box(-3.31, -2.61, 0.08, 1.95, -4.39, -4.37, 0, 0, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 0.5 }));
+box(-3.25, -3.1, 0.735, 1.0, -4.3, -4.15, 0xf3efe2, 0.01);
+const phone = box(-2.92, -2.79, 0.735, 0.75, -4.18, -4.02, 0x15171b, 0.006, new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.3, emissive: 0x9fd0ff, emissiveIntensity: 0 }));
+const fdoor = new THREE.Group(); fdoor.position.set(-3.36, 0, -3.84); apt.add(fdoor);
+mesh(new RoundedBoxGeometry(0.8, 2.0, 0.07, 2, 0.02), M(FW), 0.4, 1.0, 0.035, fdoor);
+mesh(new THREE.BoxGeometry(0.03, 0.5, 0.03), M(0xb9bec4, 0.3, { metalness: 0.8 }), 0.72, 1.2, 0.09, fdoor);
+// living room
+const fab = M(0x52648a, 0.95), fab2 = M(0x5f73a0, 0.95);
+box(-1.76, -0.7, 0.09, 0.36, -2.7, -0.1, 0, 0.05, fab);
+box(-1.76, -0.7, 0.09, 0.68, -2.7, -2.5, 0, 0.06, fab); box(-1.76, -0.7, 0.09, 0.68, -0.3, -0.1, 0, 0.06, fab);
+box(-1.76, -1.48, 0.36, 0.98, -2.5, -0.3, 0, 0.06, fab);
+for (const [z0, z1] of [[-2.5, -1.8], [-1.76, -1.04], [-1.0, -0.3]]) { box(-1.48, -0.72, 0.36, 0.53, z0, z1, 0, 0.05, fab2); box(-1.5, -1.3, 0.53, 0.9, z0 + 0.03, z1 - 0.03, 0, 0.06, fab2); }
+for (const [x, z] of [[-1.7, -2.64], [-0.76, -2.64], [-1.7, -0.16], [-0.76, -0.16]]) cyl(x, 0, z, 0.025, 0.02, 0.09, 0x2b2016);
+box(-1.42, -1.24, 0.53, 0.82, -2.42, -2.08, 0xe2b04a, 0.07).rotation.x = 0.2;
+box(0.0, 1.1, 0.38, 0.44, -1.73, -1.07, 0xc9a072, 0.02);
+for (const [x, z] of [[0.07, -1.66], [1.03, -1.66], [0.07, -1.14], [1.03, -1.14]]) cyl(x, 0, z, 0.025, 0.025, 0.38, 0x5a3d2c);
+box(0.72, 1.0, 0.44, 0.5, -1.66, -1.42, 0x3c6e8f, 0.01); box(0.74, 0.98, 0.5, 0.54, -1.64, -1.44, 0xd9cbb0, 0.01);
+cyl(0.18, 0.44, -1.62, 0.045, 0.04, 0.1, 0xe9e2d6); box(0.66, 0.9, 0.44, 0.465, -1.25, -1.17, 0x222428, 0.01);
+const rugT = ctex(512, 512, (g, w, h) => { g.fillStyle = '#b8614f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ecd9b8'; g.lineWidth = 10; g.strokeRect(26, 26, w - 52, h - 52); g.lineWidth = 4; g.strokeRect(52, 52, w - 104, h - 104); g.fillStyle = '#e7c78f'; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const x = 100 + i * 78, y = 100 + j * 78; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 18, y); g.lineTo(x, y + 18); g.lineTo(x - 18, y); g.fill(); } });
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.7), new THREE.MeshStandardMaterial({ map: rugT, roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0.2, 0.006, -1.35); rug.receiveShadow = true; apt.add(rug);
+box(2.0, 2.5, 0, 0.42, -2.45, -0.4, 0x5a3d2c, 0.02); box(2.33, 2.41, 0.5, 1.36, -2.25, -0.6, 0x14161a, 0.012); box(2.3, 2.44, 0.42, 0.5, -1.55, -1.3, 0x14161a, 0.01);
+cyl(-1.25, 0, 0.3, 0.16, 0.16, 0.03, 0x2b2b2b); cyl(-1.25, 0.03, 0.3, 0.017, 0.017, 1.42, 0x2b2b2b);
+mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.26, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xf3dcb4, side: THREE.DoubleSide }), -1.25, 1.52, 0.3).castShadow = false;
+const lampL = new THREE.PointLight(0xffb870, 1.2, 4, 2); lampL.position.set(-1.25, 1.2, 0.3); apt.add(lampL);
+cyl(-1.9, 0, -3.9, 0.21, 0.16, 0.42, 0xc0663f); cyl(-1.9, 0.42, -3.9, 0.19, 0.19, 0.02, 0x3b2a20);
+const leafGeo = new THREE.SphereGeometry(0.26, 14, 10); leafGeo.scale(1, 0.05, 0.42);
+for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + rnd() * 0.4, ht = 0.75 + rnd() * 0.65, rr = 0.18 + rnd() * 0.12; const lf = mesh(leafGeo, M(0x3f7d4f, 0.7), -1.9 + Math.cos(a) * rr * 1.25, ht, -3.9 + Math.sin(a) * rr * 1.25); lf.rotation.set(0, -a, 0.45 + rnd() * 0.3); cyl(-1.9 + Math.cos(a) * rr * 0.4, 0.42, -3.9 + Math.sin(a) * rr * 0.4, 0.008, 0.01, ht - 0.42, 0x4b6b3a); }
+const SH = 0x6a4a35, bx0 = -1.15, bx1 = 0.15, bz0 = -4.43, bz1 = -4.12;
+box(bx0, bx0 + 0.04, 0, 1.9, bz0, bz1, SH); box(bx1 - 0.04, bx1, 0, 1.9, bz0, bz1, SH); box(bx0, bx1, 1.86, 1.9, bz0, bz1, SH);
+for (const y of [0.04, 0.5, 0.96, 1.42]) box(bx0, bx1, y - 0.03, y, bz0, bz1, SH);
+const BOOK = [0xc4553c, 0xe0b04a, 0x3c6e8f, 0x6f8f5e, 0xd9cbb0, 0x8a4b6b, 0x2d4a5a, 0xe7e2d6];
+for (const y of [0.04, 0.5, 0.96]) { let x = bx0 + 0.06; while (x < bx1 - 0.12) { const w = 0.04 + rnd() * 0.05; box(x, x + w, y, y + 0.26 + rnd() * 0.14, bz0 + 0.03, bz1 - 0.04, BOOK[Math.floor(rnd() * BOOK.length)], 0.005); x += w + 0.008 + (rnd() < 0.12 ? 0.1 : 0); } }
+// bedroom
+box(4.0, 6.2, 0.06, 0.3, -4.4, -1.9, 0x7a5136, 0.03); box(3.95, 6.25, 0.06, 1.15, -4.43, -4.3, 0x6a4530, 0.04);
+box(4.06, 6.14, 0.3, 0.52, -4.28, -1.96, 0xf0ece4, 0.06); box(3.98, 6.22, 0.44, 0.58, -3.2, -1.88, 0xd9a441, 0.06);
+box(4.2, 5.0, 0.52, 0.66, -4.2, -3.78, 0xfbf8f2, 0.06); box(5.2, 6.0, 0.52, 0.66, -4.2, -3.78, 0xfbf8f2, 0.06);
+box(6.32, 6.86, 0, 0.55, -4.38, -3.86, 0x8a5a3b, 0.02); box(3.36, 3.9, 0, 0.55, -4.38, -3.86, 0x8a5a3b, 0.02);
+cyl(3.63, 0.55, -4.12, 0.07, 0.08, 0.04, 0x2b2b2b); cyl(3.63, 0.59, -4.12, 0.012, 0.012, 0.22, 0x2b2b2b);
+mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.16, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xf3dcb4, side: THREE.DoubleSide }), 3.63, 0.86, -4.12).castShadow = false;
+const pills = box(6.4, 6.7, 0.55, 0.59, -4.06, -3.96, 0xf7f7f2, 0.01);
+[0xe85d4a, 0xf0a33a, 0xf2d64b, 0x6cbf63, 0x4aa0d8, 0x7a6fd1, 0xd56aa6].forEach((c, i) => box(6.41 + i * 0.041, 6.445 + i * 0.041, 0.59, 0.6, -4.05, -3.97, c, 0.003));
+cyl(6.76, 0.55, -3.98, 0.035, 0.03, 0.12, 0, new THREE.MeshStandardMaterial({ color: 0xcfe6f2, roughness: 0.1, transparent: true, opacity: 0.55 }));
+const dbed = mesh(new THREE.TorusGeometry(0.42, 0.11, 12, 36), M(0xb5655a, 0.95), 3.7, 0.11, 2.95); dbed.rotation.x = Math.PI / 2;
+cyl(3.7, 0, 2.95, 0.36, 0.36, 0.08, 0xead8bd);
+const sock = mesh(new THREE.CapsuleGeometry(0.035, 0.12, 4, 8), M(0xe88fb0, 0.9), 3.55, 0.12, 2.82); sock.rotation.set(Math.PI / 2, 0, 0.8);
+box(6.28, 6.92, 0.72, 0.76, 0.5, 2.1, 0xcaa176, 0.01);
+for (const [x, z] of [[6.33, 0.55], [6.87, 0.55], [6.33, 2.05], [6.87, 2.05]]) cyl(x, 0, z, 0.02, 0.02, 0.72, 0x3b3b3b);
+box(6.45, 6.75, 0.76, 0.775, 1.05, 1.5, 0xc5c9ce, 0.005);
+const lid = box(6.72, 6.74, 0.775, 1.07, 1.05, 1.5, 0, 0.004, new THREE.MeshStandardMaterial({ color: 0x1b1d22, emissive: 0x6aa6ff, emissiveIntensity: 0.35 })); lid.rotation.z = 0.25;
+box(5.6, 6.05, 0.44, 0.5, 1.05, 1.5, 0x3b3f46, 0.02); box(5.55, 5.61, 0.5, 0.95, 1.05, 1.5, 0x3b3f46, 0.02);
+for (const [x, z] of [[5.65, 1.1], [6.0, 1.1], [5.65, 1.45], [6.0, 1.45]]) cyl(x, 0, z, 0.015, 0.015, 0.44, 0x2b2b2b);
+const rug2 = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4), new THREE.MeshStandardMaterial({ map: ctex(256, 128, (g, w, h) => { g.fillStyle = '#e8ddc9'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a9a8e'; for (let i = 0; i < 9; i++) g.fillRect(0, 8 + i * 14, w, 5); }), roughness: 1 })); rug2.rotation.x = -Math.PI / 2; rug2.position.set(5.1, 0.006, -1.15); rug2.receiveShadow = true; apt.add(rug2);
+const art = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.76), new THREE.MeshStandardMaterial({ map: ctex(256, 320, (g, w, h) => { g.fillStyle = '#efe7d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#d9583b'; g.beginPath(); g.arc(100, 120, 70, 0, 7); g.fill(); g.fillStyle = '#2f5d62'; g.fillRect(120, 160, 110, 120); g.fillStyle = '#e3b04b'; g.beginPath(); g.arc(170, 90, 34, 0, 7); g.fill(); }), roughness: 0.9 }));
+art.rotation.y = Math.PI / 2; art.position.set(2.69, 0.95, -2.6); apt.add(art); box(2.67, 2.685, 0.53, 1.37, -2.96, -2.24, 0x2a2a2a);
+
+/* ---------- home cameras ---------- */
+const CAMS = { cam1: { name: 'CAM 1 · kitchen', pos: V(-6.7, 2.42, -4.22), look: V(-4.2, 0.3, -1.2), zone: 'kitchen' }, cam2: { name: 'CAM 2 · living room', pos: V(2.3, 2.42, -4.22), look: V(-0.4, 0.3, -0.7), zone: 'living' } };
+for (const c of Object.values(CAMS)) {
+  const g = new THREE.Group(); g.position.copy(c.pos); g.lookAt(c.look); scene.add(g);
+  mesh(new RoundedBoxGeometry(0.17, 0.13, 0.24, 2, 0.04), M(0xf1f1ee, 0.5), 0, 0, 0, g);
+  mesh(new THREE.BoxGeometry(0.05, 0.05, 0.22), M(0xf1f1ee, 0.5), 0, 0.02, -0.2, g);
+  mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.04, 20), M(0x111317, 0.2), 0, 0, 0.13, g).rotation.x = Math.PI / 2;
+  c.led = mesh(new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: hdr(0xff3b30, 3) }), 0.05, 0.04, 0.115, g);
+  c.eye = c.pos.clone().add(c.look.clone().sub(c.pos).normalize().multiplyScalar(0.24));
+}
+const ZONES = { kitchen: [-7, -2.4, -4.5, 0.4], entry: [-7, -2.4, 0.4, 4.5], living: [-2.4, 2.6, -4.5, 4.5], bedroom: [2.6, 7, -4.5, 4.5] };
+const inZ = (z, p) => p.x >= z[0] && p.x <= z[1] && p.z >= z[2] && p.z <= z[3];
+const covered = p => inZ(ZONES.kitchen, p) || inZ(ZONES.living, p);
+const camFX = new THREE.Group(); scene.add(camFX);
+const camLineM = new THREE.LineBasicMaterial({ color: hdr(HEX.webcam, 1.3), transparent: true, opacity: 0.5 });
+for (const c of Object.values(CAMS)) { const z = ZONES[c.zone], cs = [[z[0], z[2]], [z[1], z[2]], [z[1], z[3]], [z[0], z[3]]], v = []; for (const [x, zz] of cs) v.push(c.pos.x, c.pos.y, c.pos.z, x, 0.02, zz); for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; v.push(a[0], 0.02, a[1], b[0], 0.02, b[1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); camFX.add(new THREE.LineSegments(g, camLineM)); }
+const hatchT = ctex(128, 128, (g, w) => { g.strokeStyle = '#fff'; g.lineWidth = 14; for (let i = -w; i < w * 2; i += 42) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + w, w); g.stroke(); } });
+for (const zn of ['entry', 'bedroom']) { const z = ZONES[zn], t = hatchT.clone(); t.needsUpdate = true; t.repeat.set((z[1] - z[0]) / 0.9, (z[3] - z[2]) / 0.9); const m = new THREE.Mesh(new THREE.PlaneGeometry(z[1] - z[0] - 0.2, z[3] - z[2] - 0.2), new THREE.MeshBasicMaterial({ map: t, color: hdr(HEX.webcam, 0.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set((z[0] + z[1]) / 2, 0.018, (z[2] + z[3]) / 2); camFX.add(m); }
+setLayer(camFX, L_FX); camFX.visible = false;
+
+/* ---------- people, dog, keys ---------- */
+function holoMat(hex) { return new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color(hex) }, uA: { value: 1 }, uTime: { value: 0 } }, vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vY = wp.y; vec4 mv = viewMatrix * wp; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }', fragmentShader: 'uniform vec3 uColor; uniform float uA; uniform float uTime; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = clamp(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0); f *= f; float s = 0.72 + 0.28 * sin(vY * 70.0 - uTime * 9.0); gl_FragColor = vec4(uColor * (0.28 + 2.4 * f) * s * uA, 1.0); }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
+const YOU_C = { shirt: 0xe9b949, pants: 0x2f3a56, skin: 0xc8956d, hair: 0x2a1c14, shoe: 0xf0ede6 };
+const SAM_C = { shirt: 0x6aa79b, pants: 0x3a3a44, skin: 0x8a5a3c, hair: 0x15100d, shoe: 0x2b2b2b };
+function makePerson(c, holo) {
+  const mm = col => holo || M(col, 0.75);
+  const root = new THREE.Group(), body = new THREE.Group(), upper = new THREE.Group(); root.add(body); upper.position.y = 0.8; body.add(upper);
+  const limb = (parent, geo, col, x, y, off) => { const p = new THREE.Group(); p.position.set(x, y, 0); parent.add(p); const m = new THREE.Mesh(geo, mm(col)); m.position.y = off; m.castShadow = !holo; p.add(m); return p; };
+  const legG = new THREE.CapsuleGeometry(0.085, 0.56, 4, 10), armG = new THREE.CapsuleGeometry(0.062, 0.44, 4, 10);
+  const hipL = limb(body, legG, c.pants, -0.1, 0.8, -0.37), hipR = limb(body, legG, c.pants, 0.1, 0.8, -0.37);
+  for (const h of [hipL, hipR]) { const s = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.08, 0.24, 2, 0.035), mm(c.shoe)); s.position.set(0, -0.76, 0.04); s.castShadow = !holo; h.add(s); }
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.34, 6, 14), mm(c.shirt)); torso.position.y = 0.33; torso.scale.set(1, 1, 0.74); torso.castShadow = !holo; upper.add(torso);
+  const shL = limb(upper, armG, c.shirt, -0.285, 0.56, -0.27), shR = limb(upper, armG, c.shirt, 0.285, 0.56, -0.27);
+  const handG = new THREE.SphereGeometry(0.06, 12, 10);
+  for (const s of [shL, shR]) { const hd = new THREE.Mesh(handG, mm(c.skin)); hd.position.y = -0.56; s.add(hd); }
+  const grip = new THREE.Object3D(); grip.position.set(0, -0.6, 0.03); shR.add(grip);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 10), mm(c.skin)); neck.position.y = 0.66; upper.add(neck);
+  const head = new THREE.Group(); head.position.y = 0.79; upper.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.165, 22, 16), mm(c.skin)); skull.castShadow = !holo; head.add(skull);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.176, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), mm(c.hair)); hair.rotation.x = -0.32; hair.position.set(0, 0.012, -0.02); head.add(hair);
+  if (!holo) for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), M(0x1b1b1b, 0.4)); e.position.set(s * 0.058, 0.02, 0.152); head.add(e); }
+  return { root, body, upper, hipL, hipR, shL, shR, grip, head };
+}
+function makeDog(holo) {
+  const mm = col => holo || M(col, 0.85), fur = 0xc58a4e;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.34, 6, 12), mm(fur)); torso.rotation.x = Math.PI / 2; torso.position.y = 0.36; torso.castShadow = !holo; body.add(torso);
+  const legG = new THREE.CapsuleGeometry(0.043, 0.2, 3, 8);
+  const legs = [[-0.085, 0.16], [0.085, 0.16], [-0.085, -0.16], [0.085, -0.16]].map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, 0.3, z); body.add(p); const m = new THREE.Mesh(legG, mm(fur)); m.position.y = -0.145; m.castShadow = !holo; p.add(m); return p; });
+  const head = new THREE.Group(); head.position.set(0, 0.52, 0.3); body.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 12), mm(fur)); skull.castShadow = !holo; head.add(skull);
+  const snout = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.085, 0.13, 2, 0.03), mm(0xf0e2cc)); snout.position.set(0, -0.035, 0.115); head.add(snout);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), mm(0x1b1b1b)); nose.position.set(0, -0.005, 0.185); head.add(nose);
+  for (const s of [-1, 1]) { const ear = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.12, 0.03, 2, 0.012), mm(0x7a4b2a)); ear.position.set(s * 0.085, 0.07, -0.01); ear.rotation.z = s * 0.5; head.add(ear); if (!holo) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), M(0x1b1b1b, 0.4)); e.position.set(s * 0.048, 0.035, 0.105); head.add(e); } }
+  const mouth = new THREE.Object3D(); mouth.position.set(0, -0.08, 0.19); head.add(mouth);
+  const tail = new THREE.Group(); tail.position.set(0, 0.42, -0.29); body.add(tail);
+  const tm = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.17, 3, 6), mm(fur)); tm.position.y = 0.1; tail.add(tm);
+  return { root, body, legs, head, tail, mouth };
+}
+function makeKeys(holo) {
+  const g = new THREE.Group();
+  const metal = holo || new THREE.MeshStandardMaterial({ color: 0xd5d9de, metalness: 1, roughness: 0.25 });
+  const brass = holo || new THREE.MeshStandardMaterial({ color: 0xdcb45c, metalness: 1, roughness: 0.3 });
+  const fobM = holo || new THREE.MeshStandardMaterial({ color: 0xff5a36, roughness: 0.45 });
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0065, 8, 28), metal));
+  const key = (mat, x, rz) => { const k = new THREE.Group(); const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.008, 20), mat); hd.rotation.x = Math.PI / 2; const bl = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.075, 0.006), mat); bl.position.y = -0.058; const tt = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.01, 0.006), mat); tt.position.set(0.012, -0.07, 0); k.add(hd, bl, tt); k.position.set(x, -0.048, 0); k.rotation.z = rz; g.add(k); };
+  key(brass, 0.016, 0.32); key(metal, -0.004, -0.12);
+  const fob = new THREE.Mesh(new RoundedBoxGeometry(0.044, 0.062, 0.016, 2, 0.008), fobM); fob.position.set(-0.036, -0.052, 0); fob.rotation.z = -0.35; g.add(fob);
+  g.scale.setScalar(1.55); g.traverse(o => { if (o.isMesh) o.castShadow = !holo; });
+  return g;
+}
+
+/* ---------- actors ---------- */
+const ACTORS = [];
+class Actor {
+  constructor(rig, kind) { this.rig = rig; this.kind = kind; this.walk = null; this.phase = 0; this.gait = 0; this.face = 0; this.tface = 0; this.speed = 1.7; this.idle = 'calm'; this.p = { bow: 0, ra: 0, sit: 0, crouch: 0, lie: 0, sniff: 0 }; this.t = { ...this.p }; this.shrug = 0; this.fp = null; this.fpd = 0; this.side = 1; this.seed = rnd() * 9; this.alpha = 1; this.dim = false; ACTORS.push(this); }
+  get pos() { return this.rig.root.position; }
+  place(x, z, f = this.face) { this.walk = null; this.pos.x = x; this.pos.z = z; this.face = this.tface = f; this.rig.root.rotation.y = f; return this; }
+  turnTo(x, z) { this.tface = Math.atan2(x - this.pos.x, z - this.pos.z); }
+  pose(o = {}) { for (const k in this.t) this.t[k] = o[k] || 0; return this; }
+  snap() { Object.assign(this.p, this.t); return this; }
+  go(pts, speed) { const id = RUN; return new Promise(res => { this.walk = { pts: pts.map(p => new THREE.Vector2(p[0], p[1])), i: 0, sp: speed || this.speed, res }; }).then(() => { if (id !== RUN) throw CANCEL; }); }
+  halt() { const w = this.walk; this.walk = null; if (w) w.res(); }
+  update(dt, time) {
+    let moving = false; const P = this.pos;
+    if (this.walk) { const w = this.walk; let step = w.sp * dt; while (step > 1e-6 && w.i < w.pts.length) { const b = w.pts[w.i], dx = b.x - P.x, dz = b.y - P.z, d = Math.hypot(dx, dz); if (d < 1e-4) { w.i++; continue; } this.tface = Math.atan2(dx, dz); const s = Math.min(step, d); P.x += dx / d * s; P.z += dz / d * s; step -= s; this.fpd += s; if (s >= d - 1e-6) w.i++; } moving = true; if (w.i >= w.pts.length) { this.walk = null; w.res(); } }
+    let df = this.tface - this.face; df = Math.atan2(Math.sin(df), Math.cos(df)); this.face += df * Math.min(1, dt * 10); this.rig.root.rotation.y = this.face;
+    for (const k in this.p) this.p[k] += (this.t[k] - this.p[k]) * Math.min(1, dt * 7);
+    this.gait += ((moving ? 1 : 0) - this.gait) * Math.min(1, dt * 9);
+    if (moving) this.phase += dt * (this.walk ? this.walk.sp : this.speed) * (this.kind === 'dog' ? 10 : 6.2);
+    if (this.fp && this.fpd > 0.34) { this.fpd = 0; this.side *= -1; footprint(P.x, P.z, this.face, this.side * (this.kind === 'dog' ? 0.06 : 0.1), this.fp); }
+    this.shrug = Math.max(0, this.shrug - dt * 0.9);
+    const r = this.rig, p = this.p, s = Math.sin(this.phase) * this.gait;
+    if (this.kind === 'person') {
+      const sh = Math.sin(Math.min(1, this.shrug) * Math.PI), bow = p.bow + 0.3 * p.crouch;
+      r.body.position.y = -0.34 * p.sit - 0.3 * p.crouch + Math.abs(Math.cos(this.phase)) * 0.03 * this.gait;
+      r.upper.rotation.x = bow;
+      r.hipL.rotation.x = s * 0.6 - 1.25 * p.sit - 1.0 * p.crouch; r.hipR.rotation.x = -s * 0.6 - 1.25 * p.sit - 1.0 * p.crouch;
+      r.shR.rotation.x = -bow - p.ra + s * 0.5 - 0.35 * p.sit; r.shL.rotation.x = -bow - s * 0.5 - 0.35 * p.sit;
+      r.shR.rotation.z = 0.07 + sh * 0.55; r.shL.rotation.z = -0.07 - sh * 0.55; r.shR.position.y = r.shL.position.y = 0.56 + sh * 0.05;
+      let yaw = Math.sin(time * 0.5 + this.seed) * 0.12;
+      if (this.idle === 'search' && !moving) { yaw = Math.sin(time * 1.9) * 0.75; r.upper.rotation.y = Math.sin(time * 0.95) * 0.16; } else r.upper.rotation.y *= 0.9;
+      r.head.rotation.y += (yaw - r.head.rotation.y) * Math.min(1, dt * 5);
+    } else {
+      r.body.position.y = -0.2 * p.lie;
+      const gl = s * 0.75;
+      r.legs[0].rotation.x = gl - 1.35 * p.lie; r.legs[3].rotation.x = gl + 1.35 * p.lie; r.legs[1].rotation.x = -gl - 1.35 * p.lie; r.legs[2].rotation.x = -gl + 1.35 * p.lie;
+      r.tail.rotation.y = Math.sin(time * 13 + this.seed) * 0.6 * (1 - 0.6 * p.lie); r.tail.rotation.x = -0.75 + 0.35 * p.lie;
+      r.head.rotation.x = 0.55 * p.sniff - 0.05 * p.lie + Math.sin(this.phase * 2) * 0.05 * this.gait;
+    }
+  }
+}
+const you = new Actor(makePerson(YOU_C), 'person'), sam = new Actor(makePerson(SAM_C), 'person'), dog = new Actor(makeDog(), 'dog');
+for (const a of [you, sam, dog]) { scene.add(a.rig.root); setLayer(a.rig.root, L_NOW); }
+const HM = { you: holoMat(HEX.neural), sam: holoMat(HEX.neural), dog: holoMat(HEX.neural), keys: holoMat(HEX.neural) };
+const G = { you: new Actor(makePerson(YOU_C, HM.you), 'person'), sam: new Actor(makePerson(SAM_C, HM.sam), 'person'), dog: new Actor(makeDog(HM.dog), 'dog') };
+G.you.mat = HM.you; G.sam.mat = HM.sam; G.dog.mat = HM.dog;
+for (const a of Object.values(G)) { scene.add(a.rig.root); a.rig.root.visible = false; }
+const KEYS = makeKeys(); setLayer(KEYS, L_NOW); scene.add(KEYS);
+const GK = { g: makeKeys(HM.keys), alpha: 1 }; scene.add(GK.g); GK.g.visible = false;
+const KEYSPOT = { couch: [[-1.08, 0.47, -1.02], [0, 0, 0.25]], table: [[0.42, 0.452, -1.3], [-Math.PI / 2, 0, 0.6]], dogbed: [[3.86, 0.115, 3.0], [-Math.PI / 2, 0, 2.1]], pocket: [[-6.8, 0.98, 4.02], [0, Math.PI / 2, 0]] };
+function putKeys(g, spot) { scene.add(g); const [p, r] = KEYSPOT[spot]; g.position.set(...p); g.rotation.set(...r); }
+function hold(g, a) { (a.kind === 'dog' ? a.rig.mouth : a.rig.grip).add(g); g.position.set(0, 0, 0); g.rotation.set(0, a.kind === 'dog' ? Math.PI / 2 : 0, 0); }
+async function flyKeys(g, to, rot, dur = 0.4, lift = 0.25) { const from = g.getWorldPosition(V()), q0 = g.getWorldQuaternion(new THREE.Quaternion()); scene.add(g); g.position.copy(from); g.quaternion.copy(q0); const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), dest = V(...to); await tween(dur, k => { g.position.lerpVectors(from, dest, k); g.position.y += Math.sin(k * Math.PI) * lift; g.quaternion.slerpQuaternions(q0, q1, k); }, lin); }
+const headPos = a => a.rig.head.getWorldPosition(V());
+
+/* ---------- effects ---------- */
+const glowTex = ctex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+glowTex.wrapS = glowTex.wrapT = THREE.ClampToEdgeWrapping;
+const FP = [], fpGeo = new THREE.CircleGeometry(0.05, 12); fpGeo.scale(1, 1.8, 1); fpGeo.rotateX(-Math.PI / 2);
+function footprint(x, z, ang, off, col) { let f = FP.find(f => f.life <= 0); if (!f) { if (FP.length >= 120) return; f = { m: new THREE.Mesh(fpGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), life: 0 }; f.m.layers.set(L_FX); scene.add(f.m); FP.push(f); } f.m.position.set(x + Math.cos(ang) * off, 0.014, z - Math.sin(ang) * off); f.m.rotation.y = ang; f.col = col; f.life = 1; f.m.visible = true; }
+const HR = 0.25, cells = [];
+for (let ci = 0, x = -6.78; x <= 6.8; ci++, x += 1.5 * HR) for (let z = -4.3 + (ci % 2) * Math.sqrt(3) * HR / 2; z <= 4.32; z += Math.sqrt(3) * HR) cells.push([x, z]);
+const hexGeo = new THREE.CircleGeometry(HR * 0.88, 6); hexGeo.rotateX(-Math.PI / 2);
+const hex = new THREE.InstancedMesh(hexGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), cells.length);
+{ const d = new THREE.Object3D(); cells.forEach(([x, z], i) => { d.position.set(x, 0.022, z); d.updateMatrix(); hex.setMatrixAt(i, d.matrix); hex.setColorAt(i, new THREE.Color(0, 0, 0)); }); }
+hex.layers.set(L_FX); hex.frustumCulled = false; scene.add(hex);
+const hexAct = new Float32Array(cells.length); let hexVis = 1;
+const RINGS = [];
+function pulseRing(pos, col) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.008, 6, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = Math.PI / 2; m.position.copy(pos); m.layers.set(L_FX); scene.add(m); RINGS.push({ m, t: 0 }); }
+const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 4.2, 32, 1, true), new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color() }, uA: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec2 vUv; void main(){ float a = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 2.4) * uA; gl_FragColor = vec4(uC * a, 1.0); }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+beacon.layers.set(L_FX); beacon.visible = false; scene.add(beacon);
+const ringM = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 48), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); ringM.rotation.x = -Math.PI / 2; ringM.layers.set(L_FX); ringM.visible = false; scene.add(ringM);
+function mark(p, col) { beacon.position.set(p.x, p.y + 2.1, p.z); beacon.material.uniforms.uC.value.copy(col).multiplyScalar(1.4); beacon.material.uniforms.uA.value = 0; beacon.visible = true; tween(0.7, k => { beacon.material.uniforms.uA.value = k * 0.75; }, eout); ringM.position.set(p.x, p.y + 0.03, p.z); ringM.material.color.copy(col).multiplyScalar(2); ringM.visible = true; }
+const kglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: hdr(HEX.gold, 2), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending })); kglow.scale.setScalar(0.75); kglow.layers.set(L_FX); kglow.visible = false; scene.add(kglow);
+const BN = 70, bpos = new Float32Array(BN * 3), bvel = new Float32Array(BN * 3), burstGeo = new THREE.BufferGeometry(); burstGeo.setAttribute('position', new THREE.BufferAttribute(bpos, 3));
+const burst = new THREE.Points(burstGeo, new THREE.PointsMaterial({ map: glowTex, size: 0.12, color: hdr(HEX.gold, 2.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); burst.layers.set(L_FX); burst.frustumCulled = false; burst.visible = false; scene.add(burst);
+let bt = 0;
+function doBurst(p) { for (let i = 0; i < BN; i++) { bpos.set([p.x, p.y, p.z], i * 3); const a = rnd() * 6.283, u = rnd() * 2 - 1, s = 1.1 + rnd() * 1.7, q = Math.sqrt(1 - u * u); bvel.set([Math.cos(a) * q * s, Math.abs(u) * s + 1.1, Math.sin(a) * q * s], i * 3); } bt = 1.4; burst.visible = true; burstGeo.attributes.position.needsUpdate = true; }
+const MN = 150, mpos = new Float32Array(MN * 3), mgeo = new THREE.BufferGeometry();
+for (let i = 0; i < MN; i++) mpos.set([(rnd() - 0.5) * 18, rnd() * 6, (rnd() - 0.5) * 13], i * 3);
+mgeo.setAttribute('position', new THREE.BufferAttribute(mpos, 3));
+const motes = new THREE.Points(mgeo, new THREE.PointsMaterial({ map: glowTex, size: 0.07, color: hdr(HEX.neural, 0.9), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })); motes.layers.set(L_FX); scene.add(motes);
+const haloGeo = new THREE.TorusGeometry(0.17, 0.012, 8, 40); haloGeo.rotateX(Math.PI / 2);
+const haloM = new THREE.MeshBasicMaterial({ color: hdr(HEX.telepathy, 2.2) });
+const halos = [[sam, 0.29], [dog, 0.2]].map(([a, y]) => { const h = new THREE.Mesh(haloGeo, haloM); h.position.y = y; a.rig.head.add(h); h.layers.set(L_FX); return h; });
+const implant = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), new THREE.MeshBasicMaterial({ color: hdr(HEX.neural, 3) })); implant.position.set(0.07, 0.13, -0.1); you.rig.head.add(implant); implant.layers.set(L_FX);
+const threads = [];
+function threadTo(a, ok) {
+  const s = headPos(you).add(V(0, 0.2, 0)), e = headPos(a).add(V(0, a.kind === 'dog' ? 0.15 : 0.22, 0)), mid = s.clone().lerp(e, 0.5); mid.y += 1.2 + s.distanceTo(e) * 0.18;
+  const mat = new THREE.ShaderMaterial({ uniforms: { uC: { value: ok ? hdr(HEX.telepathy, 2.8) : hdr(HEX.dim, 0.9) }, uT: { value: 0 }, uP: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 uC; uniform float uT; uniform float uP; varying vec2 vUv; void main(){ if (vUv.x > uP) discard; float d = 0.3 + 0.7 * smoothstep(0.6, 1.0, fract(vUv.x * 10.0 - uT * 1.8)); gl_FragColor = vec4(uC * d, 1.0); }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(s, mid, e), 80, 0.04, 6, false), mat); m.layers.set(L_FX); scene.add(m); threads.push({ m, mat });
+  tween(0.6, k => { mat.uniforms.uP.value = k; }, eout);
+}
+function clearThreads() { for (const t of threads) { scene.remove(t.m); t.m.geometry.dispose(); t.mat.dispose(); } threads.length = 0; }
+const tracker = [0, 1, 2].map(() => { const b = new THREE.Box3Helper(new THREE.Box3(), hdr(HEX.webcam, 1.6)); b.layers.set(L_FX); b.visible = false; scene.add(b); return b; });
+
+/* ---------- 3D labels ---------- */
+const LBL = [];
+function label(text, cls = '', obj = null, off = V()) { const el = document.createElement('div'); el.className = 'lbl ' + cls; el.textContent = text; $('#labels').appendChild(el); const L = { el, obj, off, pos: V(), on: false, set(t, c) { el.textContent = t; if (c !== undefined) el.className = 'lbl ' + c; } }; LBL.push(L); return L; }
+const L_YOU = label('', '', you.rig.head, V(0, 0.42, 0)), L_SAM = label('Sam', 'm', sam.rig.head, V(0, 0.5, 0)), L_DOG = label('Biscuit', 'm', dog.rig.head, V(0, 0.42, 0));
+const L_CAM = Object.values(CAMS).map(c => { const l = label(c.name.split(' · ')[0], 'm'); l.pos.copy(c.pos).add(V(0, 0.34, 0)); return l; });
+const L_BLIND = [['entry', 'Entry, no camera'], ['bedroom', 'Bedroom, no camera']].map(([z, t]) => { const l = label(t, 'mute'), Z = ZONES[z]; l.pos.set((Z[0] + Z[1]) / 2, 0.3, (Z[2] + Z[3]) / 2 + 0.9); return l; });
+const L_RES = label('', 'ok'), L_GHOST = label('', 'mute', G.you.rig.head, V(0, 0.45, 0));
+L_YOU.on = true;
+const _p = V();
+let SR = { left: 0, top: 0, right: 1e5, bottom: 1e5 };
+function updateLabels() { const W = innerWidth, H = innerHeight; for (const L of LBL) { if (!L.on || (L.obj && !L.obj.parent)) { L.el.style.opacity = 0; continue; } if (L.obj) { if (!visibleUp(L.obj)) { L.el.style.opacity = 0; continue; } L.obj.getWorldPosition(_p).add(L.off); } else _p.copy(L.pos); _p.project(camera); const sx = (_p.x * 0.5 + 0.5) * W, sy = (-_p.y * 0.5 + 0.5) * H; if (_p.z > 1 || _p.z < -1 || sx < SR.left + 30 || sx > SR.right - 30 || sy < SR.top + 28 || sy > SR.bottom) { L.el.style.opacity = 0; continue; } L.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`; L.el.style.opacity = 1; } }
+const visibleUp = o => { for (let c = o; c; c = c.parent) if (!c.visible) return false; return true; };
+
+/* ---------- memory viewfinder (picture in picture) ---------- */
+const pipEl = $('#pip');
+const pip = { on: false, look: 0, stat: 0, follow: null, hide: [], track: [], frozen: false, first: true, cam: new THREE.PerspectiveCamera(62, 1.6, 0.05, 80), pos: V(), tgt: V(), occl: false };
+pip.rt = new THREE.WebGLRenderTarget(16, 10, { type: THREE.HalfFloatType, samples: 2 });
+pip.mat = new THREE.ShaderMaterial({ uniforms: { tMap: { value: pip.rt.texture }, uTime: { value: 0 }, uLook: { value: 0 }, uStatic: { value: 0 }, uRes: { value: new THREE.Vector2(16, 10) }, uTint: { value: new THREE.Color() } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform sampler2D tMap; uniform float uTime; uniform float uStatic; uniform int uLook; uniform vec2 uRes; uniform vec3 uTint; varying vec2 vUv;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main(){ vec2 uv = vUv; vec3 col;
+    if (uLook == 1) { vec2 c = uv - 0.5; uv = 0.5 + c * (1.0 + 0.1 * dot(c, c)); vec3 s = texture2D(tMap, uv).rgb; float l = dot(s, vec3(0.3, 0.59, 0.11)); col = vec3(l) * vec3(1.0, 0.97, 0.9); col *= 0.88 + 0.12 * sin(vUv.y * uRes.y * 1.3); col += (h(vUv * uRes + fract(uTime) * 91.0) - 0.5) * 0.1; if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) col = vec3(0.0); }
+    else if (uLook == 2) { vec2 w = vec2(sin(uv.y * 16.0 + uTime * 1.8), cos(uv.x * 12.0 + uTime * 1.5)) * 0.0045; vec3 s = texture2D(tMap, uv + w).rgb; col = mix(s, s * uTint * 1.25, 0.35) + uTint * 0.04; }
+    else { vec2 d = (uv - 0.5) * 0.008; col = vec3(texture2D(tMap, uv + d).r, texture2D(tMap, uv).g, texture2D(tMap, uv - d).b); col = mix(col, col * uTint * 1.2, 0.25); col += (h(vUv * uRes + fract(uTime) * 57.0) - 0.5) * 0.035; }
+    col *= mix(0.45, 1.0, 1.0 - smoothstep(0.3, 0.9, length((vUv - 0.5) * vec2(1.0, 0.8))));
+    float n = h(floor(vUv * uRes * 0.5) + floor(uTime * 30.0));
+    col = mix(col, vec3(n * 0.55), uStatic);
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`, depthTest: false, depthWrite: false });
+const pipQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pip.mat); pipQuad.frustumCulled = false;
+const pipScene = new THREE.Scene(); pipScene.add(pipQuad);
+const pipOrtho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const BB = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'bb'; d.hidden = true; d.innerHTML = '<span></span>'; $('#pipB').appendChild(d); return d; });
+function pipOn(look, title, follow, o = {}) { Object.assign(pip, { on: true, look, follow, stat: o.stat || 0, hide: o.hide || [], track: o.track || [], frozen: false, first: true, occl: false }); pip.cam.fov = o.fov || [60, 72, 64][look]; pipEl.classList.add('live'); $('#pipT').textContent = title; $('#pipR').textContent = o.rec || ''; $('#pipF').textContent = o.foot || ''; for (const b of BB) b.hidden = true; }
+function pipOff() { pip.on = false; pip.track = []; pipEl.classList.remove('live'); $('#pipT').textContent = 'Memory viewfinder'; $('#pipR').textContent = ''; $('#pipF').textContent = ''; for (const b of BB) b.hidden = true; }
+const _b = new THREE.Box3(), _v = V();
+function screenBox(obj, cam, W, H) { _b.setFromObject(obj); if (_b.isEmpty()) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false; for (let i = 0; i < 8; i++) { _v.set(i & 1 ? _b.max.x : _b.min.x, i & 2 ? _b.max.y : _b.min.y, i & 4 ? _b.max.z : _b.min.z).applyMatrix4(cam.matrixWorldInverse); if (_v.z > -0.05) continue; _v.applyMatrix4(cam.projectionMatrix); any = true; const sx = (_v.x * 0.5 + 0.5) * W, sy = (0.5 - _v.y * 0.5) * H; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } if (!any || x1 < 0 || y1 < 0 || x0 > W || y0 > H) return null; x0 = Math.max(0, x0); y0 = Math.max(0, y0); return { x: x0, y: y0, w: Math.min(W, x1) - x0, h: Math.min(H, y1) - y0 }; }
+function renderPip(dt) {
+  const r = pipEl.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > innerHeight) return;
+  const w = Math.round(r.width * DPR), h = Math.round(r.height * DPR); if (pip.rt.width !== w || pip.rt.height !== h) { pip.rt.setSize(w, h); pip.mat.uniforms.uRes.value.set(w, h); }
+  if (!pip.frozen && !pip.stat && pip.follow) {
+    const f = pip.follow(), k = 1 - Math.exp(-dt * 9), k2 = 1 - Math.exp(-dt * 5);
+    if (pip.first) { pip.pos.copy(f.pos); pip.tgt.copy(f.target); pip.first = false; } else { pip.pos.lerp(f.pos, k); pip.tgt.lerp(f.target, k2); }
+    pip.cam.position.copy(pip.pos); pip.cam.lookAt(pip.tgt); pip.cam.aspect = r.width / r.height; pip.cam.updateProjectionMatrix();
+    const vis = pip.hide.map(a => a.rig.root.visible); pip.hide.forEach(a => { a.rig.root.visible = false; });
+    renderer.setRenderTarget(pip.rt); renderer.render(scene, pip.cam); renderer.setRenderTarget(null);
+    pip.hide.forEach((a, i) => { a.rig.root.visible = vis[i]; });
+    BB.forEach((d, i) => { const tr = pip.track[i]; if (!tr) { d.hidden = true; return; } const [o, name] = tr, P = o.isObject3D ? o.getWorldPosition(V()) : o.pos; const vis2 = (o.isObject3D ? visibleUp(o) : o.rig.root.visible) && covered(P); const sb = vis2 && screenBox(o.isObject3D ? o : o.rig.root, pip.cam, r.width, r.height); if (!sb) { d.hidden = true; return; } const lost = o === GK.g && pip.occl; d.hidden = false; d.className = 'bb' + (lost ? ' lost' : ''); d.style.cssText = `left:${sb.x.toFixed(0)}px;top:${sb.y.toFixed(0)}px;width:${Math.max(8, sb.w).toFixed(0)}px;height:${Math.max(8, sb.h).toFixed(0)}px`; d.firstChild.textContent = lost ? 'keys · occluded' : name; });
+  }
+  const u = pip.mat.uniforms; u.uTime.value = T; u.uLook.value = pip.look; u.uStatic.value = pip.stat; u.uTint.value.set(HEX[state.mode]);
+  renderer.autoClear = false; renderer.setScissorTest(true); const y = innerHeight - r.bottom;
+  renderer.setViewport(r.left, y, r.width, r.height); renderer.setScissor(r.left, y, r.width, r.height); renderer.render(pipScene, pipOrtho);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.autoClear = true;
+}
+
+/* ---------- tweens, runs, camera ---------- */
+const CANCEL = Symbol('cancel');
+let RUN = 0; const TW = [];
+const lin = x => x, eio = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2, eout = x => 1 - ((1 - x) ** 3);
+function tween(dur, fn, ease = eio, keep = false) { let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); p.catch(noop); const w = { t: 0, dur: Math.max(dur, 1e-4), fn, ease, res, rej, id: keep ? -1 : RUN, kill: false }; TW.push(w); p.w = w; return p; }
+const wait = s => tween(s, noop, lin);
+function stepTweens(dt) { for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i]; if (w.kill) { TW.splice(i, 1); w.res(); continue; } if (w.id !== -1 && w.id !== RUN) { TW.splice(i, 1); w.rej(CANCEL); continue; } w.t += dt; const k = Math.min(1, w.t / w.dur); w.fn(w.ease(k), k); if (k >= 1) { TW.splice(i, 1); w.res(); } } }
+let camTw = null;
+function camTo(target, dist, dur = 1.2) { if (camTw) camTw.kill = true; const fp = camera.position.clone(), ft = controls.target.clone(), tp = target.clone().addScaledVector(DIR, dist); const p = tween(reduced ? 0.01 : dur, k => { camera.position.lerpVectors(fp, tp, k); controls.target.lerpVectors(ft, target, k); }, eio, true); camTw = p.w; return p; }
+const stageRect = () => $('#stage').getBoundingClientRect();
+function fitDist(w, h) { const r = frameRect(), half = THREE.MathUtils.degToRad(camera.fov / 2), tv = Math.tan(half) * Math.max(0.2, r.height / innerHeight), th = Math.tan(half) * camera.aspect * Math.max(0.2, r.width / innerWidth); return Math.max(h / 2 / tv, w / 2 / th); }
+const frameAll = (dur = 1.2) => camTo(V(0.2, 0.2, 0.2), fitDist(16.4, 11), dur);
+const focus = (x, z, k, dur = 1.1) => camTo(V(x, 0.45, z), fitDist(16.4, 11) * k, dur);
+function frameRect() { const r = stageRect(), c = $('#card'); let { left, top, right, bottom } = r; if (!c.hidden && c.parentElement && c.parentElement.id === 'stage') { const cr = c.getBoundingClientRect(), aL = (right - cr.right - 8) * r.height, aT = r.width * (bottom - cr.bottom - 8), A = r.width * r.height; if (aT >= aL && aT >= 0.36 * A) top = cr.bottom + 8; else if (aL > aT && aL >= 0.36 * A) left = cr.right + 8; } return { left, top, right, bottom, width: right - left, height: bottom - top }; }
+const VC = { x: 0, y: 0, init: false };
+function updateView(dt) { const f = frameRect(), tx = f.left + f.width / 2, ty = f.top + f.height / 2; if (!VC.init) { VC.x = tx; VC.y = ty; VC.init = true; } else { const k = 1 - Math.exp(-dt * 5); VC.x += (tx - VC.x) * k; VC.y += (ty - VC.y) * k; } const W = innerWidth, H = innerHeight; camera.setViewOffset(W, H, W / 2 - VC.x, H / 2 - VC.y, W, H); camera.updateProjectionMatrix(); }
+function layout() { const W = innerWidth, H = innerHeight; renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H); camera.aspect = W / H; SR = stageRect(); VC.init = false; updateView(0); }
+
+/* ---------- the data: where things are and what each source knows ---------- */
+const P = { door: [-6.2, 2.6], coat: [-6.28, 3.88], entry: [-4.5, 2.3], kgap: [-3.5, 0.0], kmid: [-4.3, -2.2], egap: [-2.3, 1.6], lfront: [-0.3, 0.45], couch: [-0.33, -0.95], table: [0.55, -0.42], lmid: [0.9, 1.0], bdoor: [2.6, 0.8], bin: [3.45, 1.25], dogbed: [3.72, 2.12] };
+const GRAPH = { door: ['entry', 'coat'], coat: ['door', 'entry'], entry: ['door', 'coat', 'kgap', 'egap'], kgap: ['entry', 'kmid', 'egap'], kmid: ['kgap'], egap: ['entry', 'kgap', 'lfront', 'lmid'], lfront: ['egap', 'couch', 'table', 'lmid'], couch: ['lfront'], table: ['lfront', 'lmid'], lmid: ['egap', 'lfront', 'table', 'bdoor'], bdoor: ['lmid', 'bin'], bin: ['bdoor', 'dogbed'], dogbed: ['bin'] };
+function route(from, to) { const dist = { [from]: 0 }, prev = {}, Q = new Set(Object.keys(GRAPH)); while (Q.size) { let u = null; for (const n of Q) if (dist[n] !== undefined && (u === null || dist[n] < dist[u])) u = n; if (u === null || u === to) break; Q.delete(u); for (const v of GRAPH[u]) { const d = dist[u] + Math.hypot(P[u][0] - P[v][0], P[u][1] - P[v][1]); if (dist[v] === undefined || d < dist[v]) { dist[v] = d; prev[v] = u; } } } const path = []; for (let c = to; c && c !== from; c = prev[c]) path.unshift(P[c]); return path; }
+const TARGETS = { couch: { node: 'couch', look: [-1.08, 0.47, -1.02], reach: { bow: 1.05, ra: 0.3 } }, table: { node: 'table', look: [0.45, 0.45, -1.3], reach: { bow: 1.1, ra: 0.28 } }, dogbed: { node: 'dogbed', look: [3.86, 0.12, 3.0], reach: { bow: 1.15, ra: 0.4, crouch: 0.8 } }, coat: { node: 'coat', look: [-6.8, 0.98, 4.02], reach: { ra: 0.95 } } };
+const ACTUAL = { couch: 'couch', dog: 'dogbed', pocket: 'coat' };
+const RES = {
+  couch: {
+    neural: { ok: true, rows: 1, ms: 184, where: 'Couch, between cushions 2 and 3', t: 'Fri 18:47:12', conf: 0.97, src: 'Your hippocampus', note: 'You were on a call and never looked down. Peripheral vision still encoded the drop.', target: 'couch' },
+    webcam: { ok: true, rows: 1, ms: 412, where: 'Couch, between cushions 2 and 3', t: 'Fri 18:47:13', conf: 0.84, src: 'CAM 2, living room', note: 'Tracked onto the cushion, then lost under it. The gap is the only way out of frame.', target: 'couch' },
+    telepathy: { ok: true, rows: 1, ms: 950, where: 'Couch, between cushions 2 and 3', t: 'Fri 18:47:12', conf: 0.93, src: "Sam's hippocampus, with consent", note: 'Sam was on the other end of the couch and watched them slide in.', target: 'couch' } },
+  dog: {
+    neural: { ok: false, rows: 1, ms: 176, where: 'Coffee table, by the remote', t: 'Fri 18:42:40', conf: 0.96, src: 'Your hippocampus', note: 'True when you saw it. Your memory only holds what you witnessed, and something moved them after you went to bed.', target: 'table' },
+    webcam: { ok: true, rows: 1, ms: 430, where: "Bedroom, almost certainly Biscuit's bed", t: 'Fri 23:10:47', conf: 0.71, src: 'CAM 2, living room', note: 'Biscuit carried them off the table at 23:10 and out of frame. No camera in the bedroom, so this part is inferred.', target: 'dogbed' },
+    telepathy: { ok: true, rows: 1, ms: 1210, where: "Biscuit's bed, under a sock", t: 'Fri 23:10:58', conf: 0.94, src: "Biscuit's hippocampus, consent bought with a treat", note: 'Sam was asleep. Biscuit remembers every step.', target: 'dogbed' } },
+  pocket: {
+    neural: { ok: true, rows: 1, ms: 169, where: 'Left pocket of the coat on the hook', t: 'Fri 18:42:19', conf: 0.99, src: 'Your hippocampus', note: 'You felt them drop in, and touch gets encoded too. They were 1.3 m from the door all along.', target: 'coat' },
+    webcam: { ok: false, rows: 0, ms: 388, where: 'No result', t: null, conf: 0, src: 'CAM 1 and CAM 2', note: 'The entry hall has no camera. Last sighting: in your hand, leaving on Friday at 07:58.', target: null },
+    telepathy: { ok: false, rows: 0, ms: 1040, where: 'No witnesses', t: null, conf: 0, src: 'Sam and Biscuit', note: 'Sam got home at 21:04 and Biscuit was asleep. Nobody else saw.', target: null } },
+};
+const MINDS = { couch: { sam: ['consent ✓', true], dog: ['asleep, no episode', false] }, dog: { sam: ['asleep at 23:10', false], dog: ['consent ✓ for a treat', true] }, pocket: { sam: ['not home until 21:04', false], dog: ['asleep, no episode', false] } };
+const EVID = {
+  neural: { couch: ['Fri 18:47:12  object cell fires: keys leave hand', 'unattended, peripheral, still encoded'], dog: ['Fri 18:42:40  keys set down: coffee table', 'last time you saw them'], pocket: ['Fri 18:42:19  touch + place cells bind: coat pocket', 'confidence 0.99'] },
+  webcam: { couch: ['18:47:12  keys 0.94 on couch  CAM 2', '18:47:13  keys occluded: cushion gap'], dog: ['23:10:41  dog 0.97 + keys 0.88  CAM 2', '23:10:47  track lost: bedroom, no camera'], pocket: ['no key detections since Fri 07:58', 'entry hall: no camera'] },
+  telepathy: { couch: ['Sam: "they slid between the cushions"', 'Sam assumed you saw it happen'], dog: ['Biscuit: shiny jingly thing, mine now', 'Biscuit: hid it in my bed, under the sock'], pocket: ['0 episodes returned', 'no one else saw the coat'] },
+};
+const SQL_KEYS = {
+  neural: "SELECT place, seen_at, confidence\nFROM me.hippocampus.episodes\nWHERE object = 'keys'\nORDER BY seen_at DESC\nLIMIT 1;",
+  webcam: "SELECT cam, place, seen_at, score\nFROM home.cameras.detections\nWHERE label = 'keys'\nORDER BY seen_at DESC\nLIMIT 1;",
+  telepathy: "SELECT mind, place, seen_at\nFROM minds.episodes  -- federated\nWHERE object = 'my keys'\n  AND consent = 'granted'\nORDER BY seen_at DESC LIMIT 1;",
+};
+const sqlFor = (obj, m) => m === 'neural' ? `SELECT answer, seen_at\nFROM me.hippocampus.episodes\nWHERE object = '${obj}'\nORDER BY seen_at DESC\nLIMIT 1;` : m === 'webcam' ? `SELECT cam, answer, seen_at\nFROM home.cameras.events\nWHERE object = '${obj}'\nORDER BY seen_at DESC\nLIMIT 1;` : `SELECT mind, answer, seen_at\nFROM minds.episodes  -- federated\nWHERE object = '${obj}'\n  AND consent = 'granted'\nORDER BY seen_at DESC LIMIT 1;`;
+const EXTRA = {
+  stove: { q: 'did I turn off the stove?', chip: 'Stove off?', title: 'Stove', obj: 'stove', focus: [-5.0, -3.2], hi: [-5.25, 0.86, -3.74],
+    neural: { ok: true, rows: 1, ms: 158, where: 'Off, all four burners', t: 'Sat 07:41:09', conf: 0.99, src: 'Your hippocampus', note: 'You turned the knob, then glanced back 0.6 s later. That glance is the memory.', pov: [[-5.1, 1.55, -2.85], [-5.25, 0.86, -3.75]], pt: 'Your memory · Sat 07:41' },
+    webcam: { ok: true, rows: 1, ms: 402, where: 'Off', t: 'Sat 07:41:09', conf: 0.95, src: 'CAM 1, kitchen', note: 'No flame or burner glow in frame since 07:41.', pov: 'cam1' },
+    telepathy: { ok: true, rows: 1, ms: 910, where: 'Off', t: 'Sat 07:55:30', conf: 0.9, src: "Sam's hippocampus", note: 'Sam made coffee at 07:55 and noticed the stove was cold.', pov: [[-4.3, 1.55, -3.0], [-5.25, 0.9, -3.95]], pt: "Sam's memory · Sat 07:55", who: 'sam' } },
+  phone: { q: "where's my phone?", chip: 'Where is my phone?', title: 'Phone', obj: 'phone', focus: [-3.0, -3.2], hi: [-2.85, 0.76, -4.1], fridge: true,
+    neural: { ok: true, rows: 1, ms: 171, where: 'In the fridge, next to the oat milk', t: 'Sat 07:44:31', conf: 0.98, src: 'Your hippocampus', note: 'You were holding both. Only the milk came back out.', pov: [[-2.95, 1.5, -2.85], [-2.88, 0.8, -4.05]], pt: 'Your memory · Sat 07:44' },
+    webcam: { ok: true, rows: 1, ms: 425, where: 'In the fridge (inferred)', t: 'Sat 07:44:33', conf: 0.82, src: 'CAM 1, kitchen', note: 'Phone in hand when the fridge opened, hand empty when it closed.', pov: 'cam1' },
+    telepathy: { ok: true, rows: 1, ms: 980, where: 'In the fridge', t: 'Sat 07:44:31', conf: 0.88, src: "Sam's hippocampus", note: 'Sam watched it happen and assumed it was a bit.', pov: [[-4.0, 1.55, -2.6], [-2.9, 0.85, -4.0]], pt: "Sam's memory · Sat 07:44", who: 'sam' } },
+  pill: { q: 'did I take my pill this morning?', chip: 'Took my pill?', title: 'Pill', obj: 'pill', focus: [5.9, -3.3], hi: [6.55, 0.6, -4.0],
+    neural: { ok: true, rows: 1, ms: 162, where: 'Yes, at 07:32', t: 'Sat 07:32:50', conf: 0.99, src: 'Your hippocampus', note: 'The Saturday lid, with the glass of water on the nightstand.', pov: [[6.15, 1.45, -3.15], [6.55, 0.58, -4.0]], pt: 'Your memory · Sat 07:32' },
+    webcam: { ok: false, rows: 0, ms: 371, where: 'No camera in the bedroom', t: null, conf: 0, src: 'CAM 1 and CAM 2', note: 'The bedroom has no camera, by design.', pov: null },
+    telepathy: { ok: false, rows: 1, ms: 1150, where: 'Inconclusive', t: 'Sat 07:32:50', conf: 0.31, src: "Biscuit's hippocampus", note: 'Biscuit remembers you swallowing something and not sharing. That is all.', pov: [[4.9, 0.55, -2.6], [6.0, 1.2, -3.6]], pt: "Biscuit's memory · Sat 07:32", who: 'dog' } },
+  door: { q: 'did I lock the front door?', chip: 'Door locked?', title: 'Front door', obj: 'deadbolt', focus: [-5.9, 2.4], hi: [-6.85, 1.2, 2.16],
+    neural: { ok: true, rows: 1, ms: 149, where: 'Locked', t: 'Fri 22:51:30', conf: 0.99, src: 'Your hippocampus', note: 'Two turns of the deadbolt, and you heard it click.', pov: [[-6.1, 1.55, 2.4], [-6.86, 1.15, 2.2]], pt: 'Your memory · Fri 22:51' },
+    webcam: { ok: false, rows: 0, ms: 366, where: 'No camera on the entry', t: null, conf: 0, src: 'CAM 1 and CAM 2', note: 'Neither camera can see the front door.', pov: null },
+    telepathy: { ok: true, rows: 1, ms: 890, where: 'Locked', t: 'Fri 21:04:12', conf: 0.92, src: "Sam's hippocampus", note: 'Sam locked it coming home at 21:04, and saw it still locked at 23:30.', pov: [[-6.0, 1.55, 2.9], [-6.86, 1.15, 2.2]], pt: "Sam's memory · Fri 21:04", who: 'sam' } },
+  plant: { q: 'when was the plant last watered?', chip: 'Plant watered?', title: 'Plant', obj: 'plant', focus: [-1.9, -3.4], hi: [-1.9, 0.9, -3.9],
+    neural: { ok: 'partial', rows: 1, ms: 166, where: 'You watered it on Nov 26', t: 'Nov 26 20:14', conf: 0.97, src: 'Your hippocampus', note: 'Nine days ago, as far as you know. You never saw anyone else water it.', pov: [[-1.3, 1.5, -2.8], [-1.9, 0.8, -3.9]], pt: 'Your memory · Nov 26' },
+    webcam: { ok: true, rows: 1, ms: 418, where: 'Tuesday Dec 1, by Sam', t: 'Dec 1 18:30', conf: 0.94, src: 'CAM 2, living room', note: "Sam watered it four days ago. Don't water it yet.", pov: 'cam2' },
+    telepathy: { ok: true, rows: 1, ms: 940, where: 'Tuesday Dec 1, by Sam', t: 'Dec 1 18:30', conf: 0.96, src: "Sam's hippocampus", note: 'Sam remembers doing it, and thinks it got a bit much.', pov: [[-1.2, 1.5, -2.9], [-1.9, 0.8, -3.9]], pt: "Sam's memory · Dec 1", who: 'sam' } },
+};
+
+/* ---------- small UI helpers ---------- */
+const NOW_S = 8 * 3600 + 14 * 60;
+function when(s) { const m = /^(Fri|Sat) (\d\d):(\d\d):(\d\d)$/.exec(s); if (!m) return s; const t = +m[2] * 3600 + +m[3] * 60 + +m[4] + (m[1] === 'Sat' ? 86400 : 0), d = 86400 + NOW_S - t, h = Math.floor(d / 3600), mi = Math.floor(d % 3600 / 60); return `${s}, ${h ? h + ' h ' : ''}${mi} m ago`; }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const sqlHTML = s => esc(s).replace(/\b(SELECT|FROM|WHERE|AND|ORDER BY|DESC|LIMIT)\b/g, '<span class="kw">$1</span>').replace(/(--.*)$/gm, '<span class="cm">$1</span>');
+async function typeSQL(s) { const el = $('#sql'); await tween(reduced ? 0.01 : 0.75, k => { el.textContent = s.slice(0, Math.ceil(s.length * k)); }, lin); el.innerHTML = sqlHTML(s); }
+const qs = t => { $('#qs').textContent = t; };
+function log(t, hi) { const el = $('#log'); if (!el) return; const d = document.createElement('div'); d.textContent = t; if (hi) d.className = 'hi'; el.appendChild(d); while (el.children.length > 4) el.firstChild.remove(); }
+function showCard(R, title) { const c = $('#card'), conf = Math.round(R.conf * 100); c.hidden = false; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); c.innerHTML = `<div class="ct"><b>${esc(title)}</b><span>${R.rows} row${R.rows === 1 ? '' : 's'}, ${R.ms} ms</span></div><div class="cw">${esc(R.where)}</div><dl><dt>${R.t ? 'Seen' : 'Searched'}</dt><dd>${R.t ? esc(when(R.t)) : 'the last 24 hours'}</dd><dt>Source</dt><dd>${esc(R.src)}</dd><dt>Confidence</dt><dd><span class="meter"><i style="width:${conf}%"></i></span>${conf}%</dd></dl><p class="cn">${esc(R.note)}</p><div class="ca"></div>`; }
+function stamp(text, cls) { const box = $('#card .ca'); if (!box) return; const s = document.createElement('div'); s.className = 'stamp ' + cls; s.textContent = text; box.appendChild(s); }
+function suggest(S, mode) { const list = MODES.filter(m => m !== mode && RES[S][m].ok); const box = $('#card .ca'); if (box && list.length) box.insertAdjacentHTML('afterbegin', '<span class="try">Try</span>' + list.map(m => `<button type="button" data-try="${m}" aria-label="Ask ${NAME[m]} instead">${NAME[m]}</button>`).join('')); }
+const toS = s => { const [h, m, x] = s.split(':').map(Number); return h * 3600 + m * 60 + (x || 0); };
+const fmt = s => [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, Math.floor(s % 60)].map(n => String(n).padStart(2, '0')).join(':');
+let TL = null;
+function tlStart(day, a, b, speed, marks) { $('#tl').hidden = false; TL = { a: toS(a), b: toS(b) }; $('#tlDay').textContent = day; $('#tlSpeed').textContent = `replay ${speed}×`; $('#tlA').textContent = a.slice(0, 5); $('#tlB').textContent = b.slice(0, 5); $('#tlMarks').innerHTML = marks.map(t => `<i class="mk" style="left:${((toS(t) - TL.a) / (TL.b - TL.a) * 100).toFixed(1)}%"></i>`).join(''); tlSet(0); }
+function tlSet(k) { if (!TL) return; $('#tlFill').style.width = (k * 100).toFixed(1) + '%'; $('#tlClock').textContent = fmt(TL.a + (TL.b - TL.a) * k); }
+function tlHide() { $('#tl').hidden = true; TL = null; }
+const MDESC = { neural: 'A Neuralink-style implant reads your own hippocampus. It holds everything you perceived, and nothing you did not.', webcam: 'Home cameras with object detection. Objective, but only where a lens is pointed.', telepathy: 'Asks the minds of everyone who was there, with their consent. Knows what others saw.' };
+const READOUT = {
+  neural: '<h2>Hippocampus, CA1 place cells <small>live</small></h2><canvas id="raster" aria-label="Spike raster of place cells"></canvas><p class="cap">Each row is a neuron tuned to one spot in the flat. Recall replays them in walking order, about 20 times faster than life.</p><div class="log" id="log"></div>',
+  webcam: '<h2>Home cameras</h2><ul class="srcs"><li><i class="dot live"></i>CAM 1, kitchen<span>recording</span></li><li><i class="dot live"></i>CAM 2, living room<span>recording</span></li><li><i class="dot"></i>Entry hall<span>no camera</span></li><li><i class="dot"></i>Bedroom<span>no camera, privacy</span></li></ul><div class="log" id="log"></div>',
+  telepathy: '<h2>Minds in range</h2><ul class="srcs"><li><i class="dot" id="dSam"></i>Sam, roommate<span id="sSam">asked each query</span></li><li><i class="dot" id="dDog"></i>Biscuit, dog<span id="sDog">consents for treats</span></li><li><i class="dot"></i>Priya, flat 4B<span>out of range</span></li></ul><div class="log" id="log"></div>',
+};
+function setMind(k, M) { const L = k === 'sam' ? L_SAM : L_DOG, nm = k === 'sam' ? 'Sam' : 'Biscuit'; if (!M) { L.set(nm, 'm'); } else L.set(`${nm}: ${M[0]}`, M[1] ? 'm' : 'mute'); const s = $(k === 'sam' ? '#sSam' : '#sDog'), d = $(k === 'sam' ? '#dSam' : '#dDog'); if (s) s.textContent = M ? M[0] : (k === 'sam' ? 'asked each query' : 'consents for treats'); if (d) d.className = 'dot' + (M && M[1] ? ' yes' : ''); }
+const RASTER = { n: 36, fields: [], src: null, gain: 0, ripple: 0, acc: 0, ly: null };
+function fieldsAlong(pts) { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; } RASTER.fields = []; for (let k = 0; k < RASTER.n; k++) { let s = (k + 0.5) / RASTER.n * L, i = 0; while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; } const t = seg[i] ? Math.min(1, s / seg[i]) : 0; RASTER.fields.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]); } }
+const TOUR = [P.door, P.entry, P.kgap, P.kmid, P.kgap, P.egap, P.lfront, P.couch, P.lfront, P.lmid, P.bdoor, P.bin, P.dogbed];
+fieldsAlong(TOUR);
+function drawRaster(dt) {
+  const cv = $('#raster'); if (!cv || state.mode !== 'neural') return; const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  const pr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * pr)) { cv.width = Math.round(W * pr); cv.height = Math.round(H * pr); RASTER.ly = null; }
+  const g = cv.getContext('2d'), cw = cv.width, ch = cv.height; RASTER.acc += dt * 55 * pr; const px = Math.floor(RASTER.acc); if (px < 1) return; RASTER.acc -= px;
+  g.globalCompositeOperation = 'copy'; g.drawImage(cv, -px, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0a1013'; g.fillRect(cw - px, 0, px, ch);
+  const lfp = 26 * pr, rowH = (ch - lfp - 4 * pr) / RASTER.n, src = RASTER.src;
+  for (let i = 0; i < RASTER.n; i++) { let rate = 0.6; if (src) { const f = RASTER.fields[i], dx = f[0] - src.x, dz = f[1] - src.z; rate += RASTER.gain * Math.exp(-(dx * dx + dz * dz) / 0.5); } if (Math.random() < rate * dt) { g.fillStyle = rate > 10 ? '#ffffff' : '#9fbfe6'; g.fillRect(cw - px, 2 * pr + i * rowH, Math.max(1.5 * pr, px), Math.max(1, rowH - pr)); } }
+  const mid = ch - lfp / 2; RASTER.ripple *= Math.exp(-dt * 1.1); const y2 = mid + (Math.random() * 2 - 1) * (1.5 + 10 * RASTER.ripple) * pr;
+  g.strokeStyle = 'rgba(207,227,255,.85)'; g.lineWidth = pr; g.beginPath(); g.moveTo(cw - px - 1, RASTER.ly ?? mid); g.lineTo(cw - 1, y2); g.stroke(); RASTER.ly = y2;
+}
+
+/* ---------- scene state ---------- */
+let replay = null, attn = null, kglowOn = false, camPing = 0;
+function ghost(a, on) { if (a === GK) { GK.g.visible = on; return; } a.rig.root.visible = on; if (!on) a.halt(); }
+function setYou(t) { L_YOU.set(t, ''); }
+function fridgeTo(v, dur = 0) { const from = fdoor.rotation.y; if (!dur) { fdoor.rotation.y = v; return; } tween(dur, k => { fdoor.rotation.y = from + (v - from) * k; }, eio); }
+function resetScene() {
+  you.place(...P.door, Math.PI / 2).pose().snap(); you.idle = 'search'; you.fp = null; you.shrug = 0; L_YOU.on = true; setYou('you, 08:14, running late');
+  sam.place(-4.1, -3.12, Math.PI).pose({ bow: 0.08 }).snap();
+  if (state.scen === 'dog') { dog.place(4.5, 2.3, -2.2).pose().snap(); dog.pos.y = 0; } else { dog.place(3.7, 2.95, -2.6).pose({ lie: 1 }).snap(); dog.pos.y = 0.05; }
+  putKeys(KEYS, ACTUAL[state.scen] === 'coat' ? 'pocket' : ACTUAL[state.scen]);
+  for (const a of Object.values(G)) { ghost(a, false); a.dim = false; a.fp = null; a.alpha = 1; } ghost(GK, false); GK.alpha = 1; replay = null; attn = null;
+  pipOff(); clearThreads(); beacon.visible = false; ringM.visible = false; kglowOn = false; L_RES.on = false; L_GHOST.on = false; fridgeTo(0); phone.material.emissiveIntensity = 0;
+  setMind('sam', null); setMind('dog', null); L_BLIND.forEach(l => { l.on = state.mode === 'webcam'; }); $('#card').hidden = true; tlHide(); RASTER.src = null; for (const t of tracker) t.visible = false;
+}
+function applyMode() {
+  const m = state.mode; document.documentElement.style.setProperty('--mode', `var(--${m === 'telepathy' ? 'tele' : m})`);
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  document.querySelectorAll('.scen').forEach(b => b.setAttribute('aria-pressed', b.dataset.scen === state.scen));
+  $('#readout').innerHTML = READOUT[m]; RASTER.ly = null; RASTER.acc = 0; $('#mdesc').textContent = MDESC[m];
+  camFX.visible = m === 'webcam'; halos.forEach(h => { h.visible = m === 'telepathy'; }); implant.visible = m === 'neural';
+  L_CAM.forEach(l => { l.on = m === 'webcam'; }); L_BLIND.forEach(l => { l.on = m === 'webcam'; }); L_SAM.on = L_DOG.on = m === 'telepathy';
+  rim.material.color.copy(hdr(HEX[m], 1.1)); motes.material.color.copy(hdr(HEX[m], 0.9));
+  $('#sql').innerHTML = sqlHTML(SQL_KEYS[m]); renderScore();
+}
+function renderScore() { const SN = { couch: 'Couch', dog: 'Dog', pocket: 'Coat' }; $('#score').innerHTML = `<thead><tr><th></th>${MODES.map(m => `<th scope="col">${NAME[m]}</th>`).join('')}</tr></thead><tbody>${SCENS.map(s => `<tr><th scope="row">${SN[s]}</th>${MODES.map(m => { const v = state.score[s + '.' + m]; return `<td><button type="button" data-cell="${s}.${m}" class="${v === true ? 'found' : v === false ? 'miss' : ''}${s === state.scen && m === state.mode ? ' cur' : ''}" aria-label="${SN[s]} with ${NAME[m]}: ${v === true ? 'found' : v === false ? 'missed' : 'not run yet'}">${v === true ? 'found' : v === false ? 'miss' : '·'}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`; }
+function setScore(S, m, v) { state.score[S + '.' + m] = v; renderScore(); }
+
+/* ---------- the runs ---------- */
+function cancel() { RUN++; for (const a of ACTORS) a.halt(); }
+async function ask(kind) {
+  cancel(); const id = RUN; state.busy = true; state.phase = 'start';
+  try { if (kind === 'keys') await runKeys(); else await runExtra(kind); }
+  catch (e) { if (e !== CANCEL) console.error(e); }
+  finally { if (id === RUN) { state.busy = false; state.phase = 'done'; } }
+}
+async function connect(mode, who) {
+  state.phase = 'connect';
+  if (mode === 'neural') { log('→ recall request sent to CA3'); for (let i = 0; i < 3; i++) { pulseRing(headPos(you).add(V(0, 0.15, 0)), hdr(HEX.neural, 2.4)); RASTER.ripple = 1; await wait(0.24); } log('pattern completion: 1 episode', true); }
+  else if (mode === 'webcam') { camPing = 1; log('→ scanning CAM 1 and CAM 2, last 24 h'); await wait(0.75); log('object detector finished', true); }
+  else { const M = who ? { sam: who === 'sam' ? ['consent ✓', true] : ['no episode', false], dog: who === 'dog' ? ['consent ✓ for a treat', true] : ['no episode', false] } : MINDS[state.scen]; log('→ asking 2 minds in range'); threadTo(sam, M.sam[1]); threadTo(dog, M.dog[1]); await wait(0.75); setMind('sam', M.sam); setMind('dog', M.dog); log('Sam: ' + M.sam[0], M.sam[1]); log('Biscuit: ' + M.dog[0], M.dog[1]); await wait(0.35); }
+}
+function startGhost(a, x, z, f, mode) { ghost(a, true); a.place(x, z, f).pose().snap(); a.fp = hdr(HEX[mode], 1.6); a.dim = false; a.alpha = 0; a.mat.uniforms.uColor.value.set(HEX[mode]); }
+function povOf(a, getT) { return () => { const p = headPos(a), f = V(Math.sin(a.face), 0, Math.cos(a.face)); p.addScaledVector(f, 0.17); p.y += 0.03; const t = getT && getT(); return { pos: p, target: t || p.clone().addScaledVector(f, 3).add(V(0, -0.8, 0)) }; }; }
+const camPov = id => () => ({ pos: CAMS[id].eye, target: CAMS[id].look });
+const keysAt = () => GK.g.getWorldPosition(V());
+function evidence(mode) { const e = EVID[mode][state.scen]; log(e[0], true); if (e[1]) log(e[1]); $('#pipF').textContent = e[0]; if (mode === 'neural') RASTER.ripple = 1; }
+const REPLAY = {
+  async couch(mode) {
+    const g = G.you, gs = G.sam;
+    tlStart('Replaying Fri 4 Dec', '18:46:00', '18:47:30', 20, ['18:47:12']); focus(-3.2, 0.5, 0.72);
+    startGhost(g, ...P.door, Math.PI / 2, mode); hold(GK.g, g); ghost(GK, true); GK.alpha = 0; HM.keys.uniforms.uColor.value.set(HEX[mode]);
+    if (mode !== 'neural') { startGhost(gs, -1.12, -2.12, Math.PI / 2, mode); gs.pose({ sit: 1 }).snap(); gs.fp = null; }
+    if (mode === 'neural') pipOn(0, 'Your memory · Fri 18:46', povOf(g, () => attn), { hide: [g] });
+    else if (mode === 'webcam') pipOn(1, CAMS.cam2.name, camPov('cam2'), { track: [[g, 'person 0.98'], [gs, 'person 0.97'], [GK.g, 'keys 0.94']], rec: '● REC' });
+    else pipOn(2, "Sam's memory · Fri 18:46", povOf(gs, () => attn || headPos(g)), { hide: [gs] });
+    replay = { mode, ghost: g }; fieldsAlong([P.door, P.entry, P.egap, P.lfront, P.couch]); state.phase = 'replay';
+    tween(5.0, tlSet, lin);
+    await g.go([P.entry, P.egap, P.lfront, P.couch], 2.6);
+    g.turnTo(-1.08, -1.02); await wait(0.25); g.pose({ ra: 1.0 }); await wait(0.22); attn = keysAt();
+    await flyKeys(GK.g, [-1.06, 0.64, -1.02], [0, 0, 0.25], 0.32, 0.18); await flyKeys(GK.g, [-1.08, 0.47, -1.02], [0, 0, 0.25], 0.3, 0);
+    evidence(mode); g.pose(); await wait(0.45); pip.occl = true; await wait(0.15); pip.frozen = true;
+    g.go([P.lfront, P.egap, P.kgap], 2.6).catch(noop); await wait(1.3);
+  },
+  async dog(mode) {
+    if (mode === 'neural') {
+      const g = G.you;
+      tlStart('Replaying Fri 4 Dec', '18:42:00', '18:43:20', 20, ['18:42:40']); focus(-2.6, 0.6, 0.78);
+      startGhost(g, ...P.door, Math.PI / 2, mode); hold(GK.g, g); ghost(GK, true); GK.alpha = 0; HM.keys.uniforms.uColor.value.set(HEX[mode]);
+      pipOn(0, 'Your memory · Fri 18:42', povOf(g, () => attn), { hide: [g] });
+      replay = { mode, ghost: g }; fieldsAlong([P.door, P.entry, P.egap, P.lfront, P.table]); state.phase = 'replay';
+      tween(4.8, tlSet, lin);
+      await g.go([P.entry, P.egap, P.lfront, P.table], 2.6);
+      g.turnTo(0.45, -1.3); await wait(0.2); g.pose({ bow: 0.75, ra: 0.5 }); await wait(0.35); attn = V(0.42, 0.45, -1.3);
+      await flyKeys(GK.g, [0.42, 0.452, -1.3], [-Math.PI / 2, 0, 0.6], 0.3, 0.05);
+      evidence(mode); g.pose(); await wait(0.5); pip.frozen = true;
+      g.go([P.lfront, P.egap, P.kgap, P.kmid], 2.6).catch(noop); await wait(1.3);
+    } else {
+      const d = G.dog;
+      tlStart('Replaying Fri 4 Dec', '23:10:20', '23:11:10', 12, ['23:10:41', '23:10:47']); focus(2.1, 0.7, 0.7);
+      startGhost(d, 3.7, 2.95, -2.6, mode); putKeys(GK.g, 'table'); ghost(GK, true); GK.alpha = 0; HM.keys.uniforms.uColor.value.set(HEX[mode]);
+      if (mode === 'webcam') pipOn(1, CAMS.cam2.name, camPov('cam2'), { track: [[d, 'dog 0.97'], [GK.g, 'keys 0.88']], rec: '● REC' });
+      else pipOn(2, "Biscuit's memory · Fri 23:10", povOf(d, () => attn), { hide: [d], fov: 76 });
+      replay = { mode, ghost: d }; state.phase = 'replay';
+      tween(5.6, tlSet, lin);
+      await d.go([P.bin, P.bdoor, P.lmid, [0.62, -0.6]], 2.4);
+      d.turnTo(0.42, -1.3); attn = V(0.42, 0.45, -1.3); d.pose({ sniff: 1 }); await wait(0.45);
+      hold(GK.g, d); log(EVID[mode].dog[0], true); $('#pipF').textContent = EVID[mode].dog[0]; d.pose(); await wait(0.25); attn = null;
+      await d.go([P.lmid, P.bdoor], 2.6);
+      if (mode === 'webcam') { log(EVID.webcam.dog[1], true); $('#pipF').textContent = EVID.webcam.dog[1]; await wait(0.3); pip.frozen = true; }
+      await d.go([P.bin, [3.75, 2.5]], 2.4);
+      d.turnTo(3.86, 3.0); attn = V(3.86, 0.1, 3.0); await wait(0.2);
+      await flyKeys(GK.g, [3.86, 0.115, 3.0], [-Math.PI / 2, 0, 2.1], 0.3, 0.1);
+      if (mode === 'telepathy') { log(EVID.telepathy.dog[1], true); $('#pipF').textContent = EVID.telepathy.dog[1]; await wait(0.4); pip.frozen = true; }
+      d.pose({ lie: 1 }); await wait(0.9);
+    }
+  },
+  async pocket(mode) {
+    const g = G.you;
+    tlStart('Replaying Fri 4 Dec', '18:42:00', '18:43:00', 15, ['18:42:19']); focus(-5.0, 2.6, 0.55);
+    startGhost(g, -6.6, 2.6, Math.PI / 2, mode); hold(GK.g, g); ghost(GK, true); GK.alpha = 0; HM.keys.uniforms.uColor.value.set(HEX[mode]);
+    if (mode === 'neural') pipOn(0, 'Your memory · Fri 18:42', povOf(g, () => attn), { hide: [g] });
+    else { pipOn(mode === 'webcam' ? 1 : 2, mode === 'webcam' ? 'Entry hall · no camera' : 'No shared memory', null, { stat: 1 }); g.dim = true; L_GHOST.set('nobody saw this', 'mute'); L_GHOST.on = true; }
+    replay = { mode, ghost: g }; fieldsAlong([[-6.6, 2.6], P.coat, P.entry, P.kgap]); state.phase = 'replay';
+    tween(4.2, tlSet, lin);
+    await g.go([P.coat], 1.8);
+    g.turnTo(-6.8, 4.0); await wait(0.25); g.pose({ ra: 0.95 }); await wait(0.35); attn = V(-6.8, 1.0, 4.0);
+    await flyKeys(GK.g, [-6.8, 0.98, 4.02], [0, Math.PI / 2, 0], 0.35, 0.02);
+    evidence(mode); g.pose(); await wait(0.5); if (mode === 'neural') pip.frozen = true;
+    g.go([P.entry, P.kgap, P.kmid], 2.4).catch(noop); await wait(1.4);
+  },
+};
+function endReplay() { for (const a of Object.values(G)) ghost(a, false); ghost(GK, false); replay = null; pip.frozen = true; tlHide(); L_GHOST.on = false; RASTER.src = null; fieldsAlong(TOUR); for (const t of tracker) t.visible = false; }
+async function runKeys() {
+  const mode = state.mode, S = state.scen, R = RES[S][mode];
+  resetScene(); $('#q').value = 'where are my keys?'; frameAll(0.9); state.phase = 'sql';
+  await typeSQL(SQL_KEYS[mode]); qs(`Asking ${SRC[mode]}…`);
+  await connect(mode, null);
+  qs(`${R.rows} row${R.rows === 1 ? '' : 's'} in ${R.ms} ms`); showCard(R, 'Keys');
+  if (R.target) mark(V(...TARGETS[R.target].look), new THREE.Color(HEX[mode]));
+  await REPLAY[S](mode); endReplay();
+  if (!R.target) { you.shrug = 1; you.idle = 'calm'; setYou('you, still no keys'); stamp('NO RESULT', 'no'); suggest(S, mode); setScore(S, mode, false); qs(`0 rows in ${R.ms} ms. Try another source.`); await frameAll(1.0); return; }
+  state.phase = 'walk';
+  const T0 = TARGETS[R.target], end = V(P[T0.node][0], 0, P[T0.node][1]);
+  you.idle = 'calm'; you.fp = hdr(HEX.gold, 1.5); setYou('you'); { const d = you.pos.distanceTo(end), m = you.pos.clone().lerp(end, 0.5); focus(m.x, m.z, Math.min(0.9, 0.52 + 0.055 * d), 1.0); }
+  await you.go(route('door', T0.node), 2.2);
+  you.fp = null; you.turnTo(T0.look[0], T0.look[2]); await wait(0.3); you.pose(T0.reach); await wait(0.55);
+  const at = V(...T0.look);
+  if (ACTUAL[S] === R.target) {
+    hold(KEYS, you); kglowOn = true; you.pose({ ra: 2.8 }); doBurst(at); stamp('FOUND', 'found'); L_YOU.on = false; L_RES.pos.copy(at).add(V(0, 0.9, 0)); L_RES.set('found it, no searching', 'ok'); L_RES.on = true; L_BLIND.forEach(l => { l.on = false; }); setScore(S, mode, true); qs(`${R.rows} row in ${R.ms} ms. Found.`);
+    await wait(1.3); you.pose();
+  } else {
+    you.pose(); await wait(0.25); you.shrug = 1; mark(at, new THREE.Color(HEX.miss)); L_RES.pos.copy(at).add(V(0, 0.9, 0)); L_RES.set('not here', 'no'); L_RES.on = true; L_BLIND.forEach(l => { l.on = false; }); stamp('NOT HERE', 'no'); L_YOU.on = false; suggest(S, mode); setScore(S, mode, false); qs('The memory was right but stale. Try another source.');
+  }
+}
+async function runExtra(key) {
+  const X = EXTRA[key], mode = state.mode, R = X[mode];
+  resetScene(); you.idle = 'calm'; setYou('you'); $('#q').value = X.q; state.phase = 'sql';
+  focus(X.focus[0], X.focus[1], 0.58);
+  await typeSQL(sqlFor(X.obj, mode)); qs(`Asking ${SRC[mode]}…`);
+  await connect(mode, R.who || (mode === 'telepathy' ? 'none' : null));
+  qs(`${R.rows} row${R.rows === 1 ? '' : 's'} in ${R.ms} ms`); showCard(R, X.title); state.phase = 'answer';
+  const hi = V(...X.hi); mark(hi, new THREE.Color(R.ok ? HEX[mode] : HEX.miss));
+  if (X.fridge && R.ok) { fridgeTo(-1.9, 0.9); phone.material.emissiveIntensity = 3; }
+  const look = MODES.indexOf(mode);
+  if (!R.pov) pipOn(look, mode === 'webcam' ? 'No camera covers this' : 'No shared memory', null, { stat: 1, foot: R.note });
+  else if (typeof R.pov === 'string') pipOn(1, CAMS[R.pov].name, () => ({ pos: CAMS[R.pov].eye, target: hi }), { rec: '● REC', foot: R.t });
+  else pipOn(look, R.pt, () => ({ pos: V(...R.pov[0]), target: V(...R.pov[1]) }), { foot: R.t });
+  if (mode === 'neural') { RASTER.src = hi; RASTER.gain = 30; RASTER.ripple = 1; fieldsAlong([[hi.x - 1.2, hi.z + 1], [hi.x, hi.z], [hi.x + 1.2, hi.z + 1]]); }
+  log(R.ok ? 'answer: ' + R.where : 'no usable episode', true);
+  await wait(1.5); RASTER.src = null; fieldsAlong(TOUR);
+  stamp(R.ok === true ? 'ANSWERED' : R.ok === 'partial' ? 'PARTLY' : R.rows ? 'UNSURE' : 'NO DATA', R.ok === true ? 'found' : R.ok === 'partial' || R.rows ? 'part' : 'no');
+  await wait(0.5); pip.frozen = true;
+}
+
+/* ---------- frame loop ---------- */
+const clock = new THREE.Clock(), _c = new THREE.Color(), _k = V();
+function stepFX(dt) {
+  for (const a of Object.values(G)) { if (!a.rig.root.visible) continue; let tgt = a.dim ? 0.16 : 1; if (replay && replay.mode === 'webcam' && !a.dim) tgt = covered(a.pos) ? 1 : 0.13; a.alpha += (tgt - a.alpha) * Math.min(1, dt * 6); a.mat.uniforms.uA.value = a.alpha; a.mat.uniforms.uTime.value = T; }
+  if (GK.g.visible) { let kt = 1; if (replay && replay.mode === 'webcam') kt = covered(keysAt()) && !pip.occl ? 1 : 0.2; if (G.you.dim) kt = 0.2; GK.alpha += (kt - GK.alpha) * Math.min(1, dt * 6); HM.keys.uniforms.uA.value = GK.alpha; HM.keys.uniforms.uTime.value = T; }
+  if (replay && replay.mode === 'webcam') { const list = [[G.you], [G.sam], [G.dog]]; list.forEach(([a], i) => { const t = tracker[i]; t.visible = a.rig.root.visible && covered(a.pos); if (t.visible) t.box.setFromObject(a.rig.root); }); }
+  const src = replay && replay.mode === 'neural' ? replay.ghost.pos : (state.mode === 'neural' ? you.pos : null);
+  RASTER.src = replay && replay.mode === 'neural' ? replay.ghost.pos : (RASTER.gain === 30 ? RASTER.src : (state.mode === 'neural' ? you.pos : null)); if (!(RASTER.gain === 30 && RASTER.src)) RASTER.gain = replay && replay.mode === 'neural' ? 42 : 8;
+  hexVis += ((state.mode === 'neural' ? 1 : 0) - hexVis) * Math.min(1, dt * 4); hex.visible = hexVis > 0.01;
+  if (hex.visible) { const gain = replay ? 1.3 : 0.45; for (let i = 0; i < cells.length; i++) { let a = hexAct[i] * Math.exp(-dt * 1.5); if (src) { const dx = cells[i][0] - src.x, dz = cells[i][1] - src.z, v = gain * Math.exp(-(dx * dx + dz * dz) / 0.3); if (v > a) a = v; } hexAct[i] = a; _c.setHex(HEX.neural).multiplyScalar((0.05 + a * 1.9) * hexVis); hex.setColorAt(i, _c); } hex.instanceColor.needsUpdate = true; }
+  for (const f of FP) { if (f.life <= 0) continue; f.life -= dt / 3.5; f.m.material.color.copy(f.col).multiplyScalar(Math.max(0, f.life)); if (f.life <= 0) f.m.visible = false; }
+  for (let i = RINGS.length - 1; i >= 0; i--) { const r = RINGS[i]; r.t += dt; const k = r.t / 1.1; r.m.scale.setScalar(1 + k * 9); r.m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); RINGS.splice(i, 1); } }
+  if (bt > 0) { bt -= dt; for (let i = 0; i < BN; i++) { bvel[i * 3 + 1] -= 4 * dt; for (let k = 0; k < 3; k++) bpos[i * 3 + k] += bvel[i * 3 + k] * dt; } burstGeo.attributes.position.needsUpdate = true; burst.material.opacity = Math.max(0, bt / 1.4); if (bt <= 0) burst.visible = false; }
+  if (!reduced) { for (let i = 0; i < MN; i++) { const j = i * 3 + 1; mpos[j] += dt * (0.08 + (i % 7) * 0.02); if (mpos[j] > 6) mpos[j] = 0; } mgeo.attributes.position.needsUpdate = true; }
+  kglow.visible = kglowOn; if (kglowOn) { KEYS.getWorldPosition(_k); kglow.position.copy(_k); kglow.scale.setScalar(0.6 + Math.sin(T * 5) * 0.08); }
+  if (ringM.visible) ringM.scale.setScalar(1 + Math.sin(T * 4) * 0.08);
+  halos.forEach((h, i) => { h.position.y = [0.29, 0.2][i] + Math.sin(T * 2 + i) * 0.02; });
+  implant.scale.setScalar(1 + Math.max(0, Math.sin(T * 3)) * 0.4);
+  camPing = Math.max(0, camPing - dt * 0.8); camLineM.opacity = 0.4 + camPing * 0.6; for (const c of Object.values(CAMS)) c.led.visible = (Math.sin(T * (camPing > 0 ? 22 : 3)) > -0.2);
+  for (const t of threads) t.mat.uniforms.uT.value = T;
+}
+let ready = false;
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, clock.getDelta()) * SPEED; T += dt;
+  stepTweens(dt);
+  for (const a of ACTORS) if (a.rig.root.visible) a.update(dt, T);
+  stepFX(dt);
+  if (camTw && TW.includes(camTw)) camera.lookAt(controls.target); else controls.update();
+  updateView(dt); updateLabels();
+  renderer.shadowMap.needsUpdate = true;
+  composer.render();
+  if (pip.on) renderPip(dt);
+  drawRaster(dt);
+  if (!ready) { ready = true; $('#loading').hidden = true; window.__pv = true; const gl = renderer.getContext(), px = new Uint8Array(4); gl.readPixels(2, gl.drawingBufferHeight - 3, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); document.documentElement.style.setProperty('--scene', `rgb(${px[0]},${px[1]},${px[2]})`); }
+}
+
+/* ---------- wiring ---------- */
+const mqPhone = matchMedia('(max-width: 620px)');
+function placeBits() { if (mqPhone.matches) { $('#dock').prepend(pipEl); $('#dock').prepend($('#card')); } else { $('.side').prepend(pipEl); $('#stage').prepend($('#card')); } VC.init = false; }
+function parseQ(s) { s = s.toLowerCase(); if (/key/.test(s)) return 'keys'; if (/stove|oven|burner|hob/.test(s)) return 'stove'; if (/phone|mobile/.test(s)) return 'phone'; if (/pill|med|tablet|vitamin/.test(s)) return 'pill'; if (/lock|door/.test(s)) return 'door'; if (/plant|water/.test(s)) return 'plant'; return null; }
+$('#chips').innerHTML = Object.entries(EXTRA).map(([k, X]) => `<button class="chip" type="button" data-x="${k}">${esc(X.chip)}</button>`).join('');
+function setMode(m) { cancel(); state.mode = m; state.busy = false; resetScene(); applyMode(); qs('Ready.'); frameAll(0.8); }
+function setScen(s) { cancel(); state.scen = s; state.busy = false; resetScene(); applyMode(); qs('Ready.'); frameAll(0.8); }
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('.scen').forEach(b => b.addEventListener('click', () => setScen(b.dataset.scen)));
+$('#qf').addEventListener('submit', e => { e.preventDefault(); const k = parseQ($('#q').value); if (k) ask(k); else { cancel(); state.busy = false; resetScene(); qs('No index for that yet. This demo knows keys, the stove, your phone, pills, the door and the plant.'); $('#sql').textContent = '-- 0 rows'; } });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) ask(b.dataset.x); });
+$('#score').addEventListener('click', e => { const b = e.target.closest('[data-cell]'); if (!b) return; const [s, m] = b.dataset.cell.split('.'); state.scen = s; state.mode = m; applyMode(); ask('keys'); });
+$('#card').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; state.mode = b.dataset.try; applyMode(); ask('keys'); });
+canvas.addEventListener('pointerdown', () => { $('#hint').style.opacity = 0; }, { once: true });
+new ResizeObserver(() => layout()).observe($('#stage'));
+addEventListener('resize', () => { layout(); if (!state.busy) frameAll(0.01); });
+mqPhone.addEventListener('change', placeBits);
+window.claude?.hot?.snapshot?.(() => ({ mode: state.mode, scen: state.scen, score: state.score }));
+window.__demo = { ask, setMode, setScen, speed: s => { SPEED = s; }, busy: () => state.busy, phase: () => state.phase, state };
+
+function start(d) {
+  if (d && MODES.includes(d.mode)) state.mode = d.mode; if (d && SCENS.includes(d.scen)) state.scen = d.scen; if (d && d.score) Object.assign(state.score, d.score);
+  placeBits(); layout(); resetScene(); applyMode();
+  controls.target.set(0.2, 0.2, 0.2); camera.position.copy(controls.target).addScaledVector(DIR, fitDist(16.4, 11)); controls.update();
+  loop();
+  if (!TEST) setTimeout(() => { if (!state.busy) ask('keys'); }, 1400);
+}
+try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); }
+catch (e) { console.error(e); $('#loading').textContent = 'This demo needs WebGL, which this browser could not start.'; }
+}
+</script>
+</body>
+</html>

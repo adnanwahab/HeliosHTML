@@ -254,6 +254,12 @@
   to = "/rainbow_brain.html"
   status = 200
 
+# Study Buds: landing page concept (21+, not a live offer).
+[[redirects]]
+  from = "/study-buds"
+  to = "/study_buds.html"
+  status = 200
+
 # Braindance: key events of the last seven years and the next seven, as a 3D mirrorworld.
 [[redirects]]
   from = "/braindance"
@@ -335,8 +341,8 @@
   to = "/public/apps.html"
   status = 200
 
-# Featured carousel: the homepage's Therapy for 8B and Maple St cards full screen,
-# one live iframe at a time with ◀ ▶ arrows. /carosuel is a typo-friendly alias.
+# Featured carousel: the homepage's featured pages full screen, one live iframe at a
+# time with ◀ ▶ arrows. /carosuel is a typo-friendly alias.
 [[redirects]]
   from = "/carousel"
   to = "/public/carousel.html"
@@ -350,4 +356,16 @@
 [[redirects]]
   from = "/carosuel"
   to = "/public/carousel.html"
+  status = 200
+
+# GitHub visualizer: a live map of this repository (or any public one, /github?repo=owner/name),
+# drawn in the browser from GitHub's public API. No function or secret; see docs/github-visualizer.md.
+[[redirects]]
+  from = "/github"
+  to = "/public/github.html"
+  status = 200
+
+[[redirects]]
+  from = "/github/"
+  to = "/public/github.html"
   status = 200

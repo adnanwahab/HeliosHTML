@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanoswarm — medicine that finds its target</title>
+<!-- Converted from a Claude Design page: the Design markup is in <template data-dc>, and
+     ./dc-lite.js renders it with the logic script at the end of the body. -->
+<script src="./dc-lite.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080C16}
+a{color:#7FD4FF}a:hover{color:#B5E6FF}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #080C16; color: #E6ECF5; font-family: Inter, system-ui, sans-serif; min-height: 100vh">
+
+<header style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+  <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #E6ECF5; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#5CC8FF" stroke-width="1.8" aria-hidden="true"><circle cx="13" cy="13" r="4"></circle><circle cx="13" cy="13" r="10" stroke-dasharray="3 4"></circle></svg>
+    Nanoswarm
+  </a>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px">
+    <a href="#what" style="text-decoration: none; color: #B9C4D6">What it does</a>
+    <a href="#how" style="text-decoration: none; color: #B9C4D6">How it works</a>
+    <a href="#now" style="text-decoration: none; color: #B9C4D6">Today vs. tomorrow</a>
+  </nav>
+  <a href="#contact" style="text-decoration: none; padding: 12px 20px; border-radius: 999px; background: #5CC8FF; color: #06101C; font-weight: 600; font-size: 15px">Get in touch</a>
+</header>
+
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding: 48px 32px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+  <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+    <p style="margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #FFB27A; font-weight: 600">Nanomedicine</p>
+    <h1 style="margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em">Medicine that finds its target.</h1>
+    <p style="margin: 0; font-size: 19px; line-height: 1.6; color: #B9C4D6; max-width: 520px">Nanoscale carriers and microrobots take treatment straight to the cells that need it, so a smaller dose does more and the rest of the body is left alone.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px">
+      <a href="#how" style="text-decoration: none; padding: 15px 24px; border-radius: 999px; background: #5CC8FF; color: #06101C; font-weight: 600; font-size: 16px">See how it works</a>
+      <a href="#now" style="text-decoration: none; padding: 15px 24px; border-radius: 999px; border: 1px solid #33405A; color: #E6ECF5; font-weight: 500; font-size: 16px">What’s real today</a>
+    </div>
+  </div>
+
+  <figure style="flex: 1 1 560px; min-width: 0; margin: 0; border: 1px solid #1E2940; border-radius: 20px; background: #0B1120; overflow: hidden">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #1E2940; font-size: 13px">
+      <span style="color: #E6ECF5; font-weight: 600">Live model · blood vessel cross-section</span>
+      <span style="color: #8E9AB0; font-family: ui-monospace, monospace">{{gpu}}</span>
+    </div>
+    <canvas ref="{{setCanvas}}" role="img" aria-label="Simulation of nanobots drifting with blood flow and homing in on three tumor cells" style="display: block; width: 100%; height: 480px; cursor: crosshair; background: #090D18"></canvas>
+    <figcaption style="display: flex; flex-wrap: wrap; gap: 16px 22px; align-items: center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid #1E2940; font-size: 13px; color: #B9C4D6">
+      <div style="display: flex; flex-wrap: wrap; gap: 18px">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #5CC8FF"></span>Circulating carrier</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFA552"></span>Bound to target</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #F07A5A"></span>Tumor cell</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="color: #8E9AB0">Click to move a cell</span>
+        <button type="button" onClick="{{toggle}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #5CC8FF; background: transparent; color: #7FD4FF; font: 600 13px Inter, sans-serif; cursor: pointer">{{homingLabel}}</button>
+      </div>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="what" style="border-top: 1px solid #161F33; background: #0A0F1C">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 14px; max-width: 680px">
+      <h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em">What nanomachines are good at</h2>
+      <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #B9C4D6">Most of the near-term payoff is in medicine: getting the right drug to the right cells at the right time.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+      <article style="padding: 28px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="0.8" fill="#5CC8FF"></circle></svg>
+        <h3 style="margin: 0; font-size: 21px; font-weight: 600">Targeted drug delivery</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">Carriers like liposomes and lipid nanoparticles bring chemotherapy or mRNA to specific tissue, cutting side effects.</p>
+      </article>
+      <article style="padding: 28px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="1.8" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"></path></svg>
+        <h3 style="margin: 0; font-size: 21px; font-weight: 600">Earlier diagnosis</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">Nanoparticle sensors and contrast agents can pick up disease markers at very low concentrations.</p>
+      </article>
+      <article style="padding: 28px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="1.8" aria-hidden="true"><path d="M4 12c3-5 6-5 8 0s5 5 8 0"></path><circle cx="20" cy="12" r="1.5"></circle></svg>
+        <h3 style="margin: 0; font-size: 21px; font-weight: 600">Steerable microrobots</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">Magnetically guided swimmers move through vessels to break up clots or reach hard-to-access tissue.</p>
+      </article>
+      <article style="padding: 28px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="1.8" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"></path></svg>
+        <h3 style="margin: 0; font-size: 21px; font-weight: 600">Programmable DNA devices</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">DNA origami structures open and release their payload only when they meet a chosen cell type.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="border-top: 1px solid #161F33">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 48px">
+    <h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em">How targeting works</h2>
+    <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px">
+      <li style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 2px solid #5CC8FF">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #7FD4FF; font-weight: 600">01 · Circulate</span>
+        <h3 style="margin: 0; font-size: 22px; font-weight: 600">Ride the bloodstream</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">Carriers are small enough to drift with blood flow and slip through the leaky vessels that surround many tumors.</p>
+      </li>
+      <li style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 2px solid #5CC8FF">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #7FD4FF; font-weight: 600">02 · Recognize</span>
+        <h3 style="margin: 0; font-size: 22px; font-weight: 600">Lock on to the right cells</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">Surface molecules bind to markers found on target cells, so carriers gather there instead of everywhere.</p>
+      </li>
+      <li style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 2px solid #FFA552">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #FFB27A; font-weight: 600">03 · Release</span>
+        <h3 style="margin: 0; font-size: 22px; font-weight: 600">Deliver on site</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B9C4D6">The payload is released where it’s needed, triggered by the local chemistry, heat, light or a magnetic field.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="now" style="border-top: 1px solid #161F33; background: #0A0F1C">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 40px">
+    <h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em">Today vs. tomorrow</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px">
+      <div style="padding: 32px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 16px">
+        <h3 style="margin: 0; font-size: 22px; font-weight: 600; color: #7FD4FF">In use now</h3>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: #D2DAE6">
+          <li>Liposomal cancer drugs and lipid-nanoparticle vaccines</li>
+          <li>Nanoparticle imaging and contrast agents</li>
+          <li>Stronger composites, better batteries and water filters</li>
+        </ul>
+      </div>
+      <div style="padding: 32px; border-radius: 16px; background: #0F1628; border: 1px solid #1E2940; display: flex; flex-direction: column; gap: 16px">
+        <h3 style="margin: 0; font-size: 22px; font-weight: 600; color: #FFB27A">Still research</h3>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: #D2DAE6">
+          <li>Microrobots that clear clots or plaque inside a patient</li>
+          <li>Machines that repair tissue cell by cell</li>
+          <li>Building materials atom by atom</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #8E9AB0; max-width: 760px">At this scale water behaves like syrup and every particle is buffeted by Brownian motion, so power, steering and safety in the body are still open problems.</p>
+  </div>
+</section>
+
+<section id="contact" style="border-top: 1px solid #161F33">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 96px 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between">
+    <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600">Work with us on the small stuff.</h2>
+      <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #B9C4D6">Researchers, clinicians and partners: tell us what you’re trying to reach.</p>
+    </div>
+    <a href="mailto:[YOUR EMAIL]" style="text-decoration: none; padding: 16px 28px; border-radius: 999px; background: #5CC8FF; color: #06101C; font-weight: 600; font-size: 17px">[YOUR EMAIL]</a>
+  </div>
+</section>
+
+<footer style="border-top: 1px solid #161F33">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: #8E9AB0">
+    <span>© Nanoswarm</span>
+    <span>Simulation runs on WebGPU in your browser.</span>
+  </div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":2850}}'>
+const NB_COMPUTE = `
+struct P { pos: vec2f, vel: vec2f };
+struct U { time: f32, dt: f32, aspect: f32, mode: f32, targets: array<vec4f, 3>, res: vec4f };
+@group(0) @binding(0) var<storage, read_write> ps: array<P>;
+@group(0) @binding(1) var<uniform> u: U;
+fn hash(n: f32) -> f32 { return fract(sin(n) * 43758.5453); }
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x;
+  if (i >= arrayLength(&ps)) { return; }
+  var p = ps[i];
+  let t = u.targets[i % 3u];
+  let tv = t.xy - p.pos;
+  let dist = length(tv) + 0.0001;
+  let dir = tv / dist;
+  let fi = f32(i);
+  let seek = hash(fi * 1.37) < u.mode;
+  let nearT = 1.0 - smoothstep(t.z, t.z * 2.5, dist);
+  let wy = p.pos.y / 0.8;
+  var flow = 0.35 * (1.0 - wy * wy);
+  if (seek) { flow = flow * (1.0 - nearT); }
+  var acc = (vec2f(flow, 0.0) - p.vel) * 1.5;
+  acc += (vec2f(hash(fi * 0.71 + u.time * 13.1), hash(fi * 1.93 + u.time * 7.7)) - 0.5) * 1.2;
+  if (seek) {
+    if (dist > t.z) { acc += dir * 2.5; }
+    else { acc += vec2f(-dir.y, dir.x) * 1.5 + dir * (dist - t.z * 0.9) * 8.0; }
+  }
+  p.vel += acc * u.dt;
+  let sp = length(p.vel);
+  if (sp > 1.2) { p.vel = p.vel / sp * 1.2; }
+  p.pos += p.vel * u.dt;
+  if (abs(p.pos.y) > 0.78) { p.pos.y = sign(p.pos.y) * 0.78; p.vel.y = -p.vel.y * 0.5; }
+  if (p.pos.x > u.aspect + 0.05) { p.pos.x = -u.aspect - 0.05; p.pos.y = (hash(fi + u.time) - 0.5) * 1.4; }
+  if (p.pos.x < -u.aspect - 0.1) { p.pos.x = u.aspect; }
+  ps[i] = p;
+}`;
+
+const NB_RENDER = `
+struct P { pos: vec2f, vel: vec2f };
+struct U { time: f32, dt: f32, aspect: f32, mode: f32, targets: array<vec4f, 3>, res: vec4f };
+@group(0) @binding(0) var<storage, read> ps: array<P>;
+@group(0) @binding(1) var<uniform> u: U;
+fn hash(n: f32) -> f32 { return fract(sin(n) * 43758.5453); }
+struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(1) col: vec3f };
+@vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VO {
+  var corners = array<vec2f, 6>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(-1.0, 1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0));
+  let c = corners[vi];
+  let p = ps[ii];
+  let w = p.pos + c * 0.012;
+  var o: VO;
+  o.pos = vec4f(w.x / u.aspect, w.y, 0.0, 1.0);
+  o.uv = c;
+  let t = u.targets[ii % 3u];
+  let d = length(t.xy - p.pos);
+  let nearT = 1.0 - smoothstep(t.z, t.z * 3.0, d);
+  let seeker = select(0.0, 1.0, hash(f32(ii) * 1.37) < u.mode);
+  o.col = mix(vec3f(0.30, 0.72, 1.0), vec3f(1.0, 0.60, 0.25), nearT * seeker) * 0.9;
+  return o;
+}
+@fragment fn fs(i: VO) -> @location(0) vec4f {
+  let a = 1.0 - smoothstep(0.15, 1.0, length(i.uv));
+  return vec4f(i.col * a, a);
+}
+@vertex fn bgv(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
+  var q = array<vec2f, 3>(vec2f(-1.0, -3.0), vec2f(3.0, 1.0), vec2f(-1.0, 1.0));
+  return vec4f(q[vi], 0.0, 1.0);
+}
+@fragment fn bg(@builtin(position) fp: vec4f) -> @location(0) vec4f {
+  let uv = fp.xy / u.res.xy;
+  let w = vec2f((uv.x * 2.0 - 1.0) * u.aspect, 1.0 - uv.y * 2.0);
+  let gw = w * 5.0;
+  let g = abs(fract(gw + 0.5) - 0.5) / fwidth(gw);
+  let gridLine = 1.0 - min(min(g.x, g.y), 1.0);
+  let inside = 1.0 - smoothstep(0.78, 0.82, abs(w.y));
+  var col = mix(vec3f(0.07, 0.03, 0.05), vec3f(0.035, 0.055, 0.10), inside);
+  col += vec3f(0.05, 0.07, 0.10) * gridLine * 0.5;
+  let wall = 1.0 - smoothstep(0.0, 0.012, abs(abs(w.y) - 0.8));
+  col += vec3f(0.25, 0.35, 0.5) * wall * 0.6;
+  for (var k = 0u; k < 3u; k++) {
+    let t = u.targets[k];
+    let d = length(w - t.xy);
+    let pulse = 0.5 + 0.5 * sin(u.time * 2.0 + f32(k) * 2.1);
+    let body = 1.0 - smoothstep(t.z * 0.55, t.z * 0.6, d);
+    col = mix(col, vec3f(0.22, 0.08, 0.10), body * 0.9);
+    let nucleus = 1.0 - smoothstep(t.z * 0.22, t.z * 0.25, d);
+    col = mix(col, vec3f(0.42, 0.12, 0.15), nucleus);
+    let ring = 1.0 - smoothstep(0.0, 0.01, abs(d - t.z * 0.6));
+    col += vec3f(0.94, 0.48, 0.35) * ring * (0.5 + 0.5 * pulse);
+    col += vec3f(0.9, 0.45, 0.2) * exp(-max(d - t.z * 0.6, 0.0) * 12.0) * 0.12 * pulse;
+  }
+  return vec4f(col, 1.0);
+}`;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { homing: true, gpu: 'Starting…' };
+    this.targets = [[-0.3, 0.42, 0.2], [0.25, -0.4, 0.22], [0.75, 0.38, 0.16]];
+    this.nextTarget = 0;
+    this.setCanvas = (el) => { this.canvas = el; };
+    this.toggle = () => this.setState({ homing: !this.state.homing });
+  }
+
+  componentDidMount() { this.start(); }
+
+  componentWillUnmount() {
+    this.dead = true;
+    cancelAnimationFrame(this.raf);
+    if (this.ro) this.ro.disconnect();
+    if (this.canvas && this.onDown) this.canvas.removeEventListener('pointerdown', this.onDown);
+    if (this.device) this.device.destroy();
+  }
+
+  async start() {
+    const c = this.canvas;
+    if (!c) return;
+    const fit = () => {
+      const r = c.getBoundingClientRect();
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.max(1, Math.round(r.width * d));
+      c.height = Math.max(1, Math.round(r.height * d));
+    };
+    fit();
+    this.ro = new ResizeObserver(fit);
+    this.ro.observe(c);
+    this.onDown = (e) => {
+      const r = c.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const y = 1 - ((e.clientY - r.top) / r.height) * 2;
+      const k = this.nextTarget;
+      this.nextTarget = (k + 1) % 3;
+      this.targets[k] = [x, Math.max(-0.6, Math.min(0.6, y)), this.targets[k][2]];
+    };
+    c.addEventListener('pointerdown', this.onDown);
+
+    let ok = false;
+    try {
+      if (navigator.gpu) {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (adapter) { this.device = await adapter.requestDevice(); ok = true; }
+      }
+    } catch (e) { ok = false; }
+    if (this.dead) return;
+    if (ok) {
+      try { this.initGPU(); this.setState({ gpu: 'WebGPU · 6,000 agents' }); }
+      catch (e) { ok = false; }
+    }
+    if (!ok) { this.init2D(); this.setState({ gpu: 'Canvas 2D fallback · 900 agents' }); }
+  }
+
+  initGPU() {
+    const dev = this.device, c = this.canvas;
+    const ctx = c.getContext('webgpu');
+    const fmt = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
+    const N = 6000;
+    const a0 = c.width / c.height;
+    const init = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) {
+      init[i * 4] = (Math.random() * 2 - 1) * a0;
+      init[i * 4 + 1] = (Math.random() * 2 - 1) * 0.72;
+      init[i * 4 + 2] = 0.3;
+    }
+    const pbuf = dev.createBuffer({ size: init.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    dev.queue.writeBuffer(pbuf, 0, init);
+    const ubuf = dev.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const cm = dev.createShaderModule({ code: NB_COMPUTE });
+    const rm = dev.createShaderModule({ code: NB_RENDER });
+    const cp = dev.createComputePipeline({ layout: 'auto', compute: { module: cm, entryPoint: 'main' } });
+    const add = { srcFactor: 'one', dstFactor: 'one', operation: 'add' };
+    const pp = dev.createRenderPipeline({
+      layout: 'auto',
+      vertex: { module: rm, entryPoint: 'vs' },
+      fragment: { module: rm, entryPoint: 'fs', targets: [{ format: fmt, blend: { color: add, alpha: add } }] },
+      primitive: { topology: 'triangle-list' }
+    });
+    const bp = dev.createRenderPipeline({
+      layout: 'auto',
+      vertex: { module: rm, entryPoint: 'bgv' },
+      fragment: { module: rm, entryPoint: 'bg', targets: [{ format: fmt }] }
+    });
+    const both = [{ binding: 0, resource: { buffer: pbuf } }, { binding: 1, resource: { buffer: ubuf } }];
+    const cbg = dev.createBindGroup({ layout: cp.getBindGroupLayout(0), entries: both });
+    const pbg = dev.createBindGroup({ layout: pp.getBindGroupLayout(0), entries: both });
+    const bbg = dev.createBindGroup({ layout: bp.getBindGroupLayout(0), entries: [{ binding: 1, resource: { buffer: ubuf } }] });
+
+    const u = new Float32Array(20);
+    const t0 = performance.now();
+    let last = t0;
+    const frame = (now) => {
+      if (this.dead) return;
+      const dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      const a = c.width / c.height;
+      u[0] = (now - t0) / 1000; u[1] = dt; u[2] = a; u[3] = this.state.homing ? 0.82 : 0;
+      for (let k = 0; k < 3; k++) {
+        const T = this.targets[k];
+        u[4 + k * 4] = T[0] * a; u[5 + k * 4] = T[1]; u[6 + k * 4] = T[2]; u[7 + k * 4] = 0;
+      }
+      u[16] = c.width; u[17] = c.height;
+      dev.queue.writeBuffer(ubuf, 0, u);
+      const enc = dev.createCommandEncoder();
+      const cpass = enc.beginComputePass();
+      cpass.setPipeline(cp); cpass.setBindGroup(0, cbg);
+      cpass.dispatchWorkgroups(Math.ceil(N / 64));
+      cpass.end();
+      const rp = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: { r: 0, g: 0, b: 0, a: 1 } }] });
+      rp.setPipeline(bp); rp.setBindGroup(0, bbg); rp.draw(3);
+      rp.setPipeline(pp); rp.setBindGroup(0, pbg); rp.draw(6, N);
+      rp.end();
+      dev.queue.submit([enc.finish()]);
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  init2D() {
+    const c = this.canvas, g = c.getContext('2d');
+    const P = [];
+    let a = c.width / c.height;
+    for (let i = 0; i < 900; i++) {
+      P.push({ x: (Math.random() * 2 - 1) * a, y: (Math.random() * 2 - 1) * 0.72, vx: 0.3, vy: 0, k: i % 3, r: Math.random() });
+    }
+    let last = performance.now();
+    const frame = (now) => {
+      if (this.dead) return;
+      const dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      a = c.width / c.height;
+      const W = c.width, H = c.height, mode = this.state.homing ? 0.82 : 0;
+      const px = (x, y) => [((x / a) + 1) / 2 * W, (1 - y) / 2 * H];
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#090D18'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(110,150,210,0.5)'; g.lineWidth = 2;
+      [0.8, -0.8].forEach((yy) => { const p = px(0, yy); g.beginPath(); g.moveTo(0, p[1]); g.lineTo(W, p[1]); g.stroke(); });
+      this.targets.forEach((T) => {
+        const p = px(T[0] * a, T[1]), R = T[2] * 0.6 * H / 2;
+        g.fillStyle = 'rgba(90,25,30,0.9)'; g.beginPath(); g.arc(p[0], p[1], R, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(240,122,90,0.85)'; g.stroke();
+      });
+      g.globalCompositeOperation = 'lighter';
+      for (const q of P) {
+        const T = this.targets[q.k], tx = T[0] * a, ty = T[1], tr = T[2];
+        const dx = tx - q.x, dy = ty - q.y, d = Math.hypot(dx, dy) + 1e-4;
+        const near = 1 - Math.min(1, Math.max(0, (d - tr) / (tr * 1.5)));
+        const seek = q.r < mode;
+        const flow = 0.35 * (1 - (q.y / 0.8) ** 2) * (seek ? 1 - near : 1);
+        let ax = (flow - q.vx) * 1.5 + (Math.random() - 0.5) * 1.2;
+        let ay = -q.vy * 1.5 + (Math.random() - 0.5) * 1.2;
+        if (seek) {
+          const ux = dx / d, uy = dy / d;
+          if (d > tr) { ax += ux * 2.5; ay += uy * 2.5; }
+          else { const s = (d - tr * 0.9) * 8; ax += -uy * 1.5 + ux * s; ay += ux * 1.5 + uy * s; }
+        }
+        q.vx += ax * dt; q.vy += ay * dt;
+        const sp = Math.hypot(q.vx, q.vy);
+        if (sp > 1.2) { q.vx *= 1.2 / sp; q.vy *= 1.2 / sp; }
+        q.x += q.vx * dt; q.y += q.vy * dt;
+        if (Math.abs(q.y) > 0.78) { q.y = Math.sign(q.y) * 0.78; q.vy *= -0.5; }
+        if (q.x > a + 0.05) { q.x = -a - 0.05; q.y = (Math.random() - 0.5) * 1.4; }
+        const p = px(q.x, q.y);
+        g.fillStyle = seek && near > 0.3 ? 'rgba(255,165,82,0.9)' : 'rgba(92,200,255,0.8)';
+        g.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
+      }
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  renderVals() {
+    return {
+      gpu: this.state.gpu,
+      setCanvas: this.setCanvas,
+      toggle: this.toggle,
+      homingLabel: this.state.homing ? 'Homing: on' : 'Homing: off'
+    };
+  }
+}
+</script>
+</body>
+</html>

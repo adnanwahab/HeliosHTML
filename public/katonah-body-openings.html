@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katonah body openings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning with a game's charge: calm text, a bright working mechanism
+   IDEA a sci-fi body-augmentation screen, rewired as Katonah's house of the body
+   PICTURE x-ray figure in tadasana; joint slots wired to it; the chosen channel lights its organ
+   COLOUR blue-black ground, ice linework, the five element colours carried by the organs
+   TYPE Chakra Petch for display, slots and buttons; Barlow for reading text
+   LAYOUT laptop: slots | figure | slots | readout; 720px: readout drops below; phone: figure, slot chips, readout */
+:root{color-scheme:dark;--bg:#060b11;--panel:#0b141c;--ice:#8fd3e8;--line:rgba(143,211,232,.26);--ink:#e8f3f7;--mut:#9ab0bb;--metal:#e9eff3;--fire:#ff5b50;--wood:#3fd68e;--earth:#f4c44f;--water:#5b93ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.hud,.count{font-family:"Chakra Petch",Barlow,system-ui,sans-serif}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;border-bottom:1px solid var(--line)}
+header p{margin:0;color:var(--mut);max-width:64ch;font-size:17px}
+.ctl{display:grid;gap:10px;justify-items:end}
+.count{font-size:15px;color:var(--mut);white-space:nowrap}
+.count b{font-size:24px;font-weight:600;color:var(--ink)}
+.meter{width:240px;height:6px;background:rgba(143,211,232,.12)}
+.meter i{display:block;height:100%;background:var(--ice);transition:width .5s}
+.btns{display:flex;gap:8px}
+button{font-size:15px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--line);min-height:44px;padding:0 18px;cursor:pointer}
+button:hover{border-color:var(--ice)}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#play{background:var(--ice);border-color:var(--ice);color:#04121a}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px);gap:28px;align-items:start}
+#stage{position:relative;display:grid;grid-template-columns:clamp(150px,23vw,205px) minmax(0,1fr) clamp(150px,23vw,205px);grid-template-rows:auto 1fr;grid-template-areas:"l f r" "g f r";gap:14px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.col.L{grid-area:l}
+.col.R{grid-area:r}
+.fig{grid-area:f}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp.low{margin-top:auto}
+.legend{grid-area:g;align-self:end;position:relative;z-index:1;font-size:14px;color:var(--mut)}
+.legend ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.legend li{display:flex;align-items:center;gap:10px;line-height:1.25}
+.legend svg{flex:none;width:28px;height:8px;stroke:var(--ice);stroke-width:2}
+.els{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+.els span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);margin-right:6px}
+.tab{font-size:14px;font-weight:500;color:var(--ice);margin:6px 0 0;padding:4px 20px 4px 10px;background:rgba(143,211,232,.1);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%);align-self:flex-start}
+.slot{display:grid;grid-template-columns:12px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;width:100%;padding:8px 12px;background:var(--panel);min-height:56px}
+.slot .sw{grid-row:span 2;width:12px;height:12px;border:1.5px solid var(--c)}
+.slot.open .sw{background:var(--c)}
+.slot .nm{font-size:16px;line-height:1.15}
+.slot .sub{font:13px/1.2 Barlow,system-ui,sans-serif;color:var(--mut)}
+.slot.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.chip{grid-template-columns:minmax(0,1fr);text-align:center;padding:6px 2px}
+.chip.open{box-shadow:inset 0 3px 0 var(--c)}
+.fig{margin:0;display:grid;gap:10px;justify-items:center;align-content:start;padding:8px 0 12px;background-image:linear-gradient(rgba(143,211,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,211,232,.05) 1px,transparent 1px);background-size:20px 20px}
+#body{display:block;width:100%;height:auto;max-height:min(64vh,620px)}
+main.band{padding-top:20px}
+figcaption{text-align:center}
+.hud{font-size:20px;font-weight:600;color:var(--c)}
+.rd{background:var(--panel);border:1px solid var(--line);padding:18px 20px 22px}
+.rd>.tab{margin:0 0 10px}
+.organs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.organs button{min-height:40px;padding:0 10px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.organs button::before{content:"";width:9px;height:9px;background:var(--c)}
+.organs button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+#rt{font-size:28px;font-weight:600;line-height:1.1;margin:0 0 10px}
+.el{display:inline-block;font:500 14px "Chakra Petch",sans-serif;color:var(--c);border:1px solid var(--c);padding:2px 10px;margin:0 8px 4px 0}
+.facts{color:var(--mut);font-size:15px}
+#rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 24px;margin-top:4px}
+#rg h3{font-size:14px;font-weight:500;color:var(--ice);margin:16px 0 4px}
+#rg p{margin:0}
+.key{color:var(--mut);font-size:14px;max-width:120ch;padding-top:0}
+.edge{fill:var(--ice);stroke:var(--ice);stroke-width:2.6;stroke-linejoin:round;opacity:.5}
+.fillb{fill:var(--bg)}
+.tint{fill:var(--ice);opacity:.07}
+.skel{fill:none;stroke:var(--ice);stroke-width:1;opacity:.17}
+.skel rect{fill:var(--ice);stroke:none}
+.duct{fill:none;stroke:var(--ice);stroke-width:1;opacity:.24}
+.face{fill:none;stroke:var(--ice);stroke-width:1;opacity:.55}
+.floor{stroke:var(--ice);stroke-dasharray:2 5;opacity:.35}
+.org{fill:var(--c);fill-opacity:.12;stroke:var(--c);stroke-opacity:.45;stroke-width:1;transition:fill-opacity .4s,stroke-opacity .4s}
+.org.open{fill-opacity:.28;stroke-opacity:.7}
+.org.on{fill-opacity:.6;stroke-opacity:1;stroke-width:1.4;animation:beat 1.8s ease-in-out infinite}
+.org.peri{fill-opacity:.03;stroke-dasharray:3 2}
+.org.peri.open{fill-opacity:.1}
+.org.peri.on{fill-opacity:.22}
+.tail{fill:none;stroke:var(--c);stroke-width:1.2;stroke-dasharray:2 4;opacity:0;transition:opacity .4s}
+.tail.on{opacity:.75}
+.ch{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .4s}
+.ch.open{opacity:.3}
+.ch.on{opacity:1;stroke-width:2.2}
+.ch.on:not(.portal){animation:draw .9s ease-out both}
+.ch.portal{stroke-dasharray:4 4}
+#flow{fill:none;stroke:var(--c);stroke-width:4.8;stroke-linecap:round;stroke-dasharray:.1 12;opacity:0}
+#flow.on{opacity:.95;animation:flow 1.2s linear .9s infinite}
+.jt{cursor:pointer}
+.jt .hit{fill:transparent}
+.jt .m{fill:var(--bg);stroke:var(--ice);stroke-width:1.2}
+.jt.open .m{fill:var(--c);stroke:var(--c)}
+.jt.on .m{fill:var(--c);stroke:#fff}
+#tgt{opacity:0;transition:opacity .3s}
+#tgt.on{opacity:1}
+#tgt path{fill:none;stroke:var(--c);stroke-width:1.5}
+.w{fill:none;stroke:rgba(143,211,232,.26);stroke-width:1}
+.w.open{stroke:rgba(143,211,232,.5)}
+.w.on{stroke:var(--c);stroke-width:1.6}
+.port{fill:rgba(143,211,232,.5)}
+.port.on{fill:var(--c)}
+@keyframes draw{from{stroke-dashoffset:var(--L)}to{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-24.2}}
+@keyframes beat{50%{fill-opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ch.on:not(.portal),.org.on,#flow.on{animation:none}}
+@media (max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+header{grid-template-columns:minmax(0,1fr)}
+.ctl{justify-items:start}
+.meter{width:100%}
+#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"f" "l" "r" "g"}
+#wires{display:none}
+.grp{flex-direction:row;flex-wrap:wrap}
+.grp.low{margin-top:0}
+.grp>.tab,.chips{flex-basis:100%}
+.grp>.slot{width:auto;flex:1 1 calc(50% - 4px)}
+.slot{min-height:48px}
+.slot .sub{display:none}
+.slot .sw{grid-row:auto}
+.chip .sub{display:block}
+#body{max-height:min(46vh,380px)}
+.fig{position:sticky;top:0;z-index:2;background-color:var(--bg);padding-bottom:8px}
+}
+</style>
+</head>
+<body>
+<header class="band">
+<div>
+<h1>Open the wrists, open the lungs</h1>
+<p>Katonah Yoga treats the body as a house and borrows Chinese medicine’s map of organs and channels. Each opening here sits on a channel that runs inward to an organ. Pick one to open it, or practice the whole house from the feet up.</p>
+</div>
+<div class="ctl">
+<div class="count"><b id="n">3</b> of 13 open</div>
+<div class="meter" aria-hidden="true"><i id="bar" style="width:23%"></i></div>
+<div class="btns"><button id="play" type="button">Practice all</button><button id="reset" type="button">Reset</button></div>
+</div>
+</header>
+<main class="band main">
+<div id="stage">
+<section class="col L" aria-label="Openings in the head, arms and chest">
+<div class="grp">
+<h2 class="tab">Portals</h2>
+<div class="chips">
+<button class="slot chip" type="button" data-id="eyes" style="--c:var(--wood)"><span class="nm">Eyes</span><span class="sub">Liver</span></button>
+<button class="slot chip" type="button" data-id="ears" style="--c:var(--water)"><span class="nm">Ears</span><span class="sub">Kidneys</span></button>
+<button class="slot chip" type="button" data-id="nose" style="--c:var(--metal)"><span class="nm">Nose</span><span class="sub">Lungs</span></button>
+</div>
+</div>
+<div class="grp">
+<h2 class="tab">Arms and chest</h2>
+<button class="slot" type="button" data-id="collarbones" style="--c:var(--metal)"><i class="sw"></i><span class="nm">Collarbones</span><span class="sub">Lungs · metal</span></button>
+<button class="slot" type="button" data-id="armpits" style="--c:var(--fire)"><i class="sw"></i><span class="nm">Armpits</span><span class="sub">Heart · fire</span></button>
+<button class="slot on open" type="button" data-id="wrists" style="--c:var(--metal)"><i class="sw"></i><span class="nm">Wrists</span><span class="sub">Lungs · metal</span></button>
+<button class="slot" type="button" data-id="palms" style="--c:var(--fire)"><i class="sw"></i><span class="nm">Palms</span><span class="sub">Pericardium · fire</span></button>
+</div>
+</section>
+<figure class="fig">
+<svg id="body" viewBox="0 0 300 640" role="img" aria-label="X-ray figure standing in tadasana with palms turned forward. Each joint carries a channel to an organ; the lung channel runs from the wrist crease up the inner arm into the lungs.">
+<defs><g id="shape"><ellipse cx="150" cy="60" rx="25" ry="33"/><path d="M139,86 L138,120 L162,120 L161,86Z"/><circle cx="150" cy="86" r="11"/><circle cx="150" cy="120" r="12"/><path d="M138,112 C124,115 110,118 102,128 C95,137 97,152 105,165 C108,192 112,222 118,250 C113,268 107,286 107,304 C107,320 122,334 150,338 C178,334 193,320 193,304 C193,286 187,268 182,250 C188,222 192,192 195,165 C203,152 205,137 198,128 C190,118 176,115 162,112 Z"/><path d="M95.3,135.3 L78.2,229.9 L97.8,234.1 L120.7,140.7Z"/><circle cx="108" cy="138" r="13"/><circle cx="88" cy="232" r="10"/><path d="M179.3,140.7 L202.2,234.1 L221.8,229.9 L204.7,135.3Z"/><circle cx="192" cy="138" r="13"/><circle cx="212" cy="232" r="10"/><path d="M78.2,229.8 L62.2,316.5 L75.8,319.5 L97.8,234.2Z"/><circle cx="88" cy="232" r="10"/><circle cx="69" cy="318" r="7"/><path d="M202.2,234.2 L224.2,319.5 L237.8,316.5 L221.8,229.8Z"/><circle cx="212" cy="232" r="10"/><circle cx="231" cy="318" r="7"/><path d="M56.6,346.8 L53.6,369 L64.4,371 L69.4,349.2Z"/><circle cx="63" cy="348" r="6.5"/><circle cx="59" cy="370" r="5.5"/><path d="M230.6,349.2 L235.6,371 L246.4,369 L243.4,346.8Z"/><circle cx="237" cy="348" r="6.5"/><circle cx="241" cy="370" r="5.5"/><path d="M56.9,325.1 L46.4,343.4 L51.6,346.6 L63.1,328.9Z"/><circle cx="60" cy="327" r="3.6"/><circle cx="49" cy="345" r="3"/><path d="M236.9,328.9 L248.4,346.6 L253.6,343.4 L243.1,325.1Z"/><circle cx="240" cy="327" r="3.6"/><circle cx="251" cy="345" r="3"/><path d="M108,299.4 L112,451.7 L138,452.3 L150,300.6Z"/><circle cx="129" cy="300" r="21"/><circle cx="125" cy="452" r="13"/><path d="M150,300.6 L162,452.3 L188,451.7 L192,299.4Z"/><circle cx="171" cy="300" r="21"/><circle cx="175" cy="452" r="13"/><path d="M112,451.7 L114,583.8 L130,584.2 L138,452.3Z"/><circle cx="125" cy="452" r="13"/><circle cx="122" cy="584" r="8"/><path d="M162,452.3 L170,584.2 L186,583.8 L188,451.7Z"/><circle cx="175" cy="452" r="13"/><circle cx="178" cy="584" r="8"/><ellipse cx="64" cy="338" rx="9.5" ry="13" transform="rotate(12.5 64 338)"/><ellipse cx="236" cy="338" rx="9.5" ry="13" transform="rotate(-12.5 236 338)"/><polygon points="114,580 130,580 134,604 132,613 108,614 104,608"/><polygon points="186,580 170,580 166,604 168,613 192,614 196,608"/></g></defs>
+<use href="#shape" class="edge"/><use href="#shape" class="fillb"/><use href="#shape" class="tint"/>
+<g class="skel"><rect x="147" y="104" width="6" height="6" rx="1.5"/><rect x="147" y="113" width="6" height="6" rx="1.5"/><rect x="147" y="122" width="6" height="6" rx="1.5"/><rect x="147" y="131" width="6" height="6" rx="1.5"/><rect x="147" y="140" width="6" height="6" rx="1.5"/><rect x="147" y="149" width="6" height="6" rx="1.5"/><rect x="147" y="158" width="6" height="6" rx="1.5"/><rect x="147" y="167" width="6" height="6" rx="1.5"/><rect x="147" y="176" width="6" height="6" rx="1.5"/><rect x="147" y="185" width="6" height="6" rx="1.5"/><rect x="147" y="194" width="6" height="6" rx="1.5"/><rect x="147" y="203" width="6" height="6" rx="1.5"/><rect x="147" y="212" width="6" height="6" rx="1.5"/><rect x="147" y="221" width="6" height="6" rx="1.5"/><rect x="147" y="230" width="6" height="6" rx="1.5"/><rect x="147" y="239" width="6" height="6" rx="1.5"/><rect x="147" y="248" width="6" height="6" rx="1.5"/><rect x="147" y="257" width="6" height="6" rx="1.5"/><rect x="147" y="266" width="6" height="6" rx="1.5"/><rect x="147" y="275" width="6" height="6" rx="1.5"/><rect x="147" y="284" width="6" height="6" rx="1.5"/><rect x="147" y="293" width="6" height="6" rx="1.5"/><path d="M147,146 C135,139 123,144 124,158"/><path d="M153,146 C165,139 177,144 176,158"/><path d="M147,158 C132,151 117,156 118.2,170"/><path d="M153,158 C168,151 183,156 181.8,170"/><path d="M147,170 C130,163 113,168 114.4,182"/><path d="M153,170 C170,163 187,168 185.6,182"/><path d="M147,182 C129,175 111,180 112.4,194"/><path d="M153,182 C171,175 189,180 187.6,194"/><path d="M147,194 C129,187 111,192 112.4,206"/><path d="M153,194 C171,187 189,192 187.6,206"/><path d="M147,206 C130,199 113,204 114.4,218"/><path d="M153,206 C170,199 187,204 185.6,218"/><path d="M147,218 C132,211 117,216 118.2,230"/><path d="M153,218 C168,211 183,216 181.8,230"/><line x1="107" y1="143" x2="89" y2="226"/><line x1="193" y1="143" x2="211" y2="226"/><line x1="85" y1="238" x2="67" y2="312"/><line x1="215" y1="238" x2="233" y2="312"/><line x1="91" y1="238" x2="72" y2="314"/><line x1="209" y1="238" x2="228" y2="314"/><line x1="130" y1="308" x2="126" y2="446"/><line x1="170" y1="308" x2="174" y2="446"/><line x1="124" y1="460" x2="121" y2="578"/><line x1="176" y1="460" x2="179" y2="578"/><line x1="131" y1="462" x2="128" y2="576"/><line x1="169" y1="462" x2="172" y2="576"/><path d="M147,294 C136,284 118,280 112,292 C108,302 116,318 134,322 C140,323 146,320 148,316"/><path d="M153,294 C164,284 182,280 188,292 C192,302 184,318 166,322 C160,323 154,320 152,316"/><ellipse cx="150" cy="47" rx="17" ry="12"/><path d="M150,36 V58"/></g>
+
+<g class="duct"><path d="M134,282 C134,272 166,272 166,282 C166,290 136,288 136,296 C136,304 166,302 166,310"/>
+<ellipse cx="150" cy="322" rx="9" ry="6"/><path d="M138,288 C142,300 146,310 148,316 M162,284 C158,300 154,310 152,316"/></g>
+<ellipse class="org" data-o="kidneys" style="--c:var(--water)" cx="136" cy="276" rx="7.5" ry="12" transform="rotate(-8 136 276)"/>
+<ellipse class="org" data-o="kidneys" style="--c:var(--water)" cx="164" cy="271" rx="7.5" ry="12" transform="rotate(8 164 271)"/>
+<path class="duct" d="M160,236 C168,231 180,236 180,248 C180,259 172,266 163,264 C157,262 155,256 159,253 C164,250 166,245 160,236 Z"/>
+<path class="org" data-o="liver" style="--c:var(--wood)" d="M113,231 C131,222 161,224 174,230 C172,238 162,246 148,252 C134,260 120,261 114,252 C111,245 111,238 113,231 Z"/>
+<ellipse class="org" data-o="gallbladder" style="--c:var(--wood)" cx="136" cy="258" rx="4.5" ry="7" transform="rotate(-20 136 258)"/>
+<ellipse class="org" data-o="spleen" style="--c:var(--earth)" cx="178" cy="238" rx="5" ry="9.5" transform="rotate(22 178 238)"/>
+<path class="duct" d="M112,226 C128,215 140,221 150,223 C160,221 172,215 188,226"/>
+<path class="org" data-o="lungs" style="--c:var(--metal)" d="M140,138 C129,131 117,140 114,158 C111,178 111,204 115,222 C125,227 138,225 146,219 C148,196 148,164 145,147 C144,143 142,140 140,138 Z"/>
+<path class="org" data-o="lungs" style="--c:var(--metal)" d="M160,138 C171,131 183,140 186,158 C189,178 189,204 185,222 C176,227 167,225 161,221 C163,214 166,207 164,200 C158,194 155,182 155,167 C155,156 156,146 160,138 Z"/>
+<path class="org peri" data-o="pericardium" style="--c:var(--fire)" d="M147,177 C156,166 176,170 177,188 C178,203 165,215 155,220 C146,212 138,201 140,188 C141,183 144,179 147,177 Z"/>
+<path class="org" data-o="heart" style="--c:var(--fire)" d="M149,181 C156,172 171,175 172,188 C173,200 163,210 155,215 C148,208 142,199 144,189 C145,185 147,183 149,181 Z"/>
+<path class="duct" d="M150,96 V146 M150,146 C146,152 140,156 134,160 M150,146 C154,152 160,156 166,160"/>
+
+<g class="face"><ellipse cx="140" cy="60" rx="4.5" ry="2.4"/><ellipse cx="160" cy="60" rx="4.5" ry="2.4"/><path d="M150,62 L147,73 Q150,76 153,73"/><path d="M143,82 H157"/><path d="M126,52 C118,53 118,69 126,72"/><path d="M174,52 C182,53 182,69 174,72"/><path class="bone" d="M148,121 C138,117 124,125 110,127 M152,121 C162,117 176,125 190,127"/></g>
+<path class="floor" d="M4,79 H296 M4,286 H296"/>
+<g class="tails"><path class="tail" data-k="collarbones" style="--c:var(--metal)" d="M118,148 C108,150 100,160 96,180 C92,205 86,220 81,234 C76,262 70,292 63,318 C58,330 52,340 48,349"/><path class="tail" data-k="armpits" style="--c:var(--fire)" d="M109,160 C104,182 98,208 93,236 C88,268 80,296 74,318 C72,340 70,356 69,368"/><path class="tail" data-k="wrists" style="--c:var(--metal)" d="M63,318 C58,330 52,340 48,349"/><path class="tail" data-k="palms" style="--c:var(--fire)" d="M64,340 C63,352 61,362 60,372"/><path class="tail" data-k="outerHips" style="--c:var(--wood)" d="M192,304 C193,350 191,400 188,452 C187,500 187,550 186,584"/><path class="tail" data-k="groins" style="--c:var(--wood)" d="M165,322 C163,360 162,410 163,452 C165,500 168,550 170,582 C171,596 171,606 170,613"/><path class="tail" data-k="innerKnees" style="--c:var(--earth)" d="M163,452 C165,500 168,550 170,584 C171,598 171,608 170,613"/><path class="tail" data-k="ankles" style="--c:var(--water)" d="M171,583 C174,596 178,606 182,612"/></g>
+<g class="chans"><path class="ch portal" id="ch-eyes" data-k="eyes" style="--c:var(--wood)" d="M140,62 C134,92 131,140 133,188 C134,212 137,228 140,238"/><path class="ch portal" id="ch-ears" data-k="ears" style="--c:var(--water)" d="M123,64 C111,92 112,150 116,200 C119,236 127,258 134,268"/><path class="ch portal" id="ch-nose" data-k="nose" style="--c:var(--metal)" d="M150,73 C150,92 150,118 150,144 C146,152 140,158 133,166"/><path class="ch" id="ch-collarbones" data-k="collarbones" style="--c:var(--metal)" d="M124,124 C120,134 118,142 118,148 C122,158 126,168 130,178"/><path class="ch" id="ch-armpits" data-k="armpits" style="--c:var(--fire)" d="M109,160 C124,168 138,178 151,189"/><path class="ch" id="ch-wrists" data-k="wrists" style="--c:var(--metal)" d="M63,318 C70,292 76,262 81,234 C86,220 92,205 96,180 C100,160 108,150 118,148 C124,152 128,164 130,178"/><path class="ch" id="ch-palms" data-k="palms" style="--c:var(--fire)" d="M64,340 C66,330 67,324 68,318 C74,292 80,266 87,234 C92,212 98,192 106,176 C116,176 126,178 140,184 C146,186 148,188 152,190"/><path class="ch" id="ch-sideRibs" data-k="sideRibs" style="--c:var(--wood)" d="M187,214 C182,224 176,230 167,235"/><path class="ch" id="ch-outerHips" data-k="outerHips" style="--c:var(--wood)" d="M192,304 C196,284 194,262 190,248 C184,240 170,246 156,252 C150,254 144,256 139,258"/><path class="ch" id="ch-groins" data-k="groins" style="--c:var(--wood)" d="M165,322 C160,304 156,290 152,276 C150,266 148,258 146,250"/><path class="ch" id="ch-innerKnees" data-k="innerKnees" style="--c:var(--earth)" d="M163,452 C162,410 161,370 163,334 C166,310 172,284 176,266 C178,258 179,250 179,244"/><path class="ch" id="ch-ankles" data-k="ankles" style="--c:var(--water)" d="M171,583 C168,540 165,500 163,455 C161,410 160,370 160,334 C160,310 162,292 164,280"/><path class="ch" id="ch-soles" data-k="soles" style="--c:var(--water)" d="M182,612 C177,604 173,596 171,583 C168,540 165,500 163,455 C161,410 160,370 160,334 C160,310 162,292 164,280"/></g>
+<path id="flow" d=""/>
+<g class="joints"><g class="jt" data-k="eyes" style="--c:var(--wood)" transform="translate(140,60)"><circle class="hit" r="11"/><circle class="m" r="2.6"/></g><g class="jt" data-k="ears" style="--c:var(--water)" transform="translate(123,63)"><circle class="hit" r="11"/><circle class="m" r="2.6"/></g><g class="jt" data-k="nose" style="--c:var(--metal)" transform="translate(150,71)"><circle class="hit" r="11"/><circle class="m" r="2.6"/></g><g class="jt" data-k="collarbones" style="--c:var(--metal)" transform="translate(124,124)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="armpits" style="--c:var(--fire)" transform="translate(109,160)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="wrists" style="--c:var(--metal)" transform="translate(66,318)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="palms" style="--c:var(--fire)" transform="translate(64,340)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="sideRibs" style="--c:var(--wood)" transform="translate(187,214)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="outerHips" style="--c:var(--wood)" transform="translate(192,304)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="groins" style="--c:var(--wood)" transform="translate(165,322)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="innerKnees" style="--c:var(--earth)" transform="translate(163,452)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="ankles" style="--c:var(--water)" transform="translate(171,583)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g><g class="jt" data-k="soles" style="--c:var(--water)" transform="translate(182,612)"><circle class="hit" r="11"/><rect class="m" x="-3.4" y="-3.4" width="6.8" height="6.8" transform="rotate(45)"/></g></g>
+<g id="tgt"><path d="M-12,-6 V-12 H-6 M6,-12 H12 V-6 M12,6 V12 H6 M-6,12 H-12 V6"/></g>
+</svg>
+<figcaption><div class="hud" id="hud" style="--c:var(--metal)">Wrists → lungs</div></figcaption>
+</figure>
+<section class="col R" aria-label="Openings in the trunk and legs">
+<div class="grp">
+<h2 class="tab">Trunk and hips</h2>
+<button class="slot" type="button" data-id="sideRibs" style="--c:var(--wood)"><i class="sw"></i><span class="nm">Side ribs</span><span class="sub">Liver · wood</span></button>
+<button class="slot" type="button" data-id="outerHips" style="--c:var(--wood)"><i class="sw"></i><span class="nm">Outer hips</span><span class="sub">Gallbladder · wood</span></button>
+<button class="slot" type="button" data-id="groins" style="--c:var(--wood)"><i class="sw"></i><span class="nm">Groins</span><span class="sub">Liver · wood</span></button>
+</div>
+<div class="grp low">
+<h2 class="tab">Legs and feet</h2>
+<button class="slot" type="button" data-id="innerKnees" style="--c:var(--earth)"><i class="sw"></i><span class="nm">Inner knees</span><span class="sub">Spleen · earth</span></button>
+<button class="slot open" type="button" data-id="ankles" style="--c:var(--water)"><i class="sw"></i><span class="nm">Ankles</span><span class="sub">Kidneys · water</span></button>
+<button class="slot open" type="button" data-id="soles" style="--c:var(--water)"><i class="sw"></i><span class="nm">Soles</span><span class="sub">Kidneys · water</span></button>
+</div>
+</section>
+<div class="legend">
+<h2 class="tab">Legend</h2>
+<ul>
+<li><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M1,4 H27"/></svg>Channel</li>
+<li><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M1,4 H27" stroke-dasharray="4 4"/></svg>Portal to a sense</li>
+<li><svg viewBox="0 0 28 8" aria-hidden="true"><path d="M1,4 H27" stroke-dasharray="2 5" stroke-width="1.2"/></svg>Katonah floor</li>
+</ul>
+<div class="els"><span style="--c:var(--metal)">Metal</span><span style="--c:var(--fire)">Fire</span><span style="--c:var(--wood)">Wood</span><span style="--c:var(--earth)">Earth</span><span style="--c:var(--water)">Water</span></div>
+</div>
+<svg id="wires" aria-hidden="true"></svg>
+</div>
+<aside class="rd" id="rd" style="--c:var(--metal)" aria-live="polite">
+<h2 class="tab">Organs</h2>
+<div class="organs" id="organs">
+<button type="button" data-o="lungs" style="--c:var(--metal)">Lungs</button>
+<button type="button" data-o="heart" style="--c:var(--fire)">Heart</button>
+<button type="button" data-o="pericardium" style="--c:var(--fire)">Pericardium</button>
+<button type="button" data-o="liver" style="--c:var(--wood)">Liver</button>
+<button type="button" data-o="gallbladder" style="--c:var(--wood)">Gallbladder</button>
+<button type="button" data-o="spleen" style="--c:var(--earth)">Spleen</button>
+<button type="button" data-o="kidneys" style="--c:var(--water)">Kidneys</button>
+</div>
+<h2 id="rt">Wrists → lungs</h2>
+<div><span class="el" id="re">Metal</span><span class="facts" id="rf">Opens into the nose · rules the skin · grief and courage</span></div>
+<div id="rg">
+<section><h3>Channel</h3><p>The lung channel runs from the chest down the thumb side of the inner arm. Its source point, LU 9, sits in the wrist crease, and it ends at the thumb.</p></section>
+<section><h3>How to open</h3><p>Tabletop with the fingers turned back toward the knees, then lean back slowly. Reverse prayer behind the back. Pole work overhead and behind you.</p></section>
+<section><h3>Katonah lens</h3><p>Katonah moves a pole around the body to find space in the wrists and shoulders. The arms are the second floor’s tools; the lungs are where the house takes in inspiration.</p></section>
+</div>
+</aside>
+</main>
+<p class="band key">The dotted bands across the figure are Katonah’s three floors: vision in the head, ability in the torso and arms, stability from the pelvis to the feet. Channel routes and points follow the Chinese-medicine map Katonah draws on. It is a teaching map, not anatomy.</p>
+<script>
+{
+const J={"eyes":[140,60],"ears":[123,63],"nose":[150,71],"collarbones":[124,124],"armpits":[109,160],"wrists":[66,318],"palms":[64,340],"sideRibs":[187,214],"outerHips":[192,304],"groins":[165,322],"innerKnees":[163,452],"ankles":[171,583],"soles":[182,612]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G={
+lungs:{n:'Lungs',e:'Metal',v:'--metal',f:'Opens into the nose · rules the skin · grief and courage'},
+heart:{n:'Heart',e:'Fire',v:'--fire',f:'Opens into the tongue · shows in the complexion · joy'},
+pericardium:{n:'Pericardium',e:'Fire',v:'--fire',f:'The heart’s protector, its outer wall'},
+liver:{n:'Liver',e:'Wood',v:'--wood',f:'Opens into the eyes · rules tendons and nails · anger and planning'},
+gallbladder:{n:'Gallbladder',e:'Wood',v:'--wood',f:'The liver’s partner · decisiveness'},
+spleen:{n:'Spleen',e:'Earth',v:'--earth',f:'Opens into the lips · rules the muscles · worry and empathy'},
+kidneys:{n:'Kidneys',e:'Water',v:'--water',f:'Open into the ears · rule the bones · fear and wisdom'}};
+const O={
+eyes:{n:'Eyes',o:'liver',ch:'A portal, not a channel: in Chinese medicine the liver opens into the eyes.',how:'Keep a soft, steady gaze in standing poses. In rest, let the eyes close and grow heavy.',lens:'Third floor, vision. The senses live upstairs, and each one is a portal down to an organ.'},
+ears:{n:'Ears',o:'kidneys',ch:'A portal: the kidneys open into the ears.',how:'Listen to a full breath in four parts: exhale, empty pause, inhale, full pause.',lens:'Third floor, vision. Hearing reaches all the way down to the kidneys on the first floor.'},
+nose:{n:'Nose',o:'lungs',ch:'A portal: the lungs open into the nose.',how:'Breathe through the nose and let each inhale widen the back ribs.',lens:'Third floor, vision. Breath comes in at the top of the house and fills the second floor.'},
+collarbones:{n:'Collarbones',o:'lungs',ch:'The lung channel surfaces just under the collarbone at LU 1, then runs down the arm to the thumb.',how:'Broaden the collarbones. Hold a pole or strap behind you and lift the chest.',lens:'One Katonah shoulder practice groups shoulders, wrists, collarbones and lungs, aiming for clarity in the lungs.'},
+armpits:{n:'Armpits',o:'heart',ch:'The heart channel surfaces in the hollow of the armpit at HT 1 and runs down the pinky side of the arm.',how:'Puppy pose, anahatasana, named for the heart chakra. Arms overhead with the armpits wide.',lens:'Second floor, ability. Open armpits give the heart room inside the chest.'},
+wrists:{n:'Wrists',o:'lungs',ch:'The lung channel runs from the chest down the thumb side of the inner arm. Its source point, LU 9, sits in the wrist crease, and it ends at the thumb.',how:'Tabletop with the fingers turned back toward the knees, then lean back slowly. Reverse prayer behind the back. Pole work overhead and behind you.',lens:'Katonah moves a pole around the body to find space in the wrists and shoulders. The arms are the second floor’s tools; the lungs are where the house takes in inspiration.'},
+palms:{n:'Palms',o:'pericardium',ch:'The pericardium channel runs down the middle of the inner arm to PC 8, palace of toil, in the center of the palm.',how:'Spread the palms in down dog and lift the center of each one like a dome.',lens:'Second floor, ability. The hands make contact; the pericardium guards the heart they serve.'},
+sideRibs:{n:'Side ribs',o:'liver',ch:'The liver channel ends on the ribs at LR 14. The gallbladder channel runs down the side body.',how:'Side bends and twists: gate pose, revolved side angle.',lens:'Katonah’s restorative practice treats each shape as a way to work an organ: filling the lungs, flushing the kidneys, stretching the liver.'},
+outerHips:{n:'Outer hips',o:'gallbladder',ch:'The gallbladder channel crosses the outer hip at GB 30 and runs down the outer leg.',how:'Cow face legs, gomukhasana. Pigeon. Long holds along the outer line of the leg.',lens:'A Katonah class for moving stagnation works the hips, outer leg and inner thigh, with cow face among its poses.'},
+groins:{n:'Groins',o:'liver',ch:'The liver channel climbs the inner thigh, circles the groin and rises to the ribs.',how:'Bound angle, baddha konasana. Low lunge. Wide-legged forward fold.',lens:'First floor, stability. The hips and abdomen are the ground floor of the house.'},
+innerKnees:{n:'Inner knees',o:'spleen',ch:'The spleen channel climbs the inner leg from the big toe. SP 9 sits just below the inner knee.',how:'Wide squat, malasana, elbows pressing the knees open. Hero pose on a block.',lens:'Earth sits in the center: the spleen turns what you take in into intention and action.'},
+ankles:{n:'Ankles',o:'kidneys',ch:'The kidney channel circles the inner ankle. Its source point, KI 3, sits between the ankle bone and the Achilles.',how:'Squat with the heels down. Ankle circles. Hero pose.',lens:'First floor, stability. The kidneys and adrenals live downstairs with the pelvic floor.'},
+soles:{n:'Soles',o:'kidneys',ch:'The kidney channel begins on the sole at KI 1, bubbling spring.',how:'Tadasana: spread the soles and lift the inner arches.',lens:'First floor, stability. The feet are how you step into the world.'}};
+const ORDER=['soles','ankles','innerKnees','groins','outerHips','sideRibs','palms','wrists','armpits','collarbones','nose','ears','eyes'];
+const opened=new Set(['soles','ankles','wrists']);
+let sel='wrists',mode='k',selO=null,timer=null,step=0;
+const stage=$('#stage'),fig=$('#body'),W=$('#wires'),play=$('#play');
+const cv=o=>'var('+G[o].v+')';
+$$('.ch:not(.portal)').forEach(p=>{const L=Math.ceil(p.getTotalLength());p.style.setProperty('--L',L);p.style.strokeDasharray=L});
+function act(k){return mode==='o'?O[k].o===selO:k===sel}
+function block(h,t){const s=document.createElement('section'),a=document.createElement('h3'),p=document.createElement('p');a.textContent=h;p.textContent=t;s.append(a,p);return s}
+function readout(){
+const rd=$('#rd'),hud=$('#hud'),re=$('#re');let c='var(--ice)',t,e,f,h,bl;
+if(mode==='o'){const g=G[selO],ks=Object.keys(O).filter(k=>O[k].o===selO);c=cv(selO);t=g.n;e=g.e;f=g.f;h=g.n+': '+ks.length+' opening'+(ks.length>1?'s':'');bl=ks.map(k=>block(O[k].n,O[k].how))}
+else if(sel){const o=O[sel],g=G[o.o];c=cv(o.o);t=o.n+' → '+g.n.toLowerCase();e=g.e;f=g.f;h=t;bl=[block('Channel',o.ch),block('How to open',o.how),block('Katonah lens',o.lens)]}
+else{t='Pick an opening';e='';f='Each one sits on a channel that runs inward to an organ.';h=t;bl=[block('Start here','Try the wrists. The lung channel runs from the chest, through the wrist crease, to the thumb.')]}
+rd.style.setProperty('--c',c);hud.style.setProperty('--c',c);
+$('#rt').textContent=t;re.textContent=e;re.hidden=!e;$('#rf').textContent=f;hud.textContent=h;
+$('#rg').replaceChildren(...bl);
+}
+function wires(){
+if(getComputedStyle(W).display==='none')return;
+const sr=stage.getBoundingClientRect(),m=fig.getScreenCTM();if(!m)return;
+const P=(x,y)=>[m.a*x+m.c*y+m.e-sr.left,m.b*x+m.d*y+m.f-sr.top];
+const r1=v=>v.toFixed(1);let s='';
+['L','R'].forEach(sd=>{
+const col=$('.col.'+sd),cr=col.getBoundingClientRect();
+[...col.querySelectorAll('.slot:not(.chip)')].forEach((b,i)=>{
+const k=b.dataset.id,r=b.getBoundingClientRect(),[jx,jy]=P(J[k][0],J[k][1]),y0=r.top+r.height/2-sr.top;
+const x0=sd==='L'?r.right-sr.left:r.left-sr.left,lx=sd==='L'?cr.right-sr.left+6+i*5:cr.left-sr.left-6-i*5;
+const cls=(act(k)?' on':'')+(opened.has(k)?' open':''),c='--c:'+cv(O[k].o);
+s+='<path class="w'+cls+'" style="'+c+'" d="M'+r1(x0)+','+r1(y0)+'H'+r1(lx)+'V'+r1(jy)+'H'+r1(jx)+'"/>';
+s+='<rect class="port'+cls+'" style="'+c+'" x="'+r1(sd==='L'?x0:x0-4)+'" y="'+r1(y0-2)+'" width="4" height="4"/>';
+});
+});
+W.innerHTML=s;
+}
+function paint(){
+const lit=new Set([...opened].map(k=>O[k].o)),cur=mode==='o'?selO:(sel?O[sel].o:null);
+$$('.slot').forEach(b=>{const k=b.dataset.id,a=act(k);b.classList.toggle('on',a);b.classList.toggle('open',opened.has(k));b.setAttribute('aria-pressed',a)});
+$$('#organs button').forEach(b=>b.classList.toggle('on',mode==='o'&&b.dataset.o===selO));
+$$('.org').forEach(p=>{const o=p.dataset.o;p.classList.toggle('on',o===cur);p.classList.toggle('open',lit.has(o))});
+$$('.ch').forEach(p=>{const k=p.dataset.k;p.classList.toggle('open',opened.has(k));p.classList.remove('on');if(act(k)){void p.getBoundingClientRect();p.classList.add('on')}});
+$$('.tail').forEach(p=>p.classList.toggle('on',act(p.dataset.k)));
+$$('.jt').forEach(g=>{const k=g.dataset.k;g.classList.toggle('on',act(k));g.classList.toggle('open',opened.has(k))});
+const fl=$('#flow'),tg=$('#tgt');
+if(mode==='k'&&sel){fl.setAttribute('d',$('#ch-'+sel).getAttribute('d'));fl.style.setProperty('--c',cv(O[sel].o));fl.classList.remove('on');void fl.getBoundingClientRect();fl.classList.add('on');tg.setAttribute('transform','translate('+J[sel][0]+','+J[sel][1]+')');tg.style.setProperty('--c',cv(O[sel].o));tg.classList.add('on')}
+else{fl.classList.remove('on');tg.classList.remove('on')}
+$('#n').textContent=opened.size;$('#bar').style.width=(opened.size/13*100).toFixed(1)+'%';
+readout();wires();
+}
+function stop(){clearInterval(timer);timer=null;play.textContent='Practice all'}
+function pick(k){stop();mode='k';sel=k;opened.add(k);paint()}
+$$('.slot').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.id)));
+$$('.jt').forEach(g=>g.addEventListener('click',()=>pick(g.dataset.k)));
+$$('#organs button').forEach(b=>b.addEventListener('click',()=>{stop();mode='o';selO=b.dataset.o;paint()}));
+play.addEventListener('click',()=>{
+if(timer){stop();return}
+mode='k';step=0;play.textContent='Pause';
+const go=()=>{sel=ORDER[step];opened.add(sel);paint();step++;if(step>=ORDER.length)stop()};
+go();timer=setInterval(go,2300);
+});
+$('#reset').addEventListener('click',()=>{stop();opened.clear();sel=null;selO=null;mode='k';paint()});
+const ro=new ResizeObserver(()=>wires());ro.observe(stage);
+if(document.fonts)document.fonts.ready.then(wires);
+paint();
+}
+</script>
+</body>
+</html>

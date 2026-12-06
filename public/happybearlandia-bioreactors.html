@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HappyBearLandia bioreactors</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#eef5e4}
+html{scroll-behavior:smooth}
+a{color:#17230f}a:hover{color:#3d6a1f;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #17230f;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #eef5e4; color: #17230f; font-family: 'Rubik', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="HappyBearLandia home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #17230f; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.01em">
+<svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><circle cx="8" cy="7" r="4" fill="#17230f"></circle><circle cx="22" cy="7" r="4" fill="#17230f"></circle><circle cx="15" cy="16" r="10" fill="#17230f"></circle><circle cx="15" cy="18" r="4" fill="{{accent}}"></circle></svg>
+<span>HappyBearLandia</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #17230f; text-decoration: none; padding: 10px 0">Placement</a>
+<a href="#ingredients" style="color: #17230f; text-decoration: none; padding: 10px 0">Ingredients</a>
+<a href="#start" style="color: #17230f; text-decoration: none; padding: 10px 0">The neighborhood</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #17230f; color: #eef5e4">Play /world</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Place a bioreactor, and feed it a neighborhood</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #46553a; max-width: 33em">A new SimCity-style mode for HappyBearLandia /world. Zone a tile, drop a bioreactor, and route what it needs (water, sugar feedstock, nitrogen, air and power) from the streets around it. Every reactor shows what it makes and who it serves.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #17230f">Play the district</a>
+<a href="#ingredients" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #17230f; box-shadow: inset 0 0 0 1.5px #17230f">See the ingredient list</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #46553a">Tiles, residents and plans come from the same /world simulator.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #d6ebf7 0%, #e7f3ee 55%, #f1f7e9 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="reactor" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #17230f; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">bioreactor</span>
+<span data-lab="place" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #17230f; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">next placement</span>
+<span data-lab="radius" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #17230f; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">service radius</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #46553a">Supplies run along the roads into each reactor. <span style="white-space: nowrap"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2f8cff; vertical-align: 0"></span> water</span> <span style="white-space: nowrap"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b"></span> sugar feedstock</span> <span style="white-space: nowrap"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8b5cf6"></span> nitrogen</span> <span style="white-space: nowrap"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef4444"></span> power</span></figcaption>
+</figure>
+</section>
+<section id="how" style="background: #eef5e4">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">Three steps to a working reactor</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #17230f; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Zone and place</h3>
+<p style="margin: 0; color: #46553a">Reactors snap to the tile grid. Footprint, power draw and noise radius show before you click.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #17230f; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Route the ingredients</h3>
+<p style="margin: 0; color: #46553a">Water, feedstock, nitrogen, air and power arrive by road and pipe. A shortfall lights up on the map.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #17230f; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Ask the neighbors</h3>
+<p style="margin: 0; color: #46553a">Simulated residents journal about jobs, smells and benefits, and those journals feed the Civic Synthesis vote on where the next one goes.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="ingredients" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 56px; align-items: flex-end; margin-bottom: 28px">
+<h2 style="margin: 0 0 16px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; flex: 1 1 420px; min-width: 0; margin: 0">What a bioreactor needs from the neighborhood</h2>
+<p style="flex: 1 1 360px; min-width: 0; margin: 0; color: #46553a">Most industrial fermentation runs on the same short list. Each line becomes a supply route on the map.</p>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 16px; min-width: 560px">
+<thead><tr><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #46553a; border-bottom: 1.5px solid #17230f">Ingredient</th><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #46553a; border-bottom: 1.5px solid #17230f">What it does</th><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #46553a; border-bottom: 1.5px solid #17230f">Where it comes from in the district</th></tr></thead>
+<tbody>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Water</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Most of the broth, plus cooling</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">Water mains and treated greywater</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Sugar feedstock</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Food for the cells</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">Corn or beet sugar, sorted food waste</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Nitrogen</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Builds the cells’ proteins</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">Ammonia or yeast extract, by truck</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Air</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Oxygen for aerobic cultures</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">Filtered and compressed on site</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Trace minerals</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Help the cells’ enzymes work</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">Mineral salts, delivered monthly</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Power and heat control</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">Stirring, pumping, and holding about 30 to 37 °C</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">The grid and rooftop solar</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; font-weight: 600">Starter culture</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top">The cells that do the work</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #d3dec6; vertical-align: top; color: #46553a">The district’s seed lab</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 18px 0 0; font-size: 15px; color: #46553a">What comes out: food protein, enzymes, medicines and bioplastics.</p>
+</div>
+</section>
+<section id="start" style="background: #17230f; color: #eef5e4">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Build the district</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #b9c9a8">Start with one reactor on an empty lot and grow the district from there.</p>
+</div>
+<a href="https://happybearlandia.fly.dev/world" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #eef5e4; color: #17230f">Play /world</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #46553a">
+<p style="margin: 0">HappyBearLandia. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://happybearlandia.fly.dev" style="color: #46553a">happybearlandia.fly.dev</a>
+<a href="https://github.com/adnanwahab/happybearlandia" style="color: #46553a">GitHub: happybearlandia</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#f2a900","options":["#f2a900","#ff7a59","#35c3a0"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#f2a900';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#f2a900', pa = prev.accent ?? '#f2a900';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ink":"#17230f","grass":"#a6d07a","grass2":"#98c46d","road":"#5b666e","line":"#f3efe4","wall":"#fffaf0","roof1":"#e8774f","roof2":"#5b8def","tree":"#3d8b4f","trunk":"#7a5a3a","steel":"#d7dee4","pad":"#c9ccc4","water":"#2f8cff","sugar":"#f59e0b","nitro":"#8b5cf6","power":"#ef4444"},
+      accent: this.props.accent ?? '#f2a900',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: true,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 300);
+    api.lights(scene, { sky: '#ffffff', ground: '#9bb38a', hemi: 1.45, dir: 2.6, pos: [7, 14, 4], shadow: true, shadowSize: 10 });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const N = 12, half = (N - 1) / 2;
+    const tile = (i, j) => V(i - half, 0, j - half);
+    const RC = 4, RR = 7;
+    const isRoad = (i, j) => i === RC || j === RR;
+    const reactors = [[5, 3], [2, 8], [8, 6]];
+    const cands = [[5, 9], [3, 5], [9, 8], [7, 4]];
+    const busy = new Set([...reactors, ...cands].map(([i, j]) => i + ',' + j));
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = V(1, 1, 1);
+    const place = (mesh, idx, p, rotY = 0, s = one) => { q.setFromAxisAngle(V(0, 1, 0), rotY); m4.compose(p, q, s); mesh.setMatrixAt(idx, m4); };
+  
+    // ground tiles and roads
+    const grass = [], road = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) (isRoad(i, j) ? road : grass).push([i, j]);
+    const gm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.98, 0.3, 0.98), new THREE.MeshStandardMaterial({ roughness: 0.95 }), grass.length);
+    const c1 = new THREE.Color(P.grass), c2 = new THREE.Color(P.grass2);
+    grass.forEach(([i, j], k) => { place(gm, k, tile(i, j).add(V(0, -0.15, 0))); gm.setColorAt(k, (i + j) % 2 ? c1 : c2); });
+    gm.receiveShadow = true;
+    const rm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.26, 1), api.std(P.road, { roughness: 0.9 }), road.length);
+    road.forEach(([i, j], k) => place(rm, k, tile(i, j).add(V(0, -0.17, 0))));
+    rm.receiveShadow = true;
+    const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.02, 0.06), api.basic(P.line), road.length);
+    road.forEach(([i, j], k) => place(dash, k, tile(i, j).add(V(0, -0.03, 0)), i === RC && j !== RR ? Math.PI / 2 : 0));
+    scene.add(gm, rm, dash);
+  
+    // houses and trees
+    const homes = [], trees = [];
+    grass.forEach(([i, j]) => {
+      if (busy.has(i + ',' + j)) return;
+      const r = rand();
+      if (r < 0.36) homes.push([i, j, rand()]); else if (r < 0.62) trees.push([i, j, rand()]);
+    });
+    const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(0.56, 0.42, 0.56), api.std(P.wall, { roughness: 0.8 }), homes.length);
+    const roofG = new THREE.ConeGeometry(0.45, 0.34, 4);
+    roofG.rotateY(Math.PI / 4);
+    const roofs = new THREE.InstancedMesh(roofG, new THREE.MeshStandardMaterial({ roughness: 0.7 }), homes.length);
+    const r1 = new THREE.Color(P.roof1), r2 = new THREE.Color(P.roof2);
+    homes.forEach(([i, j, r], k) => {
+      const p = tile(i, j);
+      place(walls, k, p.clone().add(V(0, 0.21, 0)));
+      place(roofs, k, p.clone().add(V(0, 0.59, 0)));
+      roofs.setColorAt(k, r < 0.65 ? r1 : r2);
+    });
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.06, 0.24, 6), api.std(P.trunk), trees.length);
+    const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.26, 0), api.std(P.tree, { roughness: 0.8, flatShading: true }), trees.length);
+    trees.forEach(([i, j, r], k) => {
+      const p = tile(i, j).add(V((r - 0.5) * 0.3, 0, (rand() - 0.5) * 0.3));
+      place(trunks, k, p.clone().add(V(0, 0.12, 0)));
+      const s = 0.8 + r * 0.5;
+      place(crowns, k, p.clone().add(V(0, 0.42, 0)), r * 3, V(s, s, s));
+    });
+    [walls, roofs, trunks, crowns].forEach((m) => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+  
+    // bioreactors
+    const steelM = api.std(P.steel, { roughness: 0.35, metalness: 0.45 });
+    const padM = api.std(P.pad, { roughness: 0.9 });
+    const bandM = new THREE.MeshStandardMaterial({ color: A, emissive: A, emissiveIntensity: 0.55, roughness: 0.4 });
+    const ghostM = new THREE.MeshStandardMaterial({ color: A, transparent: true, opacity: 0.38, depthWrite: false });
+    const tankG = new THREE.CylinderGeometry(0.3, 0.3, 0.86, 28), domeG = new THREE.SphereGeometry(0.3, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), bandG = new THREE.CylinderGeometry(0.315, 0.315, 0.16, 28), padG = new THREE.BoxGeometry(0.9, 0.06, 0.9);
+    function reactor(ghost) {
+      const g = new THREE.Group();
+      const parts = [[padG, ghost ? ghostM : padM, 0.03], [tankG, ghost ? ghostM : steelM, 0.49], [domeG, ghost ? ghostM : steelM, 0.92], [bandG, ghost ? ghostM : bandM, 0.64]];
+      parts.forEach(([geo, m, y]) => { const mesh = new THREE.Mesh(geo, m); mesh.position.y = y; mesh.castShadow = !ghost; g.add(mesh); });
+      scene.add(g);
+      return g;
+    }
+    reactors.forEach(([i, j]) => reactor(false).position.copy(tile(i, j)));
+    const ghost = reactor(true);
+    const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-0.49, 0, -0.49), V(0.49, 0, -0.49), V(0.49, 0, 0.49), V(-0.49, 0, 0.49), V(-0.49, 0, -0.49)]), new THREE.LineBasicMaterial({ color: P.ink }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.12, 2.32, 72), new THREE.MeshBasicMaterial({ color: A, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    scene.add(outline, ring);
+  
+    // supply routes along the roads (breadth-first search over road tiles)
+    function route(from, to) {
+      const key = (a) => a[0] + ',' + a[1];
+      const prev = new Map([[key(from), null]]);
+      const qq = [from];
+      while (qq.length) {
+        const c = qq.shift();
+        if (key(c) === key(to)) break;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n2 = [c[0] + di, c[1] + dj];
+          if (n2[0] < 0 || n2[1] < 0 || n2[0] >= N || n2[1] >= N || !isRoad(n2[0], n2[1]) || prev.has(key(n2))) continue;
+          prev.set(key(n2), c);
+          qq.push(n2);
+        }
+      }
+      const out = [];
+      for (let c = to; c; c = prev.get(key(c))) out.unshift(c);
+      return out;
+    }
+    const entries = [[P.water, [RC, 0]], [P.sugar, [RC, N - 1]], [P.nitro, [0, RR]], [P.power, [N - 1, RR]]];
+    const flows = [];
+    reactors.forEach(([ri, rj]) => {
+      const adj = [[ri - 1, rj], [ri + 1, rj], [ri, rj - 1], [ri, rj + 1]].find(([i, j]) => i >= 0 && j >= 0 && i < N && j < N && isRoad(i, j));
+      entries.forEach(([col, start], e) => {
+        const tiles = route(start, adj);
+        const cp = new THREE.CurvePath();
+        const pts = tiles.map(([i, j]) => tile(i, j).add(V(e % 2 ? 0.12 : -0.12, 0.1, e < 2 ? 0.12 : -0.12)));
+        pts.unshift(pts[0].clone().add(tile(...start).sub(tile(RC, RR)).normalize().multiplyScalar(0.6)));
+        pts.push(tile(ri, rj).add(V(0, 0.35, 0)));
+        for (let k = 0; k < pts.length - 1; k++) cp.add(new THREE.LineCurve3(pts[k], pts[k + 1]));
+        for (let k = 0; k < 3; k++) flows.push({ cp, col: new THREE.Color(col), off: k / 3 + rand() * 0.1, sp: 0.07 + rand() * 0.02 });
+      });
+    });
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 12, 8), api.basic('#ffffff'), flows.length);
+    flows.forEach((f, k) => dots.setColorAt(k, f.col));
+    scene.add(dots);
+  
+    const cur = V(0, 0, 0);
+    const lR = tile(...reactors[0]).add(V(0, 1.15, 0)), lP = V(0, 0, 0), lRad = V(0, 0, 0);
+    api.lab('reactor', () => lR, 'top');
+    api.lab('place', () => lP.copy(cur).add(V(0, 1.25, 0)), 'top');
+    api.lab('radius', () => lRad.copy(cur).add(V(1.62, 0.05, 1.62)), 'right');
+  
+    const target = V(0, 0.2, 0), dir = V(1, 0.82, 1).normalize();
+    const tv = V(0, 0, 0), sv = V(1, 1, 1);
+    return {
+      scene, camera, still: 3.1,
+      fit(w, h) {
+        const aspect = w / h, needW = 7.9, needH = 5.7;
+        let hw, hh;
+        if (needW / needH > aspect) { hw = needW; hh = needW / aspect; } else { hh = needH; hw = needH * aspect; }
+        camera.left = -hw; camera.right = hw; camera.top = hh; camera.bottom = -hh;
+        camera.position.copy(target).addScaledVector(dir, 40);
+        camera.lookAt(target);
+      },
+      update(t) {
+        const k = Math.floor(t / 4.2), u = t / 4.2 - k;
+        const a = tile(...cands[k % cands.length]), b = tile(...cands[(k + 1) % cands.length]);
+        const e = api.smooth(0.78, 1, u);
+        cur.copy(a).lerp(b, e);
+        ghost.position.copy(cur);
+        ghost.position.y = 0.02 + 0.08 * Math.sin(t * 3);
+        outline.position.copy(cur).add(V(0, 0.02, 0));
+        ring.position.copy(cur).add(V(0, 0.05, 0));
+        const pulse = 1 + 0.04 * Math.sin(t * 2.4);
+        ring.scale.set(pulse, pulse, 1);
+        ring.material.opacity = (1 - e * 0.8) * (0.75 + 0.2 * Math.sin(t * 2.4));
+        bandM.emissiveIntensity = 0.45 + 0.25 * Math.sin(t * 2);
+        flows.forEach((f, i) => {
+          const s = (t * f.sp + f.off) % 1;
+          f.cp.getPointAt(s, tv);
+          const sc = s > 0.94 ? (1 - s) / 0.06 : 1;
+          sv.set(sc, sc, sc);
+          m4.compose(tv, q.identity(), sv);
+          dots.setMatrixAt(i, m4);
+        });
+        dots.instanceMatrix.needsUpdate = true;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

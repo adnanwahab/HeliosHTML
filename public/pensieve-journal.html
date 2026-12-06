@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensieve Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* VOICE  hushed and private: a ritual for one person at night, not a dashboard
+   IDEA   a stone pensieve; each journal line is drawn off the page as a silver thread
+   PICTURE the basin, full-bleed and live; memories circle in it as rings of glowing words
+   COLOUR deep blue night #030716, electric blue light with rainbow iridescence, white for the one action
+   TYPE   Cormorant Garamond for writing and memories, Figtree for small labels
+   LAYOUT laptop: basin fills the screen, journal card floats left; phone: basin above, journal sheet below */
+:root{color-scheme:dark;--bg:#030716;--ink:#e8eefc;--muted:#8f9cc0;--line:rgba(150,190,255,.18);--card:rgba(6,12,34,.64)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.journal{position:fixed;z-index:3;top:16px;left:16px;width:356px;max-height:calc(100% - 32px);display:flex;flex-direction:column;gap:14px;padding:18px 18px 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15)}
+.j-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:600 36px/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;color:#f1f5ff}
+.mic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mic:hover{background:rgba(210,224,255,.08)}
+.mic.on{background:rgba(255,128,150,.16);border-color:rgba(255,160,180,.55);color:#ffd9e0}
+.date{display:block;margin:0 0 8px;font-size:14px;font-weight:500;color:var(--muted)}
+#entry{display:block;width:100%;min-height:120px;max-height:38vh;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);color:var(--ink);font:500 20px/1.45 "Cormorant Garamond",Georgia,serif;outline:none}
+#entry::placeholder{color:#78839a}
+#entry:focus{border-color:rgba(212,226,255,.42);box-shadow:0 0 0 3px rgba(150,180,255,.14)}
+.partial{margin:6px 2px 0;font:italic 500 17px/1.4 "Cormorant Garamond",Georgia,serif;color:#a8b5cf}
+.partial:empty{display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.hint{font-size:13px;color:var(--muted)}
+#pour{flex:none;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#dce8ff;color:#0a0f1c;font:600 15px Figtree,system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .15s,opacity .15s}
+#pour:hover{background:#fff}
+#pour:active{transform:scale(.97)}
+#pour:disabled{opacity:.32;cursor:default;transform:none}
+button:focus-visible{outline:2px solid #cfe0ff;outline-offset:2px}
+.mems{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.mems-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:0 2px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;text-align:left}
+.mems-head span+span{color:var(--muted);font-weight:500}
+.list{list-style:none;margin:0;padding:2px 0 0;overflow:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin}
+.empty{margin:10px 2px 0;color:var(--muted);font-size:14px}
+.day{padding:12px 6px 4px;font-size:13px;font-weight:500;color:var(--muted)}
+.mem{display:flex;align-items:center;border-radius:10px;transition:background .2s}
+.mem.hot{background:rgba(205,220,255,.08)}
+.mem.out{background:rgba(205,220,255,.14)}
+.mem-main{flex:1;display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:baseline;gap:10px;min-height:44px;padding:8px 4px 8px 8px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.dot{width:8px;height:8px;border-radius:50%}
+.mem-text{font:500 18px/1.28 "Cormorant Garamond",Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mem-time{font-size:13px;color:var(--muted);white-space:nowrap}
+.forget{flex:none;min-width:40px;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--muted);font:500 20px/1 Figtree,system-ui,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s}
+.mem:hover .forget,.mem.hot .forget,.forget:focus-visible,.forget.armed{opacity:1}
+.forget:hover{color:#fff}
+.forget.armed{color:#ffc9d2;font-size:13px;font-weight:600}
+.status{margin:0;font-size:13px;color:var(--muted)}
+.tip{position:fixed;z-index:6;max-width:300px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(7,10,19,.88);pointer-events:none;color:#f0f4ff;font:500 18px/1.3 "Cormorant Garamond",Georgia,serif}
+.tip small{display:block;margin-top:4px;font:500 13px/1.3 Figtree,system-ui,sans-serif;color:var(--muted)}
+.caption{position:fixed;z-index:2;transform:translateX(-50%);margin:0;text-align:center;pointer-events:none;font-size:13px;line-height:1.5;color:#c6d3f0;white-space:nowrap;text-shadow:0 0 3px #030716,0 0 10px #030716,0 0 18px #030716}
+.caption span{display:block}
+.caption span+span{color:#a3afc7}
+.hints{position:fixed;z-index:2;right:20px;bottom:16px;max-width:300px;margin:0;text-align:right;font-size:13px;color:#8692aa;pointer-events:none;transition:opacity 1.4s}
+.lift{position:fixed;z-index:4;margin:0;white-space:pre-wrap;overflow:hidden;pointer-events:none;color:#eef3ff;border:1px solid transparent}
+.lift.go{animation:lift 1.2s ease-out forwards}
+@keyframes lift{to{opacity:0;transform:translateY(-30px);filter:blur(6px)}}
+.nogl{position:fixed;left:0;right:0;top:45%;margin:0;text-align:center;color:var(--muted)}
+@media (max-width:719px){
+.journal{top:auto;left:0;right:0;bottom:0;width:auto;max-height:58%;padding:14px 16px 12px;gap:10px;border-radius:20px 20px 0 0;border-bottom:0}
+h1{font-size:30px}
+#entry{min-height:84px;font-size:19px}
+.hint{display:none}
+.row{justify-content:flex-end}
+.mems.closed .list,.mems.closed .empty{display:none}
+.hints{display:none}
+.tip{max-width:240px}
+}
+@media (prefers-reduced-motion:reduce){.lift.go{animation:none;opacity:0}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-label="A stone pensieve of swirling silver light. Each journal line becomes a ring of glowing words in the basin."></canvas>
+<aside class="journal" id="journal" aria-label="Journal">
+  <header class="j-head">
+    <h1>Pensieve</h1>
+    <button id="mic" class="mic" type="button" aria-label="Dictate" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  </header>
+  <form id="compose">
+    <label class="date" for="entry" id="today">Today</label>
+    <textarea id="entry" rows="4" placeholder="Write a thought. Each line becomes its own memory. Paste a Reflect daily note to pour in the whole day."></textarea>
+    <p class="partial" id="partial" aria-live="polite"></p>
+    <div class="row">
+      <span class="hint" id="keyhint">Ctrl Enter pours</span>
+      <button id="pour" type="submit" disabled>Pour in</button>
+    </div>
+  </form>
+  <section class="mems" id="mems">
+    <button class="mems-head" id="memsToggle" type="button" aria-expanded="true" aria-controls="list"><span>In the basin</span><span id="count">0</span></button>
+    <p class="empty" id="empty">Nothing in the basin yet.</p>
+    <ol class="list" id="list"></ol>
+  </section>
+  <p class="status" id="status">Waking the basin…</p>
+</aside>
+<p class="caption" id="caption" hidden><span id="capDate"></span><span>Click anywhere to let it sink.</span></p>
+<div class="tip" id="tip" hidden></div>
+<p class="hints" id="hints">Click a ring of words to draw that memory back out. Drag to turn the basin.</p>
+<p class="nogl" id="nogl" hidden>This pensieve needs WebGL, and this browser has it switched off.</p>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+{
+const $ = id => document.getElementById(id);
+const canvas = $('scene'), journal = $('journal'), form = $('compose'), entry = $('entry'), pourBtn = $('pour'),
+  list = $('list'), countEl = $('count'), emptyEl = $('empty'), statusEl = $('status'), tip = $('tip'),
+  caption = $('caption'), capDate = $('capDate'), hints = $('hints'), micBtn = $('mic'), partialEl = $('partial'),
+  memsEl = $('mems'), memsToggle = $('memsToggle');
+const DEBUG = location.hash === '#debug';
+const TAU = Math.PI * 2, SURF = 0.1, POOL_R = 3.86;
+const FONT = '"Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif';
+const FPX = 64, TEXT_EM = 0.42, POOL_EM = 0.24;
+const LANES = [1.3, 1.6, 1.9, 2.2, 2.5, 2.8, 3.1, 3.4, 3.62];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600;
+const LS = 'pensieve.memories.v1', LSD = 'pensieve.draft.v1';
+// Marked sample: lines from a Nov 29 daily note, shown only while the basin holds nothing of yours.
+const SAMPLE = [
+  'make simulator realistic',
+  'how to model wants and needs for 8 billion people, for individual and group',
+  'loop: journal → constitution → simulate. make all 4 apps work cohesively',
+  "voting → simulate world's votes",
+  'right speech, right thought',
+  'change is my responsibility',
+];
+
+// ---------- moods: a small lexicon tints each memory
+const MOODS = {
+  joy:   { h: .12, w: 'happy glad joy joyful grateful gratitude thankful excited fun laugh laughed proud celebrate yay great amazing wonderful delight delighted best won win' },
+  love:  { h: .92, w: 'love loved loving heart kiss hug hugs miss partner girlfriend boyfriend wife husband sweet adore together' },
+  calm:  { h: .76, w: 'calm peace peaceful quiet still rest breathe meditate meditation silence silent slow gentle sleep relax serene vow' },
+  drive: { h: .5,  w: 'build make made ship launch simulate simulator research code design plan idea ideas model create write learn study work project app apps agents organize tune realistic deploy laws voting votes constitution loop' },
+  ache:  { h: .62, w: 'sad tired lonely alone lost grief cry cried hurt empty low exhausted sorry regret' },
+  storm: { h: .0,  w: 'angry anger mad furious anxious anxiety stress stressed worried worry fear afraid scared panic frustrated hate overwhelmed annoyed' },
+};
+const LEX = new Map();
+for (const [k, v] of Object.entries(MOODS)) for (const w of v.w.split(' ')) LEX.set(w, k);
+function moodOf(text) {
+  const score = {};
+  for (const w of text.toLowerCase().match(/[a-z']+/g) || []) { const k = LEX.get(w); if (k) score[k] = (score[k] || 0) + 1; }
+  let best = 'silver', n = 0;
+  for (const [k, v] of Object.entries(score)) if (v > n) { best = k; n = v; }
+  return best;
+}
+// each memory starts its rainbow at its mood's hue (a quiet line gets a hue from its id)
+const hueOf = m => MOODS[m.mood] ? MOODS[m.mood].h : [...m.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+const cssHue = m => `hsl(${Math.round(hueOf(m) * 360)} 95% 70%)`;
+
+// ---------- shaders
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}`;
+const SURF_GLSL = `
+uniform float uRipT; uniform float uRipA; uniform vec2 uRipO;
+float surfY(vec2 q, float t){
+  float r = length(q); float th = atan(q.y, q.x);
+  float y = ${SURF.toFixed(2)} - .30 * exp(-r * r * .45) + .035 * sin(r * 3.1 - t * 1.05 + th * 2.) + .02 * sin(r * 5.3 + t * .7 - th * 3.);
+  float d = length(q - uRipO) - uRipT * 1.4;
+  return y + uRipA * exp(-d * d * 5.) * sin(d * 9.) * .07;
+}`;
+const COLOR = `
+vec3 hue(float h){ return clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); }`;
+const DOT_F = `
+varying vec3 vC; varying float vA;
+void main(){
+  vec2 c = gl_PointCoord - .5; float d = dot(c, c) * 4.;
+  if (d > 1.) discard;
+  gl_FragColor = vec4(vC, vA * max(exp(-d * 3.2) - .04, 0.));
+}`;
+// the liquid: threads drawn into a slow vortex, plus a haze of loose motes
+const LIQ_V = `
+uniform float uTime, uSizeK, uPulse, uStirA; uniform vec2 uStirP, uStirV;
+attribute vec4 aR;
+varying vec3 vC; varying float vA;
+${NOISE}
+${SURF_GLSL}
+${COLOR}
+void main(){
+  float t = uTime; float r, th, fade = 1., hh;
+  bool arm = aR.x < .64;
+  if (arm) {
+    float k = floor(aR.x / .64 * 4.);
+    float s = fract(aR.y + t * (.005 + .006 * aR.z));
+    r = mix(3.8, .12, pow(s, .85));
+    float w = (aR.z - .5) * (.36 + .62 * s) + (aR.w - .5) * .2;
+    th = k * 1.5707963 + 1.9 * log(r) + t * .07 + w;
+    fade = smoothstep(0., .07, s) * smoothstep(1., .88, s);
+    hh = k * .25 + s * .7 + t * .015;
+  } else {
+    r = mix(.08, 3.82, sqrt(aR.y));
+    th = aR.z * 6.2831853 + t * (.03 + .22 / (.7 + r));
+    hh = th * .159 + r * .12 + t * .015;
+  }
+  vec2 q = vec2(cos(th), sin(th)) * r;
+  vec3 nq = vec3(q * .5, t * .06);
+  q += vec2(snoise(nq), snoise(nq + 19.1)) * .27;
+  float rr = length(q);
+  if (rr > 3.84) { q *= 3.84 / rr; rr = 3.84; }
+  vec2 sd = q - uStirP; float infl = exp(-dot(sd, sd) * 2.) * uStirA;
+  q += uStirV * infl * .2 + vec2(-sd.y, sd.x) * infl * .4;
+  vec3 p = vec3(q.x, surfY(q, t) + (aR.w - .5) * .05 + infl * .08, q.y);
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  float tw = .7 + .3 * sin(t * (1.3 + aR.z * 2.7) + aR.w * 40.);
+  gl_PointSize = max(1., mix(.02, .055, aR.w * aR.w) * tw * uSizeK / -mv.z);
+  float core = exp(-rr * rr * .22);
+  vA = fade * (.16 + .46 * core) * tw * (arm ? 1. : .55) * (1. + uPulse * .5);
+  vec3 rb = hue(fract(hh + aR.w * .08));
+  vC = mix(mix(vec3(.06, .26, 1.), rb, arm ? .7 : .45), vec3(.6, .8, 1.), core * .4);
+}`;
+// one memory: the same particles are a line of text in the air, a thread in transit, or a ring of words in the water
+const MEM_V = `
+uniform float uTime, uSizeK, uStirA; uniform vec2 uStirP, uStirV; uniform vec3 uCamR, uCamU;
+uniform float uMorph, uFlip, uAppear, uHi, uDiss, uGone, uRingR, uRingTh, uRingY, uPoolK, uTextK;
+uniform vec3 uAnchor, uSpawn; uniform float uHue;
+attribute vec2 aText; attribute vec2 aPool; attribute float aOrd; attribute vec4 aR;
+varying vec3 vC; varying float vA;
+${NOISE}
+${SURF_GLSL}
+${COLOR}
+float eio(float x){ return x < .5 ? 4. * x * x * x : 1. - pow(-2. * x + 2., 3.) * .5; }
+void main(){
+  float t = uTime;
+  float th = uRingTh - aPool.x * uPoolK / uRingR;
+  float dy = aPool.y * uPoolK;
+  float r = uRingR - dy * .53;
+  vec2 q = vec2(cos(th), sin(th)) * r;
+  float diss = mix(uDiss, .02, uHi);
+  vec3 nq = vec3(q * .9, t * .1);
+  q += (vec2(snoise(nq), snoise(nq + 31.7)) * .07 + (aR.zw - .5) * .025) * diss;
+  vec2 sd = q - uStirP; float infl = exp(-dot(sd, sd) * 2.) * uStirA;
+  q += uStirV * infl * .2 + vec2(-sd.y, sd.x) * infl * .4;
+  vec3 pool = vec3(q.x, surfY(q, t) + uRingY + dy * .85 + (aR.y - .5) * .03 * diss + snoise(nq + 5.3) * .03 * diss + infl * .08 + uHi * .05, q.y);
+  vec3 text = uAnchor + (uCamR * aText.x + uCamU * (aText.y + .01 * sin(t * 1.6 + aText.x * 1.7))) * uTextK;
+  vec3 spawn = uSpawn + (aR.xyz - .5) * vec3(.9, .5, .9);
+  float S = 1.3;
+  float ap = eio(clamp(uAppear * (1. + S) - aOrd * S, 0., 1.));
+  float ab = sin(3.14159265 * ap);
+  vec3 up = mix(spawn, text, ap) + uCamU * ab * .5 + (aR.xyz - .5) * ab * .8;
+  float o = mix(aOrd, 1. - aOrd, uFlip);
+  float m = eio(clamp(uMorph * (1. + S) - o * S, 0., 1.));
+  float b = sin(3.14159265 * m);
+  vec3 p = mix(pool, up, m);
+  if (b > .001) {
+    float ph = aOrd * 24. + m * 5. + t * .8;
+    p += vec3(cos(ph), .35, sin(ph)) * b * .45;
+    vec3 n3 = p * .9 + vec3(0., t * .4, 0.);
+    p += vec3(snoise(n3), snoise(n3 + 7.1), snoise(n3 + 13.3)) * b * .2;
+  }
+  p.y += uGone * (.5 + aR.y * 2.2);
+  p.xz += (aR.zw - .5) * uGone * 1.4;
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  float tw = .82 + .18 * sin(t * (2. + aR.w * 3.) + aR.x * 40.);
+  float size = mix(.024, .03 * uTextK, m) * (.75 + aR.w * .5) * tw * (1. + b * .6 + ab * .5) * (1. + uHi * .2);
+  gl_PointSize = max(1., size * uSizeK / -mv.z);
+  vC = mix(mix(hue(fract(uHue + aOrd * .8 - t * .04)), vec3(1.), .26), vec3(1.), .18 * m + .3 * uHi);
+  vA = mix(.55, .85, m) * (1. - diss * .3) * (1. + uHi * .8) * (1. - uGone) * tw * smoothstep(0., .05, ap);
+}`;
+const HAZE_V = `
+uniform float uTime; varying vec2 vQ;
+${SURF_GLSL}
+void main(){ vec3 p = position; vQ = p.xz; p.y = surfY(p.xz, uTime) - .05; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
+const HAZE_F = `
+uniform float uTime, uPulse; varying vec2 vQ;
+${NOISE}
+${COLOR}
+void main(){
+  float r = length(vQ); float th = atan(vQ.y, vQ.x);
+  float u = th - 1.9 * log(r + .05) - uTime * .07;
+  vec2 sp = vec2(cos(u), sin(u)) * (.5 + r * .4);
+  float n = snoise(vec3(sp * 1.4, uTime * .05 + r * .3)) * .6 + snoise(vec3(sp * 3.1 + 4., uTime * .08)) * .3;
+  float bands = .5 + .5 * cos(u * 4. + n * 1.6);
+  float haze = smoothstep(.25, 1.05, bands * .65 + n * .45 + .25);
+  float edge = smoothstep(3.88, 3.3, r);
+  float core = exp(-r * r * .35);
+  vec3 c = mix(vec3(.04, .18, 1.), hue(fract(u * .159 + r * .11 + n * .12)), .5);
+  gl_FragColor = vec4((c * (haze * .06 + core * .045) + vec3(.25, .5, 1.) * core * .05) * edge * (1. + uPulse * .4), 1.);
+}`;
+const WORLD_V = `varying vec3 vW; varying vec3 vN;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+// stone basin, lit from within by the liquid, with a band of carved glyphs that wake when a memory lands
+const BASIN_F = `
+uniform float uTime, uPulse, uRune; varying vec3 vW; varying vec3 vN;
+${NOISE}
+${COLOR}
+float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h); }
+float glyph(vec2 g, float id){
+  float a = h1(id + 1.), b = h1(id + 2.3), c = h1(id + 4.1), e = h1(id + 6.7), f = h1(id + 8.9);
+  float sx = a < .7 ? .5 : .32;
+  float d = seg(g, vec2(sx, .06), vec2(sx, .94));
+  if (b < .5) d = min(d, seg(g, vec2(sx, .94), vec2(sx + .34, .66)));
+  else d = min(d, seg(g, vec2(sx, .9), vec2(sx - .3, .62)));
+  if (c > .45) d = min(d, seg(g, vec2(sx, .58), vec2(sx + .32, .3)));
+  if (e > .6) d = min(d, seg(g, vec2(sx - .3, .66), vec2(sx + .3, .36)));
+  if (f > .72) d = min(d, seg(g, vec2(sx + .36, .06), vec2(sx + .36, .94)));
+  else if (f < .2) d = min(d, abs(length(g - vec2(sx, .46)) - .13));
+  return d;
+}
+void main(){
+  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  vec3 V = normalize(cameraPosition - vW);
+  float r = length(vW.xz);
+  float grain = snoise(vW * 2.2) * .5 + snoise(vW * 6.5) * .25 + snoise(vW * 19.) * .12;
+  vec3 stone = vec3(.022, .027, .042) * (1. + grain * .35);
+  float key = max(dot(n, normalize(vec3(-.45, 1., .35))), 0.);
+  vec3 col = stone * (.35 + key * .9);
+  vec3 L = vec3(0., .25, 0.) - vW; float dl = length(L); L /= dl;
+  float glow = max(dot(n, L), 0.) / (1. + .22 * dl * dl);
+  float inner = smoothstep(4.25, 3.9, r) * smoothstep(-.7, .15, vW.y);
+  col += stone * vec3(.42, .64, 1.) * glow * (12. + uPulse * 10.);
+  col += vec3(.22, .46, 1.) * inner * glow * .07 * (1. + uPulse);
+  col += vec3(.3, .48, .95) * pow(1. - max(dot(n, V), 0.), 4.) * .07;
+  float v = vW.y / .34;
+  if (r > 4.5 && v > 0. && v < 1.) {
+    float ang = atan(vW.z, vW.x);
+    float N = 46.;
+    float cf = (ang / 6.2831853 + .5) * N;
+    float id = floor(cf); float u = fract(cf);
+    float cw = 6.2831853 * 4.6 / N;
+    vec2 g = vec2((u - .5) * cw / .34 + .5, v);
+    g = (g - .5) / .78 + .5;
+    float dg = (g.x > 0. && g.x < 1. && g.y > 0. && g.y < 1.) ? glyph(g, id) : 9.;
+    float stroke = 1. - smoothstep(.05, .085, dg);
+    float sweep = pow(max(cos(ang - uTime * .3), 0.), 30.);
+    col *= 1. - stroke * .6;
+    vec3 rc = mix(vec3(.38, .6, 1.), hue(fract(ang * .159 + uTime * .05)), .4 + .5 * min(uRune * 2., 1.));
+    col += rc * stroke * (.045 + uRune * .9 + sweep * .22);
+  }
+  float ln = (1. - smoothstep(0., .012, abs(vW.y - .37))) + (1. - smoothstep(0., .012, abs(vW.y + .03)));
+  col *= 1. - ln * step(4.5, r) * .5;
+  gl_FragColor = vec4(col, 1.);
+}`;
+const FLOOR_F = `
+uniform float uTime, uPulse; varying vec3 vW; varying vec3 vN;
+void main(){
+  float r = length(vW.xz);
+  vec3 col = mix(vec3(.001, .0018, .005), vec3(.004, .008, .022), smoothstep(60., 6., r));
+  col += vec3(.16, .34, 1.) * .05 * exp(-r * r * .03) * (1. + uPulse * .6);
+  col *= mix(.35, 1., smoothstep(1.2, 3.2, r));
+  col += vec3(.2, .36, .9) * .007 * smoothstep(.7, 1., sin(r * 1.8 - uTime * .5)) * exp(-r * .12);
+  gl_FragColor = vec4(col, 1.);
+}`;
+const SKY_V = `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
+const SKY_F = `varying vec3 vD;
+void main(){
+  float h = normalize(vD).y;
+  vec3 top = vec3(.0016, .003, .009), hor = vec3(.0035, .0065, .02), bot = vec3(.001, .0018, .005);
+  gl_FragColor = vec4(h > 0. ? mix(hor, top, smoothstep(0., .6, h)) : mix(hor, bot, smoothstep(0., .25, -h)), 1.);
+}`;
+const MOTE_V = `
+uniform float uTime, uSizeK; attribute vec4 aR; varying vec3 vC; varying float vA;
+${COLOR}
+void main(){
+  float t = uTime; float r = 2.6 + aR.x * 12.;
+  float th = aR.y * 6.2831853 + t * .012 * (aR.z - .5);
+  float f = fract(aR.z + t * (.004 + .006 * aR.w));
+  vec3 p = vec3(cos(th) * r + sin(t * .2 + aR.w * 20.) * .3, -2.5 + f * 10., sin(th) * r + cos(t * .17 + aR.x * 20.) * .3);
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = max(1., (.025 + .045 * aR.w) * uSizeK / -mv.z);
+  vA = smoothstep(0., .12, f) * smoothstep(1., .7, f) * (.16 + .3 * aR.x);
+  vC = mix(vec3(.45, .65, 1.), hue(fract(aR.y + t * .02)), .6);
+}`;
+
+// ---------- renderer and scene
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { $('nogl').hidden = false; journal.hidden = true; hints.hidden = true; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+camera.position.set(0, 6.2, 12.6);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, -0.25, 0);
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.06, enablePan: false, rotateSpeed: 0.55, zoomSpeed: 0.7, minPolarAngle: Math.PI * 0.12, maxPolarAngle: Math.PI * 0.44, autoRotate: !reduced, autoRotateSpeed: 0.35 });
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.55, 0.14);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const SH = {
+  uTime: { value: 0 }, uSizeK: { value: 800 }, uPulse: { value: 0 }, uRune: { value: 0 },
+  uStirA: { value: 0 }, uStirP: { value: new THREE.Vector2(99, 99) }, uStirV: { value: new THREE.Vector2() },
+  uCamR: { value: new THREE.Vector3(1, 0, 0) }, uCamU: { value: new THREE.Vector3(0, 1, 0) },
+  uRipT: { value: 99 }, uRipA: { value: 0 }, uRipO: { value: new THREE.Vector2() },
+};
+const glow = (vertexShader, fragmentShader, extra) => new THREE.ShaderMaterial({ uniforms: { ...SH, ...extra }, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+const randomAttr = n => { const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); return new THREE.BufferAttribute(a, 4); };
+function cloud(n, vs) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aR', randomAttr(n));
+  const p = new THREE.Points(g, glow(vs, DOT_F)); p.frustumCulled = false; return p;
+}
+const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_V, fragmentShader: SKY_F, side: THREE.BackSide, depthWrite: false }));
+sky.renderOrder = -2;
+const floorGeo = new THREE.CircleGeometry(90, 96); floorGeo.rotateX(-Math.PI / 2);
+const floor = new THREE.Mesh(floorGeo, new THREE.ShaderMaterial({ uniforms: { ...SH }, vertexShader: WORLD_V, fragmentShader: FLOOR_F }));
+floor.position.y = -2.99;
+const profile = [[0, -.62], [1.2, -.6], [2.4, -.5], [3.2, -.33], [3.72, -.12], [3.97, .12], [4.07, .32], [4.12, .42], [4.2, .47], [4.46, .47], [4.56, .43], [4.6, .36], [4.6, -.02], [4.55, -.12], [4.46, -.4], [4.22, -.76], [3.72, -1.06], [2.9, -1.31], [1.9, -1.46], [1.2, -1.53], [.9, -1.66], [.78, -2.0], [.76, -2.35], [.9, -2.6], [1.5, -2.78], [1.7, -2.86], [1.72, -2.98], [0, -2.98]];
+const basin = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 180), new THREE.ShaderMaterial({ uniforms: { ...SH }, vertexShader: WORLD_V, fragmentShader: BASIN_F, side: THREE.DoubleSide }));
+const hazeGeo = new THREE.RingGeometry(0.01, POOL_R + 0.02, 160, 32); hazeGeo.rotateX(-Math.PI / 2);
+const haze = new THREE.Mesh(hazeGeo, glow(HAZE_V, HAZE_F));
+const liquid = cloud(small ? 16000 : 34000, LIQ_V);
+const motes = cloud(520, MOTE_V);
+scene.add(sky, floor, basin, haze, liquid, motes);
+
+// ---------- view: the basin sits centred in the space the journal leaves free
+const view = { W: 1, H: 1, fullH: 1, regionW: 1, regionH: 1, upp: 1e-3, fit: 0, narrow: false };
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  view.W = W; view.H = H; view.narrow = W < 720;
+  renderer.setSize(W, H, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(W, H);
+  const r = journal.getBoundingClientRect();
+  camera.fov = view.narrow ? 44 : 38;
+  if (view.narrow) {
+    const P = Math.max(0, Math.min(H * .7, H - r.top));
+    view.fullH = H + P; view.regionW = W; view.regionH = Math.max(160, H - P);
+    camera.aspect = W / (H + P); camera.setViewOffset(W, H + P, 0, P, W, H);
+  } else {
+    const P = r.right + 8;
+    view.fullH = H; view.regionW = Math.max(240, W - P); view.regionH = H;
+    camera.aspect = (W + P) / H; camera.setViewOffset(W + P, H, 0, 0, W, H);
+  }
+  camera.updateProjectionMatrix();
+  view.upp = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / view.fullH;
+  const fit = Math.max((view.narrow ? 10.4 : 11.4) / (view.regionW * view.upp), 9.6 / (view.regionH * view.upp));
+  const d = camera.position.distanceTo(controls.target);
+  const nd = view.fit ? d * fit / view.fit : fit;
+  view.fit = fit;
+  controls.minDistance = fit * .55; controls.maxDistance = fit * 1.6;
+  camera.position.sub(controls.target).setLength(THREE.MathUtils.clamp(nd, controls.minDistance, controls.maxDistance)).add(controls.target);
+  SH.uSizeK.value = renderer.getPixelRatio() / view.upp;
+}
+
+// ---------- text → particles
+const tc = document.createElement('canvas');
+const tx = tc.getContext('2d', { willReadFrequently: true });
+const setFont = () => { tx.font = `600 ${FPX}px ${FONT}`; };
+function wrap(text) {
+  setFont();
+  const maxW = FPX * 12.5, lines = [];
+  let cur = '';
+  for (let w of text.split(' ')) {
+    while (tx.measureText(w).width > maxW && w.length > 2) {
+      let k = w.length - 1;
+      while (k > 1 && tx.measureText(w.slice(0, k)).width > maxW) k--;
+      if (cur) { lines.push(cur); cur = ''; }
+      lines.push(w.slice(0, k)); w = w.slice(k);
+    }
+    const t = cur ? cur + ' ' + w : w;
+    if (!cur || tx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > 8) { lines.length = 8; lines[7] = lines[7].replace(/\s+\S*$/, '') + ' …'; }
+  return lines;
+}
+function rasterize(text) {
+  const lines = wrap(text);
+  const LH = Math.round(FPX * 1.18), PAD = 8, asc = FPX * .86;
+  const widths = lines.map(l => tx.measureText(l).width);
+  const W = Math.ceil(Math.max(...widths)) + PAD * 2, H = lines.length * LH + PAD * 2;
+  tc.width = W; tc.height = H;
+  setFont(); tx.fillStyle = '#fff'; tx.textBaseline = 'alphabetic';
+  const base = lines.map((_, j) => PAD + asc + j * LH), left = widths.map(w => (W - w) / 2);
+  lines.forEach((l, j) => tx.fillText(l, left[j], base[j]));
+  const img = tx.getImageData(0, 0, W, H).data;
+  let ink = 0;
+  for (let i = 3; i < img.length; i += 4) if (img[i] > 100) ink++;
+  const step = Math.max(1.6, Math.sqrt(ink / Math.min(4200, Math.max(500, text.length * 36))));
+  const cxs = lines.map(l => { const a = [0]; for (let k = 1; k <= l.length; k++) a.push(tx.measureText(l.slice(0, k)).width); return a; });
+  const joined = lines.join(' ');
+  const jx = [0]; for (let k = 1; k <= joined.length; k++) jx.push(tx.measureText(joined.slice(0, k)).width);
+  const starts = []; let acc = 0; for (const l of lines) { starts.push(acc); acc += l.length + 1; }
+  const pts = [];
+  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+    const px = x + (Math.random() - .5) * step * .8, py = y + (Math.random() - .5) * step * .8;
+    const ix = px | 0, iy = py | 0;
+    if (ix < 0 || iy < 0 || ix >= W || iy >= H || img[(iy * W + ix) * 4 + 3] < 100) continue;
+    const j = Math.min(lines.length - 1, Math.max(0, Math.floor((py - PAD) / LH)));
+    const lx = px - left[j], a = cxs[j];
+    let lo = 0, hi = Math.max(0, lines[j].length - 1);
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (a[mid] <= lx) lo = mid; else hi = mid - 1; }
+    pts.push(px - W / 2, H / 2 - py, jx[starts[j] + lo] + (lx - a[lo]), base[j] - py, (j + Math.min(1, Math.max(0, lx / widths[j]))) / lines.length);
+  }
+  return { pts, n: pts.length / 5, W, H, jw: jx[joined.length] };
+}
+
+// ---------- memories
+const mems = [], byId = new Map();
+let active = null, hover = null, time = 0, ripAmp = 0, fontsOK = false;
+const buildQ = [];
+function addMemory(d) {
+  const m = { id: d.id, text: d.text, at: d.at, mood: d.mood, sample: !!d.sample, u: null, pts: null, R: 0, th0: 0, span: 0, state: 'new', hot: false, from: 'page', slot: 0, bw: 1, bh: 1, jw: 1 };
+  mems.push(m); byId.set(m.id, m); return m;
+}
+function build(m) {
+  const lay = rasterize(m.text), n = lay.n, sA = TEXT_EM / FPX;
+  const aText = new Float32Array(n * 2), aPool = new Float32Array(n * 2), aOrd = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const o = i * 5;
+    aText[i * 2] = lay.pts[o] * sA; aText[i * 2 + 1] = lay.pts[o + 1] * sA;
+    aPool[i * 2] = lay.pts[o + 2]; aPool[i * 2 + 1] = lay.pts[o + 3]; aOrd[i] = lay.pts[o + 4];
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aText', new THREE.BufferAttribute(aText, 2));
+  g.setAttribute('aPool', new THREE.BufferAttribute(aPool, 2));
+  g.setAttribute('aOrd', new THREE.BufferAttribute(aOrd, 1));
+  g.setAttribute('aR', randomAttr(n));
+  m.u = {
+    uMorph: { value: 0 }, uFlip: { value: 0 }, uAppear: { value: 1 }, uHi: { value: 0 }, uDiss: { value: .45 }, uGone: { value: 0 },
+    uRingR: { value: 2.5 }, uRingTh: { value: 0 }, uRingY: { value: .03 }, uPoolK: { value: POOL_EM / FPX }, uTextK: { value: 1 },
+    uAnchor: { value: new THREE.Vector3() }, uSpawn: { value: new THREE.Vector3() }, uHue: { value: hueOf(m) },
+  };
+  m.pts = new THREE.Points(g, glow(MEM_V, DOT_F, m.u));
+  m.pts.frustumCulled = false;
+  m.bw = lay.W * sA; m.bh = lay.H * sA; m.jw = lay.jw;
+  scene.add(m.pts);
+}
+const omega = R => .035 + .16 / (.6 + R);
+function arcOverlap(sA, spA, sB, spB) {
+  const d = (((sB - spB) - (sA - spA)) % TAU + TAU) % TAU;
+  return Math.max(0, Math.min(spA, d + spB) - d) + Math.max(0, Math.min(spA, d + spB - TAU));
+}
+// pick a lane (radius) and angle so the ring of words doesn't sit on top of another one
+function placeRing(m, landAt, near) {
+  const camAz = Math.atan2(camera.position.z - controls.target.z, camera.position.x - controls.target.x);
+  let best = null;
+  const offs = near ? [0, .55, -.55, 1.1, -1.1] : [0, 0, 0, 0, 0, 0];
+  LANES.forEach((R, li) => {
+    const k = Math.min(POOL_EM / FPX, .82 * TAU * R / Math.max(1, m.jw)), span = m.jw * k / R, w = omega(R);
+    for (const off of offs) {
+      const start = near ? camAz + off + span / 2 : Math.random() * TAU;
+      let ov = 0;
+      for (const o of mems) {
+        if (o === m || !o.R) continue;
+        const lane = Math.abs(o.R - R);
+        if (lane < .01) ov += 4 * arcOverlap(start, span, o.th0 + w * landAt, o.span);
+        else if (lane < .35) ov += 1.5 * arcOverlap(start, span, o.th0 + omega(o.R) * landAt, o.span) * (R / o.R);
+      }
+      const score = ov + Math.abs(off) * .45 + Math.abs(R - 2.55) * .35 + (k < POOL_EM / FPX ? .6 : 0) + Math.random() * .15;
+      if (!best || score < best.score) best = { R, k, span, li, th0: start - w * landAt, score };
+    }
+  });
+  m.R = best.R; m.span = best.span; m.th0 = best.th0;
+  m.u.uRingR.value = best.R; m.u.uPoolK.value = best.k; m.u.uRingY.value = .028 + (best.li % 3) * .018;
+  m.u.uRingTh.value = (m.th0 + omega(m.R) * time) % TAU;
+}
+function restyleAges() {
+  const live = mems.filter(m => m.u).sort((a, b) => b.at - a.at);
+  live.forEach((m, i) => { m.u.uDiss.value = .25 + .7 * (live.length > 1 ? i / (live.length - 1) : 0); });
+}
+
+// ---------- tweens on uniform values, clocked by scene time
+const tweens = [];
+function tween(target, to, dur, o = {}) {
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].target === target) tweens.splice(i, 1);
+  tweens.push({ target, from: target.value, to, dur: Math.max(.01, dur), t0: time + (o.delay || 0), started: false, done: o.done, at: o.at, atFn: o.atFn, fired: false });
+}
+function runTweens() {
+  for (const tw of tweens.slice()) {
+    if (time < tw.t0) continue;
+    if (!tw.started) { tw.started = true; tw.from = tw.target.value; }
+    const k = Math.min(1, (time - tw.t0) / tw.dur);
+    tw.target.value = tw.from + (tw.to - tw.from) * k;
+    if (tw.atFn && !tw.fired && k >= tw.at) { tw.fired = true; tw.atFn(); }
+    if (k >= 1) { const i = tweens.indexOf(tw); if (i >= 0) tweens.splice(i, 1); if (tw.done) tw.done(); }
+  }
+}
+function landed(m, amp) {
+  SH.uPulse.value = Math.max(SH.uPulse.value, amp); SH.uRune.value = Math.max(SH.uRune.value, amp);
+  const th = m.u.uRingTh.value - m.span / 2;
+  SH.uRipO.value.set(Math.cos(th) * m.R, Math.sin(th) * m.R); SH.uRipT.value = 0; ripAmp = amp;
+}
+// a new line: the words lift off the page, write themselves in the air, then unspool into the basin
+function pour(m, delay, fast, from, slot = 0) {
+  const A = fast ? 1.15 : 1.6, Hd = fast ? .35 : .8, P = fast ? 2.3 : 2.9;
+  m.state = 'pouring'; m.from = from; m.slot = slot;
+  m.u.uAppear.value = 0; m.u.uMorph.value = 1; m.u.uFlip.value = 1;
+  placeRing(m, time + delay + A + Hd + P, true);
+  restyleAges();
+  tween(m.u.uAppear, 1, A, { delay, done: () => tween(m.u.uMorph, 0, P, { delay: Hd, at: .62, atFn: () => landed(m, 1), done: () => { if (m.state === 'pouring') m.state = 'pool'; m.u.uFlip.value = 0; m.slot = 0; } }) });
+}
+function settle(m, delay) {
+  placeRing(m, time, false);
+  m.state = 'pool'; m.u.uGone.value = 1;
+  tween(m.u.uGone, 0, 2.4, { delay });
+  restyleAges();
+}
+function recall(m) {
+  if (!m.u || (m.state !== 'pool' && m.state !== 'sinking')) return;
+  if (active && active !== m) release(active);
+  active = m;
+  if (m.u.uMorph.value <= .001) m.u.uFlip.value = 0;
+  m.state = 'rising';
+  tween(m.u.uMorph, 1, 2.1 * (1 - m.u.uMorph.value) + .2, { done: () => { if (m.state === 'rising') m.state = 'out'; } });
+  capDate.textContent = m.sample ? 'Sample from a daily note' : dayLabel(m.at) + ' at ' + timeLabel(m.at);
+  caption.hidden = false; tip.hidden = true;
+  markList(); fadeHints();
+}
+function release(m) {
+  if (m.state !== 'out' && m.state !== 'rising') return;
+  if (m.u.uMorph.value >= .999) m.u.uFlip.value = 1;
+  m.state = 'sinking';
+  tween(m.u.uMorph, 0, 2.6 * m.u.uMorph.value + .2, { at: .6, atFn: () => landed(m, .5), done: () => { if (m.state === 'sinking') { m.state = 'pool'; m.u.uFlip.value = 0; } } });
+  if (active === m) { active = null; caption.hidden = true; }
+  markList();
+}
+function forget(m, remote) {
+  if (m.state === 'gone') return;
+  if (active === m) { active = null; caption.hidden = true; }
+  if (hover === m) setHover(null);
+  m.state = 'gone';
+  const i = mems.indexOf(m); if (i >= 0) mems.splice(i, 1);
+  byId.delete(m.id);
+  if (m.pts) {
+    const p = m.pts;
+    tween(m.u.uGone, 1, 1.8, { done: () => { scene.remove(p); p.geometry.dispose(); p.material.dispose(); } });
+  }
+  if (!remote) dropMem(m);
+  renderList(); restyleAges();
+}
+
+// ---------- journal entries
+function clean(s) {
+  return s.replace(/^\s*(?:[-*+•◦▪]\s+)?(?:\[[ xX]?\]\s*)?(?:[☐☑☒✓✔]\s*)?(?:\d+[.)]\s+)?/, '')
+    .replace(/https?:\/\/(?:www\.)?([^\/\s?#]+)\S*/g, '$1')
+    .replace(/\s+/g, ' ').trim();
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function pourEntry() {
+  const raw = entry.value;
+  const lines = raw.split(/\r?\n/).map(clean).filter(Boolean).slice(0, 40);
+  if (!lines.length) return;
+  lift(raw);
+  entry.value = ''; onInput();
+  const base = Date.now(), gap = 2.1;
+  lines.forEach((text, i) => {
+    const m = addMemory({ id: newId(), text: text.slice(0, 600), at: base + i, mood: moodOf(text) });
+    build(m); pour(m, i * gap + .15, lines.length > 1, 'page', i % 2); saveMem(m);
+  });
+  renderList(); fadeHints();
+}
+function pourSamples() {
+  SAMPLE.forEach((text, i) => {
+    const m = addMemory({ id: 'sample-' + i, text, at: i, mood: moodOf(text), sample: true });
+    build(m); pour(m, .6 + i * 2.1, true, 'page', i % 2);
+  });
+  renderList();
+}
+function lift(raw) {
+  if (reduced) return;
+  const r = entry.getBoundingClientRect(), cs = getComputedStyle(entry);
+  const el = document.createElement('div');
+  el.className = 'lift'; el.textContent = raw;
+  Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', padding: cs.padding, fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, lineHeight: cs.lineHeight });
+  document.body.append(el);
+  requestAnimationFrame(() => el.classList.add('go'));
+  setTimeout(() => el.remove(), 1400);
+}
+
+// ---------- list, linked both ways with the rings
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const longDate = d => `${d.toLocaleDateString('en-US', { weekday: 'short' })}, ${d.toLocaleDateString('en-US', { month: 'long' })} ${ord(d.getDate())}, ${d.getFullYear()}`;
+function dayLabel(at) {
+  const d = new Date(at), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+const timeLabel = at => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+let listQueued = false;
+function renderListSoon() { if (!listQueued) { listQueued = true; requestAnimationFrame(() => { listQueued = false; renderList(); }); } }
+function renderList() {
+  const dayKey = m => m.sample ? -1 : new Date(m.at).setHours(0, 0, 0, 0);
+  const items = mems.slice().sort((a, b) => (a.sample - b.sample) || (dayKey(b) - dayKey(a)) || (a.at - b.at));
+  list.textContent = '';
+  let last = null;
+  for (const m of items) {
+    const label = m.sample ? 'Sample from a daily note' : dayLabel(m.at);
+    if (label !== last) { const h = document.createElement('li'); h.className = 'day'; h.textContent = label; list.append(h); last = label; }
+    const li = document.createElement('li'); li.className = 'mem'; li.dataset.id = m.id;
+    const main = document.createElement('button'); main.type = 'button'; main.className = 'mem-main';
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = cssHue(m); dot.title = m.mood;
+    const t = document.createElement('span'); t.className = 'mem-text'; t.textContent = m.text;
+    const tm = document.createElement('span'); tm.className = 'mem-time'; tm.textContent = m.sample ? '' : timeLabel(m.at);
+    main.append(dot, t, tm);
+    const fg = document.createElement('button'); fg.type = 'button'; fg.className = 'forget'; fg.textContent = '×'; fg.setAttribute('aria-label', 'Forget this memory');
+    li.append(main, fg); list.append(li);
+  }
+  countEl.textContent = String(items.length);
+  emptyEl.hidden = items.length > 0;
+  markList();
+}
+function markList() {
+  for (const li of list.querySelectorAll('.mem')) {
+    const m = byId.get(li.dataset.id);
+    li.classList.toggle('hot', !!(m && m.hot));
+    li.classList.toggle('out', !!m && m === active);
+  }
+}
+function setHover(m) {
+  if (hover === m) return;
+  if (hover) hover.hot = false;
+  hover = m; if (m) m.hot = true;
+  markList();
+}
+list.addEventListener('mouseover', e => { const li = e.target.closest('.mem'); setHover(li ? byId.get(li.dataset.id) || null : null); });
+list.addEventListener('mouseleave', () => setHover(null));
+list.addEventListener('click', e => {
+  const li = e.target.closest('.mem'); const m = li && byId.get(li.dataset.id);
+  if (!m) return;
+  const fg = e.target.closest('.forget');
+  if (fg) {
+    if (fg.classList.contains('armed')) { forget(m); return; }
+    fg.classList.add('armed'); fg.textContent = 'Forget';
+    setTimeout(() => { if (fg.isConnected) { fg.classList.remove('armed'); fg.textContent = '×'; } }, 3500);
+    return;
+  }
+  if (active === m) release(m); else recall(m);
+});
+memsToggle.addEventListener('click', () => {
+  const closed = memsEl.classList.toggle('closed');
+  memsToggle.setAttribute('aria-expanded', String(!closed));
+});
+
+// ---------- storage: private per person in your Claude account; this browser when that isn't available
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
+const store = { mode: 'wait', col: null, queue: [], chain: Promise.resolve() };
+const serial = op => { store.chain = store.chain.then(op, op); };
+function setStatus(msg) {
+  statusEl.textContent = msg || ({ db: 'Private to you. Saved to your Claude account.', local: 'Kept in this browser only.', none: 'Not saved on this visit.', wait: 'Gathering your memories…' })[store.mode];
+}
+function persistLocal() {
+  const rows = mems.filter(m => !m.sample).map(m => ({ id: m.id, text: m.text, at: m.at, mood: m.mood }));
+  if (!lsSet(LS, JSON.stringify(rows))) { store.mode = 'none'; setStatus(); }
+}
+function saveMem(m, tries = 0) {
+  if (m.sample) return;
+  if (store.mode === 'wait') { store.queue.push(() => saveMem(m)); return; }
+  if (store.mode === 'db') serial(() => store.col.doc(m.id).set({ text: m.text, at: m.at, mood: m.mood }).catch(e => dbFail(e, tries < 1 ? () => saveMem(m, tries + 1) : null)));
+  else if (store.mode === 'local') persistLocal();
+}
+function dropMem(m) {
+  if (m.sample) return;
+  if (store.mode === 'wait') { store.queue.push(() => dropMem(m)); return; }
+  if (store.mode === 'db') serial(() => store.col.doc(m.id).delete().catch(e => dbFail(e, null)));
+  else if (store.mode === 'local') persistLocal();
+}
+function dbFail(e, retry) {
+  const c = e && e.code;
+  if (c === 'quota_exceeded') { setStatus('The basin is full. Forget a few memories to make room.'); return; }
+  if (['invalid_argument', 'not_granted', 'revoked', 'capability_disabled', 'capability_removed', 'transform_error'].includes(c)) {
+    if (store.mode === 'db') { store.mode = lsSet('pensieve.probe', '1') ? 'local' : 'none'; persistLocal(); setStatus(); }
+    return;
+  }
+  if (retry) { setTimeout(retry, 700 + Math.random() * 1200); return; }
+  setStatus('A memory could not be saved to your account just now.');
+}
+function ingest(id, d, animate) {
+  if (byId.has(id) || !d) return;
+  const text = clean(String(d.text || '')).slice(0, 600);
+  if (!text) return;
+  const at = Number.isFinite(+d.at) ? +d.at : Date.now();
+  const m = addMemory({ id, text, at, mood: MOODS[d.mood] ? d.mood : moodOf(text) });
+  if (animate && fontsOK) { build(m); pour(m, .2, false, 'sky'); }
+  else buildQ.push([m, Math.min(3, buildQ.length * .12)]);
+  renderListSoon();
+}
+function flush() { const q = store.queue.splice(0); q.forEach(f => f()); }
+let begun = false;
+function begin(empty) {
+  if (begun) return; begun = true;
+  setStatus();
+  if (empty && !mems.some(m => !m.sample)) setTimeout(pourSamples, 400);
+}
+function loadLocal() {
+  let rows = [];
+  try { rows = JSON.parse(lsGet(LS) || '[]'); } catch { rows = []; }
+  if (Array.isArray(rows)) for (const r of rows) if (r && typeof r.id === 'string') ingest(r.id, r, false);
+}
+async function initStore() {
+  const C = window.claude;
+  let db = null, user = null, uid = null;
+  if (C && typeof C.use === 'function') {
+    try { [db, user] = await Promise.all([C.use('db'), C.use('user')]); } catch { db = null; }
+    if (db && user) { try { uid = await user.id(); } catch { uid = null; } }
+  }
+  if (db && uid) {
+    store.mode = 'db'; store.col = db.collection('data/users/' + uid);
+    setStatus(); flush();
+    let settled = false;
+    const timer = setTimeout(() => { if (!settled) setStatus('Your saved memories can’t be reached yet.'); }, 10000);
+    store.col.orderBy('at').onSnapshot(snap => {
+      for (const ch of snap.docChanges()) {
+        if (ch.type === 'added') ingest(ch.doc.id, ch.doc.data(), settled);
+        else if (ch.type === 'removed') { const m = byId.get(ch.doc.id); if (m) forget(m, true); }
+      }
+      if (!snap.metadata.fromCache && !settled) { settled = true; clearTimeout(timer); begin(snap.empty); }
+    }, () => {
+      clearTimeout(timer);
+      store.mode = lsSet('pensieve.probe', '1') ? 'local' : 'none';
+      if (!settled) { settled = true; loadLocal(); begin(!mems.some(m => !m.sample)); } else persistLocal();
+      setStatus();
+    });
+    return;
+  }
+  store.mode = lsSet('pensieve.probe', '1') ? 'local' : 'none';
+  if (store.mode === 'local') loadLocal();
+  flush();
+  begin(!mems.some(m => !m.sample));
+}
+
+// ---------- dictation, where the viewer's browser offers it
+let dict = null;
+async function initDictation() {
+  const C = window.claude;
+  if (!C || typeof C.use !== 'function') return;
+  try { dict = await C.use('dictation'); } catch { dict = null; }
+  if (!dict) return;
+  micBtn.hidden = false;
+  dict.onPartial(({ text }) => { partialEl.textContent = text || ''; });
+  dict.onFinal(({ text }) => { if (!text) return; entry.value = entry.value ? entry.value + text : text.trimStart(); partialEl.textContent = ''; onInput(); });
+  dict.onState(({ state, reason }) => {
+    const on = state !== 'idle';
+    micBtn.classList.toggle('on', on);
+    micBtn.setAttribute('aria-pressed', String(on));
+    micBtn.setAttribute('aria-label', on ? 'Stop dictating' : 'Dictate');
+    if (!on) partialEl.textContent = '';
+    if (reason === 'unavailable' || reason === 'not_granted') micBtn.hidden = true;
+  });
+}
+micBtn.addEventListener('click', () => {
+  if (!dict) return;
+  if (dict.active()) { dict.stop().catch(() => {}); return; }
+  dict.start().catch(e => {
+    const c = e && e.code;
+    if (c === 'not_granted' || c === 'unavailable') micBtn.hidden = true;
+    else if (c === 'rate_limited') setStatus('Dictation is busy. Try again in a moment.');
+  });
+});
+
+// ---------- pointer: hover reads a ring, moving stirs the water, a click draws a memory out
+const tmp = new THREE.Vector3(), ndc = new THREE.Vector3(), spawnPt = new THREE.Vector3(), skyPt = new THREE.Vector3();
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SURF), mouse = new THREE.Vector2(), hit = new THREE.Vector3();
+const stir = { p: new THREE.Vector2(99, 99), v: new THREE.Vector2(), a: 0, last: 0, has: false };
+const surfJS = (x, z, t) => { const r = Math.hypot(x, z), th = Math.atan2(z, x); return SURF - .3 * Math.exp(-r * r * .45) + .035 * Math.sin(r * 3.1 - t * 1.05 + th * 2) + .02 * Math.sin(r * 5.3 + t * .7 - th * 3); };
+function toScreen(x, y, z) { tmp.set(x, y, z).project(camera); return [(tmp.x + 1) / 2 * view.W, (1 - tmp.y) / 2 * view.H, tmp.z]; }
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const k = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  return Math.hypot(px - ax - dx * k, py - ay - dy * k);
+}
+function ringPoint(m, f) {
+  const dy = .3 * FPX * m.u.uPoolK.value, r = m.R - dy * .53, th = m.u.uRingTh.value - f * m.span;
+  const x = Math.cos(th) * r, z = Math.sin(th) * r;
+  return toScreen(x, surfJS(x, z, time) + m.u.uRingY.value + dy * .85, z);
+}
+function pick(px, py) {
+  let best = null, bd = 18;
+  for (const m of mems) {
+    if (m.state !== 'pool' || !m.u) continue;
+    let prev = null;
+    for (let k = 0; k <= 12; k++) {
+      const s = ringPoint(m, k / 12);
+      if (prev && s[2] < 1) { const d = segDist(px, py, prev[0], prev[1], s[0], s[1]); if (d < bd) { bd = d; best = m; } }
+      prev = s;
+    }
+  }
+  return best;
+}
+function stirAt(px, py) {
+  mouse.set(px / view.W * 2 - 1, -(py / view.H) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  if (!ray.ray.intersectPlane(plane, hit) || Math.hypot(hit.x, hit.z) > POOL_R + .4) return;
+  if (stir.has) {
+    const dt = Math.max(.016, time - stir.last), vx = (hit.x - stir.p.x) / dt, vz = (hit.z - stir.p.y) / dt, sp = Math.hypot(vx, vz);
+    const k = Math.min(1, 2.2 / Math.max(sp, 1e-3));
+    stir.v.set(vx * k, vz * k); stir.a = Math.min(1, stir.a + sp * .04);
+  }
+  stir.p.set(hit.x, hit.z); stir.last = time; stir.has = true;
+}
+function showTip(m, x, y) {
+  if (!m) { tip.hidden = true; return; }
+  tip.textContent = '';
+  const s = document.createElement('span'); s.textContent = m.text.length > 180 ? m.text.slice(0, 178) + '…' : m.text;
+  const sm = document.createElement('small'); sm.textContent = m.sample ? 'Sample from a daily note' : dayLabel(m.at) + ' at ' + timeLabel(m.at);
+  tip.append(s, sm); tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(x + 16, view.W - w - 12) + 'px';
+  tip.style.top = (y + 20 + h > view.H - 8 ? y - h - 14 : y + 20) + 'px';
+}
+let down = null, dragging = false;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => {
+  if (e.buttons && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) dragging = true;
+  if (dragging) { tip.hidden = true; return; }
+  if (e.pointerType !== 'mouse') return;
+  stirAt(e.clientX, e.clientY);
+  const m = active ? null : pick(e.clientX, e.clientY);
+  setHover(m); showTip(m, e.clientX, e.clientY);
+  canvas.style.cursor = m ? 'pointer' : 'grab';
+});
+canvas.addEventListener('pointerleave', () => { if (!dragging) { setHover(null); tip.hidden = true; } });
+addEventListener('pointerup', e => {
+  const wasDrag = dragging; dragging = false;
+  const d = down; down = null;
+  if (!d || wasDrag || e.target !== canvas || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
+  if (e.pointerType !== 'mouse') stirAt(e.clientX, e.clientY);
+  if (active) { release(active); return; }
+  const m = pick(e.clientX, e.clientY);
+  if (m) recall(m);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && active) release(active); });
+let arTimer = 0;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(arTimer); fadeHints(); });
+controls.addEventListener('end', () => { clearTimeout(arTimer); arTimer = setTimeout(() => { controls.autoRotate = !reduced; }, 7000); });
+let hintsGone = false;
+function fadeHints() { if (!hintsGone) { hintsGone = true; setTimeout(() => { hints.style.opacity = '0'; }, 4000); } }
+
+// ---------- composing
+let draftTimer = 0;
+function onInput() {
+  pourBtn.disabled = !entry.value.trim();
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => lsSet(LSD, entry.value), 400);
+}
+entry.addEventListener('input', onInput);
+entry.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pourEntry(); } });
+form.addEventListener('submit', e => { e.preventDefault(); pourEntry(); });
+$('today').textContent = longDate(new Date());
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('keyhint').textContent = '⌘ Enter pours';
+const journalWatch = new ResizeObserver(() => layout());
+journalWatch.observe(journal);
+addEventListener('resize', layout);
+
+// ---------- the loop
+function airborne(m, wpp) {
+  const K = Math.max(.35, Math.min(wpp / .0112, view.regionW * .84 * wpp / m.bw, view.regionH * .56 * wpp / m.bh));
+  let h = Math.min(view.regionH * .26 * wpp, (view.regionH / 2 - 28) * wpp - m.bh * K / 2);
+  if (m.slot) h -= Math.max(m.bh, 2.4 * TEXT_EM) * K + 12 * wpp;
+  m.u.uTextK.value = K;
+  m.u.uAnchor.value.copy(controls.target).addScaledVector(SH.uCamU.value, h);
+}
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; time += dt;
+  SH.uTime.value = time;
+  runTweens();
+  controls.update(dt);
+  camera.updateMatrixWorld();
+  SH.uCamR.value.setFromMatrixColumn(camera.matrixWorld, 0);
+  SH.uCamU.value.setFromMatrixColumn(camera.matrixWorld, 1);
+  const dist = camera.position.distanceTo(controls.target), wpp = view.upp * dist;
+  const er = entry.getBoundingClientRect();
+  ndc.set((er.left + er.width / 2) / view.W * 2 - 1, -((er.top + er.height / 2) / view.H) * 2 + 1, .5).unproject(camera);
+  spawnPt.copy(ndc).sub(camera.position).normalize().multiplyScalar(dist * .62).add(camera.position);
+  skyPt.copy(controls.target).addScaledVector(SH.uCamU.value, view.regionH * .75 * wpp);
+  let budget = 3;
+  while (fontsOK && buildQ.length && budget-- > 0) { const [m, d] = buildQ.shift(); if (m.state !== 'gone') { build(m); settle(m, d); } }
+  for (const m of mems) {
+    if (!m.u) continue;
+    if (m.R) m.u.uRingTh.value = (m.th0 + omega(m.R) * time) % TAU;
+    m.u.uHi.value += ((m.hot ? 1 : 0) - m.u.uHi.value) * (1 - Math.exp(-dt * 7));
+    if (m.state !== 'pool') {
+      airborne(m, wpp);
+      if (m.state === 'pouring') m.u.uSpawn.value.copy(m.from === 'sky' ? skyPt : spawnPt);
+      if (m === active) {
+        const [sx, sy] = toScreen(m.u.uAnchor.value.x, m.u.uAnchor.value.y, m.u.uAnchor.value.z);
+        caption.style.left = sx + 'px';
+        caption.style.top = Math.min(view.H - 60, sy + m.bh * m.u.uTextK.value / 2 / wpp + 14) + 'px';
+      }
+    }
+  }
+  SH.uPulse.value *= Math.exp(-dt * 1.2); SH.uRune.value *= Math.exp(-dt * .5);
+  SH.uRipT.value += dt; SH.uRipA.value = ripAmp * Math.exp(-SH.uRipT.value * .55);
+  SH.uStirP.value.lerp(stir.p, 1 - Math.exp(-dt * 12));
+  SH.uStirV.value.lerp(stir.v, 1 - Math.exp(-dt * 6));
+  stir.v.multiplyScalar(Math.exp(-dt * 2.5)); stir.a *= Math.exp(-dt * 1.4);
+  SH.uStirA.value = stir.a;
+  composer.render(dt);
+}
+
+// ---------- start
+if (view.narrow || innerWidth < 720) { memsEl.classList.add('closed'); memsToggle.setAttribute('aria-expanded', 'false'); }
+const fontsReady = Promise.race([
+  Promise.all([document.fonts.load(`600 ${FPX}px "Cormorant Garamond"`), document.fonts.load('500 20px "Cormorant Garamond"')]).catch(() => {}),
+  new Promise(r => setTimeout(r, 2500)),
+]);
+function start(hot) {
+  const draft = hot && typeof hot.draft === 'string' ? hot.draft : lsGet(LSD);
+  if (draft) entry.value = draft;
+  onInput(); layout(); renderList();
+  requestAnimationFrame(frame);
+  fontsReady.then(() => { fontsOK = true; initStore(); });
+  initDictation();
+  setTimeout(fadeHints, 26000);
+}
+const HOT = window.claude && window.claude.hot;
+if (HOT && typeof HOT.snapshot === 'function') HOT.snapshot(() => ({ draft: entry.value }));
+if (HOT && typeof HOT.ready === 'function') HOT.ready(start); else start((HOT && HOT.data) || {});
+if (DEBUG) window.__pensieve = { time: () => time, ids: () => mems.map(m => m.id), states: () => mems.map(m => m.id + ':' + m.state), ring: id => { const m = byId.get(id); return m && m.R ? ringPoint(m, .5) : null; }, recall: id => recall(byId.get(id)) };
+}
+</script>
+</body>
+</html>
