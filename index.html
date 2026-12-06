@@ -202,13 +202,15 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </section>
 <section class="world-map-entry" aria-labelledby="helios-notion-title">
   <div class="world-map-entry-heading">
-    <div></div>
+    <div>
       <p class="eyebrow">HELIOS / NOTION</p>
       <h2 id="helios-notion-title">Helios Notion board</h2>
     </div>
   </div>
-  <iframe src="https://abstracted-pen-985.notion.site/ebd//429d70c303a98149bf2dde7bc619b9f7" width="100%" height="600" frameborder="0" allowfullscreen title="Helios Notion"></iframe>
+  <!-- Like the world map and carousel, the embed is created on first open rather than written into the page. -->
+  <details id="notion-disclosure"><summary>Open the Notion board here</summary><div id="notion-slot" data-src="https://abstracted-pen-985.notion.site/ebd//429d70c303a98149bf2dde7bc619b9f7"><p class="hint">The Notion board loads when you open it.</p></div></details>
 </section>
+<script type="module">const d=document.getElementById('notion-disclosure'),slot=document.getElementById('notion-slot');d?.addEventListener('toggle',()=>{if(!d.open||slot.querySelector('iframe'))return;const f=document.createElement('iframe');Object.assign(f,{src:slot.dataset.src,title:'Helios Notion',loading:'lazy',allowFullscreen:true});f.style.cssText='display:block;width:100%;height:600px;border:0';slot.replaceChildren(f)})</script>
 <div id="journal-workbench" class="law-anchor"></div>
 <div class="rolebar"><div class="role-switch" role="group" aria-label="Choose workflow"><button type="button" id="mode-citizen" aria-pressed="true" aria-controls="citizen-view">Citizen</button><button type="button" id="mode-government" aria-pressed="false" aria-controls="government-view">Government preview</button></div><div class="rolebar-extra"><span id="mode-caption" class="role-caption">Express → Synthesize → Decide</span>
 <details class="demo-pill" id="demo-pill"><summary>Demo mode · what is real?</summary><div class="demo-body"><ul>
