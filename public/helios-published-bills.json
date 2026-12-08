@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-08",
   "capacity": 100,
-  "description": "17 numbered public design slots (#1–#17): 15 draft concepts and two intentionally open slots (#12 and #15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
-  "publishedDraftCount": 15,
+  "description": "17 numbered public design slots (#1–#17): 16 draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
+  "publishedDraftCount": 16,
   "slots": [
     {
       "number": 1,
@@ -107,12 +107,12 @@
     },
     {
       "number": 12,
-      "title": null,
-      "category": null,
-      "summary": null,
-      "safeguards": null,
-      "demo": null,
-      "status": "unassigned"
+      "title": "Courtroom of the Future",
+      "category": "Justice & open knowledge",
+      "summary": "Design accessible courtrooms where people can trace evidence to its source, challenge interpretations, and revise the record. Explore AI-assisted organization and plain-language tools while human judges and juries retain responsibility for decisions.",
+      "safeguards": "Protect confidential records, equal participation, access to counsel, correction and review. Label AI assistance, verify its outputs against original sources, preserve a contestable audit trail, and never treat a generated reconstruction as proof of what happened.",
+      "demo": "/public/courtroom-of-the-future.html",
+      "status": "editorial_draft"
     },
     {
       "number": 13,

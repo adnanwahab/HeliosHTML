@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080a17">
-<meta name="description" content="Explore 17 Helios AI public bill design spaces, one full-screen proposal at a time. Fifteen editorial drafts, two open ideas, and a pink dotted line between every future.">
+<meta name="description" content="Explore 17 Helios AI public bill design spaces, one full-screen proposal at a time. Sixteen editorial drafts, one open idea, and a pink dotted line between every future.">
 <meta property="og:title" content="Helios AI — 17 Futures, One Screen at a Time">
-<meta property="og:description" content="Swipe through 17 community bill design spaces. Fifteen drafts and two open slots, with research questions, safeguards, and interactive demos.">
+<meta property="og:description" content="Swipe through 17 community bill design spaces. Sixteen drafts and one open slot, with research questions, safeguards, and interactive demos.">
 <link rel="canonical" href="https://helioshtml.com/laws">
 <title>HELIOS AI — 17 Public Bill Designs</title>
 <style>
@@ -111,7 +111,7 @@ h1,h2,h3,p{margin-top:0}
 </header>
 <main id="screens" aria-label="17 public design spaces"><div class="loading" role="status">Loading the 17 Helios proposals…</div></main>
 <dialog class="picker" id="bill-picker" aria-labelledby="picker-heading">
- <div class="picker-head"><div><h2 id="picker-heading">17 spaces for the future</h2><p>15 draft ideas · 2 open slots · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
+ <div class="picker-head"><div><h2 id="picker-heading">17 spaces for the future</h2><p>16 draft ideas · 1 open slot · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
  <nav class="picker-grid" id="picker-grid" aria-label="Jump to a proposal"></nav>
 </dialog>
 <footer class="afterword">Helios AI · Community design concepts, not enacted laws, endorsements, established claims, or recorded public votes. Responses are saved only in this browser. Explore the separate <a href="/public/lunar-city-design-challenge.html">Lunar City Design Challenge</a> game (#104), or <a href="/contribute">collaborate on a proposal</a>. Older 100-goal simulations are archival research, not this published list.</footer>
@@ -120,7 +120,7 @@ h1,h2,h3,p{margin-top:0}
 const $=id=>document.getElementById(id);
 $('blog-link').href=location.pathname.includes('/public/')?new URL('./helios-blog.html',location.href).href:'/public/helios-blog.html';
 const PALETTE=['#a6f5b4','#89e3ff','#ffe79f','#ffb3bf','#8be7ef','#f6aaf0','#c5a8ff','#9ce2d8','#a6ef91','#ffbad6','#f7c6a0','#fbacd6','#ffdd8d','#a8e6ff','#d4b6ff','#b3c5ff','#ffa1c4'];
-const SYMBOLS=['🌿','🧠','💸','⏳','📣','💞','🌈','♻️','🌱','💗','⚕️','✧','🎨','🚘','✧','🚀','🔎'];
+const SYMBOLS=['🌿','🧠','💸','⏳','📣','💞','🌈','♻️','🌱','💗','⚕️','⚖️','🎨','🚘','✧','🚀','🔎'];
 const ALIASES={'UBI':3,'UBI-002':3,'PNS-311':2,'ARC-001':9,'NITROUS':8,'RAINBOW':7,'DRUID-118':17};
 const state={slots:[],active:1,ready:false};
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -154,7 +154,7 @@ function screen(b){
 function nearest(){const nodes=[...document.querySelectorAll('.law-screen')];let choice=1,distance=Infinity;const middle=innerHeight*.50;for(const node of nodes){const r=node.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-middle);if(d<distance){distance=d;choice=Number(node.id.slice(4))}}return choice}
 let scrollPending=false;
 function onScroll(){if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;if(state.ready)setActive(nearest())})}
-function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==17||data.slots.filter(x=>x.title).length!==15||data.slots.some((x,i)=>x.number!==i+1))throw Error('Unexpected published catalog');
+function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==17||data.slots.filter(x=>x.title).length!==16||data.slots.some((x,i)=>x.number!==i+1))throw Error('Unexpected published catalog');
  state.slots=data.slots;const screens=$('screens'),picker=$('picker-grid');screens.replaceChildren();picker.replaceChildren();
  for(const b of data.slots){screens.append(screen(b));const a=document.createElement('a');a.href='#law-'+b.number;a.className='pick';a.innerHTML='<span class="pick-n">'+two(b.number)+'</span><span class="pick-t">'+esc(b.title||'Open — propose your idea')+'</span>';a.addEventListener('click',()=>{$('bill-picker').close();setActive(b.number)});picker.append(a)}
  const raw=new URL(location.href).searchParams.get('bill'),parsed=Number(raw),n=Number.isInteger(parsed)&&parsed>=1&&parsed<=17?parsed:(ALIASES[String(raw||'').toUpperCase()]||1);
