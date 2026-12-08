@@ -64,6 +64,7 @@ helios is a game about a conversation with a particle simulator
 - everybody wins
 - howd farah know we're playing dota?
 # references
+- [YouTube video reference](https://www.youtube.com/watch?v=fKcCwa_j8e0)
 - https://www.youtube.com/watch?v=klTjiXjqHrQ
 - https://www.youtube.com/watch?v=6YDXBeGOtUk
 - get all games source code and add expansion
