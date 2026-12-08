@@ -356,6 +356,49 @@
   to = "/public/blogroll.html"
   status = 200
 
+# Four-project information architecture and scrollable iframe/deploy preview reel.
+[[redirects]]
+  from = "/ecosystem"
+  to = "/public/ecosystem.html"
+  status = 200
+
+[[redirects]]
+  from = "/ecosystem/"
+  to = "/public/ecosystem.html"
+  status = 200
+
+[[redirects]]
+  from = "/previews"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/previews/"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/reel"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+# SimTube originated in HappyBearLandia, whose Fly route is not currently live.
+# Its standalone static HTML/CSS/JS are safely published by Helios under public/simtube/.
+[[redirects]]
+  from = "/simtube"
+  to = "/public/simtube/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/simtube/"
+  to = "/public/simtube/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/simtube/simulator"
+  to = "/public/simtube/simulator.html"
+  status = 200
+
 # Apps: HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios side by side in
 # live iframes. Civic Synthesis loads /embed, the only route it lets other sites frame.
 [[redirects]]
