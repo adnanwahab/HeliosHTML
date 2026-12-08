@@ -59,3 +59,19 @@ test('bills UI loads and lists Bill 311 separately, with no API route breakage',
   expect(catalogHTML).toContain('Bills · 100 Core + #311');
   expect(routes).toContain("route:'/bills'");
 });
+
+test('rainbow choropleth has seven interpolated stops and broad synthetic coverage', () => {
+  expect(html).toContain('const RAINBOW=[[245,61,115]');
+  expect(html).toContain('const t=Math.max(0,Math.min(1,r))*(RAINBOW.length-1)');
+  expect(html).toContain("mode='demo'");
+  expect(html).toContain("mockPattern='rainbow'");
+  expect(html).toContain("support=.015+.97*base");
+  expect(html).toContain('id="syntheticLabel"');
+  expect(html).toContain('RAINBOW MOCK DATA · NOT REAL VOTES');
+  expect(html).toContain('id="mockSeed"');
+  expect(html).toContain('id="mockPattern"');
+  expect(html).toContain('id="downloadMock"');
+  expect(html).toContain("'synthetic-demo'");
+  expect(html).toContain('for(const bill of laws)for(const feature of features)');
+  expect(html).toContain("rows.join('\\n')+'\\n'");
+});
