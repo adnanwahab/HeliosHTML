@@ -99,7 +99,7 @@ h1,h2,h3,p{margin-top:0}
 </head>
 <body>
 <header class="sitebar">
- <a class="brand" href="/">✳ HELIOS<span> AI</span></a>
+ <a class="brand" href="../index.html">✳ HELIOS<span> AI</span></a>
  <div class="sitebar-note">Public bill design studio</div>
  <div class="header-spacer"></div>
  <div class="counter" aria-live="polite"><b id="current-number">01</b> / 17</div>
@@ -132,7 +132,8 @@ function screen(b){
  const title=esc(b.title||'An open space for your next idea');
  const header=esc(b.category||'Open proposal slot');
  const summary=esc(b.summary||'This position is intentionally empty. No draft has been submitted. What should the next community experiment explore?');
- const demo=b.demo?'<a class="action" href="'+esc(b.demo)+'">Explore related demo ↗</a>':'';
+ const demoTarget=b.demo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.demo.slice(8),location.href).href:b.demo;
+ const demo=demoTarget?'<a class="action" href="'+esc(demoTarget)+'">Explore related demo ↗</a>':'';
  const issue='https://github.com/adnanwahab/HeliosHTML/issues/new?title='+encodeURIComponent('Proposal feedback for Helios #'+n+': '+(b.title||'Open slot'));
  const art=n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[n-1]+'</span>';
  const note=open?'':'<div class="notes"><span>Private reading note — not a public vote</span><div class="note-buttons" role="group" aria-label="Your private response to law '+n+'"><button type="button" data-choice="support" aria-pressed="false">Interesting</button><button type="button" data-choice="amend" aria-pressed="false">Revise it</button><button type="button" data-choice="question" aria-pressed="false">Need evidence</button></div><p class="note-status" role="status">Saved locally on your device only.</p></div>';
@@ -161,7 +162,8 @@ $('close-picker').addEventListener('click',()=>$('bill-picker').close());
 $('bill-picker').addEventListener('click',e=>{if(e.target===$('bill-picker'))$('bill-picker').close()});
 window.addEventListener('popstate',()=>{const n=Number(new URL(location.href).searchParams.get('bill'));if(n>=1&&n<=17)jump(n,'instant')});
 window.addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,button,dialog,[contenteditable]'))return;const down=['ArrowDown','PageDown'],up=['ArrowUp','PageUp'];if(down.includes(e.key)){e.preventDefault();jump(Math.min(17,state.active+1))}else if(up.includes(e.key)){e.preventDefault();jump(Math.max(1,state.active-1))}});
-fetch('/public/helios-published-bills.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(build).catch(e=>{$('screens').innerHTML='<div class="loading" role="alert"><div><h2>Catalog temporarily unavailable</h2><p>Unable to load the public proposals: '+esc(e.message)+'</p><a class="action" href="/published-bills.json">Read the JSON catalog ↗</a></div></div>'});
+const catalogUrl=location.pathname.includes('/public/')?new URL('./helios-published-bills.json',location.href):new URL('/public/helios-published-bills.json',location.origin);
+fetch(catalogUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(build).catch(e=>{$('screens').innerHTML='<div class="loading" role="alert"><div><h2>Catalog temporarily unavailable</h2><p>Unable to load the public proposals: '+esc(e.message)+'</p><a class="action" href="'+esc(catalogUrl.href)+'">Read the JSON catalog ↗</a></div></div>'});
 </script>
 </body>
 </html>
