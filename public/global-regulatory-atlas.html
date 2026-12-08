@@ -233,7 +233,7 @@ function updateMockUI(){
 $('mode').addEventListener('change',e=>{mode=e.target.value;updateMockUI();$('importStatus').textContent=mode==='demo'?'Rainbow mock preview — synthetic values generated per country and bill. Not real polls.':'Imported mode — countries without records have no data. Imported counts are unverified.';draw();});
 $('refresh').addEventListener('click',loadLaws);
 $('upload').addEventListener('change',async e=>{var f=e.target.files[0];if(!f)return;try{var s=await f.text(),rows=f.name.toLowerCase().endsWith('.json')?JSON.parse(s):parseCSV(s);importRows(Array.isArray(rows)?rows:(rows.records||rows.approvals||[]));}catch(err){$('importStatus').textContent='Import failed: '+err.message;}});
-$('clear').addEventListener('click',()=>{records.clear();$('upload').value='';$('mode').options[0].text='Actual approval records (none loaded)';$('importStatus').textContent='Approval data cleared.';draw();});
+$('clear').addEventListener('click',()=>{records.clear();$('upload').value='';$('mode').options[0].text='Actual approval records (none loaded)';$('importStatus').textContent='Approval data cleared.';updateMockUI();draw();});
 function downloadCSV(rows,name){
  const blob=new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
