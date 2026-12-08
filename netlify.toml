@@ -184,6 +184,17 @@
   to = "/three_editor_merge.html"
   status = 200
 
+# Stable user-facing Acts route: preserve query params such as ?bill=ARC-001.
+[[redirects]]
+  from = "/heliosai_acts_orbit"
+  to = "/heliosai_acts_orbit.html"
+  status = 200
+
+[[redirects]]
+  from = "/heliosai_acts_orbit/"
+  to = "/heliosai_acts_orbit.html"
+  status = 200
+
 [[redirects]]
   from = "/embed/orbit"
   to = "/heliosai_acts_orbit.html"
