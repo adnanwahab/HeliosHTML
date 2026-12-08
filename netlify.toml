@@ -39,6 +39,12 @@
   status = 200
 
 [[redirects]]
+  from = "/bills"
+  to = "/helios_100_frontend_demo.html"
+  status = 200
+
+# Legacy route retained so existing links and API clients do not break.
+[[redirects]]
   from = "/laws"
   to = "/helios_100_frontend_demo.html"
   status = 200
