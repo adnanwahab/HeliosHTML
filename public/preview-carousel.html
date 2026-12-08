@@ -17,6 +17,7 @@
 <style>
 :root{color-scheme:dark;--bg:#06121d;--ink:#eaf5ff;--muted:#b0c6d7;--line:#314a60;--accent:#9ff3d4;--pink:#d6b4fa}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 a{color:var(--accent)}button,select{font:inherit}button{cursor:pointer}
@@ -109,7 +110,7 @@ function el(tag,klass,txt){
 function url(path){return path;}
 function external(a,href,label){a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
 function load(frame){if(frame&&!frame.hasAttribute('src'))frame.setAttribute('src',frame.dataset.src);}
-function unload(frame){if(frame&&frame.hasAttribute('src'))frame.removeAttribute('src');}
+function unload(frame){if(frame&&frame.hasAttribute('src'))frame.removeAttribute('src');if(frame){const cover=frame.parentElement?.querySelector('.frame-cover');if(cover)cover.hidden=false;}}
 function mount(i){if(i<0||i>=items.length)return;load(rail.children[i]?.querySelector('iframe'));}
 function stopInactive(){
  const frames=rail.querySelectorAll('iframe');
@@ -118,7 +119,7 @@ function stopInactive(){
 function update(i,skipScroll){
  if(!items.length)return;
  active=Math.max(0,Math.min(items.length-1,i));
- if(!skipScroll)rail.children[active]?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
+ if(!skipScroll)rail.children[active]?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
  rail.querySelectorAll('.slide').forEach((s,index)=>{s.setAttribute('aria-current',index===active?'true':'false');s.querySelector('iframe').classList.toggle('is-interactive',index===active&&interacting);s.querySelector('.interact').setAttribute('aria-pressed',String(index===active&&interacting));s.querySelector('.interact').textContent=index===active&&interacting?'Exit interaction':'Interact with preview';});
  dots.querySelectorAll('button').forEach((b,index)=>b.setAttribute('aria-current',String(index===active)));
  counter.textContent=String(active+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
@@ -155,7 +156,7 @@ function build(){
   const center=el('div','cover-center');
   center.append(el('div','cover-mark',entry.icon),el('strong','',entry.title),el('p','', 'The live iframe loads when this slide is nearby. If the site prevents embedding, open it directly.'));
   cover.append(center);
-  frame.addEventListener('load',()=>{cover.hidden=true;});
+  frame.addEventListener('load',()=>{cover.hidden=!frame.hasAttribute('src');});
   viewport.append(frame,cover,el('div','frame-overlay','Scroll moves between previews · select “Interact” to use this page.'));
   card.append(head,viewport);
   const foot=el('div','slide-foot'),meta=el('div','meta');
@@ -176,7 +177,7 @@ function build(){
  active=start;interacting=false;
  Array.from(document.querySelectorAll('[data-mode]')).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  update(start,true);
- requestAnimationFrame(()=>{if(start)rail.children[start].scrollIntoView({behavior:'instant',block:'start'});});
+ requestAnimationFrame(()=>{if(start)rail.children[start].scrollIntoView({behavior:'auto',block:'start'});});
 }
 document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
  if(mode===button.dataset.mode)return;
