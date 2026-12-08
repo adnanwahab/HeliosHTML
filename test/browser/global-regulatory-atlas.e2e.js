@@ -85,7 +85,7 @@ test('full synthetic approval export is valid CSV with explicit provenance',asyn
  expect(download.suggestedFilename()).toMatch(/helios-synthetic-rainbow-bills-seed-7[.]csv$/);
  const stream=await download.createReadStream();
  const chunks=[];for await(const chunk of stream)chunks.push(chunk);
- const csv=Buffer.concat(chunks).toString('utf8').trim().split('\\n');
+ const csv=Buffer.concat(chunks).toString('utf8').trim().split('\n');
  expect(csv).toHaveLength(102); // 101 bills x 1 mocked country + header
  expect(csv[0]).toContain('bill_id,country,yes,no,abstain,eligible,source,seed,pattern');
  expect(csv.some(line=>line.startsWith('BILL-311,840,')&&line.includes('synthetic-demo,7,rainbow'))).toBe(true);
