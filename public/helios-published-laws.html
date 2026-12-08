@@ -19,6 +19,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .sitebar{height:78px;position:fixed;z-index:30;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:0 clamp(20px,4.2vw,74px);background:linear-gradient(180deg,#090a19f0,#090a19b8);backdrop-filter:blur(15px);border-bottom:1px solid #ffffff20}
 .brand{text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.15em;white-space:nowrap}.brand span{color:var(--pink)}
+.blog-nav{display:inline-flex;align-items:center;min-height:44px;padding:4px;color:var(--pink);font-size:14px;font-weight:750;text-decoration:none}
 .sitebar-note{color:#c5bbd1;font-size:11px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .header-spacer{flex:1}
 .counter{font-size:12px;letter-spacing:.12em;color:#d9d0e4;white-space:nowrap}.counter b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
@@ -94,6 +95,7 @@ h1,h2,h3,p{margin-top:0}
 @keyframes spin2{to{transform:rotate(425deg) scaleY(.83)}}
 @media(max-width:960px){.sitebar-note{display:none}.law-screen{grid-template-columns:1fr;gap:0;padding-top:125px}.law-title{font-size:clamp(46px,11vw,85px);margin:22px 0}.art{height:310px;min-height:310px;max-width:420px;width:100%;justify-self:center;order:-1;margin-top:-15px;margin-bottom:22px}.copy{order:2}.art-core{width:55%;border-radius:25px}.art-core:after{border-radius:19px}.symbol{font-size:100px}.terraces{inset:22% 33% 19%}.terraces i:before{font-size:12px}.law-screen{padding-bottom:95px}.screen-foot{bottom:23px}}
 @media(max-width:580px){.sitebar{height:65px;padding:0 16px}.brand{font-size:13px}.counter{font-size:10px}.counter b{font-size:14px}.nav-button{padding:8px 11px;font-size:10px}.law-screen{padding:92px 19px 85px;min-height:100svh}.law-title{font-size:clamp(44px,11vw,67px)}.summary{font-size:15px;line-height:1.55}.art{height:235px;min-height:235px;max-width:300px;margin-bottom:12px}.symbol{font-size:77px}.art-core{border-radius:21px}.art-core:after{border-radius:15px}.art-label{display:none}.safeguards{margin-top:10px}.screen-foot{left:19px;right:19px}.picker-grid{grid-template-columns:1fr}.picker-head{padding:17px}.picker-grid{padding:13px}}
+@media(max-width:580px){.sitebar{gap:8px}.blog-nav{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art-core,.orbit{animation:none}.progress{transition:none}.action{transition:none}}
 </style>
 </head>
@@ -102,6 +104,7 @@ h1,h2,h3,p{margin-top:0}
  <a class="brand" href="../index.html">✳ HELIOS<span> AI</span></a>
  <div class="sitebar-note">Public bill design studio</div>
  <div class="header-spacer"></div>
+ <a class="blog-nav" id="blog-link" href="./helios-blog.html">Blog</a>
  <div class="counter" aria-live="polite"><b id="current-number">01</b> / 17</div>
  <button class="nav-button" id="open-picker" type="button" aria-haspopup="dialog">ALL 17 ↗</button>
  <div class="progress" id="progress" aria-hidden="true"></div>
@@ -115,6 +118,7 @@ h1,h2,h3,p{margin-top:0}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+$('blog-link').href=location.pathname.includes('/public/')?new URL('./helios-blog.html',location.href).href:'/public/helios-blog.html';
 const PALETTE=['#a6f5b4','#89e3ff','#ffe79f','#ffb3bf','#8be7ef','#f6aaf0','#c5a8ff','#9ce2d8','#a6ef91','#ffbad6','#f7c6a0','#fbacd6','#ffdd8d','#a8e6ff','#d4b6ff','#b3c5ff','#ffa1c4'];
 const SYMBOLS=['🌿','🧠','💸','⏳','📣','💞','🌈','♻️','🌱','💗','⚕️','✧','🎨','🚘','✧','🚀','🔎'];
 const ALIASES={'UBI':3,'UBI-002':3,'PNS-311':2,'ARC-001':9,'NITROUS':8,'RAINBOW':7,'DRUID-118':17};

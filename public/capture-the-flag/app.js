@@ -2,6 +2,7 @@ import {initPodcast} from './audio.js';
 import {initDoodle} from './doodle.js';
 
 const $=id=>document.getElementById(id);
+if($('read-helios-blog'))$('read-helios-blog').href=new URL('../helios-blog.html',import.meta.url).href;
 const api=new URL('../../api/capture-the-flag/posts',import.meta.url);
 const sessionURL=new URL('../../api/session',import.meta.url);
 const draftKey='helios-ctf-blog-draft-v1';
