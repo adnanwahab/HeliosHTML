@@ -24,9 +24,13 @@ test('atlas renders exactly 100 canonical laws from the live catalog and separat
  await page.route('**/api/catalog',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(catalog)}));
  await page.goto('/public/global-regulatory-atlas.html');
  await expect(page.locator('#sourceState')).toContainText('Live Helios API');
- await expect(page.locator('#law option')).toHaveCount(100);
+ await expect(page.locator('#law option')).toHaveCount(101);
  await expect(page.locator('#countryCount')).toContainText('1 geographic zones');
- await expect(page.locator('#lawlist button')).toHaveCount(100);
+ await expect(page.locator('#lawlist button')).toHaveCount(101);
+ await page.locator('#search').fill('311');
+ await expect(page.locator('#lawlist button')).toHaveCount(1);
+ await expect(page.locator('#lawbox')).toContainText('311 Service Requests');
+ await expect(page.locator('#lawbox')).toContainText('Supplemental Bill 311');
  await page.locator('#search').fill('HGA-100');
  await expect(page.locator('#lawlist button')).toHaveCount(1);
  await expect(page.locator('#lawbox')).toContainText('A Fair Inheritance for Future Generations');
@@ -44,5 +48,17 @@ test('atlas falls back to its locally bundled 100-law snapshot if API is unavail
  await page.route('**/public/law-catalog.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(catalog)}));
  await page.goto('/public/global-regulatory-atlas.html');
  await expect(page.locator('#sourceState')).toContainText('Bundled catalog snapshot');
- await expect(page.locator('#law option')).toHaveCount(100);
+ await expect(page.locator('#law option')).toHaveCount(101);
+});
+
+test('bill catalog page includes supplemental Bill 311 and never calls the shared write API for it',async({page})=>{
+ await page.route('**/api/catalog',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(catalog)}));
+ const writes=[];page.on('request',request=>{if(request.method()!=='GET')writes.push(request.url());});
+ await page.goto('/helios_100_frontend_demo.html?goal=BILL-311');
+ await expect(page.locator('#cards article.card')).toHaveCount(101);
+ await expect(page.locator('#dialogBackdrop')).toHaveClass(/open/);
+ await expect(page.locator('#drawerTitle')).toContainText('311 Service Requests');
+ await expect(page.locator('#drawerSource')).toContainText('Supplemental Bill 311');
+ await expect(page.locator('#serverHistory')).toBeHidden();
+ expect(writes).toEqual([]);
 });
