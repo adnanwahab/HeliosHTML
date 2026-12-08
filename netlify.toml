@@ -439,3 +439,20 @@
   from = "/github/"
   to = "/public/github.html"
   status = 200
+
+# The therapy policy sketch needs only local scripts/styles and no network
+# connections, embedded third-party tools, or capture permissions. Cover both
+# the file URL and Netlify's pretty URL; keep other exhibits unaffected.
+[[headers]]
+  for = "/public/free-therapy.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/public/free-therapy"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
