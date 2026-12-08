@@ -8,11 +8,11 @@
 <meta property="og:site_name" content="Helios AI">
 <meta property="og:url" content="https://helioshtml.com/heliosai_acts_orbit">
 <meta property="og:title" content="Helios AI · 117 Acts, in orbit">
-<meta property="og:description" content="Explore 115 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
+<meta property="og:description" content="Explore 117 editorial policy Acts as interactive worlds, including free therapy, UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Helios AI · 117 Acts, in orbit">
-<meta name="twitter:description" content="Explore 115 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
+<meta name="twitter:description" content="Explore 117 editorial policy Acts as interactive worlds, including free therapy, UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <title>HELIOSAI — 117 Acts · Free Weed #1 &amp; Neural Rights #2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,7 +129,7 @@ td .t{font-weight:600}
 </aside>
 <header class="band wrap">
   <h1>HELIOSAI — 117 Acts, in orbit</h1>
-  <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/discovery-studio.html">Discover friends, videos and learning ↗</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
+  <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/free-therapy.html">Free Therapy for Everyone ↗</a> · <a href="./public/discovery-studio.html">Discover friends, videos and learning ↗</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
   <p class="lede">Every HELIOSAI act orbits one sun. Free Weed for Everyone is #1 and The Thought Archive &amp; Neural Rights Bill is #2; Dyson Swarm is #3, Pensieve 311 is #4, Universal Basic Income &amp; Streaming Payments is #5, Arcology is #6, and Refillable Nitrous is #7. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
@@ -202,7 +202,7 @@ const RAW=[
 [1,'Affordable Healthcare Competition Act','Healthcare costs',['Public standard prices','No hidden facility fees','Hospital antitrust','Negotiation where government buys','Auto-probe fast price rises'],'Price growth vs. medical input-cost growth'],
 [2,'One-Page Medical Bill Act','Billing opacity',['Service','Negotiated price','Insurer paid','You owe','Appeal button'],'Bills disputed or appealed; undisclosed charges voided'],
 [3,'American Primary Care Corps Act','Clinician shortages',['Tuition paid + housing stipend','Multi-year service in a shortage area','More residency slots','Interstate licensing reciprocity'],'Clinicians per 10,000 residents in shortage areas'],
-[4,'Mental Healthcare Access Guarantee Act','Mental-health access',['Network parity','Wait-time standards','Community clinics','Telehealth','ER alternatives'],'Median days to first appointment'],
+[4,'Free Therapy for Everyone Act','Cost and access barriers to mental healthcare',['Free therapy at the point of use','Insurance parity and wait-time standards','Community clinics and telehealth','Licensed therapists and individual assessment','Share only selected published journal and Pensieve entries','Pilot caseload of 20 individual clients','Consent-based referrals and care coordination','Safeguarding, privacy and appeal routes'],'Wait times; access; patient-reported wellbeing; therapist workload; consent revocations; referral follow-through'],
 [5,'Rural Hospital Stability Act','Rural hospital closures',['Emergency','Maternity','Primary care','Stabilization'],'Rural closures; drive time to emergency and maternity care'],
 [6,'Preventive Health Dividend Act','Preventable chronic disease',['Covered screenings','Walk + bike routes','Nutrition programs','Exercise prescriptions','Chronic-disease prevention'],'Health outcomes, not participation counts'],
 [7,'Antibiotic Preservation Act','Antibiotic resistance',['Resistance surveillance network','Limits on unneeded farm use','Funding for new antibiotics','Rapid diagnostics','Stewardship rules'],'Resistant-infection rates; new antibiotics approved'],
@@ -326,6 +326,13 @@ const MOON=[
  ['The Universal AI Teacher Act','Give every person access to a free, multilingual, personalized AI learning companion.','Make excellent tutoring available regardless of income or location, with human educators, trustworthy content, privacy protections, and opportunities for lifelong learning.']
 ];
 const byNum=new Map(RAW.map(([n,t,p,L,m])=>[n,{id:'Act '+n,t,p,L,m,cat:catOf(n)}]));
+Object.assign(byNum.get(4),{
+ draft:true,
+ lead:'Make licensed therapy free at the point of use, with accessible individual sessions, community care and timely referrals.',
+ more:'A person may choose to publish selected journal excerpts and Pensieve entries to their therapist after reviewing the recipient and exact content. Private entries stay private, sharing is optional, and receiving therapy does not depend on publishing.',
+ brochure:['FREE THERAPY FOR EVERYONE','Expand the existing mental-health access proposal into publicly funded therapy with trained clinicians, accessible formats and published access standards.','ONE THERAPIST, TWENTY INDIVIDUAL CLIENTS','Pilot a caseload of up to 20 people through scheduled individual sessions and appropriate review of shared context; clinical need, workload and supervision determine a suitable caseload, not a universal 20:1 guarantee.','PUBLISH WITH CHOICE, ESCALATE WITH CARE','Let therapists read only selected journal or Pensieve entries deliberately published to them. Preview referrals and advocacy requests with the person before sharing selected information; explain applicable safeguarding duties and confidentiality limits.'],
+ source:'Expanded Act 4 editorial draft, not an enacted entitlement or live clinical service. The D3 scene uses fictional examples and sends no journal entries, memories or referrals. The 20-person caseload is a policy assumption to evaluate, not an established clinical staffing standard.'
+});
 const ACTS=IMPORTANCE.map(n=>byNum.get(n));
 MOON.map(([t,l,m],i)=>({i,b:{t,lead:l,more:m,cat:MOON_CAT[i],L:[]}})).sort((a,b)=>MOON_AT[a.i]-MOON_AT[b.i]).forEach(({i,b})=>ACTS.splice(MOON_AT[i],0,b));
 const NEURAL={id:'NEURAL-001',t:'The Thought Archive & Neural Rights Bill',p:'Neural privacy, accessibility and unverified claims about decoding thoughts',cat:8,draft:true,
@@ -395,7 +402,7 @@ const emit=()=>hooks.forEach(h=>h());
 function setOrder(o){order=o;rankOf=new Array(items.length);order.forEach((it,r)=>rankOf[it]=r);}
 function select(i){sel=i;emit();syncParticle();}
 const particleFrame=document.getElementById('bill-particle-frame');
-const particleModeFor=b=>b.id==='NEURAL-001'?'neural':(b.id==='DRAFT-CANNABIS'||b.cat===4||b.cat===9)?'consensus':(b.id==='N2O-001'||b.cat===8)?'evidence':'planet';
+const particleModeFor=b=>b.id==='NEURAL-001'?'neural':(b.id==='DRAFT-CANNABIS'||b.id==='Act 4'||b.cat===4||b.cat===9)?'consensus':(b.id==='N2O-001'||b.cat===8)?'evidence':'planet';
 function syncParticle(){const b=items[sel];if(particleFrame?.contentWindow)particleFrame.contentWindow.postMessage({type:'helios:bill-select',title:b.t,mode:particleModeFor(b)},location.origin);}
 particleFrame?.addEventListener('load',syncParticle);
 function step(d){const r=(rankOf[sel]+d+items.length)%items.length;select(order[r]);}
@@ -407,10 +414,10 @@ const particleAtlas='./public/law-particle-lab.html';
 const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
  const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
  const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
- const page=b.id==='DSN-003'?'./public/dyson-sphere.html':b.id==='PNS-311'?'./public/pensieve-311-bill.html':b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
+ const page=b.id==='Act 4'?'./public/free-therapy.html':b.id==='DSN-003'?'./public/dyson-sphere.html':b.id==='PNS-311'?'./public/pensieve-311-bill.html':b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
  const details=page?'<p><a href="'+page+'">Read the complete bill & interactive visualizations ↗</a></p>':'';
- const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
- return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};
+ const related=b.id==='Act 4'?'<details class="embed-preview" data-bill-preview><summary>Two people, one rainbow-glass conversation — interactive preview</summary><p class="brochure-caveat">Fictional examples show optional publication and a proposed 20-person caseload; no real journal, Pensieve or care request is accessed or sent.</p><iframe title="Free therapy: rainbow-glass conversation and consent preview" data-src="./public/free-therapy.html?embed=1" loading="lazy" style="display:block;width:100%;height:580px;border:1px solid var(--line);border-radius:12px;margin-top:12px"></iframe><p><a href="./public/free-therapy.html">Open the complete therapy bill and D3 visualization ↗</a></p></details>':b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
+ return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${particleModeFor(b)}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};
 const chips=L=>L.length?`<div class="chips">${L.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
 
 /* ---------- card ---------- */
@@ -420,8 +427,9 @@ hooks.push(()=>{const b=items[sel],c=CATS[b.cat];
    (b.lead?`<p class="lead">${esc(b.lead)}</p><p class="more">${esc(b.more)}</p>`:`<p class="lead">Problem: ${esc(b.p)}</p>${chips(b.L)}<p class="metric"><b>Publish:</b> ${esc(b.m)}</p>`)+
    `<div class="nav"><button id="prev" aria-label="Previous bill">← Prev</button><button id="next" aria-label="Next bill">Next →</button></div>`;
   card.insertAdjacentHTML('beforeend',brochure(b));
-  const preview=card.querySelector('[data-arcology-preview]');
-  preview?.addEventListener('toggle',()=>{const frame=preview.querySelector('iframe[data-src]');if(preview.open){if(!frame.hasAttribute('src'))frame.setAttribute('src',frame.dataset.src);}else{frame.removeAttribute('src');}});
+  for(const preview of card.querySelectorAll('[data-arcology-preview], [data-bill-preview]')){
+   preview.addEventListener('toggle',()=>{const frame=preview.querySelector('iframe[data-src]');if(preview.open){if(!frame.hasAttribute('src'))frame.setAttribute('src',frame.dataset.src);}else{frame.removeAttribute('src');}});
+  }
   card.querySelector('#prev').onclick=()=>step(-1);card.querySelector('#next').onclick=()=>step(1);
 });
 

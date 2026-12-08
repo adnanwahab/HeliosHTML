@@ -6,7 +6,9 @@ import { Script } from 'node:vm';
 
 const base = resolve(import.meta.dirname ?? new URL('.', import.meta.url).pathname, '..');
 const file = path => readFileSync(resolve(base,path),'utf8');
-const inlineScripts = html => [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(Boolean);
+const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+  .map(m=>({type:m[1].match(/\btype=["']([^"']+)["']/i)?.[1]||'text/javascript',code:m[2]}))
+  .filter(script=>script.code.trim());
 
 test('Dyson page has no iframes and subdivides to 720 triangles', () => {
   const html=file('public/dyson-sphere.html');
@@ -32,7 +34,10 @@ test('Pages and extension scripts parse', () => {
   for (const path of ['public/dyson-sphere.html','public/pensieve-311-bill.html','public/discovery-studio.html','heliosai_acts_orbit.html','helios_100_frontend_demo.html']) {
     const scripts=inlineScripts(file(path));
     assert.ok(scripts.length>0,path+' has no inline scripts');
-    scripts.forEach((script,i)=>assert.doesNotThrow(()=>new Script(script),path+':script'+i));
+    scripts.forEach(({type,code},i)=>assert.doesNotThrow(
+      ()=>type==='application/json'||type==='application/ld+json'?JSON.parse(code):new Script(code),
+      path+':script'+i
+    ));
   }
   const extensionScript=file('public/chrome-learning-capture/popup.js');
   assert.doesNotThrow(()=>new Script(extensionScript));
