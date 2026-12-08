@@ -68,5 +68,99 @@ body.embed #inspector{display:none}
 </main>
 <script src="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
-<!-- APP_JS -->
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),TAU=Math.PI*2,params=new URLSearchParams(location.search);
+if(params.get('embed')==='1')document.body.classList.add('embed');
+const cities=[
+['Seattle',-122.332,47.606],['Portland',-122.676,45.523],['San Francisco',-122.419,37.775],['Los Angeles',-118.244,34.052],['San Diego',-117.161,32.716],
+['Phoenix',-112.074,33.448],['Denver',-104.991,39.739],['Dallas',-96.797,32.777],['Houston',-95.370,29.760],['Austin',-97.743,30.267],
+['Minneapolis',-93.265,44.978],['Chicago',-87.630,41.878],['St. Louis',-90.199,38.627],['Nashville',-86.782,36.163],['Atlanta',-84.388,33.749],
+['Miami',-80.192,25.761],['Charlotte',-80.843,35.227],['Washington, DC',-77.037,38.907],['Philadelphia',-75.165,39.953],['New York City',-74.006,40.713]
+].map(([name,lon,lat],i)=>({name,lon,lat,id:i}));
+const state={seed:20261208,density:5,credit:8,city:'all',station:true,refill:true,zone:true,link:true};
+let stations=[],returns=[],zones=[],links=[],map=null;
+function rand(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+function geoOffset(lon,lat,meters,theta){return [lon+Math.cos(theta)*meters/(111320*Math.max(.2,Math.cos(lat*Math.PI/180))),lat+Math.sin(theta)*meters/111320];}
+function circle(lon,lat,radius){return Array.from({length:29},(_,i)=>geoOffset(lon,lat,radius,i*TAU/28));}
+function cost(){
+ const money=returns.length*100*state.credit;
+ $('station-count').textContent=stations.length.toLocaleString();
+ $('return-count').textContent=returns.length.toLocaleString();
+ $('region-count').textContent=zones.length.toLocaleString();
+ $('credit-cost').textContent=money.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+}
+function simulate(){
+ const random=rand(state.seed);stations=[];returns=[];links=[];zones=[];
+ cities.forEach((c,i)=>{
+  zones.push({type:'zone',id:'ZONE-'+i,city:c.name,polygon:circle(c.lon,c.lat,11500)});
+  for(let j=0;j<state.density;j++){
+   const theta=random()*TAU,distance=1200+Math.sqrt(random())*8800;
+   const pos=geoOffset(c.lon,c.lat,distance,theta);
+   const separation=180+Math.floor(random()*140);
+   const target=geoOffset(pos[0],pos[1],separation,random()*TAU);
+   const station={type:'station',id:'S-'+i+'-'+j,city:c.name,position:pos};
+   const refill={type:'refill',id:'R-'+i+'-'+j,city:c.name,position:target,separation};
+   stations.push(station);returns.push(refill);
+   links.push({type:'link',id:'L-'+i+'-'+j,city:c.name,sourcePosition:pos,targetPosition:target,separation});
+  }
+ });
+ cost();draw();
+}
+function filtered(collection){return state.city==='all'?collection:collection.filter(d=>d.city===state.city);}
+function layers(){
+ if(!window.deck)return[];
+ const out=[];
+ if(state.zone)out.push(new deck.PolygonLayer({id:'imagined-cannabis-regions',data:filtered(zones),pickable:true,stroked:true,filled:true,getPolygon:d=>d.polygon,getFillColor:[176,143,250,23],getLineColor:[204,181,255,120],getLineWidth:75,lineWidthMinPixels:1}));
+ if(state.link)out.push(new deck.LineLayer({id:'illustrative-adjacency-lines',data:filtered(links),pickable:true,getSourcePosition:d=>d.sourcePosition,getTargetPosition:d=>d.targetPosition,getColor:[125,230,221,135],getWidth:2,widthMinPixels:1}));
+ if(state.station)out.push(new deck.ScatterplotLayer({id:'imaginary-fuel-stops',data:filtered(stations),pickable:true,getPosition:d=>d.position,getRadius:230,radiusMinPixels:4,radiusMaxPixels:14,getFillColor:[92,206,245,220],getLineColor:[222,249,255,250],stroked:true,lineWidthMinPixels:1}));
+ if(state.refill)out.push(new deck.ScatterplotLayer({id:'hypothetical-regulated-return-hubs',data:filtered(returns),pickable:true,getPosition:d=>d.position,getRadius:210,radiusMinPixels:4,radiusMaxPixels:14,getFillColor:[117,243,167,220],getLineColor:[232,255,239,255],stroked:true,lineWidthMinPixels:1}));
+ return out;
+}
+function draw(){if(map)map.setProps({layers:layers()});}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function select(o){
+ if(!o)return;
+ const title=o.type==='refill'?'Proposed regulated cylinder-return pilot':o.type==='station'?'Fictional gas station site':o.type==='zone'?'Illustrative cannabis research region':'Illustrative distance link';
+ const desc=o.type==='refill'?'Modeled '+o.separation+' m from a fictional station. Not a real licensed business, product provider, or nitrous refill destination.':
+ o.type==='station'?'This generated location may overlap a real place by coincidence, but is not based on a genuine station or address.':
+ o.type==='zone'?'A fictional research-coverage circle; not a depiction of marijuana legality, eligibility or real service areas.':
+ 'Simulated site adjacency; not an actual street route or approved pilot.';
+ $('inspector').innerHTML='<b>'+safe(title)+'</b><small style="display:block">FICTIONAL · '+safe(o.city)+' · '+safe(o.id)+'</small><p>'+safe(desc)+'</p>';
+}
+const US={longitude:-97.6,latitude:38.3,zoom:3.7,pitch:25,bearing:0};
+function camera(c){if(map)map.setProps({initialViewState:c?{longitude:c.lon,latitude:c.lat,zoom:10.5,pitch:38,bearing:0}:{...US}});}
+cities.forEach(c=>{const op=document.createElement('option');op.value=c.name;op.textContent=c.name;$('city').appendChild(op);});
+[['stations-on','station'],['returns-on','refill'],['cannabis-on','zone'],['links-on','link']].forEach(([id,key])=>{
+ $(id).addEventListener('change',e=>{state[key]=e.target.checked;draw();});
+});
+$('city').addEventListener('change',e=>{state.city=e.target.value;draw();camera(cities.find(c=>c.name===state.city));});
+$('density').addEventListener('input',e=>{state.density=Number(e.target.value);$('density-value').textContent=state.density;simulate();});
+$('credit').addEventListener('input',e=>{state.credit=Number(e.target.value);$('credit-value').textContent='
+</body></html>+state.credit;cost();});
+$('reset').addEventListener('click',()=>{state.city='all';$('city').value='all';draw();camera();});
+$('reseed').addEventListener('click',()=>{state.seed=(state.seed+2654435761)>>>0;simulate();});
+$('export').addEventListener('click',()=>{
+ const features=[...stations,...returns].map(d=>({type:'Feature',geometry:{type:'Point',coordinates:d.position},properties:{id:d.id,kind:d.type,city:d.city,synthetic:true,notRealBusiness:true}}));
+ const text=JSON.stringify({type:'FeatureCollection',metadata:{synthetic:true,seed:state.seed,disclaimer:'NOT real gas stations, nitrous providers, access locations or routes'},features},null,2);
+ const url=URL.createObjectURL(new Blob([text],{type:'application/geo+json'}));
+ const a=document.createElement('a');a.href=url;a.download='helios-fictional-policy-sites.geojson';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+if(params.get('focus')==='cannabis'){state.refill=state.station=state.link=false;['returns-on','stations-on','links-on'].forEach(id=>$(id).checked=false);}
+if(params.get('focus')==='nitrous'){state.zone=false;$('cannabis-on').checked=false;}
+simulate();
+try{
+ if(!window.maplibregl||!window.deck||typeof deck.DeckGL!=='function')throw Error('WebGL map dependencies unavailable');
+ map=new deck.DeckGL({
+  container:'map',map:window.maplibregl,
+  mapStyle:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  initialViewState:{...US},controller:true,layers:layers(),
+  getTooltip:({object})=>object?{text:(object.type==='refill'?'Hypothetical cylinder-return hub':object.type==='station'?'Imaginary gas station':object.type==='zone'?'Imagined cannabis pilot region':'Simulated proximity link')+' / '+object.city+'\nNOT a real business or legal-status map'}:null,
+  onClick:({object})=>select(object)
+ });
+}catch(e){console.error(e);$('fail').style.display='block';}
+})();
+</script>
 </body></html>
