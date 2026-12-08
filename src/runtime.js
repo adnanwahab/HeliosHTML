@@ -19,6 +19,7 @@ export async function createRuntime(options = {}) {
   const health = {
     storage: database.kind || 'unknown',
     runtime: env.FLY_APP_NAME ? 'fly-machine' : (env.NETLIFY || env.AWS_LAMBDA_FUNCTION_NAME ? 'netlify-functions' : 'node-server'),
+    deploymentContext: env.CONTEXT || null,
   };
   const originList = origins ?? (env.PUBLIC_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
   const email = createEmail({store, origins: originList, config: emailConfig(env), adminToken: 'adminToken' in options ? adminToken : (env.HELIOS_ADMIN_TOKEN || null), ...emailOptions});

@@ -75,6 +75,17 @@
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
+# Capture the Flag: three creative challenges, with a browser-local checklist.
+[[redirects]]
+  from = "/capture-the-flag"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
+[[redirects]]
+  from = "/capture-the-flag/"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
 # Share-friendly public-facing pages; only editorial content, no backend changes.
 [[redirects]]
   from = "/showcase"
