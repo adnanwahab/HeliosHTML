@@ -6,28 +6,23 @@
 <meta name="theme-color" content="#101a1a">
 <meta name="helios-mode" content="live">
 <meta name="helios-contribution-mode" content="live">
-<meta name="description" content="Turn a private reflection into a civic proposal for public review.">
+<meta name="description" content="Helios AI is an open civic research workshop. Explore editorial policy Acts, compare possible futures, and collaborate on evidence-backed proposals and simulations.">
 <link rel="canonical" href="https://helioshtml.com/">
 <!-- Static metadata lets messaging crawlers discover media without JavaScript. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helios AI">
 <meta property="og:url" content="https://helioshtml.com/">
-<meta property="og:title" content="Helios AI — Concept Preview">
-<meta property="og:description" content="Turn a private reflection into a civic proposal for public review.">
-<meta property="og:image" content="https://helios-ai-laws.fly.dev/public/media/helios-rainbow-town-hall.jpg">
+<meta property="og:title" content="Helios AI · Imagine better. Test together.">
+<meta property="og:description" content="115 editorial Acts, interactive policy simulations, and an open civic workshop. Start with an idea, test possibilities, and improve it together.">
+<meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1672">
 <meta property="og:image:height" content="941">
 <meta property="og:image:alt" content="Rainbow town hall with bears building benches: Can everyone agree? No one has to say yes.">
-<meta property="og:video" content="https://helios-ai-laws.fly.dev/public/media/helios-concept-preview.mp4">
-<meta property="og:video:secure_url" content="https://helios-ai-laws.fly.dev/public/media/helios-concept-preview.mp4">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="1280">
-<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Helios AI — Concept Preview">
-<meta name="twitter:description" content="Turn a private reflection into a civic proposal for public review.">
-<meta name="twitter:image" content="https://helios-ai-laws.fly.dev/public/media/helios-rainbow-town-hall.jpg">
+<meta name="twitter:title" content="Helios AI · Imagine better. Test together.">
+<meta name="twitter:description" content="Explore civic proposals and possible futures. Join an open, collaborative research workshop.">
+<meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta name="twitter:image:alt" content="Rainbow town hall with bears building benches: Can everyone agree? No one has to say yes.">
 <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./public/account.css">
@@ -35,7 +30,7 @@
 <link rel="stylesheet" href="./public/research-entry.css">
 <link rel="stylesheet" href="./public/world-map-entry.css">
 <script type="module" src="./public/world-map-entry.js"></script>
-<title>Helios AI — Citizen & government loops</title>
+<title>Helios AI · Imagine better. Test together.</title>
 <style>
 :root{color-scheme:dark;--bg:#101a1a;--panel:#182625;--text:#eff7ef;--muted:#a9bdb6;--line:#35504b;--accent:#baf2be;--dark:#14251b;--danger:#ffc5b8;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#263d35 0,transparent 45%),var(--bg);color:var(--text);min-height:100vh;line-height:1.55}button,input,textarea,select{font:inherit}button,a,input,textarea,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}a{color:var(--accent)}[hidden]{display:none!important}.wrap{width:min(100% - 32px,900px);margin:auto}
@@ -141,9 +136,31 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </style>
 <style>.top-actions{flex-wrap:wrap;justify-content:flex-end;min-width:0}.community-link{display:inline-flex;align-items:center}.community-link:hover{border-color:var(--accent)}@media(max-width:700px){header.wrap{flex-wrap:wrap}.top-actions{justify-content:flex-start;width:100%}}</style>
 <link rel="stylesheet" href="./public/pr-composer.css">
+<link rel="stylesheet" href="./public/helios-share-ready.css">
 </head>
 <body>
-<header class="wrap"><div class="brand"><span class="sun" aria-hidden="true">✳</span> HELIOS AI</div><div class="top-actions"><a class="docs-trigger" id="features-link" href="./features" style="text-decoration:none">All features</a><button class="helios-account-trigger" type="button" id="account-open" data-open-login>Sign in</button><div class="topnote">A shared civic workshop</div><a class="footer-archive" href="./grid.html">Grid story ↗</a><a class="footer-archive" href="./lunch.html">Vote for lunch ↗</a><a class="docs-trigger" id="mystery-link" href="./public/mystery.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Play the mystery ↗</a><a class="docs-trigger launch-link" href="./launch-dashboard.html" style="text-decoration:none">Launch dashboard</a><a class="docs-trigger community-link" href="./contribute.html" style="text-decoration:none">Contribute ↗</a><button class="docs-trigger" type="button" id="pr-compose-open" aria-haspopup="dialog" aria-controls="pr-compose">✎ Propose a change</button><button class="docs-trigger" type="button" id="docs-open" aria-haspopup="dialog" aria-controls="docs-drawer">Docs ↗</button></div></header>
+<header class="wrap hs-site-header" aria-label="Helios public navigation">
+  <a class="hs-brand" href="./index.html" aria-label="Helios AI home"><span class="hs-brand-mark" aria-hidden="true">✳</span> HELIOS AI</a>
+  <nav class="hs-site-nav" aria-label="Main navigation">
+    <a href="#how-it-works">How it works</a>
+    <a id="features-link" href="./features">Explore</a>
+    <a href="./heliosai_acts_orbit.html">The Acts</a>
+    <a class="hs-nav-primary community-link" href="./contribute.html">Collaborate ↗</a>
+    <button class="helios-account-trigger" type="button" id="account-open" data-open-login>Sign in</button>
+    <details class="hs-tools-menu">
+      <summary>More tools</summary>
+      <div class="hs-tools-list">
+        <a href="./public/helios-showcase.html">Share-ready showcase</a>
+        <a class="launch-link" href="./launch-dashboard.html">Launch dashboard</a>
+        <a href="./grid.html">Grid story</a>
+        <a href="./lunch.html">Vote for lunch</a>
+        <a id="mystery-link" href="./public/mystery.html" target="_blank" rel="noopener noreferrer">Mystery game ↗</a>
+        <button class="docs-trigger" type="button" id="pr-compose-open" aria-haspopup="dialog" aria-controls="pr-compose">✎ Propose a change</button>
+        <button class="docs-trigger" type="button" id="docs-open" aria-haspopup="dialog" aria-controls="docs-drawer">Docs ↗</button>
+      </div>
+    </details>
+  </nav>
+</header>
 <dialog id="pr-compose" aria-labelledby="pr-compose-title">
   <div class="pr-compose-head"><div><p class="eyebrow">HELIOS / CONTRIBUTE</p><h2 id="pr-compose-title">What should we build next?</h2></div><button type="button" class="secondary" id="pr-compose-close" aria-label="Close message modal">×</button></div>
   <p class="hint">Suggest a law revision, simulator, feature or fix. Write in plain language. No Helios account required.</p>
@@ -180,6 +197,50 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 <p class="docs-viewer-note" id="docs-viewer-note" role="status">Some external or restricted pages must be opened in a separate tab.</p>
 </section></div></dialog>
 <main class="wrap">
+<section id="start" class="hs-stage" aria-labelledby="hs-hero-title">
+  <div class="hs-hero-copy">
+    <p class="hs-kicker">An open civic research workshop</p>
+    <h1 id="hs-hero-title" class="hs-title">Imagine better.<br><em>Test together.</em></h1>
+    <p class="hs-lede">Helios helps people turn everyday concerns into reviewable proposals, explore possible outcomes, and learn from evidence and disagreement. Good ideas become better when everyone can inspect the assumptions.</p>
+    <div class="hs-actions">
+      <a class="hs-cta" href="./heliosai_acts_orbit.html">Explore 115 Acts ↗</a>
+      <a class="hs-cta hs-cta-alt" href="#citizen-view">Try the civic workshop ↓</a>
+    </div>
+    <p class="hs-micro"><strong>Open source · Experimental.</strong> Draft bills and simulations are not enacted laws, official votes or real-world policy outcomes.</p>
+  </div>
+  <div class="hs-model" aria-label="Illustration of the research cycle in three steps">
+    <div class="hs-model-top"><span>HELIOS / CIVIC LOOP</span><span>EXPLORE · REVISE</span></div>
+    <div class="hs-progress"><span></span><span></span><span></span></div>
+    <div class="hs-step"><span>01 · ASK</span><strong>What could make housing more affordable?</strong><p>Start with a real concern. Keep your personal journal private until you choose to share.</p></div>
+    <div class="hs-step"><span>02 · COMPARE</span><strong>Explore possible futures.</strong><p>Change the assumptions; see trade-offs across simulated outcomes.</p></div>
+    <div class="hs-step"><span>03 · IMPROVE</span><strong>Make a clearer proposal.</strong><p>Invite objections, independent evidence and human review.</p></div>
+    <p class="hs-model-note">Illustrative workflow · simulations are synthetic, never evidence of public consensus.</p>
+  </div>
+</section>
+<div class="hs-measures" aria-label="Helios project scope">
+  <div><strong>115</strong><span>Editorial Acts in the interactive explorer</span></div>
+  <div><strong>100</strong><span>Original Acts, searchable and grouped by policy area</span></div>
+  <div><strong>3</strong><span>Core actions: express, compare, improve</span></div>
+</div>
+<section class="hs-section" id="how-it-works" aria-labelledby="hs-method-title">
+  <div class="hs-section-heading"><div><p class="hs-overline">A clearer public process</p><h2 id="hs-method-title">From a thought to a testable proposal.</h2></div><p>Evidence first. Uncertainty visible. A project that welcomes disagreement instead of pretending every question is settled.</p></div>
+  <div class="hs-path">
+    <article class="hs-path-item"><span>01 / EXPRESS</span><h3>Bring a question.</h3><p>Write privately, then share only what you choose. Describe the problem in ordinary language.</p></article>
+    <article class="hs-path-item"><span>02 / SIMULATE</span><h3>Compare alternatives.</h3><p>See modeled outcomes with explicit assumptions. Separate simulations from observed results.</p></article>
+    <article class="hs-path-item"><span>03 / COLLABORATE</span><h3>Improve together.</h3><p>Read objections, investigate evidence and propose changes for human review.</p></article>
+  </div>
+</section>
+<section class="hs-section" id="explore" aria-labelledby="hs-explore-title">
+  <div class="hs-section-heading"><div><p class="hs-overline">Start with a live prototype</p><h2 id="hs-explore-title">Four ways to explore Helios.</h2></div><p>Open a real browser demo, not a promotional mockup. Some experiments use generated data or fictional scenarios.</p></div>
+  <div class="hs-showcase-grid">
+    <a class="hs-demo" style="--hs-accent:#a4f2d6" href="./heliosai_acts_orbit.html"><div class="hs-demo-top"><span>Public policy</span><span class="hs-demo-emoji" aria-hidden="true">⚖</span></div><strong>115 Acts in orbit</strong><p>Browse and compare editorial policy proposals, including UBI, arcology and neural rights.</p><span class="hs-demo-end">Explore the Acts ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#c3adff" href="./public/consensus-world.html"><div class="hs-demo-top"><span>Scenario modeling</span><span class="hs-demo-emoji" aria-hidden="true">◈</span></div><strong>Consensus World</strong><p>Simulate responses to policy drafts under reproducible assumptions; no simulated vote equals real consent.</p><span class="hs-demo-end">Run a scenario ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#a6e6af" href="./public/arcology-bill.html"><div class="hs-demo-top"><span>Three-dimensional city</span><span class="hs-demo-emoji" aria-hidden="true">🌱</span></div><strong>Arcology ONE</strong><p>Design a vertical neighborhood with gardens, infrastructure, plants and living spaces.</p><span class="hs-demo-end">See the 3D city ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#96d8f6" href="./public/civic-refill-atlas.html"><div class="hs-demo-top"><span>Geospatial policy</span><span class="hs-demo-emoji" aria-hidden="true">◎</span></div><strong>Policy Atlas</strong><p>Explore a deck.gl map of synthetic civic scenarios and clearly fictional pilot sites.</p><span class="hs-demo-end">Explore the map ↗</span></a>
+  </div>
+  <div class="hs-section-foot"><div><strong>Building for researchers, designers and curious people.</strong><p>Review a model, challenge an assumption, contribute code, or help explain a public idea in plain language.</p></div><a href="./contribute.html">See how to collaborate ↗</a></div>
+</section>
+<div class="hs-experiments-title" aria-label="Experimental gallery introduction"><span>THE LAB</span><h2>More experiments</h2><p>Games, memory tools, visualizations and exploratory prototypes.</p></div>
 <!-- Featured carousel: the slides are listed in public/feature-carousel.js. Also at /carousel. -->
 <section id="feature-carousel" aria-label="Featured pages"><noscript><p><a href="./public/double-date.html">Pour Decisions</a> · <a href="./public/pensieve-key-finder.html">Where are my keys?</a> · <a href="./public/retrace-replay.html">When did you lose your keys, and why?</a> · <a href="./public/therapy-for-8-billion.html">Therapy for all 8 billion of us</a></p></noscript></section>
 <script type="module">import {mountCarousel} from './public/feature-carousel.js';mountCarousel(document.getElementById('feature-carousel'))</script>
