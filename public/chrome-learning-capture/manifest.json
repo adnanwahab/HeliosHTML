@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Helios YouTube Learning Capture",
+  "version": "0.1.0",
+  "description": "Manually capture one YouTube video's URL, title, and your notes, then export to the local-first Helios learning journal.",
+  "permissions": ["activeTab", "storage"],
+  "action": { "default_title": "Capture this YouTube video", "default_popup": "popup.html" }
+}

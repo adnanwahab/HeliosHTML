@@ -7,14 +7,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helios AI">
 <meta property="og:url" content="https://helioshtml.com/heliosai_acts_orbit">
-<meta property="og:title" content="Helios AI · 115 Acts, in orbit">
+<meta property="og:title" content="Helios AI · 117 Acts, in orbit">
 <meta property="og:description" content="Explore 115 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Helios AI · 115 Acts, in orbit">
+<meta name="twitter:title" content="Helios AI · 117 Acts, in orbit">
 <meta name="twitter:description" content="Explore 115 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
-<title>HELIOSAI — 115 Acts · Free Weed #1 &amp; Neural Rights #2</title>
+<title>HELIOSAI — 117 Acts · Free Weed #1 &amp; Neural Rights #2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -128,9 +128,9 @@ td .t{font-weight:600}
   </div>
 </aside>
 <header class="band wrap">
-  <h1>HELIOSAI — 115 Acts, in orbit</h1>
-  <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
-  <p class="lede">Every HELIOSAI act orbits one sun. Free Weed for Everyone is #1, followed by The Thought Archive &amp; Neural Rights Bill at #2. Universal Basic Income &amp; Streaming Payments is #3; Arcology is #4, and Refillable Nitrous #5. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <h1>HELIOSAI — 117 Acts, in orbit</h1>
+  <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/discovery-studio.html">Discover friends, videos and learning ↗</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
+  <p class="lede">Every HELIOSAI act orbits one sun. Free Weed for Everyone is #1 and The Thought Archive &amp; Neural Rights Bill is #2; Dyson Swarm is #3, Pensieve 311 is #4, Universal Basic Income &amp; Streaming Payments is #5, Arcology is #6, and Refillable Nitrous is #7. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -364,7 +364,25 @@ const NITROUS={
  brochure:['CIRCULAR CYLINDERS, SAFER SYSTEMS','Explore refillable and recoverable containers for lawful nitrous oxide use instead of wasteful disposables.','REGULATED COLLECTION PILOTS','Test certified recovery hubs near transport infrastructure only with required approvals. Simulated map sites are not real vendors.','SAFETY AND EVIDENCE FIRST','Track cylinder recovery, costs, environmental impacts, misuse prevention, and worker safety; never infer that a refill is available at any real gas station.'],
  source:'Independent policy draft. FDA warns that inhalation of nitrous oxide products can cause serious neurological injury and death; the program excludes recreational use.'
 };
-const ALL=[FREE_WEED,NEURAL,UBI,ARCOLOGY,NITROUS,...ACTS];
+const DYSON={
+ id:'DSN-003',t:'The Dyson Swarm Open Science Bill',p:'How to study speculative stellar-scale energy without neglecting orbital safety or public accountability',cat:8,draft:true,
+ lead:'Support transparent, peaceful research into orbital solar-power collectors, future space-energy systems, and the environmental and social constraints of large-scale space infrastructure.',
+ more:'The geodesic museum becomes a rotating swarm of 720 independent triangular solar collectors around a simulated Sun. It contains no iframes, and its power numbers are illustrative toy-model arithmetic, not engineering forecasts.',
+ L:['Peaceful public-interest research','Open modeling and reproducible assumptions','Orbital-debris and collision safeguards','Launch and lifecycle environmental assessment','Independent technical review','No mandatory construction or deployment','International participation and non-weaponization','Energy equity and transparent funding'],
+ m:'Validated experiment milestones; demonstrated solar conversion efficiency; orbital safety incidents; launch emissions; audited project costs; public reproducibility',
+ brochure:['HARVEST STARLIGHT — RESPONSIBLY','Imagine separate triangular solar collectors orbiting the Sun, like a geodesic library of simulations: each panel represents a scientific or civic world.','RESEARCH, NOT A DEPLOYMENT MANDATE','Use realistic small research pilots to test in-space solar power, thermal management, materials, propulsion, and debris controls before considering larger orbital infrastructure.','EVIDENCE BEFORE SCALE','Publish measured efficiency, cost, debris risk, lifecycle impacts and uncertainty. A rigid full-shell Dyson sphere is not a practical present-day engineering plan.'],
+ source:'Speculative independent Helios policy draft; illustrative 720-triangle interactive simulator, not a prediction or an enacted law.'
+};
+const PENSIEVE311={
+ id:'PNS-311',t:'311 — Publish the Model of Pensieve',p:'311 service transparency versus the privacy of personal journals',cat:7,draft:true,
+ lead:'Publish verifiable, privacy-preserving public-service outcomes and lessons while keeping private Pensieve journals private by default.',
+ more:'A three-tier model separates private journal notes, restricted evidence for authorized reviewers, and anonymized public 311 case status. Consent, provenance, access control, redaction and corrections are required.',
+ L:['Private by default for personal notes','Explicit opt-in, revocable public sharing','Redacted public 311 statuses and outcome metrics','Authorized access for sensitive records','Provenance and confidence labels','Corrections and appeal mechanisms','Independent re-identification-risk audits','Retention and deletion controls'],
+ m:'311 response times; correction turnaround; publication coverage; privacy incidents; redaction error rates; accessibility and appeal outcomes',
+ brochure:['PUBLISH WHAT WE LEARN, NOT EVERY MEMORY','Public service requests can have auditable status histories without exposing private journal entries.','THREE PRIVACY LEVELS','Keep Pensieve notes private, restrict sensitive case evidence, and release anonymized verified service outcomes for public oversight.','CONSENT AND PROVENANCE','Provide opt-in publication, purpose limits, redaction review, correction channels and independent audits. A model reconstruction is not itself evidence that an event happened.'],
+ source:'Independent editorial Helios proposal based on the 311 Security Level Triangle; not an actual 311 integration or legal authorization to publish private information.'
+};
+const ALL=[FREE_WEED,NEURAL,DYSON,PENSIEVE311,UBI,ARCOLOGY,NITROUS,...ACTS];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -389,7 +407,7 @@ const particleAtlas='./public/law-particle-lab.html';
 const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
  const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
  const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
- const page=b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
+ const page=b.id==='DSN-003'?'./public/dyson-sphere.html':b.id==='PNS-311'?'./public/pensieve-311-bill.html':b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
  const details=page?'<p><a href="'+page+'">Read the complete bill & interactive visualizations ↗</a></p>':'';
  const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
  return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};

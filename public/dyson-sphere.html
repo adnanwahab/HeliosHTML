@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060c19"><title>Dyson Swarm · Helios Act #3</title>
+<meta name="description" content="An interactive, iframe-free Dyson swarm of 720 geodesic solar collectors, linked to Helios, Digital Pensieve, and HappyBearLandia. A speculative research model, not an engineering prediction.">
+<style>
+:root{color-scheme:dark;font:14px/1.5 Inter,system-ui,sans-serif;--line:#314059;--gold:#ffce71;--blue:#68d9f7;--muted:#99acc5}*{box-sizing:border-box}body{margin:0;background:#050b18;color:#e7efff}a{color:#9ceaff}button,input,select{font:inherit}button{cursor:pointer;color:#dcecff;background:#1b2a43;border:1px solid #405773;border-radius:9px;padding:8px 12px}button:hover{background:#283e5a}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffce71;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #233855;padding:13px 22px;background:#0a1526}
+header b{font-size:12px;letter-spacing:.13em;color:var(--gold)}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+main{display:grid;grid-template-columns:310px minmax(340px,1fr) 290px;min-height:calc(100dvh - 65px)}aside{padding:22px;background:#0a1729;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line);background:#081423}h1{font-size:clamp(28px,2.6vw,37px);letter-spacing:-.055em;line-height:1.05;margin:10px 0 15px}h2{font-size:17px;margin:16px 0 8px;letter-spacing:-.02em}p{color:#b4c7dc}small,.small{font-size:11px;color:var(--muted)}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.16em;font-weight:800}.control{padding:12px 0;border-top:1px solid #213951}.control label{display:flex;justify-content:space-between;color:#d7e7ff;font-size:12px;font-weight:650;gap:10px}.control output{color:var(--gold)}input[type=range]{width:100%;accent-color:#ffce71;margin-top:10px}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{border:1px solid #334463;padding:10px;border-radius:12px;background:#0e2038}.stat b{display:block;font-size:19px;color:#ffe3a3}.stat small{display:block}.stage{position:relative;background:radial-gradient(circle at 50% 46%,#1b1b36,#050b18 65%);min-height:700px;overflow:hidden}canvas{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none}.hud{position:absolute;left:18px;top:18px;pointer-events:none;font-size:11px;letter-spacing:.08em;color:#cdd9e9;background:#0d182db5;border:1px solid #30435f;border-radius:9px;padding:10px}.hint{position:absolute;bottom:15px;left:15px;font-size:12px;color:#adbfda;background:#06111fc0;padding:7px 10px;border-radius:8px;pointer-events:none}.name{color:#ffdc87;font-size:18px;font-weight:800}.tag{font-size:10px;color:#94ecfc;letter-spacing:.15em;text-transform:uppercase}.action{display:block;text-align:center;margin:14px 0;padding:10px;border:1px solid #a1cdff;border-radius:9px;color:#e9f9ff;text-decoration:none}.info{background:#11233c;border:1px solid #334d6d;border-radius:13px;padding:14px;margin-top:16px}ul{padding-left:18px;color:#becde2;font-size:12px;line-height:1.8}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#bdcee6;margin:13px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.buttons{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1110px){main{grid-template-columns:260px minmax(300px,1fr)}aside.right{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.stage{min-height:620px}}
+@media(max-width:700px){main{display:flex;flex-direction:column}aside{border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:65vh;flex:1}aside.right{border-top:1px solid var(--line)}}
+</style></head><body>
+<header><b>✳ HELIOS / ACT #3 / DSN-003</b><nav><a href="../heliosai_acts_orbit.html?bill=DSN-003">Acts in Orbit</a><a href="./pensieve-311-bill.html">Act #4 · Pensieve 311</a><a href="./discovery-studio.html">Discovery Studio</a></nav></header>
+<main><aside><div class="eyebrow">STELLAR ENERGY · OPEN SCIENCE</div><h1>Dyson Swarm <span style="color:var(--gold)">around the Sun.</span></h1><p>Turn the geodesic museum into a speculative ring of independent triangular solar collectors. No websites are embedded. Each collector represents a simulator you can explore.</p>
+<div class="statgrid"><div class="stat"><b id="count">480</b><small>active panels</small></div><div class="stat"><b id="capture">45.3%</b><small>modeled interception</small></div><div class="stat"><b id="power">—</b><small>toy electric output (W)</small></div><div class="stat"><b>720</b><small>triangular geodesic faces</small></div></div>
+<div class="control"><label for="coverage">Active collector panels <output id="cv">480</output></label><input id="coverage" type="range" min="40" max="720" value="480" step="20"></div>
+<div class="control"><label for="efficiency">Hypothetical conversion efficiency <output id="ev">40%</output></label><input id="efficiency" type="range" min="5" max="80" value="40" step="5"></div>
+<div class="control"><label for="speed">Rotation speed <output id="sv">1.0×</output></label><input id="speed" type="range" min="0" max="3" step=".1" value="1"></div>
+<div class="control"><label for="tilt">View tilt <output id="tv">16°</output></label><input id="tilt" type="range" min="-80" max="80" value="16"></div>
+<div class="buttons"><button id="pause">Pause</button><button id="reset">Reset view</button><button id="snap">Save PNG</button></div>
+<div class="legend"><span><i class="dot" style="background:#ac8bff"></i>Digital Pensieve</span><span><i class="dot" style="background:#71e7ba"></i>Helios</span><span><i class="dot" style="background:#79c9ff"></i>HappyBearLandia</span></div>
+<p class="small">Energy figures assume a hypothetical shell covering 68% of the available spherical area at 720 tiles. They deliberately omit orbit dynamics, thermal radiation, material strength, cost, communications latency, and actual feasibility. A real Dyson swarm would consist of independently orbiting structures, not a rigid shell.</p>
+</aside><div class="stage" id="stage"><canvas id="scene" aria-label="Interactive projected three-dimensional Dyson swarm with a glowing central Sun and selectable triangular collectors"></canvas><div class="hud">DSN-003 · SOLAR SYSTEM / SYNTHETIC MODEL<br>DRAG TO ORBIT · SCROLL TO ZOOM · CLICK COLLECTOR</div><div class="hint">The inner Sun is surrounded by independent geodesic collector concepts.</div></div>
+<aside class="right"><div class="eyebrow">SELECTED COLLECTOR</div><p class="tag" id="project">DIGITAL PENSIEVE</p><div class="name" id="name">Particle Compute Atlas</div><p id="description">Geodesic faces link to simulations without running them as iframes.</p><div class="info"><b id="panel">Collector 001</b><p id="tile-note">Click a triangle to inspect its linked project.</p><a id="open" class="action" target="_blank" rel="noopener noreferrer" href="https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html">Open this simulator ↗</a><button id="previous">← Previous</button> <button id="next">Next →</button></div>
+<h2>Proposed policy · DSN-003</h2><p>Support voluntary research on space solar power, orbital systems, closed-loop materials, launch emissions, peaceful international governance, and space-debris prevention.</p><ul><li>No mandate to construct or deploy a Dyson structure</li><li>Independent safety and environmental reviews</li><li>Transparent technical assumptions and public oversight</li><li>International coordination and equitable access research</li><li>Results are speculative simulations, not validated forecasts</li></ul></aside></main>
+<script>
+(function(){
+"use strict";
+var SITES=[
+["Digital Pensieve","Particle Compute Atlas","https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html","Emergent GPU particle experiments"],
+["Digital Pensieve","Braindance WebGPU Lab","https://digital-pensieve.fly.dev/visualizations/braindance-webgpu-lab.html","Memory-reconstruction research scene"],
+["Digital Pensieve","Molecular Dynamics Lab","https://digital-pensieve.fly.dev/visualizations/molecular-dynamics-lab.html","Molecular dynamics visualization"],
+["Digital Pensieve","Arcology","https://digital-pensieve.fly.dev/visualizations/portmanteau-arcology.html","Sustainable urban habitat"],
+["Digital Pensieve","Planetary Geofences","https://digital-pensieve.fly.dev/visualizations/planetary-geofences.html","Regulatory geospatial concepts"],
+["Digital Pensieve","CatCam Neighborhood","https://digital-pensieve.fly.dev/visualizations/catcam-neighborhood.html","Multi-camera viewpoint exploration"],
+["Digital Pensieve","Gaussian Memory Lab","https://digital-pensieve.fly.dev/visualizations/gaussian-memory-lab.html","3D reconstruction approaches"],
+["Digital Pensieve","Future Sight Atlas","https://digital-pensieve.fly.dev/visualizations/future-sight-memory-atlas.html","Possible futures and evidence"],
+["Digital Pensieve","Emergent Particle Lab","https://digital-pensieve.fly.dev/visualizations/emergent-particle-lab.html","Emergent collective behavior"],
+["Digital Pensieve","Self-Driving World","https://digital-pensieve.fly.dev/visualizations/self-driving-world.html","Autonomous vehicle simulation"],
+["Digital Pensieve","Periodic Table 3D","https://digital-pensieve.fly.dev/visualizations/periodic-table-3d.html","Interactive chemistry museum"],
+["Digital Pensieve","Nanoswarm","https://digital-pensieve.fly.dev/visualizations/nanoswarm.html","Fictional nano-robotics model"],
+["Helios","Consensus World","https://helioshtml.com/public/consensus-world.html","Planetary deliberation model"],
+["Helios","Law Research","https://helioshtml.com/public/law-research.html","Civic research and evidence"],
+["Helios","Planetary Consensus Lab","https://helioshtml.com/public/planetary-consensus-lab.html","Collective deliberation"],
+["Helios","Neural Rights","https://helioshtml.com/public/neuralink-law.html","Intentional thought records and privacy"],
+["Helios","Arcology ONE","https://helioshtml.com/public/arcology-simulator.html","Vertical ecology city"],
+["Helios","Public Policy Atlas","https://helioshtml.com/heliosai_acts_orbit.html","100 original Acts and policy simulations"],
+["Helios","311 Privacy Triangle","https://helioshtml.com/public/security-level-triangle.html","Public-service information handling"],
+["Helios","Discovery Studio","https://helioshtml.com/public/discovery-studio.html","Opt-in people, videos and learning"],
+["HappyBearLandia","City World","https://happybearlandia.fly.dev/world","Civic digital twin"],
+["HappyBearLandia","100 Possible Futures","https://happybearlandia.fly.dev/world/worlds.html?runs=100&years=10","Scenario comparison"],
+["HappyBearLandia","Constitution Simulator","https://happybearlandia.fly.dev/visualize-constitution","Explore constitutional policy"],
+["HappyBearLandia","Synthetic City","https://happybearlandia.fly.dev/world?demo=1&synthetic=1&people=16&seed=42&quality=LOW","Demo city"]];
+var V=[[-1,1.618,0],[1,1.618,0],[-1,-1.618,0],[1,-1.618,0],[0,-1,1.618],[0,1,1.618],[0,-1,-1.618],[0,1,-1.618],[1.618,0,-1],[1.618,0,1],[-1.618,0,-1],[-1.618,0,1]];
+var F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+function norm(a){var r=Math.hypot(a[0],a[1],a[2]);return [a[0]/r,a[1]/r,a[2]/r]}
+function mix(a,b,c,u,v,w){return norm([a[0]*u+b[0]*v+c[0]*w,a[1]*u+b[1]*v+c[1]*w,a[2]*u+b[2]*v+c[2]*w])}
+V=V.map(norm);var tiles=[];
+F.forEach(function(face){var a=V[face[0]],b=V[face[1]],c=V[face[2]],n=6;
+function p(i,j){return mix(a,b,c,(n-i-j)/n,i/n,j/n)}
+for(var i=0;i<n;i++){for(var j=0;j<n-i;j++){tiles.push([p(i,j),p(i+1,j),p(i,j+1)]);if(i+j<n-1)tiles.push([p(i+1,j),p(i+1,j+1),p(i,j+1)]);}}
+});
+var canv=document.getElementById("scene"),ctx=canv.getContext("2d"),stage=document.getElementById("stage");
+var state={yaw:-.18,pitch:.28,zoom:1,playing:true,coverage:480,eff:40,speed:1,selected:0};var hit=[],last=performance.now(),dpr=1,w=1,h=1;
+function $(id){return document.getElementById(id)}
+function update(){
+$("count").textContent=state.coverage;$("cv").textContent=state.coverage;$("ev").textContent=state.eff+"%";$("sv").textContent=state.speed.toFixed(1)+"×";$("tv").textContent=Math.round(state.pitch*180/Math.PI)+"°";
+var frac=state.coverage/720*.68;$("capture").textContent=(frac*100).toFixed(1)+"%";$("power").textContent=(3.828e26*frac*state.eff/100).toExponential(2);
+var t=SITES[state.selected%SITES.length];$("project").textContent=t[0].toUpperCase();$("name").textContent=t[1];$("description").textContent=t[3];
+$("panel").textContent="Collector "+String(state.selected+1).padStart(3,"0");$("tile-note").textContent="One of "+tiles.length+" geometric solar collectors. Project links are conceptual exhibits.";var link=$("open");link.href=t[2];link.textContent="Open "+t[1]+" ↗";
+}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=stage.clientWidth;h=stage.clientHeight;canv.width=Math.max(1,Math.floor(w*dpr));canv.height=Math.max(1,Math.floor(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(stage);
+function rotate(v){var x=v[0],y=v[1],z=v[2],c=Math.cos(state.yaw),s=Math.sin(state.yaw);var xx=x*c-z*s,zz=x*s+z*c,cp=Math.cos(state.pitch),sp=Math.sin(state.pitch);return [xx,y*cp-zz*sp,y*sp+zz*cp]}
+function point(v){var r=rotate(v),scale=Math.min(w,h)*.76*state.zoom/(2.8-r[2]*.42);return [w/2+r[0]*scale,h/2+r[1]*scale,r[2]]}
+function path(q){ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.lineTo(q[1][0],q[1][1]);ctx.lineTo(q[2][0],q[2][1]);ctx.closePath()}
+function face(tile,id,opacity){var q=tile.q;path(q);var t=SITES[id%SITES.length];var rgb=t[0]==="Helios"?"115,231,186":t[0]==="HappyBearLandia"?"121,201,255":"172,139,255";
+ctx.fillStyle="rgba("+rgb+","+(id===state.selected ? 0.86 : opacity)+")";ctx.fill();ctx.strokeStyle=id===state.selected?"#fff3b1":"rgba(185,216,243,.22)";ctx.lineWidth=id===state.selected?2.5:.65;ctx.stroke();
+if(id===state.selected){var c=q.reduce(function(a,p){return[a[0]+p[0]/3,a[1]+p[1]/3]},[0,0]);ctx.fillStyle="#fff7d6";ctx.font="bold 12px system-ui";ctx.fillText("● "+SITES[id%SITES.length][1],c[0]+5,c[1]-8)}
+}
+function sun(){
+var scale=Math.min(w,h)*.76*state.zoom/2.8,R=scale*.30;
+var g=ctx.createRadialGradient(w/2,h/2,1,w/2,h/2,R*3.1);g.addColorStop(0,"#fffacb");g.addColorStop(.15,"#ffe7a4");g.addColorStop(.26,"#ffad46");g.addColorStop(.38,"rgba(255,115,49,.65)");g.addColorStop(.62,"rgba(255,142,32,.13)");g.addColorStop(1,"rgba(255,103,15,0)");
+ctx.fillStyle=g;ctx.beginPath();ctx.arc(w/2,h/2,R*3.1,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#fff1ac";ctx.beginPath();ctx.arc(w/2,h/2,R*.85,0,Math.PI*2);ctx.fill();
+}
+var stars=Array.from({length:170},function(_,i){var a=Math.sin(i*41.781)*43758.5453,b=Math.cos(i*17.317)*31727.23;return[(a-Math.floor(a)),(b-Math.floor(b)),(i%4+1)*.35]});
+function frame(now){
+var dt=Math.min((now-last)/1000,.05);last=now;if(state.playing)state.yaw+=dt*.14*state.speed;
+ctx.clearRect(0,0,w,h);ctx.fillStyle="#050b18";ctx.fillRect(0,0,w,h);
+for(var i=0;i<stars.length;i++){var s=stars[i];ctx.fillStyle="rgba(183,206,255,"+(.2+s[2]/7)+")";ctx.fillRect(s[0]*w,s[1]*h,s[2],s[2])}
+hit=[];var shown=[];
+for(var i=0;i<tiles.length;i++){if(i>=state.coverage)continue;var q=tiles[i].map(point),z=(q[0][2]+q[1][2]+q[2][2])/3;shown.push({q:q,z:z,id:i})}
+shown.sort(function(a,b){return a.z-b.z});for(var i=0;i<shown.length;i++)if(shown[i].z<0)face(shown[i],shown[i].id,.28);
+sun();for(var i=0;i<shown.length;i++){var tile=shown[i];if(tile.z>=0){face(tile,tile.id,.60);hit.push(tile)}}
+requestAnimationFrame(frame)
+}
+function inside(x,y,q){var a=q[0],b=q[1],c=q[2],det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<.0001)return false;var u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/det,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/det;return u>=0&&v>=0&&u+v<=1}
+var down=null;canv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,ox:state.yaw,oy:state.pitch,moved:false};canv.setPointerCapture(e.pointerId)});
+canv.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>3)down.moved=true;if(down.moved){state.yaw=down.ox+dx/240;state.pitch=Math.max(-1.4,Math.min(1.4,down.oy+dy/240));$("tilt").value=Math.round(state.pitch*180/Math.PI)}});
+canv.addEventListener("pointerup",function(e){if(down&&!down.moved){var r=canv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(var i=hit.length-1;i>=0;i--){if(inside(x,y,hit[i].q)){state.selected=hit[i].id;update();break}}}down=null});
+canv.addEventListener("wheel",function(e){e.preventDefault();state.zoom=Math.max(.52,Math.min(2,state.zoom*(e.deltaY > 0 ? 0.92 : 1.08)))},{passive:false});
+$("coverage").oninput=function(){state.coverage=+this.value;state.selected=Math.min(state.selected,state.coverage-1);update()};
+$("efficiency").oninput=function(){state.eff=+this.value;update()};$("speed").oninput=function(){state.speed=+this.value;update()};
+$("tilt").oninput=function(){state.pitch=this.value*Math.PI/180;update()};
+$("pause").onclick=function(){state.playing=!state.playing;this.textContent=state.playing?"Pause":"Resume"};
+$("reset").onclick=function(){state.yaw=-.18;state.pitch=.28;state.zoom=1;$("tilt").value=16;update()};
+$("previous").onclick=function(){state.selected=(state.selected+state.coverage-1)%state.coverage;update()};
+$("next").onclick=function(){state.selected=(state.selected+1)%state.coverage;update()};
+$("snap").onclick=function(){var a=document.createElement("a");a.download="helios-dyson-swarm.png";a.href=canv.toDataURL("image/png");a.click()};
+window.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("previous").click()});
+update();resize();requestAnimationFrame(frame);
+})();
+</script></body></html>
