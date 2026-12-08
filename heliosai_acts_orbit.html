@@ -14,7 +14,7 @@
 <meta name="twitter:title" content="Helios AI · 115 Acts, in orbit">
 <meta name="twitter:description" content="Explore 115 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
-<title>HELIOSAI — 115 Acts · UBI Streaming #2 &amp; Original 100 Bills</title>
+<title>HELIOSAI — 115 Acts · Free Weed #1 &amp; Neural Rights #2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -130,7 +130,7 @@ td .t{font-weight:600}
 <header class="band wrap">
   <h1>HELIOSAI — 115 Acts, in orbit</h1>
   <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
-  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads at #1; Universal Basic Income &amp; Streaming Payments is now #2; Arcology is #3, Free Weed #4, and Refillable Nitrous #5. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <p class="lede">Every HELIOSAI act orbits one sun. Free Weed for Everyone is #1, followed by The Thought Archive &amp; Neural Rights Bill at #2. Universal Basic Income &amp; Streaming Payments is #3; Arcology is #4, and Refillable Nitrous #5. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -143,7 +143,7 @@ td .t{font-weight:600}
 </section>
 
 <section class="particle-reference" aria-label="Particle atlas visual inspiration">
-  <iframe id="bill-particle-frame" title="Helios interactive bill particle simulation" loading="lazy" src="./public/law-particle-lab.html?embed=1&amp;mode=neural&amp;bill=The%20Thought%20Archive%20and%20Neural%20Rights%20Bill"></iframe>
+  <iframe id="bill-particle-frame" title="Helios interactive bill particle simulation" loading="lazy" src="./public/law-particle-lab.html?embed=1&amp;mode=consensus&amp;bill=Free%20Weed%20for%20Everyone"></iframe>
   <details><summary>Particle lab details and original reference</summary>This is our new local GPU shader animation with four behaviors, configurable particle counts, force controls and optional image capture. The visuals are fictional illustrations, not neural recordings, actual public votes, or scientific evidence. <a href="./public/law-particle-lab.html">Open the full interactive particle lab</a> · <a href="https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html?demo=planet-formation&amp;count=16384&amp;seed=2631268688&amp;controls=%5B0.13%2C0.45%2C0.025%2C1%5D&amp;phrase=EMERGE&amp;speed=1&amp;camera=%5B0.5502890796619991%2C1%2C0.12%2C0.12%5D" target="_blank" rel="noopener noreferrer">View original Digital Pensieve reference</a>.</details>
 </section>
 <section class="civic-map-section" aria-label="Civic access atlas">
@@ -364,7 +364,7 @@ const NITROUS={
  brochure:['CIRCULAR CYLINDERS, SAFER SYSTEMS','Explore refillable and recoverable containers for lawful nitrous oxide use instead of wasteful disposables.','REGULATED COLLECTION PILOTS','Test certified recovery hubs near transport infrastructure only with required approvals. Simulated map sites are not real vendors.','SAFETY AND EVIDENCE FIRST','Track cylinder recovery, costs, environmental impacts, misuse prevention, and worker safety; never infer that a refill is available at any real gas station.'],
  source:'Independent policy draft. FDA warns that inhalation of nitrous oxide products can cause serious neurological injury and death; the program excludes recreational use.'
 };
-const ALL=[NEURAL,UBI,ARCOLOGY,FREE_WEED,NITROUS,...ACTS];
+const ALL=[FREE_WEED,NEURAL,UBI,ARCOLOGY,NITROUS,...ACTS];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
