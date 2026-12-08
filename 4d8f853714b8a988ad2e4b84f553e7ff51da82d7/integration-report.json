@@ -1,0 +1,53 @@
+{
+  "base": "https://deploy-preview-135--heliosailol.netlify.app",
+  "checks": [
+    {
+      "name": "desktop",
+      "integration": {
+        "catalogue": 117,
+        "originals": 100,
+        "id": "Act 4",
+        "lazyFrame": true,
+        "unloadsOnClose": true,
+        "searchable": true
+      }
+    },
+    {
+      "name": "desktop",
+      "visual": {
+        "d3Version": "7.9.0",
+        "people": 2,
+        "rainbowGlass": 1,
+        "clients": 20,
+        "noOverflow": true
+      }
+    },
+    {
+      "name": "mobile",
+      "integration": {
+        "catalogue": 117,
+        "originals": 100,
+        "id": "Act 4",
+        "lazyFrame": true,
+        "unloadsOnClose": true,
+        "searchable": true
+      }
+    },
+    {
+      "name": "mobile",
+      "visual": {
+        "d3Version": "7.9.0",
+        "people": 2,
+        "rainbowGlass": 1,
+        "clients": 20,
+        "noOverflow": true
+      }
+    }
+  ],
+  "errors": [],
+  "privacyHeaders": {
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'",
+    "permissions": "camera=(), microphone=(), geolocation=()",
+    "referrer": "no-referrer"
+  }
+}

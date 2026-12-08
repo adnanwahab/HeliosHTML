@@ -1,0 +1,9 @@
+{
+  "url": "https://deploy-preview-135--heliosailol.netlify.app/",
+  "head": "4d8f853714b8a988ad2e4b84f553e7ff51da82d7",
+  "test": "test/browser/zz-helios-loop.e2e.js:20",
+  "expectedIframeCount": 0,
+  "actualIframeCount": 2,
+  "featuredCarouselIframeCount": 1,
+  "legacyAssertionPasses": false
+}

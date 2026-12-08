@@ -1,0 +1,17 @@
+{
+  "head": "4d8f853714b8a988ad2e4b84f553e7ff51da82d7",
+  "base": "https://deploy-preview-135--heliosailol.netlify.app",
+  "testSource": "test/browser/free-therapy.e2e.js",
+  "runner": "Native Chromium through Playwright",
+  "passed": 4,
+  "failed": 0,
+  "durationSeconds": 4.9,
+  "checks": [
+    "Desktop/mobile real D3 rendering: two people, rainbow glass, 20 individual client nodes",
+    "Reviewed publication of selected scopes only; draft changes do not silently republish",
+    "Revocation and reload return to private defaults without persistent storage",
+    "Escalation requires approval for the reviewed recipient; changing recipient clears approval"
+  ],
+  "sharingAndEscalationObservations": {"nonGetOrHeadRequests": 0, "apiRequests": 0},
+  "scope": "Fictional, local policy-prototype actions; no actual clinical service, journals, memories, or referrals"
+}
