@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HELIOSAI — 112 Acts and Particle Lab</title>
+<title>HELIOSAI — 113 Acts, Arcology &amp; Neural Rights</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -75,6 +75,7 @@ td .t{font-weight:600}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0;margin:0;list-style:none}
 .steps li{padding:8px 14px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
 .steps li.arrow{border:0;background:none;padding:0 2px;color:var(--mute)}
+.embed-preview{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:12px}.embed-preview summary{cursor:pointer;color:var(--cy);font-weight:700}.embed-preview iframe{display:block;width:100%;height:360px;border:1px solid var(--line);border-radius:8px;margin:9px 0;background:#071b20}.embed-preview p{font-size:12px;color:var(--mute)}
 .brochure{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;line-height:1.6}.brochure h4{font:700 13px Syne,Inter,sans-serif;letter-spacing:.06em;color:var(--cy);margin:16px 0 5px}.brochure p{margin:8px 0}.brochure ul{padding-left:20px}.brochure-tag{font-size:11px;letter-spacing:.13em;color:var(--sun)}.brochure-quote{font:700 19px Syne,Inter,sans-serif}.brochure-caveat{color:var(--mute);font-size:12px}.brochure a{color:var(--cy);font-weight:700}.particle-reference{max-width:1240px;margin:16px auto 0;padding:0 16px}.particle-reference iframe{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:16px;background:#071c23}.particle-reference details{margin-top:9px;color:var(--mute);font-size:13px}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:24px;text-align:center}
 @media(max-width:820px){.packgrid{grid-template-columns:minmax(0,1fr)}}
@@ -90,8 +91,8 @@ td .t{font-weight:600}
 </head>
 <body>
 <header class="band wrap">
-  <h1>HELIOSAI — 112 Acts, in orbit</h1>
-  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads; the former first bill, Universal Basic Income, is last. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <h1>HELIOSAI — 113 Acts, in orbit</h1>
+  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads, the new Arcology &amp; Vertical Ecology Bill follows at #2, and Universal Basic Income remains last. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -272,12 +273,25 @@ const NEURAL={id:'NEURAL-001',t:'The Thought Archive & Neural Rights Bill',p:'Ne
  m:'Audited consent and deletion requests; decoding error rates; evidence citation coverage; erroneous-claim correction rate',
  brochure:['SAVE THOUGHTS TO DISK','Capture intended communication, confirm decoded words, and encrypt the chosen entry. It is not a complete recording of consciousness.','ANALYZE THOUGHTS WITH AI','Separate factual claims from feelings and interpretations; retrieve original records; cite contradictions and uncertainty.','WHEN IS A CLAIM VERIFIABLE?','Arithmetic and official documents can often be checked; event details may be corroborated; private intentions, dreams and unrecorded memories cannot be proven from a thought alone.'],
  source:'Independent research-policy proposal. Neuralink has demonstrated brain-control and is investigating speech restoration; the full thought archive and truth engine are not established capabilities.'};
-const ALL=[NEURAL,...ACTS,UBI];
+const ARCOLOGY={
+ id:'ARC-001',t:'The Arcology & Vertical Ecology Bill',
+ p:'Housing shortages, long commutes, energy/water stress, and lost urban nature',
+ cat:1,draft:true,
+ lead:'Support voluntary demonstration neighborhoods that integrate mixed-income housing, public green space, food growing, transit, renewables, and water reuse in walkable vertical communities.',
+ more:'Pilots would be community-designed and independently assessed for safety, affordability, environmental impacts and resident wellbeing. No forced relocation or single mandated building form.',
+ L:['Voluntary community-led pilots','Affordable and accessible homes','Rooftop gardens and biodiversity','Vertical farming experiments','Solar and resilient water systems','Independent fire, structural and health reviews','No displacement; enforce tenant rights','Publish costs and comparisons with low-rise options'],
+ m:'Homes affordable to local residents; energy and water per resident; verified lifecycle emissions; safety incidents; biodiversity; green space; travel time; resident satisfaction',
+ brochure:['BUILD UP, GROW GREEN','A vertical neighborhood should offer homes, gardens, schools and shared spaces close together—without sacrificing safety or choice.','A COMMUNITY-LED RESEARCH PROGRAM','Test small, opt-in arcology pilots under local planning laws, compare against retrofits and low-rise neighborhoods, and publish design costs and risks.','MEASURE REAL RESULTS','Audited energy and water use, housing affordability, plant survival, life-cycle emissions, safety, accessibility and resident wellbeing—not simulated scores alone.'],
+ source:'Independent Helios proposal; synthetic Arcology ONE illustrations are not approved engineering designs or evidence of real-world impact.'
+};
+const ALL=[NEURAL,ARCOLOGY,...ACTS,UBI];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* state: items in canonical (importance) order; order = array of item indices by current rank */
-let items=ALL,order=items.map((_,i)=>i),rankOf=order.slice(),sel=0,mode='rank';
+const preferredBill=new URLSearchParams(location.search).get('bill');
+const preferredIndex=ALL.findIndex(b=>b.id===preferredBill||b.t===preferredBill);
+let items=ALL,order=items.map((_,i)=>i),rankOf=order.slice(),sel=preferredIndex<0?0:preferredIndex,mode='rank';
 const hooks=[];
 const emit=()=>hooks.forEach(h=>h());
 function setOrder(o){order=o;rankOf=new Array(items.length);order.forEach((it,r)=>rankOf[it]=r);}
@@ -295,7 +309,10 @@ const particleAtlas='./public/law-particle-lab.html';
 const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
  const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
  const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
- return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a></div>`};
+ const page=b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':null;
+ const details=page?'<p><a href="'+page+'">Read the complete bill & interactive visualizations ↗</a></p>':'';
+ const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
+ return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};
 const chips=L=>L.length?`<div class="chips">${L.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
 
 /* ---------- card ---------- */
@@ -305,6 +322,8 @@ hooks.push(()=>{const b=items[sel],c=CATS[b.cat];
    (b.lead?`<p class="lead">${esc(b.lead)}</p><p class="more">${esc(b.more)}</p>`:`<p class="lead">Problem: ${esc(b.p)}</p>${chips(b.L)}<p class="metric"><b>Publish:</b> ${esc(b.m)}</p>`)+
    `<div class="nav"><button id="prev" aria-label="Previous bill">← Prev</button><button id="next" aria-label="Next bill">Next →</button></div>`;
   card.insertAdjacentHTML('beforeend',brochure(b));
+  const preview=card.querySelector('[data-arcology-preview]');
+  preview?.addEventListener('toggle',()=>{const frame=preview.querySelector('iframe[data-src]');if(preview.open){if(!frame.hasAttribute('src'))frame.setAttribute('src',frame.dataset.src);}else{frame.removeAttribute('src');}});
   card.querySelector('#prev').onclick=()=>step(-1);card.querySelector('#next').onclick=()=>step(1);
 });
 
@@ -393,7 +412,7 @@ try{
     requestAnimationFrame(frame);
   };
   frame();
-}catch(err){host.insertAdjacentHTML('beforeend','<div class="fallback">The 3D orrery needs WebGL, which isn't available in this browser. Every bill is listed below.</div>');}
+}catch(err){host.insertAdjacentHTML('beforeend','<div class="fallback">The 3D orrery needs WebGL, which is not available in this browser. Every bill is listed below.</div>');}
 
 /* ---------- D3 circle pack ---------- */
 const ph=document.getElementById('pack');
