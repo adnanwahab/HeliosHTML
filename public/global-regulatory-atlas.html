@@ -97,7 +97,7 @@ async function loadLaws(){
   $('sourceState').textContent=from+' · 100 canonical bills'+(supplements.length?' + Bill 311':' · Bill 311 unavailable');
   $('sourceState').classList.toggle('error',url!=='/api/catalog');
   document.getElementById('mode').options[0].text='Actual approval records ('+records.size+' imported)';
-  populate();message('');loading=false;$('refresh').disabled=false;return;
+  populate();updateMockUI();draw();message('');loading=false;$('refresh').disabled=false;return;
  }catch(err){errors.push(url+': '+err.message);}
  loading=false;$('refresh').disabled=false;message('Cannot load 100 core bills. '+errors.join(' · '));$('sourceState').textContent='Catalog unavailable — retry';
 }
@@ -225,7 +225,9 @@ $('mockSeed').addEventListener('input',e=>{mockSeed=Number(e.target.value);updat
 function updateMockUI(){
  $('seedLabel').textContent=String(mockSeed);
  $('mockControls').hidden=mode!=='demo';
- $('syntheticLabel').hidden=mode!=='demo';
+ const importedSynthetic=mode!=='demo'&&Array.from(records.values()).some(r=>r.synthetic);
+ $('syntheticLabel').hidden=mode!=='demo'&&!importedSynthetic;
+ $('syntheticLabel').textContent=mode==='demo'?'RAINBOW MOCK DATA · NOT REAL VOTES':'IMPORTED SYNTHETIC DATA · NOT REAL VOTES';
  $('mockSummary').textContent='Synthetic preview: '+features.length+' zones × '+laws.length+' bills = '+(features.length*laws.length).toLocaleString()+' deterministic country/bill approval records; never official votes.';
 }
 $('mode').addEventListener('change',e=>{mode=e.target.value;updateMockUI();$('importStatus').textContent=mode==='demo'?'Rainbow mock preview — synthetic values generated per country and bill. Not real polls.':'Imported mode — countries without records have no data. Imported counts are unverified.';draw();});
@@ -233,7 +235,7 @@ $('refresh').addEventListener('click',loadLaws);
 $('upload').addEventListener('change',async e=>{var f=e.target.files[0];if(!f)return;try{var s=await f.text(),rows=f.name.toLowerCase().endsWith('.json')?JSON.parse(s):parseCSV(s);importRows(Array.isArray(rows)?rows:(rows.records||rows.approvals||[]));}catch(err){$('importStatus').textContent='Import failed: '+err.message;}});
 $('clear').addEventListener('click',()=>{records.clear();$('upload').value='';$('mode').options[0].text='Actual approval records (none loaded)';$('importStatus').textContent='Approval data cleared.';draw();});
 function downloadCSV(rows,name){
- const blob=new Blob([rows.join('\\n')+'\\n'],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('sample').addEventListener('click',()=>downloadCSV(['bill_id,country,yes,no,abstain,eligible','BILL-311,840,500,300,100,1200'],'helios-bill-country-approval-template.csv'));
