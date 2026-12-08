@@ -22,7 +22,7 @@ export async function createRuntime(options = {}) {
     deploymentContext: env.CONTEXT || null,
   };
   const originList = origins ?? (env.PUBLIC_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const email = createEmail({store, origins: originList, config: emailConfig(env), adminToken: 'adminToken' in options ? adminToken : (env.HELIOS_ADMIN_TOKEN || null), ...emailOptions});
+  const email = createEmail({store, origins: originList, config: emailConfig(env), adminToken: 'adminToken' in options ? adminToken : (env.HELIOS_ADMIN_TOKEN || null), deploymentContext:env.CONTEXT||null, ...emailOptions});
   const notion = createNotionService({store, config: notionConfig(env), fetch: notionFetch});
   const morphlab = morphlabOverride ?? createMorphLabService({env, fetchImpl: morphlabFetch ?? fetch});
   const drafting = createDraftingService({env, fetchImpl: draftingFetch ?? fetch});

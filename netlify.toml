@@ -75,6 +75,17 @@
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
+# Private email workspace; keep /email/unsubscribe and API routes independent.
+[[redirects]]
+  from = "/email"
+  to = "/public/helios-email.html"
+  status = 200
+
+[[redirects]]
+  from = "/email/"
+  to = "/public/helios-email.html"
+  status = 200
+
 # Capture the Flag: three creative challenges, with a browser-local checklist.
 [[redirects]]
   from = "/capture-the-flag"
