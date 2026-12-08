@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Helios hypothetical cannabis and nitrous return policy atlas. Fictional station sites and proposed regulated cylinder collection pilots; no real vendors.">
+<meta name="theme-color" content="#071525">
+<title>Helios · Cannabis &amp; Cylinder Return Atlas</title>
+<link href="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06101d;--panel:#0f2133;--line:#27465d;--ink:#eaf6ff;--mute:#adc5d4;--cyan:#75d7f2;--lime:#91eeb3;--violet:#baa6ff;--amber:#efca87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit}a{color:var(--cyan)}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 23px;border-bottom:1px solid var(--line);background:#0a1827}
+header strong{font-size:12px;letter-spacing:.13em;color:var(--cyan)}nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
+main{display:grid;grid-template-columns:minmax(295px,350px) 1fr;min-height:calc(100dvh - 56px)}
+aside{padding:23px 22px 34px;background:linear-gradient(160deg,#102237,#0a1928);border-right:1px solid var(--line);max-height:calc(100dvh - 56px);overflow:auto}
+.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--amber);font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);line-height:1.03;margin:9px 0;letter-spacing:-.035em}h2{font-size:15px;margin:0 0 5px}
+p{margin:8px 0}.lede{color:#c7d8e8}.mini{font-size:12px;color:var(--mute)}
+.bill{border:1px solid var(--line);border-radius:14px;padding:14px;background:#112a3e;margin:12px 0}
+.bill p{font-size:12px;color:var(--mute)}.bill small{color:var(--amber);font-size:10px;font-weight:700;letter-spacing:.1em}
+.filters{border-top:1px solid var(--line);margin-top:15px;padding-top:10px;display:grid;gap:7px}
+.filters label{display:flex;align-items:center;gap:8px}.filters input{accent-color:var(--cyan)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.cyan{background:var(--cyan)}.lime{background:var(--lime)}.violet{background:var(--violet)}
+.fields label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#d1e2ed;font-weight:750;margin:13px 0 4px}
+.fields select{background:#10283b;color:var(--ink);border:1px solid #396780;padding:9px;border-radius:9px;width:100%}
+.fields input[type=range]{width:100%;accent-color:var(--cyan)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.nums>div{border:1px solid var(--line);border-radius:9px;padding:10px;background:#0f2a3d}
+.nums strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.nums small{font-size:10px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:7px}.btns button{background:#183b4f;border:1px solid #44778c;color:var(--ink);border-radius:8px;padding:8px 9px;font-size:12px}
+.notice{padding:11px;background:#30281d;border:1px solid #665843;color:#efd8b1;border-radius:10px;font-size:11px;margin-top:15px}
+.mapwrap{position:relative;min-height:580px;background:radial-gradient(ellipse at center,#0c2841,#050f1b)}
+#map{position:absolute;inset:0}.overlay{position:absolute;left:15px;top:16px;z-index:2;pointer-events:none}
+.tag{border-radius:9px;background:rgba(7,20,34,.85);border:1px solid #42657b;padding:8px 10px;font-size:11px;font-weight:750;letter-spacing:.035em;display:inline-block}
+#inspector{position:absolute;bottom:15px;left:15px;z-index:2;border-radius:13px;background:rgba(6,20,33,.94);border:1px solid #35576e;max-width:360px;padding:14px;box-shadow:0 8px 32px #0008}
+#inspector b{font-size:14px}#inspector p{font-size:12px;color:#b3c8d6}#inspector small{color:var(--amber);font-size:10px;letter-spacing:.08em}
+#fail{display:none;position:absolute;top:65px;left:20px;max-width:550px;padding:18px;border-radius:12px;border:1px solid #9c685f;background:#251925;color:#ffdacc;z-index:10}
+@media(max-width:880px){main{grid-template-columns:1fr}aside{max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.mapwrap{height:66vh;min-height:520px}}
+body.embed header,body.embed aside{display:none}body.embed main{display:block;min-height:100vh}body.embed .mapwrap{height:100dvh;min-height:290px}
+body.embed #inspector{display:none}
+</style>
+</head>
+<body>
+<header><strong>✳ HELIOS / POLICY ATLAS</strong><nav><a href="../heliosai_acts_orbit.html?bill=DRAFT-CANNABIS">All Acts</a><a href="./free-weed-bill.html">Free Weed Bill</a><a href="./nitrous-refill-bill.html">Cylinder Return Bill</a></nav></header>
+<main>
+<aside>
+<div class="eyebrow">DECK.GL / SYNTHETIC POLICY SCENARIO</div><h1>Access atlas<span style="color:var(--cyan)">.</span></h1>
+<p class="lede">What might regulated, circular infrastructure look like? Explore <strong>fictional fuel stops</strong> with proposed licensed cylinder-return hubs nearby. No markers represent real businesses or available products.</p>
+<div class="bill"><small>DRAFT-CANNABIS · ALREADY IN HELIOS</small><h2>Free Weed for Everyone</h2><p>A hypothetical voluntary, legally authorized adult 21+ cannabis access program. Purple circles illustrate modeled program regions, not where cannabis is currently legal.</p><a href="./free-weed-bill.html">Policy brochure ↗</a></div>
+<div class="bill"><small>N2O-001 · NEW PROPOSED BILL</small><h2>Subsidized Nitrous — Refillable Cylinders</h2><p>Subsidized certified cylinder return and lawful medical, culinary, or industrial refill infrastructure only. Not a recreational inhalation program. Green pins are hypothetical facilities near fictional fuel stations.</p><a href="./nitrous-refill-bill.html">Policy brochure ↗</a></div>
+<div class="filters"><label><input id="stations-on" type="checkbox" checked><span class="dot cyan"></span> Imaginary gas-station sites</label><label><input id="returns-on" type="checkbox" checked><span class="dot lime"></span> Proposed certified return hubs</label><label><input id="cannabis-on" type="checkbox" checked><span class="dot violet"></span> Modeled cannabis coverage</label><label><input id="links-on" type="checkbox" checked> Site adjacency lines</label></div>
+<div class="fields">
+<label for="city">Metro scenario</label><select id="city"><option value="all">United States · 20 metros</option></select>
+<label for="density">Fictional stations per metro — <output id="density-value">5</output></label><input id="density" type="range" min="2" max="12" step="1" value="5">
+<label for="credit">Hypothetical safe-return credit — <output id="credit-value">$8</output></label><input id="credit" type="range" min="0" max="20" step="1" value="8">
+</div>
+<div class="nums"><div><strong id="station-count">100</strong><small>Fictional stations</small></div><div><strong id="return-count">100</strong><small>Hypothetical return hubs</small></div><div><strong id="region-count">20</strong><small>Imagined metro regions</small></div><div><strong id="credit-cost">$80k</strong><small>Illustrative annual return credit*</small></div></div>
+<div class="btns"><button id="reset" type="button">Reset map</button><button id="reseed" type="button">New scenario seed</button><button id="export" type="button">Export fictional GeoJSON</button></div>
+<p class="mini">*Assumes 100 recovered cylinders per modeled hub per year at the selected return credit. Not a real budget estimate; excludes operations, licensing, inspection, construction and environmental handling.</p>
+<p class="notice"><strong>Health safeguard:</strong> Nitrous oxide inhalation can cause serious neurological injury and death. The FDA advises against recreational inhalation. This policy visualization is limited to verified lawful cylinder recovery and non-recreational use. <a href="https://www.fda.gov/food/alerts-advisories-safety-information/fda-advises-consumers-not-inhale-nitrous-oxide-products" target="_blank" rel="noopener noreferrer">FDA warning ↗</a></p>
+</aside>
+<section class="mapwrap" aria-label="Interactive deck.gl map of synthetic gas stations and nearby return hubs">
+<div id="map" aria-label="Interactive pan-and-zoom policy map"></div>
+<div class="overlay"><span class="tag">SIMULATED LOCATION DATA / NO ACTUAL REFILL PROVIDERS</span></div>
+<div id="inspector"><b>Select a map feature</b><small style="display:block">ILLUSTRATIVE ONLY</small><p>Blue: fictional gas station. Green: proposed regulated cylinder return adjacent to that station. Purple: hypothetical cannabis coverage. No real sales, refills, routes, or legal-status data.</p></div>
+<div id="fail" role="alert">Map libraries failed to load. The policy explanations and scenario controls are still available. Use a modern browser with WebGL enabled.</div>
+</section>
+</main>
+<script src="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+<!-- APP_JS -->
+</body></html>
