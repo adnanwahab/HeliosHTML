@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HELIOSAI — 111 Acts</title>
+<title>HELIOSAI — 112 Acts and Particle Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -75,6 +75,7 @@ td .t{font-weight:600}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0;margin:0;list-style:none}
 .steps li{padding:8px 14px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
 .steps li.arrow{border:0;background:none;padding:0 2px;color:var(--mute)}
+.brochure{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;line-height:1.6}.brochure h4{font:700 13px Syne,Inter,sans-serif;letter-spacing:.06em;color:var(--cy);margin:16px 0 5px}.brochure p{margin:8px 0}.brochure ul{padding-left:20px}.brochure-tag{font-size:11px;letter-spacing:.13em;color:var(--sun)}.brochure-quote{font:700 19px Syne,Inter,sans-serif}.brochure-caveat{color:var(--mute);font-size:12px}.brochure a{color:var(--cy);font-weight:700}.particle-reference{max-width:1240px;margin:16px auto 0;padding:0 16px}.particle-reference iframe{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:16px;background:#071c23}.particle-reference details{margin-top:9px;color:var(--mute);font-size:13px}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:24px;text-align:center}
 @media(max-width:820px){.packgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -89,8 +90,8 @@ td .t{font-weight:600}
 </head>
 <body>
 <header class="band wrap">
-  <h1>HELIOSAI — 111 Acts, in orbit</h1>
-  <p class="lede">Every HELIOSAI act, with the Universal Basic Income Act at #1, orbits one sun. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <h1>HELIOSAI — 112 Acts, in orbit</h1>
+  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads; the former first bill, Universal Basic Income, is last. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -102,6 +103,10 @@ td .t{font-weight:600}
   <aside class="card" id="card" aria-live="polite"></aside>
 </section>
 
+<section class="particle-reference" aria-label="Particle atlas visual inspiration">
+  <iframe id="bill-particle-frame" title="Helios interactive bill particle simulation" loading="lazy" src="./public/law-particle-lab.html?embed=1&amp;mode=neural&amp;bill=The%20Thought%20Archive%20and%20Neural%20Rights%20Bill"></iframe>
+  <details><summary>Particle lab details and original reference</summary>This is our new local GPU shader animation with four behaviors, configurable particle counts, force controls and optional image capture. The visuals are fictional illustrations, not neural recordings, actual public votes, or scientific evidence. <a href="./public/law-particle-lab.html">Open the full interactive particle lab</a> · <a href="https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html?demo=planet-formation&amp;count=16384&amp;seed=2631268688&amp;controls=%5B0.13%2C0.45%2C0.025%2C1%5D&amp;phrase=EMERGE&amp;speed=1&amp;camera=%5B0.5502890796619991%2C1%2C0.12%2C0.12%5D" target="_blank" rel="noopener noreferrer">View original Digital Pensieve reference</a>.</details>
+</section>
 <section class="band wrap">
   <h2>Every bill, by policy area</h2>
   <p class="lede">Each bubble is a bill, grouped by policy area. Bigger bubbles rank higher in the current order. Click one to bring it up in the orrery.</p>
@@ -109,7 +114,7 @@ td .t{font-weight:600}
     <div class="fig" id="pack" role="img" aria-label="Circle-pack of bills grouped by policy area"></div>
     <div>
       <ul class="legend" id="legend"></ul>
-      <p class="note">The importance ranking is an editorial first pass, not a measured result. Shuffle randomizes it. The Universal Basic Income Act is a new draft, and each "Publish" metric is a suggested starting point.</p>
+      <p class="note">The importance ranking is an editorial first pass, not a measured result. Shuffle randomizes it. The Thought Archive & Neural Rights Bill is a speculative research-policy draft, not a Neuralink product. Each metric is a proposed measure, not a proven result.</p>
     </div>
   </div>
 </section>
@@ -260,7 +265,14 @@ const MOON=[
 const byNum=new Map(RAW.map(([n,t,p,L,m])=>[n,{id:'Act '+n,t,p,L,m,cat:catOf(n)}]));
 const ACTS=IMPORTANCE.map(n=>byNum.get(n));
 MOON.map(([t,l,m],i)=>({i,b:{t,lead:l,more:m,cat:MOON_CAT[i],L:[]}})).sort((a,b)=>MOON_AT[a.i]-MOON_AT[b.i]).forEach(({i,b})=>ACTS.splice(MOON_AT[i],0,b));
-const ALL=[UBI,...ACTS];
+const NEURAL={id:'NEURAL-001',t:'The Thought Archive & Neural Rights Bill',p:'Neural privacy, accessibility and unverified claims about decoding thoughts',cat:8,draft:true,
+ lead:'Fund voluntary, privacy-preserving research into intended-speech interfaces, encrypted thought journals, and evidence-backed claim checking — without claiming to read all thoughts or prove memories.',
+ more:'A digital Pensieve should record only intentionally shared and user-corrected text. Claims about what happened require independent evidence, with uncertain outcomes labelled unresolved. No compulsory neural surveillance, compelled thought extraction, or automated guilt and intent findings.',
+ L:['Intentional capture only','On-device decoding when feasible','User confirmation before saving','Encryption + export + permanent deletion','No employer or government compelled access','Independent corroboration for factual claims','Right to contest model outputs','Accessibility and clinical safety'],
+ m:'Audited consent and deletion requests; decoding error rates; evidence citation coverage; erroneous-claim correction rate',
+ brochure:['SAVE THOUGHTS TO DISK','Capture intended communication, confirm decoded words, and encrypt the chosen entry. It is not a complete recording of consciousness.','ANALYZE THOUGHTS WITH AI','Separate factual claims from feelings and interpretations; retrieve original records; cite contradictions and uncertainty.','WHEN IS A CLAIM VERIFIABLE?','Arithmetic and official documents can often be checked; event details may be corroborated; private intentions, dreams and unrecorded memories cannot be proven from a thought alone.'],
+ source:'Independent research-policy proposal. Neuralink has demonstrated brain-control and is investigating speech restoration; the full thought archive and truth engine are not established capabilities.'};
+const ALL=[NEURAL,...ACTS,UBI];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -269,12 +281,21 @@ let items=ALL,order=items.map((_,i)=>i),rankOf=order.slice(),sel=0,mode='rank';
 const hooks=[];
 const emit=()=>hooks.forEach(h=>h());
 function setOrder(o){order=o;rankOf=new Array(items.length);order.forEach((it,r)=>rankOf[it]=r);}
-function select(i){sel=i;emit();}
+function select(i){sel=i;emit();syncParticle();}
+const particleFrame=document.getElementById('bill-particle-frame');
+const particleModeFor=b=>b.id==='NEURAL-001'?'neural':(b.cat===4||b.cat===9)?'consensus':b.cat===8?'evidence':'planet';
+function syncParticle(){const b=items[sel];if(particleFrame?.contentWindow)particleFrame.contentWindow.postMessage({type:'helios:bill-select',title:b.t,mode:particleModeFor(b)},location.origin);}
+particleFrame?.addEventListener('load',syncParticle);
 function step(d){const r=(rankOf[sel]+d+items.length)%items.length;select(order[r]);}
 function shuffle(){const o=items.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}setOrder(o);mode='random';emit();}
 document.getElementById('shuffle').onclick=shuffle;
 document.getElementById('byRank').onclick=()=>{setOrder(items.map((_,i)=>i));mode='rank';emit();};
 hooks.push(()=>{document.getElementById('byRank').setAttribute('aria-pressed',mode==='rank');document.getElementById('shuffle').setAttribute('aria-pressed',mode==='random');});
+const particleAtlas='./public/law-particle-lab.html';
+const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
+ const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
+ const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
+ return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a></div>`};
 const chips=L=>L.length?`<div class="chips">${L.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
 
 /* ---------- card ---------- */
@@ -283,6 +304,7 @@ hooks.push(()=>{const b=items[sel],c=CATS[b.cat];
   card.innerHTML=`<div class="kick"><span style="color:${c[1]}">#${rankOf[sel]+1} of ${items.length}</span><span class="area">${esc(c[0])}</span>${b.draft?'<span class="draft">New draft</span>':''}</div><h3>${esc(b.t)}</h3>`+
    (b.lead?`<p class="lead">${esc(b.lead)}</p><p class="more">${esc(b.more)}</p>`:`<p class="lead">Problem: ${esc(b.p)}</p>${chips(b.L)}<p class="metric"><b>Publish:</b> ${esc(b.m)}</p>`)+
    `<div class="nav"><button id="prev" aria-label="Previous bill">← Prev</button><button id="next" aria-label="Next bill">Next →</button></div>`;
+  card.insertAdjacentHTML('beforeend',brochure(b));
   card.querySelector('#prev').onclick=()=>step(-1);card.querySelector('#next').onclick=()=>step(1);
 });
 
@@ -371,7 +393,7 @@ try{
     requestAnimationFrame(frame);
   };
   frame();
-}catch(err){host.insertAdjacentHTML('beforeend','<div class="fallback">The 3D orrery needs WebGL, which isn\'t available in this browser. Every bill is listed below.</div>');}
+}catch(err){host.insertAdjacentHTML('beforeend','<div class="fallback">The 3D orrery needs WebGL, which isn't available in this browser. Every bill is listed below.</div>');}
 
 /* ---------- D3 circle pack ---------- */
 const ph=document.getElementById('pack');
