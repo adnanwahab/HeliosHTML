@@ -7,14 +7,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helios AI">
 <meta property="og:url" content="https://helioshtml.com/heliosai_acts_orbit">
-<meta property="og:title" content="Helios AI · 118 Acts, in orbit">
-<meta property="og:description" content="Explore 118 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
+<meta property="og:title" content="Helios AI · 119 Acts, in orbit">
+<meta property="og:description" content="Explore 119 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Helios AI · 118 Acts, in orbit">
-<meta name="twitter:description" content="Explore 118 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
+<meta name="twitter:title" content="Helios AI · 119 Acts, in orbit">
+<meta name="twitter:description" content="Explore 119 editorial policy Acts as interactive worlds, including UBI streaming, arcology and neural rights. Simulated outcomes are research tools, not official votes.">
 <meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
-<title>HELIOSAI — 118 Acts · UBI Streaming #2 &amp; Original 100 Bills</title>
+<title>HELIOSAI — 119 Acts · UBI Streaming #2 &amp; Original 100 Bills</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -117,9 +117,9 @@ td .t{font-weight:600}
 </head>
 <body>
 <header class="band wrap">
-  <h1>HELIOSAI — 118 Acts, in orbit</h1>
+  <h1>HELIOSAI — 119 Acts, in orbit</h1>
   <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/discovery-studio.html">Discover friends, videos and learning ↗</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
-  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads at #1; Universal Basic Income &amp; Streaming Payments is now #2; Dyson Swarm is #3, 311 Pensieve publication is #4, followed by Arcology #5, Free Weed #6, Refillable Nitrous #7, and the Druid Sphere Consensus Game #8. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads at #1; Universal Basic Income &amp; Streaming Payments is now #2; Dyson Swarm is #3, 311 Pensieve publication is #4, followed by Arcology #5, Free Weed #6, Refillable Nitrous #7, the Druid Sphere Consensus Game #8, and Zerg City #9. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -382,7 +382,18 @@ const DRUID_SPHERE={
  brochure:['REWRITE THE SPELL, GROW THE SHIELD','A cozy magical bedroom becomes a practice space for listening, editing ideas and building common ground.','SIX DIFFERENT PERSPECTIVES','Six invented characters care about freedom, safety, fairness, evidence, privacy and joy. No single character controls the others.','AN IMAGINARY RESTORATION','Reaching six out of six agreement opens a fictional archive of abilities. It does not restore real permissions, rights or personal relationships.'],
  source:'Independent interactive-fiction and civic-literacy draft; simulated responses are keyword-based game mechanics, not measures of what people actually think.'
 };
-const ALL=[NEURAL,UBI,DYSON,PENSIEVE311,ARCOLOGY,FREE_WEED,NITROUS,DRUID_SPHERE,...ACTS];
+
+const ZERG_CITY={
+ id:'BIO-119',t:'Zerg City — Bioreactors & Programmable Biology Act',
+ p:'How to develop public-interest biotechnology while preventing unintended biological and environmental harms',cat:8,draft:true,
+ lead:'Fund supervised research into bioreactors, CRISPR and related biotechnology for medicines, sustainable materials, food ingredients and circular city systems.',
+ more:'Zerg-inspired mushroom cities are fictional design metaphors, not proposed outdoor releases of engineered organisms. Real pilots must be lawful, contained, independently reviewed and subject to community consent and transparent oversight.',
+ L:['Lawful laboratory and industrial pilots, not open-environment release','Independent biosafety and environmental risk reviews','CRISPR and gene-editing studies under applicable medical and research rules','Public reporting of safety incidents and verified results','Worker protection, equitable access and local consultation','Lifecycle analysis of energy, water, waste and emissions','Stop criteria, containment and documented remediation','Accessible corrections and evidence provenance'],
+ m:'Independent biosafety reviews; documented incidents; measured production efficiency; lifecycle water, energy and emissions; cost per verified useful output; community feedback',
+ brochure:['A MUSHROOM CITY IS A QUESTION, NOT A FORECAST','Imagine bio-inspired architecture and carefully regulated bioreactors within a circular economy, borrowing visual ideas from fungal ecosystems.','START SMALL, TEST AND PUBLISH','Use responsible laboratory or industrial research programs, not uncontrolled live organism releases, and publish methods, risks and public feedback.','IS THIS GRAND DESIGN OR FAKE NEWS?','Label artistic scenarios and hypotheses as such. Verify real claims through reproducible observations, independent sources, uncertainty and corrections.'],
+ source:'New independent Helios editorial concept. Inspired by the Notion Planetary Consensus section on proposed laws and evidence versus speculative narratives. Not an enacted law or evidence of a hidden grand design.'
+};
+const ALL=[NEURAL,UBI,DYSON,PENSIEVE311,ARCOLOGY,FREE_WEED,NITROUS,DRUID_SPHERE,ZERG_CITY,...ACTS];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -407,9 +418,9 @@ const particleAtlas='./public/law-particle-lab.html';
 const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
  const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
  const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
- const page=b.id==='DSN-003'?'./public/dyson-sphere.html':b.id==='PNS-311'?'./public/pensieve-311-bill.html':b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':b.id==='DRUID-118'?'./public/druid-sphere-consensus.html':null;
+ const page=b.id==='DSN-003'?'./public/dyson-sphere.html':b.id==='PNS-311'?'./public/pensieve-311-bill.html':b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':b.id==='DRUID-118'?'./public/druid-sphere-consensus.html':b.id==='BIO-119'?'./public/zerg-city-bill.html':null;
  const details=page?'<p><a href="'+page+'">Read the complete bill & interactive visualizations ↗</a></p>':'';
- const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
+ const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':b.id==='BIO-119'?'<p><a href="./public/mushroom-world.html" target="_blank" rel="noopener noreferrer">Open full Mushroom World WebGPU magazine, with Zangarmarsh and separate fungal guardian canvases ↗</a></p>':'';
  return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};
 const chips=L=>L.length?`<div class="chips">${L.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
 

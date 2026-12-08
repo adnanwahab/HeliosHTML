@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="Helios AI Mushroom World — an interactive, experimental law brochure with Three.js WebGPU and a separate animated Zangarmarsh study canvas."/>
+<title>Helios AI · Mushroom World — Living Laws Magazine</title>
+<style>
+:root { color-scheme:dark; --ink:#eefbf5; --mint:#b6ffe1; --soft:#a4bfc4; --line:rgba(194,255,240,.17); --glass:rgba(6,18,30,.9); }
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#04101a;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,a,input{font:inherit}button{cursor:pointer}a{color:#adf7e8}a:hover{color:white}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d8ffb5;outline-offset:2px}
+#ambient{position:fixed;inset:0;background:radial-gradient(circle at 24% 40%,#3dc6ca30,transparent 24%),radial-gradient(circle at 75% 60%,#bc6cff2c,transparent 28%),linear-gradient(180deg,#113c52 0%,#071f2e 48%,#04101a 100%);z-index:0;animation:amb 9s ease-in-out infinite alternate}
+#ambientMushrooms{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bgmush{position:absolute;bottom:-7vh;width:15vw;height:30vh;opacity:.3;animation:drift 9s ease-in-out infinite alternate;filter:drop-shadow(0 0 23px #71fff55b)}
+.bgmush::before{content:'';position:absolute;left:42%;bottom:0;width:16%;height:60%;border-radius:48%;background:linear-gradient(90deg,#264c57,#badde2 55%,#315060)}
+.bgmush::after{content:'';position:absolute;top:6%;left:-3%;width:106%;height:40%;border-radius:50% 50% 45% 45%;background:linear-gradient(180deg,var(--cap),#202243 94%);box-shadow:0 12px 40px #a9ffed55}
+.bgmush:nth-child(1){left:-3%;height:49vh;width:18vw;--cap:#68ffdf}.bgmush:nth-child(2){left:20%;height:24vh;--cap:#dc87ff;animation-delay:-2s}.bgmush:nth-child(3){left:44%;height:38vh;width:21vw;--cap:#8fbaff;animation-delay:-3.2s}.bgmush:nth-child(4){left:72%;height:33vh;--cap:#ffb07b;animation-delay:-1.1s}.bgmush:nth-child(5){left:89%;height:48vh;--cap:#a2ffb1;animation-delay:-4s}
+@keyframes drift{to{transform:translateY(-11px)}}@keyframes amb{to{filter:saturate(1.4);transform:scale(1.05)}}
+#scene{position:fixed;inset:0;z-index:1}#scene>canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}
+.topbar{position:absolute;top:17px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;gap:15px;pointer-events:auto}
+.brand{display:flex;gap:11px;align-items:center;color:#e8fff5;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.15em;white-space:nowrap}
+.brandMark{display:grid;place-items:center;width:37px;height:37px;border:1px solid #b2ffe677;border-radius:50%;font-size:24px;color:#aaffd8;box-shadow:0 0 22px #7ef7da45}
+.brandSub{color:#94e5cb;font-size:10px;font-weight:500;letter-spacing:.13em}
+.status{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#bbebde}
+.status i{width:7px;height:7px;border-radius:50%;background:#b5ffcc;box-shadow:0 0 10px #b5ffcc}
+.navactions{display:flex;align-items:center;gap:8px}.navbtn{border:1px solid #b0ffdf44;background:#061923d9;color:#d9fff1;border-radius:9px;padding:10px 13px;font-size:11px;font-weight:700;letter-spacing:.025em}
+.navbtn:hover,.navbtn:focus-visible{background:#205149}
+.headline{position:absolute;left:clamp(20px,3.3vw,58px);top:clamp(110px,20vh,235px);max-width:322px;text-shadow:0 2px 20px #00151b;pointer-events:none}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.21em;color:#b8ffe4;text-transform:uppercase}
+.headline h1{font-size:clamp(45px,5.2vw,82px);line-height:.94;letter-spacing:-.068em;margin:14px 0 19px;font-weight:830}
+.headline h1 em{font-style:normal;background:linear-gradient(115deg,#b5ffcf,#94d6ff,#e2b1ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.headline p{font-size:14px;line-height:1.8;max-width:295px;color:#d6e7eb}
+.headline button{pointer-events:auto;border:1px solid #a8f9ce77;color:#d9ffeb;background:#15382fcc;padding:11px 14px;border-radius:10px;margin-top:7px;font-size:12px;font-weight:700}
+.magazine{position:absolute;top:75px;right:24px;bottom:72px;width:min(965px,calc(100vw - 400px));pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;background:#081a25f5;border:1px solid #b8ffdb45;border-radius:15px;box-shadow:0 28px 115px #000d,0 0 65px #5bffd20d, inset 0 0 0 1px #c3ffea0a;backdrop-filter:blur(16px);transform-origin:right center;transition:opacity .35s,transform .45s,visibility .35s}
+.magazine.minimized{opacity:0;transform:translateX(5%) scale(.92);visibility:hidden;pointer-events:none}
+.magHead{height:49px;flex:0 0 49px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#12332e,#0c1a2b);gap:14px}
+.issue{font-size:9px;letter-spacing:.22em;color:#9de6c9;font-weight:850;text-transform:uppercase;white-space:nowrap}.magName{font-size:13px;letter-spacing:.08em;font-weight:850;color:#f0ffe8;text-transform:uppercase;white-space:nowrap}
+.magTabs{display:flex;gap:3px;align-items:center}.magTabs button{border:0;border-radius:5px;background:transparent;color:#9fb6bb;font-size:10px;letter-spacing:.07em;font-weight:750;padding:9px 10px}.magTabs button.active{color:#102b25;background:#c3ffe6}.magTabs button:hover:not(.active){color:#fff;background:#304c54}
+.magClose{border:1px solid #c8ffe533;border-radius:6px;padding:6px 9px;background:#163039;color:#e9fff8;font-size:13px}
+.spread{display:grid;grid-template-columns:52% 48%;flex:1;min-height:0;position:relative}
+.spread::after{content:'';position:absolute;z-index:5;left:52%;top:0;bottom:0;width:20px;pointer-events:none;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0009 47%,#bbffeb1d 53%,transparent);box-shadow:0 0 10px #0003}
+.page{min-width:0;min-height:0;position:relative;overflow-y:auto;scrollbar-color:#577b7a transparent;scrollbar-width:thin;padding:23px 26px 21px}
+.leftPage{background:linear-gradient(145deg,#183442 0%,#102a32 55%,#0a1c26 100%);border-right:1px solid #a3d9c92a;display:flex;flex-direction:column;gap:10px}
+.rightPage{background:linear-gradient(135deg,#0c2630,#081725 72%);padding:22px 25px}
+.pageEyebrow{font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase;color:#8fe8d2;display:flex;justify-content:space-between;gap:8px}
+.pageTitle{font-size:clamp(26px,2.4vw,38px);letter-spacing:-.055em;line-height:1.03;margin:4px 0 1px}.pageIntro{color:#bed8d5;font-size:11px;line-height:1.65;margin:0 0 4px}
+.zangarFrame{position:relative;flex:1;min-height:230px;max-height:530px;overflow:hidden;border:1px solid #c4e6ff45;border-radius:11px;background:linear-gradient(#0f2542,#102d39);box-shadow:0 10px 28px #00121999,inset 0 0 0 1px #def9ff0b}
+#zangarCanvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.canvasBadge{position:absolute;top:13px;left:13px;padding:7px 10px;border:1px solid #a6ffdd62;background:#081d28b9;border-radius:7px;font-size:9px;letter-spacing:.12em;color:#dcffec;font-weight:800;pointer-events:none}
+.canvasWeather{position:absolute;right:10px;top:13px;background:#091d2abd;color:#bfefff;font-size:9px;padding:7px 9px;border:1px solid #c2e6ff30;border-radius:6px;pointer-events:none}
+.canvasCredit{position:absolute;left:11px;bottom:11px;font-size:9px;color:#d3ffebc7;background:#09131ca8;padding:5px 7px;border-radius:5px;pointer-events:none}
+.fieldNote{display:flex;gap:15px;justify-content:space-between;font-size:11px;line-height:1.5;color:#a5cbcc}
+.fieldNote strong{color:#e3fff1;font-size:11px;letter-spacing:.04em}
+.fieldNote a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;font-size:10px}
+.leftFooter{padding-top:9px;border-top:1px solid #b6ffda27;display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:10px;color:#9ccfc4}
+.leftFooter strong{font-size:10px;letter-spacing:.13em;color:#dfffea}
+.chapter{display:none;animation:pageIn .35s ease both}.chapter.active{display:block}.magazine.turning .chapter.active{animation:turnPage .5s cubic-bezier(.18,.85,.3,1) both;transform-origin:0% 50%;backface-visibility:hidden}
+@keyframes pageIn{from{transform:translateX(8px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes turnPage{0%{transform:perspective(900px) rotateY(-13deg) translateX(6px);opacity:.45;filter:brightness(.75)}100%{transform:perspective(900px) rotateY(0);opacity:1;filter:brightness(1)}}
+.chapter-title{font-size:clamp(24px,2.3vw,32px);line-height:1.05;letter-spacing:-.045em;margin:8px 0 9px;color:#eefef4}
+.chapter-intro{font-size:11px;line-height:1.6;margin:0 0 13px;color:#accccb}
+.sidebar{position:static;width:auto;max-height:none;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;padding:0;margin:0}
+.sidebar h2{font-size:19px;line-height:1.1;margin:7px 0}.sidebar p{color:#b9d1cb;font-size:11px;line-height:1.58;margin:0 0 10px}.eyebrow{font-size:9px;letter-spacing:.18em;color:#95e8cb;font-weight:800;text-transform:uppercase}
+.selector{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.selector button{background:#142e36;border:1px solid #b7ffde34;color:#dbfff0;border-radius:9px;padding:9px 6px;font-size:11px;font-weight:650}.selector button.active{background:#b0fdd9;border-color:#b0fdd9;color:#082c25}.selector button:hover:not(.active){background:#275052}
+.statrow{display:flex;gap:8px;margin:12px 0}.stat{flex:1;background:#102733;border:1px solid #d7ffee12;border-radius:8px;padding:9px 6px;min-width:0;text-align:center}.stat b{display:block;font-size:20px;color:#d2ffe9}.stat small{font-size:9px;color:#98b9bd}
+.sliderow{display:flex;justify-content:space-between;margin:11px 0 6px;font-size:11px;color:#d4e9dc}input[type=range]{width:100%;accent-color:#aeffda}.chart-title{font-size:9px;color:#8bc9bf;letter-spacing:.1em;margin:12px 0 0}#chart{height:114px;max-width:420px}#chart svg{overflow:visible}
+.primary,.ghost{width:100%;border-radius:8px;padding:10px;font-size:11px;font-weight:800}.primary{margin-top:6px;border:0;color:#062e23;background:linear-gradient(90deg,#b3ffdd,#e1ffb8)}.ghost{margin-top:6px;color:#e6ffef;background:#153840;border:1px solid #b5ffde38}.primary:hover{filter:brightness(1.07)}.ghost:hover{background:#285458}
+.legal{color:#8eabb0;font-size:9px;line-height:1.55;margin-top:9px}
+.magFoot{height:41px;flex:0 0 41px;display:flex;justify-content:space-between;align-items:center;background:#0b252b;border-top:1px solid #c4ffdf22;padding:0 18px;color:#a4d7c8;font-size:9px;letter-spacing:.1em}
+.flipControls{display:flex;gap:9px;align-items:center}.flipControls button{height:27px;min-width:28px;border:1px solid #b3ffdc30;border-radius:5px;background:#16363d;color:#eafff5}.flipControls button:hover{background:#b0ffe0;color:#04241d}
+.panelTitle{font-size:27px;line-height:1.05;letter-spacing:-.055em;margin:10px 0}.panelText{font-size:12px;line-height:1.7;color:#bbd2d6}
+.fact{padding:12px 0;border-top:1px solid #b1ffdd27;display:flex;align-items:flex-start;gap:10px}.factMark{font-size:17px;color:#b9ffdc;min-width:26px}.factText{font-size:11px;line-height:1.55;color:#c5e5db}.factText b{display:block;font-size:12px;color:#f3fff9;margin-bottom:2px}
+.quote{border-left:2px solid #b6ffdb;padding:11px 14px;margin:18px 0;color:#e4fff0;font-size:17px;font-family:Georgia,serif;font-style:italic;line-height:1.4;background:#15393a66}
+.links{display:flex;flex-direction:column;gap:8px;margin-top:12px}.links a{background:#112b37;border:1px solid #b4ffe02a;padding:12px;border-radius:8px;font-size:12px;color:#d1fbe9;text-decoration:none}.links a:hover{background:#28505b}
+.minicard{border:1px solid #c8ffdd25;border-radius:9px;background:#0a2d33;padding:15px;margin-top:15px;font-size:12px;line-height:1.6;color:#bee5d6}
+.bottom{position:absolute;bottom:17px;left:24px;right:24px;display:flex;align-items:end;justify-content:space-between;gap:12px;pointer-events:none}.ctl{pointer-events:auto;display:flex;gap:5px;padding:7px;border:1px solid #a9ffe034;border-radius:11px;background:#071e27d9;backdrop-filter:blur(10px)}.ctl button{background:#13313c;border:1px solid #9ef7d91e;color:#cffbea;border-radius:7px;font-size:11px;padding:9px 10px}.ctl button.active{background:#adffdb;color:#053027;font-weight:800}.ctl button:hover:not(.active){background:#27535b}.worldCaption{pointer-events:none;font-size:10px;color:#d0f6ee;padding:12px 13px;background:#071b26d9;border-radius:10px;border:1px solid #adffea2a;max-width:310px;line-height:1.6}
+.toast{position:absolute;top:13%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .2s;background:#0c3032e8;border:1px solid #b8ffdd77;border-radius:11px;padding:10px 18px;font-size:12px;color:#e4fff4;box-shadow:0 10px 40px #0007}.toast.visible{opacity:1}
+#loading{position:absolute;right:35px;bottom:17px;pointer-events:none;background:#081b28d4;border:1px solid #b2ffe23c;color:#e0fff6;border-radius:7px;padding:9px 12px;font-size:10px;letter-spacing:.1em;z-index:4}
+@media (max-width:1250px){.magazine{width:calc(100vw - 345px);right:15px}.headline{left:21px;max-width:284px}.headline h1{font-size:59px}.page{padding:18px 19px}.pageTitle{font-size:27px}}
+@media (max-width:1050px){.magazine{width:calc(100vw - 245px)}.headline{max-width:200px}.headline h1{font-size:48px}.headline p{font-size:12px}.page{padding:17px 15px}.magHead{padding:0 10px}.magTabs button{padding:8px 6px}.status{display:none}}
+@media (max-width:780px){.magazine{top:75px;left:12px;right:12px;bottom:67px;width:auto}.headline{display:none}.topbar{left:12px;right:12px}.spread{grid-template-columns:1fr 1fr}.pageTitle{font-size:25px}.page{padding:14px 12px}.zangarFrame{min-height:185px}.fieldNote{flex-direction:column;gap:5px}.magName{display:none}.brandSub{display:none}.worldCaption{display:none}.bottom{left:12px;bottom:12px}.navactions .navbtn{padding:9px}}
+@media (max-width:560px){.topbar{top:8px}.magazine{top:60px;bottom:64px}.magHead{height:42px;flex-basis:42px}.magTabs button{font-size:9px;padding:7px 5px}.issue{font-size:8px;letter-spacing:.08em}.spread{display:block;overflow-y:auto}.spread::after{display:none}.leftPage{height:290px;min-height:290px;padding:12px 14px}.pageTitle{font-size:23px}.pageIntro{font-size:10px;margin:0}.zangarFrame{min-height:150px;max-height:150px}.fieldNote,.leftFooter{display:none}.rightPage{overflow:visible;min-height:470px;padding:15px 17px}.chapter-title{font-size:25px}.sidebar h2{font-size:19px}.stat{padding:6px 3px}.stat b{font-size:16px}.stat small{font-size:8px}.magFoot{height:36px;flex-basis:36px}.bottom{left:8px;bottom:9px}.ctl{gap:3px;padding:5px}.ctl button{font-size:9px;padding:7px 6px}.navbtn{font-size:9px}}
+@media(prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/"}}</script>
+</head><body>
+<div id="ambient"></div><div id="ambientMushrooms"><div class="bgmush"></div><div class="bgmush"></div><div class="bgmush"></div><div class="bgmush"></div><div class="bgmush"></div></div><div id="scene"></div>
+<div id="hud">
+<header class="topbar"><a class="brand" href="https://helioshtml.com/" target="_blank" rel="noopener noreferrer"><span class="brandMark">✳</span><span>HELIOS AI <span class="brandSub">/ LIVING LAWS</span></span></a><span id="backend" class="status"><i></i> WebGPU world loading</span><div class="navactions"><button class="navbtn" id="brochureTrigger" aria-expanded="true">◧ Hide brochure</button><a class="navbtn" style="text-decoration:none" href="https://helioshtml.com/" target="_blank" rel="noopener noreferrer">Explore Helios ↗</a></div></header>
+<section class="headline"><div class="kicker">An original living-law world</div><h1>Mushroom<br/><em>World.</em></h1><p>One forest. Four imagined policies. Infinite paths through a glowing fungal civilization.</p><button id="openLaws">Read the living laws ↗</button></section>
+<main class="magazine" id="magazine" aria-label="Mushroom World interactive magazine brochure">
+  <div class="magHead"><span class="issue">VOL. 001 / FIELD EDITION</span><span class="magName">MUSHROOM WORLD</span><nav class="magTabs" aria-label="Magazine chapters"><button data-chapter="laws" class="active">01 LAWS</button><button data-chapter="vision">02 FUTURES</button><button data-chapter="references">03 SOURCES</button><button data-chapter="verdict">04 VERIFY</button></nav><button class="magClose" id="miniClose" title="Hide brochure and explore the world" aria-label="Hide brochure">✕</button></div>
+  <div class="spread">
+   <section class="page leftPage"><div class="pageEyebrow"><span>ATLAS / REFERENCE WORLD</span><span>01—02</span></div>
+     <h2 class="pageTitle">Zangarmarsh<span style="color:#b5ffdc">.</span></h2><p class="pageIntro">A twilight forest of immense fungi, glowing marshwater and quiet rain — reimagined as an original procedural study.</p>
+     <div class="zangarFrame" id="zangarFrame"><canvas id="zangarCanvas" aria-label="A separate animated procedural canvas of Zangarmarsh-inspired giant mushrooms, marsh water and spores"></canvas><canvas id="guardianCanvas" aria-label="An independent live foreground canvas of an original myconid-inspired mushroom guardian with shifting iridescent colors"></canvas><span class="guardianCredit">EBONLAKE MOOD · ORIGINAL FUNGAL GUARDIAN</span><span class="canvasBadge">● LIVE · SEPARATE CANVAS</span><span class="canvasWeather" id="zangarMood">BLUE HOUR</span><span class="canvasCredit">CLICK CANVAS TO SHIFT THE LIGHT</span></div>
+     <div class="fieldNote"><div><strong>VISUAL FIELD NOTES</strong><br/>Towering mushroom caps · luminous gills · misty water · floating spores</div><a href="https://www.wowhead.com/tbc/zone=3521/zangarmarsh" target="_blank" rel="noopener noreferrer">WOWHEAD REFERENCE ↗</a></div>
+     <div class="leftFooter"><strong>HELIOS / NATURE AS CIVIC DESIGN</strong><span>ORIGINAL ART · NOT GAME ASSETS</span></div>
+   </section>
+   <section class="page rightPage"><div class="pageEyebrow"><span id="chapterHeading">01 / POLICY GARDEN</span><span>03—04</span></div>
+     <div class="chapter active" id="chapter-laws"><h2 class="chapter-title">What if laws<br/>could grow?</h2><p class="chapter-intro">Choose a living proposal. Scrub through hypothetical outcomes. The landscape stays explorable behind the magazine.</p>
+       <aside class="sidebar"><div class="eyebrow">HELIOS / FIVE SAMPLE BILLS</div><h2 id="policyTitle">Protect shared habitats</h2><p id="policyDesc">A proposal to restore watersheds, protect communal spaces, and care for living ecosystems.</p>
+         <div class="selector"><button data-policy="habitat" class="active">01 · Habitat</button><button data-policy="ubi">02 · UBI</button><button data-policy="arcology">03 · Arcology</button><button data-policy="commons">04 · Commons</button><button data-policy="zerg">05 · Zerg City</button></div>
+         <div class="statrow"><div class="stat"><b id="wellbeing">72</b><small>Wellbeing index</small></div><div class="stat"><b id="ecology">78</b><small>Ecology index</small></div><div class="stat"><b id="access">64</b><small>Access index</small></div></div>
+         <div class="sliderow"><label for="years">Simulated future</label><strong id="yearLabel">Year 10</strong></div><input id="years" type="range" min="0" max="20" value="10" step="1"/>
+         <div class="chart-title">POSSIBLE FUTURES · ILLUSTRATIVE INDICES</div><div id="chart"></div><button class="primary" id="vote">Explore this bill ↗</button><button class="ghost" id="compare">Compare two futures</button>
+         <div class="legal">Concept demonstration. Synthetic indices are neither real forecasts nor voting records.</div>
+       </aside>
+     </div>
+     <div class="chapter" id="chapter-vision"><h2 class="panelTitle">A living-law<br/><span style="color:#aaffce">experiment.</span></h2><p class="panelText">Every bill is a hypothesis. Imagine a forest where policies grow into visible consequences that anyone can explore, compare and question.</p>
+       <div class="fact"><span class="factMark">✳</span><span class="factText"><b>01 · Express</b>Start with a real human problem: housing, ecology, shared spaces or access.</span></div>
+       <div class="fact"><span class="factMark">◈</span><span class="factText"><b>02 · Simulate</b>Try alternate assumptions and inspect the simulated future, not just a slogan.</span></div>
+       <div class="fact"><span class="factMark">◎</span><span class="factText"><b>03 · Deliberate</b>Publish evidence, make objections visible and let people decide voluntarily.</span></div>
+       <blockquote class="quote">A law should not just be written. Its consequences should be explored.</blockquote><button class="primary" onclick="document.querySelector('[data-chapter=laws]').click()">Return to the policy garden ↗</button><div class="legal">This is speculative worldbuilding, not a real policy impact model.</div>
+     </div>
+     <div class="chapter" id="chapter-references"><h2 class="panelTitle">Our visual<br/><span style="color:#aaffd5">inspirations.</span></h2><p class="panelText">Two beloved fantasy mushroom ecosystems inspired this original Helios AI visual experiment. The separate canvas is procedural art, not a screenshot or extracted game environment.</p>
+       <div class="links"><a href="https://www.wowhead.com/tbc/zone=3521/zangarmarsh" target="_blank" rel="noopener noreferrer"><strong>Zangarmarsh</strong><div style="color:#9bbbbe;margin-top:4px;font-size:10px">World of Warcraft / The Burning Crusade · Wowhead</div></a><a href="https://bg3.wiki/wiki/Underdark" target="_blank" rel="noopener noreferrer"><strong>Underdark</strong><div style="color:#9bbbbe;margin-top:4px;font-size:10px">Baldur's Gate 3 · BG3 Wiki</div></a><a href="https://bg3.wiki/wiki/Ebonlake_Grotto" target="_blank" rel="noopener noreferrer"><strong>Ebonlake Grotto / Myconid Colony</strong><div style="color:#9bbbbe;margin-top:4px;font-size:10px">Baldur's Gate 3 · BG3 Wiki</div></a></div>
+       <div class="links"><a href="https://app.notion.com/p/c8a0781d5a114c11b6599de4578e3893" target="_blank" rel="noopener"><strong>Helios — Planetary Consensus</strong><div style="color:#9bbbbe;margin-top:4px;font-size:10px">Notion · relevant proposed-law reference section</div></a></div><div class="minicard"><strong>Original Helios adaptation</strong><div>Procedural Three.js/WebGPU background · separate animated canvas study · D3 scenario chart · interactive magazine UI. Independent of Blizzard Entertainment and Larian Studios.</div></div>
+       <button class="ghost" id="openReferences" style="margin-top:13px" onclick="document.querySelector('[data-chapter=laws]').click()">Go to policy garden ↗</button>
+</div>
+<div class="chapter" id="chapter-verdict"><div class="eyebrow">THE FINAL PAGE / STORY VS EVIDENCE</div><h2 class="verdictTitle">Is this<br/><em>grand design</em><br/>or <em>fake news?</em></h2><p class="panelText">The beautiful city is imaginary. The technologies are real research areas. The story becomes trustworthy only when its claims can be checked.</p><div class="verdictChoices" role="group" aria-label="Choose how to evaluate a claim"><button data-verdict="design">Design hypothesis</button><button data-verdict="evidence">Evidence-backed</button><button data-verdict="unverified">Unverified narrative</button></div><div id="verdictAnswer" class="verdictAnswer" aria-live="polite">Choose a category to see what evidence would be needed. A vivid story is not evidence of secret coordination or hidden intent.</div><div class="minicard"><strong>HOW TO KNOW</strong><div>Trace sources, label simulations, distinguish observation from interpretation, show uncertainty, and publish corrections. Real science needs independent review, biosafety and measured outcomes.</div></div><a class="finalCta" href="https://helioshtml.com/heliosai_acts_orbit?bill=BIO-119" target="_blank" rel="noopener">Explore Zerg City — BIO-119 ↗</a><p class="legal">Helios editorial concept · not enacted legislation, factual verdict, or verified public consensus.</p></div>
+   </section>
+  </div>
+  <footer class="magFoot"><span>HELIOS AI / MUSHROOM WORLD / 2026</span><div class="flipControls"><button id="prevPage" aria-label="Previous magazine spread">‹</button><strong id="pageCounter" aria-live="polite">01 / 03</strong><button id="nextPage" aria-label="Next magazine spread">›</button></div><span>IMAGINE · SIMULATE · DECIDE</span></footer>
+</main>
+<div class="bottom"><div class="ctl"><button id="tour" class="active">◉ Tour</button><button id="explore">⌖ Explore</button><button id="spores">✦ Spores: ON</button><button id="pause">Ⅱ Pause</button></div><div class="worldCaption">Drag the background to orbit · Scroll to zoom · Click luminous mushrooms to choose a bill</div></div>
+<div class="toast" id="toast"></div><div id="loading">STARTING MUSHROOM WORLD…</div>
+</div>
+<script>
+(()=>{
+  const canvas=document.getElementById('zangarCanvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d',{alpha:false});let w=760,h=480,dpr=1,shade=0;
+  function resize(){let b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;dpr=Math.min(window.devicePixelRatio||1,2);w=b.width;h=b.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);resize();
+  let seed=72;function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  const trees=[];for(let i=0;i<38;i++){
+    const layer=i<13?0:i<26?1:2;
+    trees.push({x:random()*1.2-.1,scale:(layer===0?.3:layer===1?.68:1.2)*(0.6+random()*.72),hue:([32,195,211,273,315,178,102,41][i%8]+random()*17),layer,phase:random()*6.283,thin:.62+random()*.7});
+  }
+  trees.push({x:-.08,scale:2.65,hue:214,layer:0,phase:1.8,thin:.85});
+  trees.push({x:1.08,scale:2.45,hue:31,layer:0,phase:3.8,thin:.91});
+  trees.push({x:.58,scale:1.9,hue:281,layer:0,phase:2.6,thin:1});
+  trees.sort((a,b)=>a.layer-b.layer);
+  const dots=Array.from({length:115},()=>({x:random(),y:random(),r:0.6+random()*1.7,t:random()*6.28,v:.07+random()*.2}));
+  function drawMush(t,time){
+    let sc=t.scale,x=t.x*w+Math.sin(time*.25+t.phase)*sc*2.4,ground=h*(t.layer===0?.76:t.layer===1?.83:.9);
+    const stemHeight=h*(.22*sc+.06),capWidth=w*(.19*sc+.04),capHeight=h*(.07*sc+.015);
+    let cy=ground-stemHeight,y=cy;
+    ctx.save();ctx.globalAlpha=t.layer===0?.4:t.layer===1?.72:1;
+    ctx.translate(x,ground); ctx.rotate(Math.sin(time*.33+t.phase)*.008);ctx.translate(0,-ground);
+    const stalk=ctx.createLinearGradient(x-capWidth*.11,0,x+capWidth*.13,0);stalk.addColorStop(0,'#24394e');stalk.addColorStop(.43,'#6889a4');stalk.addColorStop(.77,'#283f5d');stalk.addColorStop(1,'#17283e');
+    ctx.fillStyle=stalk;ctx.beginPath();ctx.moveTo(x-capWidth*.10,ground);ctx.bezierCurveTo(x-capWidth*.055,ground-stemHeight*.65,x-capWidth*.17,cy+capHeight*.8,x-capWidth*.14,cy);ctx.lineTo(x+capWidth*.1,cy);ctx.bezierCurveTo(x+capWidth*.1,cy+capHeight*.6,x+capWidth*.06,ground-stemHeight*.5,x+capWidth*.095,ground);ctx.closePath();ctx.fill();
+    const hue=(t.hue+shade*35)%360;
+    const glow=`hsla(${hue},100%,76%,.48)`;
+    ctx.shadowBlur=30*sc+6;ctx.shadowColor=glow;
+    const underside=ctx.createRadialGradient(x,cy+capHeight*.7,0,x,cy,capWidth*.83);underside.addColorStop(0,`hsla(${(hue+30)%360},100%,84%,.97)`);underside.addColorStop(.46,`hsla(${hue},88%,61%,.81)`);underside.addColorStop(1,'rgba(17,23,58,.96)');
+    ctx.fillStyle=underside;ctx.beginPath();ctx.ellipse(x,cy+capHeight*.2,capWidth*.92,capHeight*.62,0,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    for(let j=-7;j<=7;j++){let rx=j/8*capWidth*.88;ctx.strokeStyle=`hsla(${hue},100%,88%,${.09+.23*(1-Math.abs(j)/8)})`;ctx.lineWidth=.6*sc+.3;ctx.beginPath();ctx.moveTo(x,cy+capHeight*.78);ctx.quadraticCurveTo(x+rx*.6,cy+capHeight*.18,x+rx,cy+capHeight*.3);ctx.stroke()}
+    const cap=ctx.createLinearGradient(x,cy-capHeight,x,cy+capHeight*.35);cap.addColorStop(0,`hsl(${(hue+14)%360},51%,40%)`);cap.addColorStop(.5,`hsl(${hue},51%,27%)`);cap.addColorStop(1,'#101f3c');
+    ctx.fillStyle=cap;ctx.beginPath();ctx.moveTo(x-capWidth,cy+capHeight*.16);ctx.bezierCurveTo(x-capWidth*.88,cy-capHeight*.8,x-capWidth*.4,cy-capHeight*1.5,x,cy-capHeight*1.46);ctx.bezierCurveTo(x+capWidth*.55,cy-capHeight*1.5,x+capWidth*.92,cy-capHeight*.72,x+capWidth,cy+capHeight*.16);ctx.quadraticCurveTo(x,cy+capHeight*.42,x-capWidth,cy+capHeight*.16);ctx.fill();
+    ctx.strokeStyle=`hsla(${hue},94%,78%,.47)`;ctx.lineWidth=Math.max(.5,1.5*sc);ctx.beginPath();ctx.moveTo(x-capWidth,cy+capHeight*.15);ctx.quadraticCurveTo(x,cy+capHeight*.38,x+capWidth,cy+capHeight*.15);ctx.stroke();ctx.restore();
+  }
+  let prev=0,frames=0;function paint(ms){let time=ms*.001;if(!w||!h)resize();
+    const back=ctx.createLinearGradient(0,0,0,h);back.addColorStop(0,'#09142f');back.addColorStop(.3,'#17416c');back.addColorStop(.75,'#143956');back.addColorStop(1,'#061925');ctx.fillStyle=back;ctx.fillRect(0,0,w,h);
+    // distant moonlight, lavender fog and luminous marsh.
+    let bloom=ctx.createRadialGradient(w*.62,h*.25,0,w*.62,h*.25,w*.66);bloom.addColorStop(0,'rgba(91,216,255,.35)');bloom.addColorStop(.55,'rgba(104,90,200,.11)');bloom.addColorStop(1,'transparent');ctx.fillStyle=bloom;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#132b47';ctx.beginPath();ctx.moveTo(0,h*.76);for(let x=0;x<=w+25;x+=25)ctx.lineTo(x,h*(.68+Math.sin(x*.018+1.4)*.045+Math.cos(x*.031)*.026));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+    trees.forEach(t=>{if(t.layer===0)drawMush(t,time)});
+    // magic water and infinite soft reflection streaks
+    const water=ctx.createLinearGradient(0,h*.77,0,h);water.addColorStop(0,'rgba(10,73,104,.42)');water.addColorStop(1,'rgba(6,26,46,.98)');ctx.fillStyle=water;ctx.fillRect(0,h*.77,w,h*.23);
+    for(let i=0;i<42;i++){const yy=h*(.79+i/42*.22),xx=(i*97.2+time*7)%w;ctx.strokeStyle=`rgba(${i%2?109:135},${i%3?215:255},255,${.11+i/42*.1})`;ctx.lineWidth=.45+i/42*1.1;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+15+(i%7)*6,yy);ctx.stroke()}
+    trees.forEach(t=>{if(t.layer!==0)drawMush(t,time)});
+    for(let i=0;i<50;i++){
+      let gx=((i*79.8)%w),gy=h*(.84+(i%13)/13*.15),size=1.5+(i%5)*.8;
+      const hue=[170,278,31,194,108][i%5];
+      ctx.strokeStyle=`hsla(${hue},93%,63%,.22)`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(gx,gy+size*2);ctx.lineTo(gx,gy);ctx.stroke();
+      ctx.fillStyle=`hsla(${hue},100%,76%,.4)`;ctx.beginPath();ctx.ellipse(gx,gy,size,size*.38,0,0,6.283);ctx.fill();
+    }
+    ctx.strokeStyle='rgba(166,218,255,.055)';ctx.lineWidth=.65;
+    for(let i=0;i<40;i++){const x=(i*71.3+time*3)%w;const y=(i*97.7+time*45)%(h+55)-25;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);ctx.stroke()}
+    // spore clouds, tiny point lights, floating motes
+    for(const d of dots){let x=(d.x*w+Math.sin(time*d.v+d.t)*11)%w,y=(d.y*h-time*d.v*9+h*3)%h;
+      ctx.fillStyle=`hsla(${175+(d.t*44)%170},100%,84%,${.15+.25*(.5+.5*Math.sin(time*1.4+d.t))})`;ctx.beginPath();ctx.arc(x,y,d.r,0,6.283);ctx.fill()}
+    let halo=ctx.createLinearGradient(0,0,0,h);halo.addColorStop(0,'rgba(0,0,0,.22)');halo.addColorStop(.45,'rgba(0,0,0,0)');halo.addColorStop(1,'rgba(0,8,18,.38)');ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+    if(document.visibilityState==='visible')requestAnimationFrame(paint);else setTimeout(()=>requestAnimationFrame(paint),150);
+  }
+  canvas.addEventListener('click',()=>{shade=(shade+1)%4;document.getElementById('zangarMood').textContent=['BLUE HOUR','AURORA','SPORE BLOOM','MOONRISE'][shade]});
+  requestAnimationFrame(paint);
+})();
+</script>
+<script>
+// A second, genuinely independent 2D canvas: original Ebonlake-inspired fungal guardian.
+(()=>{
+const canvas=document.getElementById('guardianCanvas');if(!canvas)return;
+const ctx=canvas.getContext('2d');let w=1,h=1;
+function fit(){let r=canvas.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.7);w=r.width;h=r.height;canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));ctx.setTransform(d,0,0,d,0,0)}
+fit();new ResizeObserver(fit).observe(canvas);
+const draw=(ms)=>{const t=ms*.001, sway=Math.sin(t*.46)*3;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w*.57+sway,h*.53+Math.sin(t*.76)*4);const k=Math.min(w/430,h/490)*.95;ctx.scale(k,k);
+// luminous spores behind the character
+for(let i=0;i<38;i++){const x=Math.sin(i*12.31+t*.2)*175,y=((i*37-t*(4+i%4)+12000)%480)-236;ctx.fillStyle='hsla('+(180+i*21)%360+',97%,82%,.53)';ctx.beginPath();ctx.arc(x,y,1+(i%3),0,Math.PI*2);ctx.fill()}
+// asymmetric crown of frilled fungal horns, made from looping bezier petals
+for(let i=0;i<13;i++){const theta=(i/12)*Math.PI*1.15+.12,x=Math.cos(theta)*137,y=-84-Math.sin(theta)*115;ctx.save();ctx.rotate(Math.sin(t*.3+i)*.01);const g=ctx.createLinearGradient(0,-140,x,y);g.addColorStop(0,'#cb7cdf');g.addColorStop(.45,i%2?'#a9edfa':'#ea65a7');g.addColorStop(1,i%2?'#6b80bc':'#fd99b3');ctx.fillStyle=g;ctx.strokeStyle='rgba(214,239,255,.74)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-35,-42);ctx.quadraticCurveTo(x*.28,-144,x,y);ctx.quadraticCurveTo(x+Math.sin(theta)*36,y-22,x*.72,y+39);ctx.quadraticCurveTo(-12,-23,-35,-42);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+// broad shoulders, fungal mantle and plated chest
+const mantle=ctx.createRadialGradient(0,-25,2,0,0,175);mantle.addColorStop(0,'#d9b5fd');mantle.addColorStop(.34,'#d06ca9');mantle.addColorStop(.64,'#663c8a');mantle.addColorStop(1,'#252e57');ctx.fillStyle=mantle;ctx.strokeStyle='#bed8f6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-20,-110);ctx.bezierCurveTo(-152,-104,-221,9,-143,61);ctx.quadraticCurveTo(-110,82,-106,151);ctx.quadraticCurveTo(-41,108,0,154);ctx.quadraticCurveTo(41,113,102,151);ctx.bezierCurveTo(114,102,155,91,170,46);ctx.bezierCurveTo(210,-33,115,-96,19,-110);ctx.closePath();ctx.fill();ctx.stroke();
+// organ-like vertical pleats, metallic texture, breathing glow
+for(let i=0;i<37;i++){const x=-105+i*6,delta=Math.sin(i*.81+t*.5)*10;ctx.strokeStyle='hsla('+(186+i*6)%360+',91%,76%,'+(.11+.13*Math.sin(t*.7+i)**2)+')';ctx.lineWidth=.85+i%3*.55;ctx.beginPath();ctx.moveTo(x,-85);ctx.bezierCurveTo(x*.82+delta,-4,x*.56-delta,64,x*.35,142);ctx.stroke()}
+for(let i=0;i<14;i++){const r=119+i*5;ctx.strokeStyle='hsla('+(264+i*13)%360+',100%,80%,.11)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-78,r,r*.62,0,Math.PI*1.1,Math.PI*1.95);ctx.stroke()}
+// beautiful alien face-like mask, not a depiction of the copyrighted Spaw model
+const face=ctx.createLinearGradient(-65,-95,70,120);face.addColorStop(0,'#a8dffb');face.addColorStop(.24,'#e39acc');face.addColorStop(.55,'#5b6c9e');face.addColorStop(.8,'#8cdde1');face.addColorStop(1,'#312c60');ctx.fillStyle=face;ctx.strokeStyle='#caf5e9';ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(0,-139);ctx.bezierCurveTo(-39,-121,-62,-81,-49,-31);ctx.quadraticCurveTo(-56,28,-7,88);ctx.quadraticCurveTo(-1,125,8,89);ctx.quadraticCurveTo(60,19,51,-35);ctx.bezierCurveTo(58,-83,35,-120,0,-139);ctx.closePath();ctx.fill();ctx.stroke();
+for(let x of [-26,26]){ctx.save();ctx.shadowColor='#ceff99';ctx.shadowBlur=14+Math.sin(t*2)*7;ctx.fillStyle='#ecffa0';ctx.beginPath();ctx.ellipse(x,-57,5,2.8,-x/200,0,Math.PI*2);ctx.fill();ctx.restore()}
+ctx.strokeStyle='rgba(252,230,255,.74)';ctx.lineWidth=1.6;for(let i=0;i<7;i++){const x=(i-3)*11;ctx.beginPath();ctx.moveTo(x,-117);ctx.quadraticCurveTo(x+Math.sin(i)*17,-8,x*.55,82);ctx.stroke()}
+// translucent bioluminescent droplets near its crown
+for(let i=0;i<24;i++){let a=i*2.4,rx=Math.sin(a)*134,ry=-102+Math.cos(a)*87;ctx.fillStyle='hsla('+(164+i*19)%360+',100%,80%,.64)';ctx.beginPath();ctx.arc(rx,ry,1.6+(i%3),0,6.283);ctx.fill()}
+ctx.restore();if(!document.hidden)requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),160)};requestAnimationFrame(draw);
+})();
+</script>
+<script>
+// Magazine spread navigation — original WebGPU world stays alive behind the book.
+const magazine = document.getElementById('magazine');
+const brochureTrigger = document.getElementById('brochureTrigger');
+const miniClose = document.getElementById('miniClose');
+function setMagazineOpen(open){ magazine.classList.toggle('minimized', !open); brochureTrigger.textContent=open?'◧ Hide brochure':'▤ Open brochure';brochureTrigger.setAttribute('aria-expanded',String(open)); }
+brochureTrigger.addEventListener('click',()=>setMagazineOpen(magazine.classList.contains('minimized')));
+miniClose.addEventListener('click',()=>setMagazineOpen(false));
+const chapters=['laws','vision','references','verdict'];let chapter=0;
+function showChapter(n){chapter=(n+chapters.length)%chapters.length;document.querySelectorAll('[data-chapter]').forEach(b=>b.classList.toggle('active',b.dataset.chapter===chapters[chapter]));document.querySelectorAll('.chapter').forEach(el=>el.classList.toggle('active',el.id==='chapter-'+chapters[chapter]));document.getElementById('pageCounter').textContent=String(chapter+1).padStart(2,'0')+' / 04';document.getElementById('chapterHeading').textContent=['01 / POLICY GARDEN','02 / SIMULATED FUTURES','03 / REFERENCE LIBRARY','04 / CHECK THE CLAIM'][chapter];magazine.classList.remove('turning');void magazine.offsetWidth;magazine.classList.add('turning');}
+document.querySelectorAll('[data-chapter]').forEach(button=>button.addEventListener('click',()=>showChapter(chapters.indexOf(button.dataset.chapter))));
+document.getElementById('prevPage').addEventListener('click',()=>showChapter(chapter-1));
+document.getElementById('nextPage').addEventListener('click',()=>showChapter(chapter+1));
+document.getElementById('openLaws').addEventListener('click',()=>{setMagazineOpen(true);showChapter(0)});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMagazineOpen(false);if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')showChapter(chapter+1);if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')showChapter(chapter-1)});
+showChapter(0);
+document.querySelectorAll('[data-verdict]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-verdict]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('verdictAnswer').textContent=({design:'Design hypothesis: show an explicit model, compare scenarios and state what could falsify the forecast.',evidence:'Evidence-backed: cite primary data, methods, independent replication and limits before claiming real-world impact.',unverified:'Unverified narrative: source or evidence is missing. Do not infer secret plots, motives or coordination from the artwork.'})[b.dataset.verdict];}));
+// The pages, atlas canvas and page-turn controls work even if 3D CDN imports are blocked.
+window.setTimeout(()=>{
+  const n=document.getElementById('loading');
+  if(n){n.style.opacity='0';n.style.transition='opacity .35s';setTimeout(()=>n.remove(),380)}
+},4200);
+</script>
+<script>
+(()=>{
+const cfg={
+ habitat:{name:'Protect shared habitats',desc:'Restore living watersheds and fund community care for shared ecosystems.',base:[57,54,49],gain:[30,34,21],url:'https://helioshtml.com/'},
+ ubi:{name:'Universal basic income',desc:'Explore a basic income with transparent funding and voluntary public review.',base:[54,54,49],gain:[33,9,35],url:'https://helioshtml.com/'},
+ arcology:{name:'Build regenerative arcologies',desc:'Test nature-integrated housing, public transit and shared gardens.',base:[54,54,49],gain:[22,29,37],url:'https://helioshtml.com/heliosai_acts_orbit?bill=ARC-001'},
+ commons:{name:'Open civic commons',desc:'Support public spaces where communities can gather, deliberate and collaborate.',base:[54,54,49],gain:[27,13,38],url:'https://helioshtml.com/'},
+ zerg:{name:'Zerg City — Bioreactors & Programmable Biology',desc:'Research safe bioreactors, CRISPR and bio-based materials with independent biosafety review and community consent.',base:[52,50,46],gain:[24,27,31],url:'https://helioshtml.com/heliosai_acts_orbit?bill=BIO-119'}
+};
+let active='habitat',year=10,compare=false;
+const el=id=>document.getElementById(id);
+const score=(key,y)=>cfg[key].base.map((v,i)=>Math.round(v+cfg[key].gain[i]*(1-Math.exp(-y/8.7))));
+const labels=['wellbeing','ecology','access'];
+function chart(){
+ let w=280,h=114, pad={left:22,right:6,top:9,bottom:19},x=t=>pad.left+t/20*(w-pad.left-pad.right),y=v=>(h-pad.bottom)-(v-35)/65*(h-pad.bottom-pad.top);
+ const color=['#b4ffcd','#8bcfff','#ffbd78'];let parts=[];
+ for(let v of [40,60,80,100])parts.push(`<line x1="22" x2="274" y1="${y(v)}" y2="${y(v)}" stroke="#8de4d7" stroke-opacity=".15"/><text x="0" y="${y(v)+3}" fill="#9aaeb3" font-size="9">${v}</text>`);
+ for(let i=0;i<3;i++){
+   let d=Array.from({length:21},(_,t)=>`${t?'L':'M'}${x(t).toFixed(1)},${y(score(active,t)[i]).toFixed(1)}`).join(' ');
+   parts.push(`<path d="${d}" fill="none" stroke="${color[i]}" stroke-width="2.5"/>`);
+ }
+ if(compare){let d=Array.from({length:21},(_,t)=>`${t?'L':'M'}${x(t).toFixed(1)},${y(score('habitat',t)[0]).toFixed(1)}`).join(' ');parts.push(`<path d="${d}" fill="none" stroke="#fff" stroke-dasharray="4 4" opacity=".7" stroke-width="1.4"/>`)}
+ parts.push(`<line x1="${x(year)}" x2="${x(year)}" y1="${pad.top}" y2="${h-pad.bottom}" stroke="#fff" stroke-dasharray="3 3" opacity=".52"/>`);
+ for(let t of [0,10,20])parts.push(`<text x="${x(t)}" y="${h-3}" fill="#9aaeb3" font-size="9" text-anchor="middle">Y${t}</text>`);
+ el('chart').innerHTML=`<svg aria-label="Illustrative policy projections" role="img" width="100%" height="100%" viewBox="0 0 ${w} ${h}">${parts.join('')}</svg>`;
+}
+window.drawMiniFallback=chart;
+function update(){if(window.__mushroomModuleActive)return;el('policyTitle').textContent=cfg[active].name;el('policyDesc').textContent=cfg[active].desc;let vals=score(active,year);labels.forEach((name,i)=>el(name).textContent=vals[i]);el('yearLabel').textContent='Year '+year;document.querySelectorAll('[data-policy]').forEach(b=>b.classList.toggle('active',b.dataset.policy===active));chart();}
+// These listeners are fallbacks and never override the original Three.js scene when its module loads.
+document.querySelectorAll('[data-policy]').forEach(btn=>btn.addEventListener('click',()=>{if(window.__mushroomModuleActive)return;active=btn.dataset.policy;update()}));
+el('years').addEventListener('input',()=>{if(window.__mushroomModuleActive)return;year=+el('years').value;update()});
+el('compare').addEventListener('click',()=>{if(window.__mushroomModuleActive)return;compare=!compare;el('compare').textContent=compare?'Hide habitat baseline':'Compare two futures';chart()});
+el('vote').addEventListener('click',()=>{if(window.__mushroomModuleActive)return;window.open(cfg[active].url,'_blank','noopener,noreferrer')});
+update();
+window.setTimeout(()=>{if(!window.__mushroomModuleActive){let b=el('backend');if(b)b.textContent='3D OFFLINE · MAGAZINE LIVE'}},4100);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script type="module">
+import * as THREE from 'three/webgpu';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';window.__mushroomModuleActive=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0a1826');scene.fog=new THREE.FogExp2('#113043',.019);
+const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,350);camera.position.set(0,15,51);
+const renderer=new THREE.WebGPURenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.74;document.getElementById('scene').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.045;controls.minDistance=10;controls.maxDistance=82;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,6,0);controls.enablePan=false;
+const hemi=new THREE.HemisphereLight('#8ee6ff','#1b392c',3.4);scene.add(hemi);scene.add(new THREE.AmbientLight('#9f98d6',.8));
+const addLight=(c,x,y,z,power=35,range=32)=>{let l=new THREE.PointLight(c,power,range,2);l.position.set(x,y,z);scene.add(l);return l};addLight('#72fff0',-16,13,0,140,56);addLight('#ffae68',14,17,-13,138,56);addLight('#76a1ff',0,19,-26,128,60);addLight('#ff7fd7',24,9,10,96,40);addLight('#8dff8d',-26,11,18,98,44);addLight('#a785ff',18,15,24,94,46);addLight('#72ffd6',-3,9,18,92,34);
+let seed=419;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const between=(a,b)=>a+(b-a)*rand();const pick=a=>a[Math.floor(rand()*a.length)];
+const rockMat=new THREE.MeshStandardMaterial({color:'#2a3350',roughness:.94,metalness:.08,flatShading:true});const rock2=new THREE.MeshStandardMaterial({color:'#161d33',roughness:1,flatShading:true});const groundMat=new THREE.MeshStandardMaterial({color:'#1b3f3b',roughness:1,flatShading:true});
+let land=new THREE.Mesh(new THREE.CylinderGeometry(33,36,3,64,5),groundMat);land.position.y=-2.1;scene.add(land);let rim=new THREE.Mesh(new THREE.TorusGeometry(31.5,1.5,8,80),rockMat);rim.rotation.x=Math.PI/2;rim.position.y=-.8;scene.add(rim);
+const pillarGeo=new THREE.IcosahedronGeometry(1,1);for(let i=0;i<72;i++){const a=between(0,Math.PI*2),r=between(34,53),h=between(7,36);const mesh=new THREE.Mesh(pillarGeo,i%3?rockMat:rock2);mesh.position.set(Math.cos(a)*r,h*.18-2,Math.sin(a)*r);mesh.scale.set(between(2.5,6),h,between(2.5,6));mesh.rotation.set(between(-.16,.16),between(0,6),between(-.15,.15));scene.add(mesh)}
+// vaulted rocky cavern ceiling, with gaps for blue shafts
+for(let i=0;i<70;i++){let a=between(0,Math.PI*2),r=between(35,58),m=new THREE.Mesh(pillarGeo,i%2?rockMat:rock2);m.position.set(Math.cos(a)*r,between(31,41),Math.sin(a)*r);m.scale.set(between(3,9),between(2.3,5),between(3,9));scene.add(m)}
+for(let i=0;i<42;i++){const a=between(0,6.283),r=between(37,59),h=between(4,15),m=new THREE.Mesh(new THREE.ConeGeometry(between(.25,1.5),h,5),rock2);m.position.set(Math.cos(a)*r,35-h/2,Math.sin(a)*r);m.rotation.z=between(-.22,.22);scene.add(m)}
+const waterMat=new THREE.MeshPhysicalMaterial({color:'#1592a3',roughness:.16,metalness:.22,transparent:true,opacity:.88,side:THREE.DoubleSide,clearcoat:.6});let water=new THREE.Mesh(new THREE.CircleGeometry(35,100),waterMat);water.rotation.x=-Math.PI/2;water.position.y=-1.15;scene.add(water);
+const islands=[];for(let i=0;i<18;i++){let a=i/18*Math.PI*2,r=between(8,28),x=Math.cos(a)*r,z=Math.sin(a)*r;const m=new THREE.Mesh(new THREE.CylinderGeometry(between(2,5),between(2.4,5.5),between(.7,2.5),9),i%2?groundMat:rockMat);m.position.set(x,-.6,z);scene.add(m);islands.push({x,z})}let center=new THREE.Mesh(new THREE.CylinderGeometry(8,10,2.4,12),groundMat);center.position.y=-.45;scene.add(center);
+const stemMat=new THREE.MeshStandardMaterial({color:'#c7c0b4',roughness:.82});const capPal=['#ff9b5d','#ffd26a','#82bbff','#ff78ba','#a780ff','#71efd7','#c6ff7a','#8fe8ff'];const glowPal=['#ff9e6d','#ffe07a','#8fd5ff','#ff8ecf','#bb96ff','#86ffe8','#f4ff8b','#8fffb8'];const mushrooms=[];const capGeo=new THREE.SphereGeometry(1,20,10);const stemGeo=new THREE.CylinderGeometry(.36,.64,1,9,1);const gillGeo=new THREE.CylinderGeometry(.82,.76,.07,20);
+function mushroom(x,z,s,col,policy=null){let g=new THREE.Group();g.position.set(x,0,z);const stem=new THREE.Mesh(stemGeo,stemMat);stem.scale.set(s*.66,s*2.1,s*.66);stem.position.y=s*1.07;g.add(stem);const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.27,roughness:.62,side:THREE.DoubleSide}));cap.scale.set(s*2.65,s*.58,s*2.55);cap.position.y=s*2.2;g.add(cap);const under=new THREE.Mesh(gillGeo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.7,roughness:.7}));under.scale.set(s*2.42,1,s*2.35);under.position.y=s*2.06;g.add(under);if((policy || s>7.5) && mushrooms.length%3===0){const glow=new THREE.PointLight(col,Math.min(s*7,42),s*8,2);glow.position.y=s*2;g.add(glow)}if(policy){g.userData.policy=policy;const ring=new THREE.Mesh(new THREE.TorusGeometry(s*2.5,.055,5,60),new THREE.MeshBasicMaterial({color:'#c9ffe0'}));ring.rotation.x=Math.PI/2;ring.position.y=s*2.16;g.add(ring)}g.userData.cap=cap;g.userData.baseY=g.position.y;scene.add(g);mushrooms.push(g);return g}
+function giantMushroom(x,z,s,col,tilt=.0){const g=mushroom(x,z,s,col);g.rotation.z=tilt;g.position.y=-.2;return g;}const policyPos=[[-9,-2],[11,1],[-2,-13],[2,13],[0,0]];const policies=['habitat','ubi','arcology','commons','zerg'];policyPos.forEach(([x,z],i)=>mushroom(x,z,3.65,glowPal[i],policies[i]));
+for(let i=0;i<620;i++){let a=between(0,Math.PI*2),r=between(4,39),x=r*Math.cos(a),z=r*Math.sin(a);let s=between(.12,1.85)*(i%12===0?3.1:1);mushroom(x,z,s,pick(capPal))}for(let i=0;i<54;i++){let a=between(0,Math.PI*2),r=between(20,40),x=r*Math.cos(a),z=r*Math.sin(a),s=between(3.6,8.2);let g=giantMushroom(x,z,s,pick(glowPal),between(-.24,.24));if(rand()>.5){g.position.y+=between(.05,.42)}}for(let i=0;i<22;i++){let a=i/22*Math.PI*2,r=between(42,48),x=r*Math.cos(a),z=r*Math.sin(a),s=between(6.5,10.5);let g=giantMushroom(x,z,s,pick(glowPal),between(-.18,.18));g.position.y=between(-.3,.3)}
+for(let i=0;i<16;i++){const halo=new THREE.Mesh(new THREE.CircleGeometry(between(2.4,5.2),32),new THREE.MeshBasicMaterial({color:pick(['#5ff9d9','#83cfff','#c792ff','#ff8cd1','#9eff9b']),transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.set(between(-28,28),-.92,between(-28,28));scene.add(halo)}const biolumMat=new THREE.MeshBasicMaterial({color:'#73ffe3'});let crystals=[];for(let i=0;i<260;i++){const a=between(0,6.283),r=between(6,33),x=Math.cos(a)*r,z=Math.sin(a)*r,m=new THREE.Mesh(new THREE.ConeGeometry(between(.06,.25),between(.25,1.6),5),new THREE.MeshStandardMaterial({color:pick(['#54dfd6','#a889fc','#7abefa']),emissive:pick(['#136f8e','#7044d5']),emissiveIntensity:1.5}));m.position.set(x,between(-.3,.2),z);m.rotation.z=between(-.35,.35);scene.add(m);crystals.push(m)}
+// spore point cloud (CPU motion, WebGPU rendering)
+const N=8200,pos=new Float32Array(N*3),col=new Float32Array(N*3),speeds=new Float32Array(N);let ca=new THREE.Color();for(let i=0;i<N;i++){const a=between(0,6.283),r=between(0,39);pos[i*3]=Math.cos(a)*r;pos[i*3+1]=between(.1,31);pos[i*3+2]=Math.sin(a)*r;ca.set(pick(['#77ffe0','#9bc7ff','#ffce81','#e896ff','#9bff8f','#ff8dd8']));col[i*3]=ca.r;col[i*3+1]=ca.g;col[i*3+2]=ca.b;speeds[i]=between(.4,1.7)}const sporesG=new THREE.BufferGeometry();sporesG.setAttribute('position',new THREE.BufferAttribute(pos,3));sporesG.setAttribute('color',new THREE.BufferAttribute(col,3));const spores=new THREE.Points(sporesG,new THREE.PointsMaterial({size:.14,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));scene.add(spores);
+// floating light shafts
+const beamMat=new THREE.MeshBasicMaterial({color:'#7fd3ff',transparent:true,opacity:.05,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<14;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(between(2,6),between(.4,3),36,16,1,true),beamMat);b.position.set(between(-25,25),16,between(-25,25));scene.add(b)}
+const policyData={habitat:{title:'Protect shared habitats',desc:'Restore living watersheds and fund community care for shared ecosystems.',base:[57,54,49],gain:[30,34,21],color:'#79ffcb',url:'https://helioshtml.com/'},ubi:{title:'Universal basic income',desc:'Explore a basic income with transparent funding and voluntary public review.',base:[54,54,49],gain:[33,9,35],color:'#ffc277',url:'https://helioshtml.com/'},arcology:{title:'Build regenerative arcologies',desc:'Test high-density, nature-integrated housing with public transit and shared gardens.',base:[54,54,49],gain:[22,29,37],color:'#a2c5ff',url:'https://helioshtml.com/heliosai_acts_orbit?bill=ARC-001'},commons:{title:'Open civic commons',desc:'Support public spaces where communities can gather, deliberate and collaborate.',base:[54,54,49],gain:[27,13,38],color:'#e9aaff',url:'https://helioshtml.com/'},zerg:{title:'Zerg City — Programmable Biology',desc:'Study safe bioreactors and CRISPR research with rigorous containment, transparency and public oversight.',base:[52,50,46],gain:[24,27,31],color:'#a8ff9a',url:'https://helioshtml.com/heliosai_acts_orbit?bill=BIO-119'}};
+let active='habitat',year=10,compare=false,paused=false,touring=true,sporesOn=true,time=0;const d3=window.d3;
+function score(k,y){const d=policyData[k];return d.base.map((b,i)=>Math.round(b+d.gain[i]*(1-Math.exp(-y/8.7))))}
+function drawChart(){if(!d3){window.drawMiniFallback?.();return;}const root=d3.select('#chart');root.selectAll('*').remove();const W=280,H=114,m={top:12,right:6,bottom:20,left:22};const svg=root.append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').attr('height','100%');const x=d3.scaleLinear().domain([0,20]).range([m.left,W-m.right]),y=d3.scaleLinear().domain([35,100]).range([H-m.bottom,m.top]);[40,60,80,100].forEach(v=>{svg.append('line').attr('x1',m.left).attr('x2',W).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','#8de4d7').attr('stroke-opacity',.12);svg.append('text').attr('x',0).attr('y',y(v)+3).text(v).attr('fill','#9aaeb3').attr('font-size',9)});const colors=['#b4ffcd','#8bcfff','#ffbd78'];const line=d3.line().x(d=>x(d.t)).y(d=>y(d.v)).curve(d3.curveMonotoneX);[0,1,2].forEach(i=>{const data=d3.range(0,21).map(t=>({t,v:score(active,t)[i]}));svg.append('path').attr('d',line(data)).attr('fill','none').attr('stroke',colors[i]).attr('stroke-width',2.5).attr('opacity',.95)});if(compare){const data=d3.range(0,21).map(t=>({t,v:score('habitat',t)[0]}));svg.append('path').attr('d',line(data)).attr('fill','none').attr('stroke','#fff').attr('stroke-width',1.4).attr('stroke-dasharray','4 4').attr('opacity',.7)}svg.append('line').attr('x1',x(year)).attr('x2',x(year)).attr('y1',m.top).attr('y2',H-m.bottom).attr('stroke','#ffffff').attr('stroke-opacity',.5).attr('stroke-dasharray','3 3');[0,10,20].forEach(t=>svg.append('text').attr('x',x(t)).attr('y',H-3).attr('text-anchor','middle').attr('font-size',9).attr('fill','#a6b9bb').text('Y'+t))}
+function update(){let d=policyData[active],s=score(active,year);document.getElementById('policyTitle').textContent=d.title;document.getElementById('policyDesc').textContent=d.desc;['wellbeing','ecology','access'].forEach((id,i)=>document.getElementById(id).textContent=s[i]);document.getElementById('yearLabel').textContent='Year '+year;document.querySelectorAll('[data-policy]').forEach(b=>b.classList.toggle('active',b.dataset.policy===active));drawChart();mushrooms.forEach(g=>{if(g.userData.policy){g.userData.cap.material.emissiveIntensity=g.userData.policy===active?1.45:.3}});}
+document.querySelectorAll('[data-policy]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.policy;update()}));document.getElementById('years').oninput=e=>{year=+e.target.value;update()};document.getElementById('compare').onclick=()=>{compare=!compare;document.getElementById('compare').textContent=compare?'Hide habitat baseline':'Compare two futures';showToast(compare?'Dashed line = Habitat wellbeing baseline':'Comparison hidden');drawChart()};setTimeout(()=>{const n=document.getElementById('loading');if(n){n.style.opacity='.0';n.style.transition='opacity .35s';setTimeout(()=>n.remove(),380)}},220);document.getElementById('vote').onclick=()=>{window.open(policyData[active].url,'_blank','noopener,noreferrer')};function showToast(msg){let n=document.getElementById('toast');n.textContent=msg;n.classList.add('visible');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>n.classList.remove('visible'),2500)}document.getElementById('tour').onclick=()=>{touring=true;document.getElementById('tour').classList.add('active');document.getElementById('explore').classList.remove('active');showToast('Cinematic orbit enabled')};document.getElementById('explore').onclick=()=>{touring=false;document.getElementById('explore').classList.add('active');document.getElementById('tour').classList.remove('active');showToast('Drag to orbit · Scroll to zoom')};renderer.domElement.addEventListener('pointerdown',()=>{touring=false;document.getElementById('explore').classList.add('active');document.getElementById('tour').classList.remove('active')});document.getElementById('spores').onclick=()=>{sporesOn=!sporesOn;spores.visible=sporesOn;document.getElementById('spores').textContent=sporesOn?'✦ Spores: ON':'✦ Spores: OFF'};document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'▶ Resume':'Ⅱ Pause'};
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(mushrooms.filter(g=>g.userData.policy),true);if(hits.length){let p=hits[0].object;while(p&&!p.userData.policy)p=p.parent;if(p){active=p.userData.policy;update();showToast('Selected: '+policyData[active].title)}}});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});update();
+try{await renderer.init();const isGPU=renderer.backend?.constructor?.name?.toLowerCase().includes('webgpu') ?? false;document.getElementById('backend').textContent=isGPU?'WEBGPU · WORLD LIVE':'WEBGL2 · WORLD LIVE';const _loading=document.getElementById('loading');if(_loading){_loading.textContent=isGPU?'WEBGPU · ZANGARMARSH WORLD LIVE':'WEBGL2 · ZANGARMARSH WORLD LIVE';setTimeout(()=>{_loading.style.opacity='0';_loading.style.transition='opacity .35s';setTimeout(()=>_loading.remove(),380)},220)}}catch(e){document.getElementById('loading').innerHTML='<div style="max-width:500px;line-height:1.8;padding:20px;text-align:center"><strong>Graphics could not initialize</strong><br/>Try current Chrome or Edge over HTTPS/localhost with WebGPU or WebGL2 enabled.<br/><small>'+String(e.message).replace(/[<>]/g,'')+'</small></div>';document.getElementById('backend').textContent='3D OFFLINE · MAGAZINE LIVE';console.warn('Main WebGPU scene unavailable; brochure remains interactive', e)}
+if(renderer.backend)renderer.setAnimationLoop(dt=>{if(!paused){time+=.016;if(touring){const a=time*.075;camera.position.set(Math.sin(a)*46,15+Math.sin(a*.6)*3,Math.cos(a)*46);controls.target.set(0,5,0)}if(sporesOn){const p=sporesG.attributes.position;for(let i=0;i<N;i++){let y=p.getY(i)+speeds[i]*.012;if(y>32)y=0;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(time*.3+i)*.002)}p.needsUpdate=true}mushrooms.forEach((g,i)=>{g.position.y=(g.userData.baseY||0)+Math.sin(time*.72+i*1.2)*.045*(g.userData.policy?2:1);if(g.scale){}g.rotation.y+=0.00035*(i%5===0?1:-1)})}controls.update();renderer.render(scene,camera)});
+
+
+</script>
+</body></html>
