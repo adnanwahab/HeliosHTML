@@ -13,7 +13,17 @@ test('cross-project routing and links are present', () => {
   assert.match(home, /href="\/ecosystem"/);
   assert.match(home, /href="\/previews"/);
   assert.match(home, /href="\/simtube"/);
-  assert.match(github, /href="\/previews\?mode=previews"/);
+  const href=github.match(/href="([^"]+)"[^>]*title="Scroll through verified Netlify deployment previews"/)?.[1];
+  assert.ok(href,'The GitHub visualizer must link to the preview reel');
+  for(const [base,expected] of [
+    ['https://example.test/public/github.html','/previews'],
+    ['https://example.test/project/public/github.html','/project/previews'],
+    ['https://example.test/github/','/previews']
+  ]){
+    const link=new URL(href,base);
+    assert.equal(link.pathname,expected);
+    assert.equal(link.searchParams.get('mode'),'previews');
+  }
 });
 
 test('SimTube is a complete standalone static copy with rewritable relative links', () => {
