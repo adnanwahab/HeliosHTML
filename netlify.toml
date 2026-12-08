@@ -9,7 +9,7 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Canonical public Helios design list (13 filled ideas in 15 numbered slots).
+# Canonical public Helios design list.
 # Archive-era HTML routes are force-shadowed so visitors do not encounter the
 # old 100/118-law collections as the current published list.
 [[redirects]]
@@ -75,6 +75,26 @@
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
+[[redirects]]
+  from = "/awareness"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/awareness/"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future/"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
 # Private email workspace; keep /email/unsubscribe and API routes independent.
 [[redirects]]
   from = "/email"

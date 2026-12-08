@@ -44,9 +44,11 @@ for (const name of demos) {
   await copyFile(join(root, name), join(out, name));
 }
 await cp(join(root, 'public'), join(out, 'public'), { recursive: true });
-// The private email workspace also has a portable clean URL on the static mirror.
-await mkdir(join(out, 'email'), {recursive: true});
-await copyFile(join(root, 'public', 'helios-email.html'), join(out, 'email', 'index.html'));
+// These feature pages also have portable clean URLs on the static mirror.
+for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awareness-filmstrip.html'], ['courtroom-of-the-future', 'courtroom-of-the-future.html']]) {
+  await mkdir(join(out, route), {recursive: true});
+  await copyFile(join(root, 'public', file), join(out, route, 'index.html'));
+}
 await buildAccount(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
