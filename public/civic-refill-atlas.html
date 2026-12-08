@@ -137,8 +137,7 @@ cities.forEach(c=>{const op=document.createElement('option');op.value=c.name;op.
 });
 $('city').addEventListener('change',e=>{state.city=e.target.value;draw();camera(cities.find(c=>c.name===state.city));});
 $('density').addEventListener('input',e=>{state.density=Number(e.target.value);$('density-value').textContent=state.density;simulate();});
-$('credit').addEventListener('input',e=>{state.credit=Number(e.target.value);$('credit-value').textContent='
-</body></html>+state.credit;cost();});
+$('credit').addEventListener('input',e=>{state.credit=Number(e.target.value);$('credit-value').textContent='$'+state.credit;cost();});
 $('reset').addEventListener('click',()=>{state.city='all';$('city').value='all';draw();camera();});
 $('reseed').addEventListener('click',()=>{state.seed=(state.seed+2654435761)>>>0;simulate();});
 $('export').addEventListener('click',()=>{
