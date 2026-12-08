@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HELIOSAI — 115 Acts · Civic Access Atlas</title>
+<title>HELIOSAI — 115 Acts · UBI Streaming #2 &amp; Original 100 Bills</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -78,6 +78,20 @@ td .t{font-weight:600}
 .embed-preview{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:12px}.embed-preview summary{cursor:pointer;color:var(--cy);font-weight:700}.embed-preview iframe{display:block;width:100%;height:360px;border:1px solid var(--line);border-radius:8px;margin:9px 0;background:#071b20}.embed-preview p{font-size:12px;color:var(--mute)}
 .brochure{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;line-height:1.6}.brochure h4{font:700 13px Syne,Inter,sans-serif;letter-spacing:.06em;color:var(--cy);margin:16px 0 5px}.brochure p{margin:8px 0}.brochure ul{padding-left:20px}.brochure-tag{font-size:11px;letter-spacing:.13em;color:var(--sun)}.brochure-quote{font:700 19px Syne,Inter,sans-serif}.brochure-caveat{color:var(--mute);font-size:12px}.brochure a{color:var(--cy);font-weight:700}.particle-reference{max-width:1240px;margin:16px auto 0;padding:0 16px}.particle-reference iframe{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:16px;background:#071c23}.particle-reference details{margin-top:9px;color:var(--mute);font-size:13px}
 .civic-map-section{max-width:1240px;margin:16px auto 30px;padding:0 16px}.civic-map-section h2{font-size:clamp(22px,2.5vw,32px)}.civic-map-section p{color:var(--mute);max-width:85ch}.civic-map-section iframe{width:100%;height:530px;background:#081525;border:1px solid var(--line);border-radius:15px}.civic-map-section .civic-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.civic-map-section a{color:var(--cy)}
+.originals{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(4,22,25,.3),rgba(12,37,40,.5))}
+.originals a{color:var(--cy)}
+.original-intro{max-width:82ch;color:var(--mute)}
+.original-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:19px}
+.original-group{background:rgba(5,29,35,.68);border:1px solid var(--line);border-radius:14px;padding:16px}
+.original-group h3{font-size:17px;line-height:1.4;border-bottom:1px solid var(--line);padding-bottom:9px}
+.original-group ol{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:0}
+.original-group li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(111,227,240,.08)}
+.original-group li:last-child{border-bottom:0}
+.original-num{font:600 12px ui-monospace,Consolas,monospace;color:var(--sun);min-width:2.5ch}
+.original-group a{font-size:13px;text-decoration:none;line-height:1.45}
+.original-group a:hover{text-decoration:underline}
+.original-count{font-size:12px;color:var(--mute);margin:10px 0}
+@media(max-width:800px){.original-grid{grid-template-columns:minmax(0,1fr)}}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:24px;text-align:center}
 @media(max-width:820px){.packgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -93,7 +107,8 @@ td .t{font-weight:600}
 <body>
 <header class="band wrap">
   <h1>HELIOSAI — 115 Acts, in orbit</h1>
-  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads, Arcology follows at #2, Free Weed and Refillable Nitrous are #3–4, and Universal Basic Income remains last. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
+  <p class="note"><a href="#original-100">Browse the 100 original Acts ↓</a> · <a href="./public/ubi-streaming-bill.html">Explore UBI streaming payments ↗</a></p>
+  <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads at #1; Universal Basic Income &amp; Streaming Payments is now #2; Arcology is #3, Free Weed #4, and Refillable Nitrous #5. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
   <div class="bar">
     <button id="byRank" aria-pressed="true">Rank by importance</button>
     <button id="shuffle" aria-pressed="false">Shuffle</button>
@@ -125,6 +140,17 @@ td .t{font-weight:600}
       <ul class="legend" id="legend"></ul>
       <p class="note">The importance ranking is an editorial first pass, not a measured result. Shuffle randomizes it. The Thought Archive & Neural Rights Bill is a speculative research-policy draft, not a Neuralink product. Each metric is a proposed measure, not a proven result.</p>
     </div>
+  </div>
+</section>
+
+<section class="band originals" id="original-100" aria-labelledby="original-title">
+  <div class="wrap">
+    <p class="eyebrow">HELIOS / ORIGINAL POLICY LIBRARY</p>
+    <h2 id="original-title">The 100 original Acts</h2>
+    <p class="original-intro">Every original Act 1–100 is listed here in its original numerical order, grouped by policy area. These are editorial policy drafts, not enacted laws or the separate canonical HGA-001–100 Shared Goals. Select any Act to open its full brochure in the 3D orrery.</p>
+    <input class="search" id="original-search" type="search" placeholder="Find one of the original 100 Acts…" aria-label="Search original 100 Acts">
+    <p class="original-count" id="original-count" role="status" aria-live="polite">100 original Acts</p>
+    <div class="original-grid" id="original-list"></div>
   </div>
 </section>
 
@@ -252,9 +278,15 @@ const RAW=[
 [99,'Sovereign Debt Sustainability Act','Debt crises',['Transparent lending contracts','Coordinated creditors','Faster restructuring','Debt-for-development or climate swaps'],'Time to restructure; debt service vs. revenue'],
 [100,'Global Catastrophic Risk Cooperation Act','Cross-border catastrophes',['Pandemics','AI safety','Climate monitoring','Asteroid defense','Biosecurity'],'Joint drills held; time to share warnings across borders']
 ];
-const UBI={id:'UBI',t:'Universal Basic Income Act',p:'Income insecurity',cat:2,draft:true,
-  L:['Regular cash payment to every adult','No work requirement','Phased pilots before national rollout','Funding source published and simulated','Coordinated with existing benefits'],
-  m:'Poverty rate, employment and wellbeing, measured against pilot predictions'};
+const UBI={
+ id:'UBI',t:'Universal Basic Income & Streaming Payments Act',p:'Income insecurity, unstable cash flow and slow benefits payments',cat:2,draft:true,
+ lead:'Explore a guaranteed minimum cash income with user-selected daily, weekly, hourly or monthly payments where supported by lawful payment infrastructure.',
+ more:'Start with funded, voluntary pilots; publish income effects, administrative cost and fraud rates. Accrual can be continuous in a ledger even when regulated banks settle transfers less frequently. No mandatory cryptocurrency, smartphone or surveillance.',
+ L:['Transparent funding and independent fiscal review','Opt-in high-frequency payment cadence','Choice of conventional banking or accessible alternative','No compulsory cryptocurrency wallet','Coordinate with existing disability and housing benefits','Clear appeal, correction and failed-payment protections','Privacy by design and anti-fraud controls','Publish poverty, liquidity, wellbeing and administrative costs'],
+ m:'Measured poverty and wellbeing; cash-flow stability; time to receive benefits; processing cost; payment failure and reversal rates; funding sustainability',
+ brochure:['INCOME SECURITY, WHEN YOU NEED IT','A basic cash floor should be easy to understand, accessible and predictable—not held behind avoidable payment delays.','OPTIONAL STREAMING BENEFITS','Test opt-in daily, weekly, hourly or ledger-based accrual for eligible residents, while keeping ordinary bank and offline alternatives.','PROVE DELIVERY AND VALUE','Measure financial stability, fiscal cost, equitable access and payment errors against transparent alternatives; simulated balances are not actual transfers.'],
+ source:'Helios editorial research proposal. No UBI has been enacted by this page, and real-time ledger accrual is not identical to external bank settlement.'
+};
 const IMPORTANCE=[88,100,13,65,1,14,97,4,37,29,10,55,33,35,24,30,15,7,3,60,66,75,22,90,94,81,82,46,56,47,76,71,16,19,18,26,11,93,41,38,45,43,28,25,8,5,12,6,64,59,61,58,57,83,80,84,87,48,52,53,51,54,98,96,99,69,67,70,79,74,23,17,20,21,36,32,78,85,34,27,39,40,42,44,31,2,9,62,63,95,92,91,49,50,86,89,73,68,72,77];
 const MOON_CAT=[1,4,8,3,4,4,4,4,9,3];
 // Where each former moonshot sits in the single ranked list (0-based, after UBI is placed)
@@ -310,7 +342,7 @@ const NITROUS={
  brochure:['CIRCULAR CYLINDERS, SAFER SYSTEMS','Explore refillable and recoverable containers for lawful nitrous oxide use instead of wasteful disposables.','REGULATED COLLECTION PILOTS','Test certified recovery hubs near transport infrastructure only with required approvals. Simulated map sites are not real vendors.','SAFETY AND EVIDENCE FIRST','Track cylinder recovery, costs, environmental impacts, misuse prevention, and worker safety; never infer that a refill is available at any real gas station.'],
  source:'Independent policy draft. FDA warns that inhalation of nitrous oxide products can cause serious neurological injury and death; the program excludes recreational use.'
 };
-const ALL=[NEURAL,ARCOLOGY,FREE_WEED,NITROUS,...ACTS,UBI];
+const ALL=[NEURAL,UBI,ARCOLOGY,FREE_WEED,NITROUS,...ACTS];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -335,7 +367,7 @@ const particleAtlas='./public/law-particle-lab.html';
 const brochure=b=>{const problem=b.p||b.lead||'A public issue that deserves evidence and deliberation';
  const plan=b.L?.length?b.L:[b.lead||'Discuss the purpose of this proposal',b.more||'Seek independent review'];
  const sections=b.brochure||['THE CHALLENGE',problem,'THE PROPOSAL',b.lead||b.t,'HOW WE WOULD TEST IT',b.m||'Define measurements, costs and potential harms before adoption'];
- const page=b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
+ const page=b.id==='UBI'?'./public/ubi-streaming-bill.html':b.id==='NEURAL-001'?'./public/neuralink-law.html':b.id==='ARC-001'?'./public/arcology-bill.html':b.id==='DRAFT-CANNABIS'?'./public/free-weed-bill.html':b.id==='N2O-001'?'./public/nitrous-refill-bill.html':null;
  const details=page?'<p><a href="'+page+'">Read the complete bill & interactive visualizations ↗</a></p>':'';
  const related=b.id==='NEURAL-001'?'<details class="embed-preview" data-arcology-preview><summary>Explore the linked Arcology ONE simulator (iframe)</summary><p class="brochure-caveat">A separate, fictional city-policy simulation, not neural data, an engineering prediction or Neuralink technology.</p><iframe title="Arcology ONE: interactive vertical city and gardens" data-src="./public/arcology-simulator.html" loading="lazy"></iframe><p><a href="./public/arcology-bill.html">Read the Arcology Bill ↗</a> · <a href="./public/neuralink-law.html#neuralink-frame">Optional Neuralink.com iframe ↗</a></p></details>':b.id==='ARC-001'?'<p><a href="./public/arcology-simulator.html" target="_blank" rel="noopener noreferrer">Launch Arcology ONE full-screen ↗</a></p>':'';
  return `<div class="brochure"><p class="brochure-tag">HELIOS / CIVIC BROCHURE · EDITORIAL DRAFT</p><p class="brochure-quote">${esc(sections[0])}</p><p>${esc(sections[1])}</p><h4>${esc(sections[2])}</h4><p>${esc(sections[3])}</p><h4>${esc(sections[4])}</h4><p>${esc(sections[5])}</p><h4>PROPOSED SAFEGUARDS & FEATURES</h4><ul>${plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>What we would measure:</b> ${esc(b.m||'Implementation progress, costs, harms, and independently audited outcomes')}</p><p class="brochure-caveat">${esc(b.source||'Draft policy idea — not enacted law. Predictions, costs and effectiveness have not been independently established.')}</p><p class="brochure-caveat">AI can help check externally documented facts, not independently establish private intentions, secret coordination or the accuracy of a memory.</p><a href="${particleAtlas}?bill=${encodeURIComponent(b.t)}&mode=${b.id==='NEURAL-001'?'neural':b.cat===4||b.cat===9?'consensus':b.cat===8?'evidence':'planet'}" target="_blank" rel="noopener noreferrer">Open this bill in the particle lab ↗</a>${details}${related}</div>`};
@@ -364,6 +396,30 @@ tbody.addEventListener('click',pickRow);
 tbody.addEventListener('keydown',e=>{if(e.key==='Enter')pickRow(e);});
 q.addEventListener('input',drawTable);
 hooks.push(drawTable);
+
+/* ---------- original 100 policy index ---------- */
+const originalSearch=document.getElementById('original-search');
+const originalList=document.getElementById('original-list');
+const originalCount=document.getElementById('original-count');
+function drawOriginal(){
+ const phrase=originalSearch.value.trim().toLocaleLowerCase();
+ const matches=RAW.filter(([n,title,problem])=>!phrase||[n,'Act '+n,title,problem,CATS[catOf(n)][0]].join(' ').toLocaleLowerCase().includes(phrase));
+ const groups=new Map();
+ for(const [n,title] of matches){const cat=catOf(n);if(!groups.has(cat))groups.set(cat,[]);groups.get(cat).push({n,title});}
+ originalList.innerHTML=[...groups].map(([cat,entries])=>'<section class="original-group"><h3>'+esc(CATS[cat][0])+'</h3><ol>'+
+   entries.map(({n,title})=>'<li><span class="original-num">'+String(n).padStart(3,'0')+'</span><a href="?bill='+encodeURIComponent('Act '+n)+'" data-original-n="'+n+'">'+esc(title)+'</a></li>').join('')+
+   '</ol></section>').join('')||'<p>No matching original Acts. Try another topic.</p>';
+ originalCount.textContent=matches.length+' of 100 original Acts';
+}
+originalSearch.addEventListener('input',drawOriginal);
+originalList.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-original-n]');if(!a)return;
+ const selected=byNum.get(Number(a.dataset.originalN));const idx=items.indexOf(selected);if(idx<0)return;
+ e.preventDefault();select(idx);
+ history.replaceState(null,'','?bill='+encodeURIComponent(selected.id)+'#original-100');
+ document.getElementById('orrery').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+});
+drawOriginal();
 
 /* ---------- legend + steps ---------- */
 hooks.push(()=>{const counts=new Map();items.forEach(b=>counts.set(b.cat,(counts.get(b.cat)||0)+1));
