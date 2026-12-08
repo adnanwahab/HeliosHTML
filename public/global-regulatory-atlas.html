@@ -172,7 +172,7 @@ $('refresh').addEventListener('click',loadLaws);
 $('upload').addEventListener('change',async e=>{var f=e.target.files[0];if(!f)return;try{var s=await f.text(),rows=f.name.toLowerCase().endsWith('.json')?JSON.parse(s):parseCSV(s);importRows(Array.isArray(rows)?rows:(rows.records||rows.approvals||[]));}catch(err){$('importStatus').textContent='Import failed: '+err.message;}});
 $('clear').addEventListener('click',()=>{records.clear();$('upload').value='';$('mode').options[0].text='Actual approval records (none loaded)';$('importStatus').textContent='Approval data cleared.';draw();});
 $('sample').addEventListener('click',()=>{var data='law_id,country,yes,no,abstain,eligible\nHGA-001,840,500,300,100,1200\n';var blob=new Blob([data],{type:'text/csv'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='helios-country-approval-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),400);});
-Promise.all([loadLaws(),loadMap()]);
+document.addEventListener('DOMContentLoaded',()=>Promise.all([loadLaws(),loadMap()]));
 })();
 </script>
 </body>
