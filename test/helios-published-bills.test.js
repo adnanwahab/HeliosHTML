@@ -4,14 +4,20 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public display has only positions 1 to 15',()=>{
+test('public design display has 17 numbered slots, with 15 draft concepts',()=>{
  assert.equal(catalog.capacity,100);
- assert.equal(catalog.slots.length,15);
- assert.deepEqual(catalog.slots.map(s=>s.number),Array.from({length:15},(_,i)=>i+1));
- assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[10,13]);
- assert.equal(catalog.slots.filter(s=>s.title).length,13);
- assert.equal(catalog.publishedDraftCount,13);
+ assert.equal(catalog.schemaVersion,2);
+ assert.equal(catalog.slots.length,17);
+ assert.deepEqual(catalog.slots.map(s=>s.number),Array.from({length:17},(_,i)=>i+1));
+ assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[12,15]);
+ assert.equal(catalog.slots.filter(s=>s.title).length,15);
+ assert.equal(catalog.publishedDraftCount,15);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
+ assert.match(catalog.slots[0].title,/Free Weed/);
+ assert.match(catalog.slots[1].title,/Neuralink/);
+ assert.match(catalog.slots[2].title,/UBI/);
+ assert.match(catalog.slots[8].title,/Arcology/);
+ assert.match(catalog.slots[16].title,/Psychohistory/);
 });
 
 test('Lunar #104 is a separate game prototype',()=>{
@@ -21,13 +27,17 @@ test('Lunar #104 is a separate game prototype',()=>{
  assert.match(read('public/lunar-city-design-challenge.html'),/Lunar City Design Challenge/);
 });
 
-test('visitor URLs resolve to the public list',()=>{
+test('visitor URLs resolve to the public list with full-screen design',()=>{
  const config=read('netlify.toml');
  for(const route of ['/laws','/votes','/heliosai_acts_orbit','/heliosai_acts_orbit.html','/helios_100_frontend_demo.html','/law-atlas.html']){
-   assert.ok(config.includes('from = "'+route+'"\n  to = "/public/helios-published-laws.html"'),'missing route '+route);
+   assert.ok(config.includes('from = "'+route+'"'+'\n  to = "/public/helios-published-laws.html"'),'missing route '+route);
  }
  const page=read('public/helios-published-laws.html');
  assert.match(page,/helios-published-bills\.json/);
  assert.match(page,/Lunar City Design Challenge/);
+ assert.match(page,/min-height:100svh/);
+ assert.match(page,/border-bottom:1px dotted #ff87ce/);
+ assert.match(page,/ALL 17/);
+ assert.match(page,/data\.slots\.length!==17/);
  assert.doesNotMatch(page,/118 Acts|115 Acts|100 original Acts/);
 });
