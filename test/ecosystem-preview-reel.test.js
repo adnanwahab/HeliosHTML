@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 test('cross-project routing and links are present', () => {
   const netlify = read('netlify.toml');
   for (const route of ['/ecosystem', '/previews', '/simtube', '/simtube/simulator']) {
-    assert.match(netlify, new RegExp('from = "' + route.replace(/[.*+?^$()|[\]{}]/g, '\\$&') + '"'));
+    assert.ok(netlify.includes('from = "' + route + '"'), 'missing redirect: ' + route);
   }
   const home = read('index.html');
   const github = read('public/github.html');
