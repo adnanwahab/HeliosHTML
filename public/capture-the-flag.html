@@ -4,159 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a1a">
-  <meta name="description" content="Capture the Flag: one idea, three creative challenges. Write a blog, make a podcast, and draw a doodle.">
+  <meta name="description" content="Capture the Flag: a public blog editor, microphone recorder, and drawing canvas. Follow your inner compass and make something.">
   <link rel="canonical" href="https://helioshtml.com/capture-the-flag">
   <title>Capture the Flag · Helios</title>
   <style>
-    :root{color-scheme:dark;--bg:#101a1a;--ink:#f2f7ed;--muted:#aebeb2;--line:#35473d;--yellow:#e5f58a;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
-    button,input{font:inherit}
-    a{color:inherit}
-    button,a,input{outline-offset:6px}
-    :focus-visible{outline:2px solid var(--yellow)}
-    .shell{width:min(1120px,calc(100% - 64px));margin:auto}
-    header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px 0;border-bottom:1px solid var(--line)}
-    .brand{text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.15em;display:flex;align-items:center;gap:11px}
-    .sun{font-size:26px;line-height:1;color:var(--yellow)}
-    .header-note{font-size:14px;color:var(--muted)}
-    main{padding-top:64px}
-    .hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:40px;margin-bottom:54px}
-    .kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--yellow);margin:0 0 22px}
-    h1{font-size:clamp(56px,8.6vw,112px);line-height:.94;letter-spacing:-.065em;font-weight:850;margin:0 0 26px}
-    h1 span{display:block;color:var(--yellow)}
-    .intro{font-size:18px;color:var(--muted);margin:0;max-width:480px}
-    .hero-flag{width:100%;height:auto;color:var(--yellow);transform:rotate(7deg)}
-    .challenge-heading{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:0 0 16px;border-bottom:1px solid var(--line)}
-    .challenge-heading h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;font-weight:650;margin:0;color:var(--muted)}
-    #count{font-size:14px;font-variant-numeric:tabular-nums;color:var(--yellow)}
-    ol{list-style:none;padding:0;margin:0}
-    .challenge{--accent:var(--yellow);position:relative;border-bottom:1px solid var(--line);transition:background .18s}
-    .challenge:nth-child(2){--accent:#b6c8ff}
-    .challenge:nth-child(3){--accent:#ffb69c}
-    .challenge:hover{background:#1a2822}
-    .challenge label{cursor:pointer;display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:24px;padding:30px 18px}
-    .number{color:var(--accent);font-size:16px;font-variant-numeric:tabular-nums;align-self:start;padding-top:12px}
-    .title{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.045em;line-height:1.15;display:block;margin-bottom:8px}
-    .description{color:var(--muted);font-size:16px;display:block}
-    .capture{display:flex;align-items:center;gap:11px;font-size:14px;color:var(--accent);white-space:nowrap}
-    .capture input{width:24px;height:24px;accent-color:var(--accent);cursor:pointer;margin:0}
-    .challenge:has(input:checked){background:#1a2d24}
-    .challenge:has(input:checked) .number{color:var(--muted)}
-    .captured-label{display:none}
-    .challenge:has(input:checked) .capture-label{display:none}
-    .challenge:has(input:checked) .captured-label{display:inline}
-    .summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 18px}
-    #result{font-size:16px;margin:0;color:var(--muted)}
-    #result.complete{color:var(--yellow)}
-    #reset{border:1px solid #617467;border-radius:30px;background:transparent;color:var(--ink);padding:10px 17px;min-height:44px;cursor:pointer;font-size:14px;white-space:nowrap}
-    #reset:hover:enabled{background:#273c30;border-color:var(--yellow)}
-    #reset:disabled{opacity:.4;cursor:default}
-    footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:45px;padding:24px 0 30px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-    footer p{margin:0}
-    footer a{text-underline-offset:4px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
-    noscript p{padding:16px;border:1px solid var(--line);color:var(--muted)}
-    @media(max-width:650px){
-      .shell{width:calc(100% - 32px)}
-      header{padding:18px 0}.header-note{font-size:13px}
-      main{padding-top:42px}
-      .hero{grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin-bottom:38px;align-items:start}
-      .hero-flag{margin-top:46px}.kicker{font-size:12px;margin-bottom:18px}
-      h1{font-size:clamp(48px,10.8vw,68px);margin-bottom:20px}
-      .intro{font-size:16px}
-      .challenge label{grid-template-columns:25px minmax(0,1fr);gap:12px;padding:25px 6px}
-      .number{padding-top:6px;font-size:14px}.title{font-size:34px}.description{font-size:16px}
-      .capture{grid-column:2;margin-top:7px;min-height:32px}
-      .summary{padding:24px 6px;align-items:flex-start;flex-wrap:wrap}
-      footer{margin-top:22px;align-items:flex-start;flex-direction:column;gap:8px}
-    }
-    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-    @media print{body{background:white;color:black}.hero-flag{color:black}.kicker,h1 span,#count,.number{color:black}.capture,#reset,footer{display:none}.description,.intro,#result{color:#444}.hero{margin-bottom:25px}main{padding-top:25px}.challenge label{padding:20px}.challenge{break-inside:avoid}}
+:root{color-scheme:dark;--bg:#101a1a;--ink:#f2f7ed;--muted:#aebeb2;--line:#35473d;--yellow:#e5f58a;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,textarea{font:inherit}button,a,input,textarea{outline-offset:5px}:focus-visible{outline:2px solid var(--yellow)}a{color:inherit}button{cursor:pointer}[hidden]{display:none!important}.shell{width:min(1120px,calc(100% - 64px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px 0;border-bottom:1px solid var(--line)}.brand{text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.15em;display:flex;align-items:center;gap:11px}.sun{font-size:26px;line-height:1;color:var(--yellow)}.section-nav{display:flex;gap:8px;flex-wrap:wrap}.section-nav a{font-size:14px;text-decoration:none;padding:10px;min-height:44px;color:var(--muted)}.section-nav a:hover{color:var(--yellow)}main{padding-top:50px}.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:40px;margin-bottom:42px}.kicker{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);margin:0 0 20px;font-weight:650}h1{font-size:clamp(52px,7.5vw,94px);line-height:.95;letter-spacing:-.065em;margin:0 0 22px;font-weight:850}h1 span{display:block;color:var(--yellow)}.hero-flag{width:100%;height:auto;color:var(--yellow);transform:rotate(7deg)}.compass{font-size:clamp(20px,2.2vw,28px);line-height:1.35;letter-spacing:-.02em;margin:0 0 7px}.permission{font-size:18px;color:var(--muted);margin:0}.progress{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}.progress p{margin:0;color:var(--muted)}#count{color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}.creative-section{--accent:var(--yellow);padding:36px 0 44px;border-bottom:1px solid var(--line);scroll-margin-top:24px}.creative-section.podcast{--accent:#b6c8ff}.creative-section.doodle{--accent:#ffb69c}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}.section-title{display:flex;align-items:baseline;gap:20px}.number{font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}.section-title h2{font-size:clamp(32px,4vw,45px);line-height:1.1;letter-spacing:-.045em;margin:0}.capture{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--accent);cursor:pointer;white-space:nowrap}.capture input{width:23px;height:23px;accent-color:var(--accent);margin:0;cursor:pointer}.hint{font-size:14px;color:var(--muted);margin:9px 0 0}.section-description{font-size:16px;color:var(--muted);margin:-8px 0 22px;max-width:680px}.workspace{border:1px solid var(--line);border-radius:15px;background:#14211c;overflow:hidden}.editor-bar{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:13px 20px;font-size:14px;color:var(--muted)}.editor-body{padding:20px}.field-label{display:block;margin:0 0 8px;font-size:14px;color:var(--muted)}input[type=text],textarea{display:block;width:100%;background:#101a16;color:var(--ink);border:1px solid #526357;border-radius:9px;padding:12px;min-width:0}input[type=text]{font-size:22px;font-weight:650;letter-spacing:-.02em}textarea{min-height:260px;resize:vertical;font-size:17px;line-height:1.7}::placeholder{color:#8fa393}input[readonly],textarea[readonly]{opacity:.7}.body-label{margin-top:20px}.tool-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.primary,.secondary,.quiet{min-height:44px;border:1px solid transparent;border-radius:9px;padding:10px 17px;font-size:14px;font-weight:650}.primary{background:var(--accent,var(--yellow));color:#142019}.primary:hover:enabled{filter:brightness(1.1)}.secondary{border-color:#617467;background:transparent;color:var(--ink)}.secondary:hover:enabled{border-color:var(--accent,var(--yellow));background:#23372b}.quiet{background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding-inline:5px}.quiet:hover:enabled{color:var(--ink)}button:disabled{opacity:.4;cursor:default}.status{font-size:14px;color:var(--muted);min-height:21px;margin:12px 0 0;overflow-wrap:anywhere}.status.error{color:#ffb69c}.live-link{display:inline-block;margin-top:10px;color:var(--yellow);font-size:14px}.published{margin-top:28px}.published-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.published-head h3{font-size:18px;margin:0}.blog-post{border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:15px;background:#14211c;overflow-wrap:anywhere}.blog-post h3{font-size:24px;line-height:1.3;letter-spacing:-.025em;margin:0 0 8px}.blog-post time{font-size:14px;color:var(--muted)}.post-body{white-space:pre-wrap;line-height:1.7;margin-bottom:12px}.recorder{padding:24px}.mic-visual{width:58px;height:58px;display:grid;place-items:center;border:1px solid #596588;background:#202a43;color:#b6c8ff;border-radius:50%;margin-bottom:18px}.mic-visual svg{width:25px;height:25px}.recorder .tool-actions{margin-top:0}.recording-timer{font-variant-numeric:tabular-nums}.upload-label{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-top:18px;flex-wrap:wrap}input[type=file]{font-size:14px;max-width:100%}input[type=file]::file-selector-button{font:inherit;background:#253449;color:var(--ink);border:1px solid #657192;border-radius:7px;padding:9px 12px;cursor:pointer}.recording-list{display:grid;gap:15px;margin-top:20px}.recording{padding:18px;border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere}.recording h3{font-size:18px;margin:0 0 8px}.recording audio{display:block;width:100%;margin-top:12px}.recording-actions a{font-size:14px;color:#b6c8ff;display:inline-flex;align-items:center;min-height:44px}.recording-storage-note{margin-top:15px}.doodle-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:13px 18px;border-bottom:1px solid var(--line)}.doodle-toolbar label{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}input[type=color]{width:40px;height:34px;padding:2px;border:1px solid #6d756d;background:transparent;border-radius:5px;cursor:pointer}input[type=range]{accent-color:var(--accent);width:100px}.doodle-toolbar .tool-actions{margin:0 0 0 auto;gap:8px}.doodle-toolbar button{padding-inline:12px}#doodle-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff;touch-action:none;cursor:crosshair}.canvas-note{padding:0 18px 15px}.workspace:has(#doodle-canvas){background:#1a2720}footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0 32px;font-size:14px;color:var(--muted)}footer p{margin:0}footer a{min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}noscript p{padding:16px;border:1px solid var(--line);color:var(--muted)}
+@media(max-width:650px){.shell{width:calc(100% - 32px)}header{padding:16px 0;flex-wrap:wrap;gap:7px}.section-nav{gap:0}.section-nav a{padding:8px 16px 8px 0;font-size:14px}main{padding-top:34px}.hero{grid-template-columns:minmax(0,1fr) 68px;gap:12px;margin-bottom:28px;align-items:start}.hero-flag{margin-top:42px}.kicker{font-size:12px;margin-bottom:18px}h1{font-size:clamp(45px,10.2vw,65px);margin-bottom:20px}.compass{font-size:21px}.permission{font-size:17px}.progress{align-items:flex-start;gap:10px}.progress p{max-width:210px}.section-heading{align-items:flex-start;gap:10px;flex-wrap:wrap}.section-title{gap:12px}.capture{min-height:32px}.creative-section{padding:28px 0 34px}.editor-bar{padding:12px;align-items:flex-start;flex-direction:column;gap:4px}.editor-body{padding:14px}textarea{min-height:250px;font-size:16px}input[type=text]{font-size:20px}.recorder{padding:18px}.doodle-toolbar{padding:12px;gap:12px}.doodle-toolbar .tool-actions{margin:0;width:100%}.doodle-toolbar .tool-actions button{flex:1}.published-head{gap:8px}.blog-post{padding:16px}footer{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <a class="brand" href="../index.html"><span class="sun" aria-hidden="true">✳</span> HELIOS AI</a>
-      <span class="header-note">A creative challenge</span>
-    </header>
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <div>
-          <p class="kicker">One idea. Three ways to capture it.</p>
-          <h1 id="page-title">CAPTURE <span>THE FLAG</span></h1>
-          <p class="intro">Write it. Say it. Sketch it.<br>Make something in each format, then capture its flag.</p>
+<div class="shell">
+  <header>
+    <a class="brand" href="../index.html"><span class="sun" aria-hidden="true">✳</span> HELIOS AI</a>
+    <nav class="section-nav" aria-label="Creative tools"><a href="#blog">1. Blog</a><a href="#podcast">2. Podcast</a><a href="#doodle">3. Doodle</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div><p class="kicker">One idea. Three ways to capture it.</p><h1 id="page-title">CAPTURE <span>THE FLAG</span></h1><p class="compass">“inner compass makes good art”</p><p class="permission">“do whatever”</p></div>
+      <svg class="hero-flag" viewBox="0 0 220 250" fill="none" aria-hidden="true"><circle cx="110" cy="120" r="96" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 8"/><path d="M58 220V30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M62 35C104 8 140 69 191 37V137C143 164 104 104 62 131V35Z" fill="currentColor"/><path d="M102 74L113 86L139 65" stroke="#101a1a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 222H99" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </section>
+    <div class="progress"><p id="result" role="status">Follow your inner compass. Start anywhere.</p><output id="count" aria-label="Flags captured">0 / 3 captured</output></div>
+    <noscript><p>Turn on JavaScript to publish a blog post, record audio, or draw on the canvas.</p></noscript>
+    <section id="blog" class="creative-section" aria-labelledby="blog-heading">
+      <div class="section-heading"><div class="section-title"><span class="number">01</span><h2 id="blog-heading">Blog</h2></div><label class="capture"><input id="flag-blog" type="checkbox">Flag captured</label></div>
+      <p class="section-description">An idea, a story, a few words. Write freely, then post it to the public Helios blog.</p>
+      <form id="blog-form" class="workspace">
+        <div class="editor-bar"><span>Text editor</span><span id="word-count">0 words · 0 / 16,000 characters</span></div>
+        <div class="editor-body">
+          <label class="field-label" for="blog-title">Post title</label><input id="blog-title" type="text" maxlength="160" required placeholder="Give it a title" autocomplete="off">
+          <label class="field-label body-label" for="blog-body">Your words</label><textarea id="blog-body" maxlength="16000" required placeholder="do whatever" aria-describedby="draft-status publish-note"></textarea>
+          <p class="hint" id="draft-status">Drafts stay on this device until you post.</p>
+          <div class="tool-actions"><button id="blog-submit" class="primary" type="submit" disabled>Post to blog</button><button id="blog-export" class="secondary" type="button" disabled>Download draft</button></div>
+          <p class="hint" id="publish-note">Checking public publishing…</p><a class="live-link" id="blog-live" href="https://helioshtml.com/capture-the-flag" hidden>Open the live Helios page</a>
+          <p class="status" id="blog-status" role="status"></p>
         </div>
-        <svg class="hero-flag" viewBox="0 0 220 250" fill="none" aria-hidden="true">
-          <circle cx="110" cy="120" r="96" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 8"/>
-          <path d="M58 220V30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-          <path d="M62 35C104 8 140 69 191 37V137C143 164 104 104 62 131V35Z" fill="currentColor"/>
-          <path d="M102 74L113 86L139 65" stroke="#101a1a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M31 222H99" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </section>
-      <section aria-labelledby="challenge-title">
-        <div class="challenge-heading">
-          <h2 id="challenge-title">The three flags</h2>
-          <output id="count" aria-label="Flags captured">0 / 3 captured</output>
+      </form>
+      <div class="published"><div class="published-head"><h3>Public blog</h3><button id="blog-refresh" class="quiet" type="button">Refresh posts</button></div><p class="hint" id="blog-empty">No posts yet.</p><div id="blog-posts"></div><button id="blog-more" class="secondary" type="button" hidden>Load more posts</button></div>
+    </section>
+    <section id="podcast" class="creative-section podcast" aria-labelledby="podcast-heading">
+      <div class="section-heading"><div class="section-title"><span class="number">02</span><h2 id="podcast-heading">Podcast</h2></div><label class="capture"><input id="flag-podcast" type="checkbox">Flag captured</label></div>
+      <p class="section-description">Say it out loud. Record with your microphone, listen back, and download the audio.</p>
+      <div class="workspace recorder">
+        <div class="mic-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></div>
+        <div class="tool-actions"><button class="primary" id="record-start" type="button">Record a podcast</button><button class="secondary" id="record-stop" type="button" disabled>Stop recording</button></div>
+        <p id="record-status" class="status" role="status">Your microphone turns on only when you press Record.</p>
+        <label class="upload-label" for="audio-upload">Or add an audio file <input id="audio-upload" type="file" accept="audio/*"></label>
+        <div id="recordings"></div>
+      </div>
+    </section>
+    <section id="doodle" class="creative-section doodle" aria-labelledby="doodle-heading">
+      <div class="section-heading"><div class="section-title"><span class="number">03</span><h2 id="doodle-heading">Doodle</h2></div><label class="capture"><input id="flag-doodle" type="checkbox">Flag captured</label></div>
+      <p class="section-description">No need to make it perfect. Pick a color and draw with a mouse, pen, or finger.</p>
+      <div class="workspace">
+        <div class="doodle-toolbar" role="group" aria-label="Drawing tools">
+          <label for="doodle-color">Ink <input id="doodle-color" type="color" value="#243b2e"></label><label for="doodle-size">Brush <input id="doodle-size" type="range" min="2" max="24" value="5"></label>
+          <div class="tool-actions"><button id="doodle-undo" class="secondary" type="button" disabled>Undo</button><button id="doodle-clear" class="secondary" type="button">Clear</button><button id="doodle-download" class="primary" type="button">Save PNG</button></div>
         </div>
-        <ol>
-          <li class="challenge">
-            <label for="flag-blog">
-              <span class="number" aria-hidden="true">01</span>
-              <span><span class="title">Blog</span><span class="description">Turn an idea into a post. Tell the story in your own words.</span></span>
-              <span class="capture"><input id="flag-blog" type="checkbox"><span class="capture-label">Capture flag</span><span class="captured-label">Flag captured</span></span>
-            </label>
-          </li>
-          <li class="challenge">
-            <label for="flag-podcast">
-              <span class="number" aria-hidden="true">02</span>
-              <span><span class="title">Podcast</span><span class="description">Give the idea a voice. Record a thought or a conversation.</span></span>
-              <span class="capture"><input id="flag-podcast" type="checkbox"><span class="capture-label">Capture flag</span><span class="captured-label">Flag captured</span></span>
-            </label>
-          </li>
-          <li class="challenge">
-            <label for="flag-doodle">
-              <span class="number" aria-hidden="true">03</span>
-              <span><span class="title">Doodle</span><span class="description">Make the idea visible. A quick sketch is a perfect place to start.</span></span>
-              <span class="capture"><input id="flag-doodle" type="checkbox"><span class="capture-label">Capture flag</span><span class="captured-label">Flag captured</span></span>
-            </label>
-          </li>
-        </ol>
-        <div class="summary">
-          <p id="result" role="status">Pick a flag. Make something. Start anywhere.</p>
-          <button id="reset" type="button" disabled>Start again</button>
-        </div>
-        <noscript><p>You can check off the flags here. Turn on JavaScript to keep your progress between visits.</p></noscript>
-      </section>
-    </main>
-    <footer>
-      <p id="storage-note">Your checklist stays in this browser.</p>
-      <a href="../index.html">Back to Helios</a>
-    </footer>
-  </div>
-  <script type="module">
-    const key='helios-capture-the-flag-v1';
-    const flags=[...document.querySelectorAll('.capture input')];
-    const result=document.getElementById('result');
-    const reset=document.getElementById('reset');
-    const note=document.getElementById('storage-note');
-    const temporary=()=>{note.textContent='Your checklist lasts for this visit.';};
-    try {
-      const saved=JSON.parse(localStorage.getItem(key)||'[]');
-      if(Array.isArray(saved))for(const flag of flags)flag.checked=saved.includes(flag.id);
-    }catch{temporary();}
-    function update(save=false){
-      const selected=flags.filter(flag=>flag.checked).map(flag=>flag.id);
-      document.getElementById('count').textContent=`${selected.length} / 3 captured`;
-      result.textContent=selected.length===3?'All three flags captured. Nicely done.':selected.length?`${3-selected.length} ${selected.length===2?'flag':'flags'} left to capture.`:'Pick a flag. Make something. Start anywhere.';
-      result.classList.toggle('complete',selected.length===3);
-      reset.disabled=selected.length===0;
-      if(save)try{localStorage.setItem(key,JSON.stringify(selected));}catch{temporary();}
-    }
-    for(const flag of flags)flag.addEventListener('change',()=>update(true));
-    reset.addEventListener('click',()=>{for(const flag of flags)flag.checked=false;update(true);flags[0].focus();});
-    update();
-  </script>
+        <canvas id="doodle-canvas" width="960" height="540" aria-label="Doodle canvas. Draw using a mouse, pen, or finger.">Use a browser with canvas support to draw a doodle.</canvas>
+        <p id="doodle-status" class="status canvas-note" role="status">A blank canvas. Do whatever.</p>
+      </div>
+    </section>
+  </main>
+  <footer><p>Drafts, audio, and drawings stay on your device. Blog posts are public.</p><a href="../index.html">Back to Helios</a></footer>
+</div>
+<script type="module">
+  const direct=location.pathname.includes('/public/');
+  const base=new URL(direct?'./capture-the-flag/':location.pathname.endsWith('/')?'../public/capture-the-flag/':'./public/capture-the-flag/',location.href);
+  import(new URL('app.js',base).href).catch(()=>{document.getElementById('blog-status').textContent='The creative tools could not load. Please refresh and try again.';});
+</script>
 </body>
 </html>
