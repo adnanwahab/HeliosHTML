@@ -110,9 +110,9 @@ function render(){
 }
 $('amount').addEventListener('input',render);
 $('cadence').addEventListener('change',render);
-$('toggle').addEventListener('click',()=>{playing=!playing;$('toggle').textContent=playing?'Pause animation':'Play animation';});
+$('toggle').addEventListener('click',()=>{if(day>=30){day=0;playing=true;}else{playing=!playing;}$('toggle').textContent=playing?'Pause animation':'Play animation';render();});
 $('reset').addEventListener('click',()=>{day=0;render();});
-function frame(now){const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;if(playing){day+=dt;if(day>30)day=0;render();}requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;if(playing){day=Math.min(30,day+dt);if(day>=30){playing=false;$('toggle').textContent='Replay simulated month';}render();}requestAnimationFrame(frame);}
 render();requestAnimationFrame(frame);
 })();
 </script>
