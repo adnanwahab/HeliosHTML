@@ -1,13 +1,31 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-08",
   "capacity": 100,
-  "description": "Only slots 1–15 are authorized for the public bill list; 10 and 13 are intentionally unfilled. All are draft concepts, not enacted laws. Bill/game #104 is a separate prototype, not a published bill.",
-  "publishedDraftCount": 13,
+  "description": "17 numbered public design slots (#1–#17): 15 draft concepts and two intentionally open slots (#12 and #15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
+  "publishedDraftCount": 15,
   "slots": [
     {
       "number": 1,
+      "title": "Free Weed",
+      "category": "Cannabis policy",
+      "summary": "Explore legal, regulated, equitable adult access to cannabis, including whether any publicly funded access models are justified by health, safety, and fiscal evidence.",
+      "safeguards": "Age restrictions, public-health monitoring, impaired-driving prevention, independent cost review, and compliance with applicable laws.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 2,
+      "title": "Neuralink · 311 Pensieve",
+      "category": "Memory & neurotechnology",
+      "summary": "Imagine an opt-in personal Pensieve where someone can record, organize, and report experiences using 311-style issue logs. Evaluate possible brain–computer interfaces without assuming any vendor can read or store memories.",
+      "safeguards": "Explicit consent, no covert recording, strong encryption, deletion and export rights, medical-device oversight, and no unapproved Neuralink integration.",
+      "demo": "/public/pensieve-311-bill.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 3,
       "title": "UBI for Everybody!",
       "category": "Economic security",
       "summary": "Explore a universal basic income and continuous payment options, with public modeling of taxes, costs, eligibility, and distribution.",
@@ -16,16 +34,16 @@
       "status": "editorial_draft"
     },
     {
-      "number": 2,
+      "number": 4,
       "title": "Longevity & Medical Discovery Act",
       "category": "Health & science",
-      "summary": "Study a proposed threefold increase in health and medical research investment. Introduce a Healthy Years Clock to track evidence-based progress in healthspan rather than promise immortality.",
+      "summary": "Consider tripling public health and medical research funding, with a Healthy Years Clock measuring credible progress in healthy lifespan—not a promise of immortality.",
       "safeguards": "Budget and ethics review, independent research evaluation, equitable access, and honest uncertainty.",
       "demo": null,
       "status": "editorial_draft"
     },
     {
-      "number": 3,
+      "number": 5,
       "title": "311 for Companies — Public Issue Logging Act",
       "category": "Open government",
       "summary": "Build a 311-style public service-request system for companies: report problems, track responses, and publish resolution metrics.",
@@ -34,25 +52,25 @@
       "status": "editorial_draft"
     },
     {
-      "number": 4,
-      "title": "Consensual Relationship Discovery Act",
+      "number": 6,
+      "title": "Polyamorous Dating & Consent-First Connection",
       "category": "Relationships",
-      "summary": "Prototype an inclusive, polyamory-friendly dating and friendship app using consent-first video rooms such as LiveKit, with third-party integrations only where authorized.",
+      "summary": "Prototype an opt-in, polyamory-friendly dating app with LiveKit video rooms. Hinge or Bumble content may appear only through approved APIs or embedding permissions.",
       "safeguards": "Age verification, consent, anti-harassment tools, privacy, and no unauthorized Hinge or Bumble embedding.",
       "demo": "/public/double-date.html",
       "status": "editorial_draft"
     },
     {
-      "number": 5,
-      "title": "Rainbow Brain — News Provenance & Creative Media Act",
+      "number": 7,
+      "title": "Rainbow Brain — News, Design & Evidence",
       "category": "Media & knowledge",
-      "summary": "Explore how stories and news are designed, shared, or coordinated using evidence graphs, transparent sourcing, and playful media experiments. Treat claims of secret orchestration as hypotheses to evaluate, not established facts.",
+      "summary": "Explore creative storytelling, news production, and evidence provenance. Claims that a hidden group orchestrates the news are hypotheses for verification, not established facts.",
       "safeguards": "Independent verification, freedom of expression, anti-manipulation protections, and clear fiction/satire labels.",
       "demo": "/rainbow_brain.html",
       "status": "editorial_draft"
     },
     {
-      "number": 6,
+      "number": 8,
       "title": "Subsidized Nitrous — Refillable Cylinder Safety Act",
       "category": "Health & safety",
       "summary": "Study subsidies for certified reusable nitrous oxide cylinders and safe returns in licensed medical, culinary, and industrial systems; excludes recreational inhalation.",
@@ -61,25 +79,25 @@
       "status": "editorial_draft"
     },
     {
-      "number": 7,
-      "title": "Arcology & Vertical Ecology Bill",
+      "number": 9,
+      "title": "The Arcology & Vertical Ecology Bill",
       "category": "Cities & ecology",
-      "summary": "Support voluntary, community-designed neighborhoods combining affordable homes, green space, food growing, transit, renewable energy, and water reuse.",
-      "safeguards": "Independent safety review, accessibility, protections against displacement, and community control.",
+      "summary": "Support voluntary, community-designed neighborhoods combining affordable housing, green space, food growing, transit, renewable energy, and water reuse.",
+      "safeguards": "Independent safety review, accessibility, community governance, cost transparency, and protections against displacement.",
       "demo": "/public/arcology-simulator.html",
       "status": "editorial_draft"
     },
     {
-      "number": 8,
-      "title": "Therapy for Everybody Act",
+      "number": 10,
+      "title": "Therapy for Everybody",
       "category": "Mental health",
-      "summary": "Explore broad access to licensed mental healthcare with optional journaling tools and feedback, where an individual explicitly chooses what to share.",
+      "summary": "Explore affordable access to licensed mental healthcare alongside optional AI-assisted journaling feedback, where each person decides whether and what to share.",
       "safeguards": "Human clinician oversight, journal privacy by default, consent, affordability, and crisis pathways.",
       "demo": "/public/therapy-for-8-billion.html",
       "status": "editorial_draft"
     },
     {
-      "number": 9,
+      "number": 11,
       "title": "Dr. Katz for President — Healthcare Leadership Idea",
       "category": "Civic leadership",
       "summary": "A user-proposed discussion about healthcare leadership and Dr. Katz. This is a political idea, not enacted legislation or confirmation of a candidacy.",
@@ -88,7 +106,7 @@
       "status": "editorial_draft"
     },
     {
-      "number": 10,
+      "number": 12,
       "title": null,
       "category": null,
       "summary": null,
@@ -97,8 +115,8 @@
       "status": "unassigned"
     },
     {
-      "number": 11,
-      "title": "Dynamicland in Every City Act",
+      "number": 13,
+      "title": "Dynamicland in Every City",
       "category": "Education & creativity",
       "summary": "Study public creative-computing spaces inspired by Dynamicland, where neighbors can learn and build physical, collaborative computing projects.",
       "safeguards": "Accessibility, nonprofit/community partnerships, equitable funding, and local governance.",
@@ -106,8 +124,8 @@
       "status": "editorial_draft"
     },
     {
-      "number": 12,
-      "title": "Autonomous Vehicle Manufacturing in Every City Act",
+      "number": 14,
+      "title": "Autonomous Vehicle Manufacturing in Every City",
       "category": "Industry & mobility",
       "summary": "Explore distributed local manufacturing, training, and safe autonomous-mobility pilots in willing cities.",
       "safeguards": "Manufacturing feasibility, labor safeguards, road safety certification, emissions and accessibility assessment.",
@@ -115,7 +133,7 @@
       "status": "editorial_draft"
     },
     {
-      "number": 13,
+      "number": 15,
       "title": null,
       "category": null,
       "summary": null,
@@ -124,8 +142,8 @@
       "status": "unassigned"
     },
     {
-      "number": 14,
-      "title": "Public Affairs Officers & Space Camps Everywhere Act",
+      "number": 16,
+      "title": "Public Affairs Officers & Space Camps Everywhere",
       "category": "Space & education",
       "summary": "Expand public-facing science outreach and accessible space-camp programs in communities, with trained staff to explain publicly funded missions.",
       "safeguards": "Inclusive access, nonpartisan public communications, educational standards, and audited costs.",
@@ -133,10 +151,10 @@
       "status": "editorial_draft"
     },
     {
-      "number": 15,
-      "title": "Psychohistory, News & Improv Media Literacy Act",
+      "number": 17,
+      "title": "Psychohistory — Grand Design, News & Improv",
       "category": "Media & knowledge",
-      "summary": "Build interactive evidence-based tools to compare journalism, misinformation claims, speculative grand designs, satire, and improvisational storytelling.",
+      "summary": "Create interactive tools for comparing reported facts, uncertain interpretations, speculative 'grand design' narratives, misinformation, and improvisational comedy. You decide what the evidence supports.",
       "safeguards": "Do not assert unverifiable orchestration; distinguish observations, interpretation, prediction, and fiction.",
       "demo": "/public/grand-designer.html",
       "status": "editorial_draft"
