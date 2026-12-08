@@ -9,6 +9,37 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Canonical public Helios design list (13 filled ideas in 15 numbered slots).
+# Archive-era HTML routes are force-shadowed so visitors do not encounter the
+# old 100/118-law collections as the current published list.
+[[redirects]]
+  from = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lunar-city-design-challenge"
+  to = "/public/lunar-city-design-challenge.html"
+  status = 200
+
+[[redirects]]
+  from = "/published-bills.json"
+  to = "/public/helios-published-bills.json"
+  status = 200
+
 # Geographic preference lab; all assets stay in the copied public directory.
 [[redirects]]
   from = "/world-map"
@@ -40,7 +71,7 @@
 
 [[redirects]]
   from = "/laws"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
@@ -77,7 +108,7 @@
 
 [[redirects]]
   from = "/votes"
-  to = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
@@ -203,22 +234,22 @@
 # Stable user-facing Acts route: preserve query params such as ?bill=ARC-001.
 [[redirects]]
   from = "/heliosai_acts_orbit"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/heliosai_acts_orbit/"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/embed/orbit"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/embed/goals"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
