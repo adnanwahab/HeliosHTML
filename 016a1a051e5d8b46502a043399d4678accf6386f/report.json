@@ -1,0 +1,68 @@
+{
+  "base": "https://deploy-preview-135--heliosailol.netlify.app",
+  "source": "115 records and all 100 originals preserved exactly; remaining relative order unchanged",
+  "checks": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "first": "Free Weed for Everyone",
+      "second": "The Thought Archive & Neural Rights Bill",
+      "count": 115,
+      "originals": 100,
+      "resetOrder": true,
+      "defaultParticleMode": "consensus"
+    },
+    {
+      "name": "desktop",
+      "deepLinks": [
+        {
+          "id": "NEURAL-001",
+          "rank": 2,
+          "mode": "neural"
+        },
+        {
+          "id": "ARC-001",
+          "rank": 4,
+          "mode": "planet"
+        },
+        {
+          "id": "UBI",
+          "rank": 3,
+          "mode": "planet"
+        }
+      ]
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "first": "Free Weed for Everyone",
+      "second": "The Thought Archive & Neural Rights Bill",
+      "count": 115,
+      "originals": 100,
+      "resetOrder": true,
+      "defaultParticleMode": "consensus"
+    },
+    {
+      "name": "mobile",
+      "deepLinks": [
+        {
+          "id": "NEURAL-001",
+          "rank": 2,
+          "mode": "neural"
+        },
+        {
+          "id": "ARC-001",
+          "rank": 4,
+          "mode": "planet"
+        },
+        {
+          "id": "UBI",
+          "rank": 3,
+          "mode": "planet"
+        }
+      ]
+    }
+  ]
+}
