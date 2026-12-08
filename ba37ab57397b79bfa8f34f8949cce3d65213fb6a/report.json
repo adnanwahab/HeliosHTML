@@ -1,0 +1,33 @@
+{
+  "url": "https://deploy-preview-135--heliosailol.netlify.app/heliosai_acts_orbit?bill=ARC-001",
+  "checks": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 69.5
+      },
+      "selectedBill": "ARC-001",
+      "billCount": 113,
+      "passed": true
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "banner": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 107.875
+      },
+      "selectedBill": "ARC-001",
+      "billCount": 113,
+      "passed": true
+    }
+  ]
+}
