@@ -25,6 +25,11 @@ p{margin:.5em 0}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .lede{color:var(--mute);font-size:17px;max-width:66ch}
+.magazine-invitation{background:var(--bg2);border-bottom:1px solid var(--line)}
+.magazine-invitation .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 32px;padding:18px max(5vw,16px)}
+.magazine-invitation p{margin:0;font-size:clamp(16px,1.6vw,21px);font-weight:600;line-height:1.45}
+.magazine-invitation strong{display:block;color:var(--sun);font-size:clamp(18px,2vw,26px);line-height:1.25;letter-spacing:-.025em}
+@media(max-width:700px){.magazine-invitation .wrap{flex-direction:column;align-items:flex-start;gap:6px;padding:16px}}
 header.band{padding-bottom:16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -89,6 +94,12 @@ td .t{font-weight:600}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<aside class="magazine-invitation" aria-labelledby="magazine-invitation-title">
+  <div class="wrap">
+    <p id="magazine-invitation-title">Want to start a VR / webGPU / hologram / neural ink magazine?</p>
+    <p><strong>What do we call it?!?!</strong></p>
+  </div>
+</aside>
 <header class="band wrap">
   <h1>HELIOSAI — 112 Acts, in orbit</h1>
   <p class="lede">Every HELIOSAI act orbits one sun. The Thought Archive &amp; Neural Rights Bill leads; the former first bill, Universal Basic Income, is last. Select an act to see its brochure and drive the particle lab. The more important a bill is, the closer it orbits. Drag to rotate, scroll to zoom, and click a world to read it.</p>
