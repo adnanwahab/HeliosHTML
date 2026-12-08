@@ -53,11 +53,11 @@
     },
     {
       "number": 6,
-      "title": "Polyamorous Dating & Consent-First Connection",
+      "title": "Fairer Dating Apps & Consent-First Connection",
       "category": "Relationships",
-      "summary": "Prototype an opt-in, polyamory-friendly dating app with LiveKit video rooms. Hinge or Bumble content may appear only through approved APIs or embedding permissions.",
-      "safeguards": "Age verification, consent, anti-harassment tools, privacy, and no unauthorized Hinge or Bumble embedding.",
-      "demo": "/public/double-date.html",
+      "summary": "Make dating apps fairer with enforceable in-app boundaries, clear moderation reasons, meaningful appeals, and design that supports connection without exploiting loneliness. Retain opt-in, polyamory-friendly profiles and consent-first video rooms.",
+      "safeguards": "Define and test prevention controls for actions the platform can reliably enforce. Protect consent, privacy, reporter safety and fair review. Study loneliness-related interpretation with appropriate uncertainty; proposed legal duties require jurisdiction-specific review.",
+      "demo": "/public/fairer-dating-apps.html",
       "status": "editorial_draft"
     },
     {
