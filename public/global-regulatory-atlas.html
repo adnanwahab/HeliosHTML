@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06111e">
+<meta name="description" content="Interactive deck.gl atlas of national jurisdictions and Helios's 100 editorial proposals, with separate and clearly labeled approval overlays.">
+<title>Helios · Global Regulatory Atlas</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;background:#06111e;color:#e7f6f7;--panel:#0a1b2ced;--stroke:#385368;--mute:#91abbf;--accent:#7cf1cb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:#8ce9de}#map{position:fixed;inset:0;background:radial-gradient(ellipse at 56% 46%,#193950 0%,#071323 72%)}.panel{background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--stroke);box-shadow:0 15px 45px #0008;border-radius:17px}.topbar{position:absolute;left:20px;right:20px;top:17px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;pointer-events:none}.topbar>*{pointer-events:auto}.head{padding:17px 22px}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#86ddd8}.head h1{font-size:23px;margin:6px 0 7px;letter-spacing:-.04em}.sub{color:var(--mute);font-size:12px;line-height:1.5}.topright{padding:13px 17px;max-width:290px;text-align:right}.topright strong{font-size:18px;display:block}.links{display:flex;justify-content:flex-end;gap:12px;margin-top:7px;font-size:11px}.sidebar{position:absolute;top:164px;bottom:20px;left:20px;width:350px;padding:17px;overflow-y:auto;scrollbar-color:#42667d transparent;scrollbar-width:thin}.caption{font-size:10px;letter-spacing:.13em;font-weight:800;color:#9fd3d8;margin:19px 0 9px}.caption:first-child{margin-top:0}.tag{display:inline-block;font-weight:750;font-size:10px;letter-spacing:.06em;color:#a2ffe0;background:#1d4747;padding:5px 9px;border-radius:15px}.search,select{width:100%;border-radius:10px;border:1px solid #456479;background:#11293e;color:#f0f8fc;padding:11px;font-size:13px}.search{margin-bottom:7px}.lawbox{border:1px solid #38556b;border-radius:12px;background:#122c40;padding:12px;margin-top:10px}.lawbox h2{font-size:17px;letter-spacing:-.02em;margin:7px 0 9px}.lawbox p{font-size:12px;line-height:1.58;color:#b8d0dc;margin:7px 0}.lawlist{list-style:none;padding:0;margin:9px 0 0;max-height:140px;overflow:auto;border:1px solid #29465a;border-radius:10px}.lawlist li+li{border-top:1px solid #284354}.lawlist button{display:block;width:100%;text-align:left;background:transparent;color:#a9c5d5;border:none;padding:8px 10px;font-size:11px}.lawlist button:hover,.lawlist button[aria-current=true]{color:#e2fff2;background:#234d50}.toggle{font-size:13px;color:#c3dce5;display:flex;align-items:center;gap:9px;margin:10px 0}.toggle input{accent-color:#66dcc1;width:16px;height:16px}.note{font-size:11px;line-height:1.55;color:#9fbacb;margin:9px 0}.actions{display:flex;gap:8px}.actions button,.refresh{border:1px solid #426c80;background:#164056;border-radius:9px;color:#e5f8f8;padding:9px 11px;font-size:12px}.actions button{flex:1}.actions button:hover,.refresh:hover{background:#225a68}.file{font-size:12px;max-width:100%}.gradient{height:11px;border-radius:4px;background:linear-gradient(90deg,#db698b,#d8a26a,#b4b982,#68b5ad,#32dfc0)}.gradient-label{display:flex;justify-content:space-between;font-size:10px;color:#adc6d3;margin-top:6px}.inspector{position:absolute;bottom:20px;right:20px;width:300px;padding:17px}.inspector h2{margin:5px 0 10px;font-size:20px}.metric{border-bottom:1px solid #355166;display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:12px;color:#b0cad5}.metric strong{color:#e8fafa}.big{font-size:34px;font-weight:790;color:#7ef4ce}.error{color:#ffb2ba}.small{font-size:11px}.foot{font-size:10px;color:#9bb1c0;line-height:1.5;margin-top:11px}.map-alert{position:absolute;left:390px;bottom:20px;padding:13px 17px;max-width:380px;font-size:12px;display:none}.map-alert.visible{display:block}
+@media(max-width:800px){.topbar{left:10px;right:10px;top:10px}.head{padding:11px 13px}.head h1{font-size:17px}.topright{display:none}.sidebar{left:10px;top:113px;width:min(320px,calc(100vw - 20px));bottom:10px;padding:12px}.inspector{right:10px;bottom:10px;width:250px;max-height:170px;overflow:auto}.map-alert{left:10px;bottom:10px}}
+@media(max-width:590px){.inspector{top:auto;bottom:10px;right:10px;max-height:128px;width:min(250px,calc(100vw - 20px));}.sidebar{bottom:148px;max-height:calc(100vh - 255px)}}
+</style>
+</head>
+<body>
+<div id="map" role="img" aria-label="Interactive country boundary map with separate approval visualization"></div>
+<header class="topbar">
+<div class="panel head"><div class="eyebrow">HELIOS / GLOBAL REGULATORY ATLAS</div><h1>100 proposals. One planet.</h1><div class="sub">Countries &amp; territories · governance proposals · independent approval data</div></div>
+<div class="panel topright"><strong id="countryCount">Loading…</strong><div id="sourceState" class="sub" role="status">Connecting to Helios…</div><div class="links"><a href="/laws">100 laws</a><a href="/features">Helios features</a><a href="/api/catalog" target="_blank" rel="noopener">Live catalog ↗</a></div></div>
+</header>
+<aside class="panel sidebar">
+<span class="tag">EDITORIAL PROPOSALS · NOT ENACTED LAW</span>
+<div class="caption">01 · CHOOSE A PROPOSAL</div>
+<input id="search" class="search" placeholder="Search all 100 proposals…" aria-label="Search laws" type="search">
+<select id="law" aria-label="Select Helios proposal"><option>Loading live laws…</option></select>
+<div id="lawbox" class="lawbox" role="region" aria-live="polite">Loading source catalog…</div>
+<div class="caption">ALL 100 PROPOSALS <span id="shownCount">(loading)</span></div>
+<ul id="lawlist" class="lawlist" aria-label="Browse 100 law titles"></ul>
+<div class="caption">02 · MAP LAYERS</div>
+<label class="toggle"><input id="zones" type="checkbox" checked> Country regulatory boundaries</label>
+<label class="toggle"><input id="approval" type="checkbox" checked> Country approval heatmap</label>
+<label class="toggle"><input id="columns" type="checkbox"> 3D approval extrusion</label>
+<label class="toggle"><input id="markers" type="checkbox" checked> Approval markers</label>
+<div class="caption">03 · APPROVAL SOURCE (SEPARATE DATA)</div>
+<select id="mode" aria-label="Approval data source">
+<option value="actual">Actual approval records (none loaded)</option>
+<option value="demo">Synthetic preview (illustration only)</option>
+</select>
+<p class="note">Real country-by-law approval is not provided by the catalog API. The atlas never interprets a missing vote as zero approval. Import independently verified records when available.</p>
+<input id="upload" class="file" type="file" accept=".csv,.json,text/csv,application/json" aria-label="Import approval counts">
+<div class="actions" style="margin-top:10px"><button id="sample" type="button">CSV template</button><button id="clear" type="button">Clear data</button><button id="refresh" type="button">Refresh laws</button></div>
+<p id="importStatus" class="note" role="status">CSV columns: law_id, country, yes, no, abstain, eligible. Country may be ISO numeric code or name.</p>
+<div class="caption">APPROVAL SCALE</div><div class="gradient"></div><div class="gradient-label"><span>0% support</span><span>50%</span><span>100%</span></div>
+<p class="foot">Approval = yes / (yes + no); abstentions are separate. All user-imported counts are unverified unless independently sourced. A country zone is not a claim that a Helios proposal is enacted there.</p>
+</aside>
+<section class="panel inspector" aria-label="Country inspector"><div class="eyebrow">COUNTRY INSPECTOR</div><h2 id="countryName">Select a country</h2><div id="stats" class="sub">Click a country to see its jurisdiction and available approval counts for the selected proposal.</div></section>
+<div id="errorBanner" class="panel map-alert" role="alert"></div>
+<script>
+(function(){
+'use strict';
+var $=id=>document.getElementById(id);
+var CATALOG_SOURCES=['/api/catalog','/public/law-catalog.json'];
+var WORLD_URL='https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
+var laws=[],features=[],selectedLaw='HGA-001',picked=null,records=new Map(),mode='actual',view=null,loading=false;
+var canon=/^HGA-(?:00[1-9]|0[1-9]\d|100)$/;
+var safe=s=>String(s==null?'':s);
+var escapeHTML=s=>safe(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+var key=(law,country)=>law+'|'+safe(country).trim().toLowerCase();
+function message(s){$('errorBanner').textContent=s;$('errorBanner').classList.toggle('visible',Boolean(s));}
+async function loadLaws(){
+ if(loading)return;loading=true;$('refresh').disabled=true;var errors=[];
+ for(var url of CATALOG_SOURCES)try{
+  var res=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  var catalog=await res.json();
+  if(!Array.isArray(catalog.goals))throw Error('No goals array');
+  var dedup=new Map(catalog.goals.filter(x=>x&&canon.test(x.id)&&typeof x.title==='string').map(x=>[x.id,x]));
+  if(dedup.size!==100)throw Error('Expected 100 canonical proposals, got '+dedup.size);
+  laws=[...dedup.values()].sort((a,b)=>a.id.localeCompare(b.id));
+  var from=url==='/api/catalog'?'Live Helios API':'Bundled catalog snapshot (API unavailable)';
+  $('sourceState').textContent=from+' · '+laws.length+' / 100 records';
+  $('sourceState').classList.toggle('error',url!=='/api/catalog');
+  document.getElementById('mode').options[0].text='Actual approval records ('+records.size+' imported)';
+  populate();message('');loading=false;$('refresh').disabled=false;return;
+ }catch(err){errors.push(url+': '+err.message);}
+ loading=false;$('refresh').disabled=false;message('Cannot load 100 laws. '+errors.join(' · '));$('sourceState').textContent='Catalog unavailable — retry';
+}
+function populate(){
+ var query=$('search').value.toLowerCase().trim();
+ var shown=laws.filter(l=>[l.id,l.title,l.category,l.sharedGoal].some(s=>safe(s).toLowerCase().includes(query)));
+ var sel=$('law');sel.replaceChildren();
+ shown.forEach(l=>{var o=document.createElement('option');o.value=l.id;o.textContent=l.id+' · '+l.title;sel.add(o);});
+ $('shownCount').textContent='('+shown.length+' of '+laws.length+')';
+ if(shown.length&&!shown.some(l=>l.id===selectedLaw))selectedLaw=shown[0].id;
+ if(shown.length)sel.value=selectedLaw;
+ var list=$('lawlist');list.replaceChildren();
+ shown.forEach(l=>{
+  var li=document.createElement('li');var b=document.createElement('button');b.type='button';
+  b.textContent=l.id+' · '+l.title;b.setAttribute('aria-current',String(l.id===selectedLaw));
+  b.onclick=()=>{selectedLaw=l.id;$('law').value=l.id;populate();draw();};
+  li.append(b);list.append(li);
+ });
+ var chosen=laws.find(l=>l.id===selectedLaw);
+ $('lawbox').innerHTML=chosen?'<div class="eyebrow">'+escapeHTML(chosen.id+' · '+safe(chosen.category))+'</div><h2>'+escapeHTML(chosen.title)+'</h2><p>'+escapeHTML(chosen.sharedGoal)+'</p><p><strong>Illustrative implementation:</strong> '+escapeHTML(chosen.illustrativeLocalOption||'Not specified')+'</p><p><strong>Legal status:</strong> '+escapeHTML(chosen.legalStatus||'Editorial draft, not law')+'</p>':'No matching law selected';
+}
+function hash(s){var h=2166136261;for(var c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function countryKeys(f){var p=f.properties||{};return [f.id,p.name,p.NAME,p.iso_a3,p.ISO_A3,p.name_long].filter(Boolean);}
+function rowFor(f){
+ if(mode==='demo'){var h=hash(selectedLaw+':'+f.id);var pct=20+(h%7400)/100;return {yes:Math.round(pct*131),no:Math.round((100-pct)*131),abstain:h%1000,eligible:16000,synthetic:true};}
+ for(var k of countryKeys(f)){var row=records.get(key(selectedLaw,k));if(row)return row;}return null;
+}
+function rate(r){return !r||r.yes+r.no===0?null:r.yes/(r.yes+r.no);}
+function color(r,a){if(r==null)return [35,66,87,a];if(r<.25)return [219,105,139,a];if(r<.5)return [216,162,106,a];if(r<.7)return [180,185,130,a];if(r<.85)return [104,181,173,a];return [50,223,192,a];}
+function center(f){
+ var g=f.geometry;if(!g)return [0,0];var polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates||[];var best=[0,0],largest=-1;
+ for(var poly of polygons){var ring=poly[0]||[];if(!ring.length)continue;var xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),area=(x1-x0)*(y1-y0);if(area>largest){largest=area;best=[(x0+x1)/2,(y0+y1)/2];}}
+ return best;
+}
+function inspect(){
+ if(!picked){$('countryName').textContent='Select a country';$('stats').textContent='Click a country to inspect available approval counts for the chosen proposal.';return;}
+ $('countryName').textContent=picked.properties?.name||safe(picked.id);
+ var r=rowFor(picked),v=rate(r);$('stats').innerHTML='<div class="big">'+(v==null?'No data':(100*v).toFixed(1)+'%')+'</div>'
+ +'<div class="sub">'+(r?.synthetic?'SYNTHETIC PREVIEW · NOT REAL VOTES':r?'Imported, unverified approval counts':'No country approval records supplied')+'</div>'
+ +(r?'<div class="metric">Approve <strong>'+r.yes.toLocaleString()+'</strong></div><div class="metric">Oppose <strong>'+r.no.toLocaleString()+'</strong></div><div class="metric">Abstain <strong>'+r.abstain.toLocaleString()+'</strong></div><div class="metric">Eligible <strong>'+(r.eligible==null?'Unknown':r.eligible.toLocaleString())+'</strong></div>':'')
+ +'<div class="foot">Enactment status: not evaluated. Proposals are editorial; no sovereign endorsement is implied.</div>';
+}
+function draw(){
+ if(!view||!features.length)return;
+ var layers=[],showZones=$('zones').checked,showHeat=$('approval').checked,showCols=$('columns').checked,showMarkers=$('markers').checked;
+ if(showZones||showHeat||showCols){
+  layers.push(new deck.GeoJsonLayer({id:'jurisdiction-geojson',data:{type:'FeatureCollection',features:features},pickable:true,filled:true,stroked:true,extruded:showCols,lineWidthMinPixels:0.8,
+   getLineColor:f=>f.id===picked?.id?[240,255,250,255]:[64,121,143,190],getLineWidth:f=>f.id===picked?.id?2.4:0.8,
+   getFillColor:f=>showHeat?color(rate(rowFor(f)),216):[31,66,86,175],
+   getElevation:f=>showCols?(rate(rowFor(f))||0)*350000:0,
+   updateTriggers:{getFillColor:[selectedLaw,mode,records.size,showHeat],getElevation:[selectedLaw,mode,records.size,showCols],getLineColor:[picked?.id]},
+   material:{ambient:.55,diffuse:.7,shininess:20}}));
+ }
+ if(showMarkers){
+  var points=features.map(f=>({feature:f,position:center(f),value:rate(rowFor(f))})).filter(p=>p.value!==null);
+  layers.push(new deck.ScatterplotLayer({id:'country-approval-markers',data:points,pickable:true,stroked:true,lineWidthMinPixels:.7,getPosition:d=>d.position,getRadius:d=>25000+d.value*100000,radiusMinPixels:2,radiusMaxPixels:8,getFillColor:d=>color(d.value,245),getLineColor:[236,255,254,210]}));
+ }
+ view.setProps({layers:layers});inspect();
+}
+function parseCSV(s){
+ var rows=[],r=[],v='',quoted=false;for(var i=0;i<s.length;i++){var c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){r.push(v);v='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&s[i+1]==='\n')i++;r.push(v);v='';if(r.some(x=>x.trim()))rows.push(r);r=[];}else v+=c;}r.push(v);if(r.some(x=>x.trim()))rows.push(r);
+ var names=(rows.shift()||[]).map(x=>x.trim().toLowerCase());return rows.map(row=>Object.fromEntries(names.map((k,j)=>[k,row[j]])));
+}
+function importRows(rows){
+ if(!Array.isArray(rows))throw Error('Expected an array of records');
+ var valid=0,invalid=0;for(var r of rows){
+  var law=safe(r.law_id||r.lawId),country=safe(r.country||r.iso_numeric||r.country_id||r.iso3).trim();
+  var yes=Number(r.yes),no=Number(r.no),abstain=Number(r.abstain??0),eligible=r.eligible==null||r.eligible===''?null:Number(r.eligible);
+  if(!canon.test(law)||!country||![yes,no,abstain].every(n=>Number.isSafeInteger(n)&&n>=0)||(eligible!==null&&(!Number.isSafeInteger(eligible)||eligible<yes+no+abstain))){invalid++;continue;}
+  records.set(key(law,country),{yes,no,abstain,eligible});valid++;
+ }
+ if(valid){mode='actual';$('mode').value='actual';}
+ $('mode').options[0].text='Actual approval records ('+records.size+' imported)';
+ $('importStatus').textContent=valid+' rows imported; '+invalid+' invalid. Imported counts are unverified, not official polls.';draw();
+}
+async function loadMap(){
+ if(!window.deck||!window.topojson){message('Map libraries failed to load. Use an HTTP(S) page with access to deck.gl and topojson.');return;}
+ try{
+  var response=await fetch(WORLD_URL);if(!response.ok)throw Error('HTTP '+response.status);
+  var json=await response.json();features=topojson.feature(json,json.objects.countries).features.filter(f=>f.geometry);
+  $('countryCount').textContent=features.length+' geographic zones';
+  view=new deck.Deck({parent:$('map'),views:new deck.MapView({repeat:false}),controller:true,initialViewState:{longitude:10,latitude:19,zoom:1.2,pitch:12,bearing:0},
+   parameters:{clearColor:[6,17,30,255]},
+   getTooltip:({object})=>{if(!object)return null;var f=object.feature||object,r=rate(rowFor(f));return {text:(f.properties?.name||f.id)+' · '+(r==null?'No approval data':(r*100).toFixed(1)+'% approval'+(mode==='demo'?' (synthetic)':''))};},
+   onClick:({object})=>{if(object){picked=object.feature||object;draw();}}});
+  draw();
+ }catch(err){message('Unable to load country boundaries: '+err.message);}
+}
+$('law').addEventListener('change',()=>{selectedLaw=$('law').value;populate();draw();});
+$('search').addEventListener('input',()=>{populate();draw();});
+['zones','approval','columns','markers'].forEach(id=>$(id).addEventListener('change',draw));
+$('mode').addEventListener('change',e=>{mode=e.target.value;$('importStatus').textContent=mode==='demo'?'Synthetic preview ONLY — deterministic fabricated counts, no real-world meaning.':'Actual mode — no country support unless verified data is imported.';draw();});
+$('refresh').addEventListener('click',loadLaws);
+$('upload').addEventListener('change',async e=>{var f=e.target.files[0];if(!f)return;try{var s=await f.text(),rows=f.name.toLowerCase().endsWith('.json')?JSON.parse(s):parseCSV(s);importRows(Array.isArray(rows)?rows:(rows.records||rows.approvals||[]));}catch(err){$('importStatus').textContent='Import failed: '+err.message;}});
+$('clear').addEventListener('click',()=>{records.clear();$('upload').value='';$('mode').options[0].text='Actual approval records (none loaded)';$('importStatus').textContent='Approval data cleared.';draw();});
+$('sample').addEventListener('click',()=>{var data='law_id,country,yes,no,abstain,eligible\nHGA-001,840,500,300,100,1200\n';var blob=new Blob([data],{type:'text/csv'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='helios-country-approval-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),400);});
+Promise.all([loadLaws(),loadMap()]);
+})();
+</script>
+</body>
+</html>
