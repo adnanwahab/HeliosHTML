@@ -141,8 +141,21 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </style>
 <style>.top-actions{flex-wrap:wrap;justify-content:flex-end;min-width:0}.community-link{display:inline-flex;align-items:center}.community-link:hover{border-color:var(--accent)}@media(max-width:700px){header.wrap{flex-wrap:wrap}.top-actions{justify-content:flex-start;width:100%}}</style>
 <link rel="stylesheet" href="./public/pr-composer.css">
+<style>
+.magazine-invitation{background:#1b3029;border-bottom:1px solid var(--line)}
+.magazine-invitation .wrap{width:min(100% - 40px,1560px);display:flex;align-items:center;justify-content:space-between;gap:10px 32px;padding:18px 0}
+.magazine-invitation p{margin:0;font-size:clamp(16px,1.6vw,21px);font-weight:600;line-height:1.45}
+.magazine-invitation strong{display:block;color:var(--accent);font-size:clamp(18px,2vw,26px);line-height:1.25;letter-spacing:-.025em}
+@media(max-width:700px){.magazine-invitation .wrap{width:calc(100% - 24px);flex-direction:column;align-items:flex-start;gap:6px;padding:16px 0}}
+</style>
 </head>
 <body>
+<aside class="magazine-invitation" aria-labelledby="magazine-invitation-title">
+  <div class="wrap">
+    <p id="magazine-invitation-title">Want to start a VR / webGPU / hologram / neural ink magazine?</p>
+    <p><strong>What do we call it?!?!</strong></p>
+  </div>
+</aside>
 <header class="wrap"><div class="brand"><span class="sun" aria-hidden="true">✳</span> HELIOS AI</div><div class="top-actions"><a class="docs-trigger" id="features-link" href="./features" style="text-decoration:none">All features</a><button class="helios-account-trigger" type="button" id="account-open" data-open-login>Sign in</button><div class="topnote">A shared civic workshop</div><a class="footer-archive" href="./grid.html">Grid story ↗</a><a class="footer-archive" href="./lunch.html">Vote for lunch ↗</a><a class="docs-trigger" id="mystery-link" href="./public/mystery.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Play the mystery ↗</a><a class="docs-trigger launch-link" href="./launch-dashboard.html" style="text-decoration:none">Launch dashboard</a><a class="docs-trigger community-link" href="./contribute.html" style="text-decoration:none">Contribute ↗</a><button class="docs-trigger" type="button" id="pr-compose-open" aria-haspopup="dialog" aria-controls="pr-compose">✎ Propose a change</button><button class="docs-trigger" type="button" id="docs-open" aria-haspopup="dialog" aria-controls="docs-drawer">Docs ↗</button></div></header>
 <dialog id="pr-compose" aria-labelledby="pr-compose-title">
   <div class="pr-compose-head"><div><p class="eyebrow">HELIOS / CONTRIBUTE</p><h2 id="pr-compose-title">What should we build next?</h2></div><button type="button" class="secondary" id="pr-compose-close" aria-label="Close message modal">×</button></div>
