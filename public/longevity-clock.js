@@ -230,11 +230,12 @@ function setupModel() {
       const particles = new T.Points(pointsGeometry,new T.PointsMaterial({color:0xa9ddbb,size:.025,transparent:true,opacity:.46,depthWrite:false})); scene.add(particles);
       const canvas = renderer.domElement; canvas.setAttribute('aria-hidden','true'); stage.append(canvas);
       let disposed = false, lost = false, dirty = true, firstFrame = true, running = !motionPreference.matches, phase = 0, lastTime = 0;
-      const orbit = {theta:.57, phi:1.19, radius:10.5}, pointers = new Map(); let pinch = 0;
+      const orbit = {theta:.57, phi:1.19, radius:10.5}, pointers = new Map(); let pinch = 0, fittedRadius = 10.5;
       const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
       const updateMotionButton = () => {$('toggle-motion').textContent = running ? 'Pause flight' : 'Play flight'; $('toggle-motion').setAttribute('aria-pressed',String(!running));};
       const cameraPosition = () => {camera.position.set(target.x + orbit.radius*Math.sin(orbit.phi)*Math.sin(orbit.theta),target.y + orbit.radius*Math.cos(orbit.phi),target.z + orbit.radius*Math.sin(orbit.phi)*Math.cos(orbit.theta)); camera.lookAt(target);};
-      const resize = () => {const width = stage.clientWidth, height = stage.clientHeight; if (!width || !height) return; camera.aspect = width/height; camera.updateProjectionMatrix(); renderer.setSize(width,height,false); if (firstFrame) orbit.radius = 10.5*Math.max(1,1/camera.aspect); dirty = true;};
+      const fitRadius = () => 10.5*Math.max(1,1.15/camera.aspect);
+      const resize = () => {const width = stage.clientWidth, height = stage.clientHeight; if (!width || !height) return; camera.aspect = width/height; camera.updateProjectionMatrix(); renderer.setSize(width,height,false); const nextFit = fitRadius(); orbit.radius *= nextFit/fittedRadius; fittedRadius = nextFit; dirty = true;};
       const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(stage); resize();
       function frame(time = 0) {
         if (disposed || lost || !firstFrame && (!visible || document.hidden)) {lastTime = time; return;}
@@ -258,7 +259,7 @@ function setupModel() {
       const onRestored = () => {if (!disposed) start();}; canvas.addEventListener('webglcontextlost',onLost); canvas.addEventListener('webglcontextrestored',onRestored);
       runtime = {
         zoom,
-        setView(view) {orbit.theta = view === 'front' ? 0 : view === 'side' ? Math.PI/2 : .57; orbit.phi = view === 'side' ? 1.30 : 1.19; orbit.radius = 10.5*Math.max(1,1/camera.aspect); dirty = true; for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));},
+        setView(view) {orbit.theta = view === 'front' ? 0 : view === 'side' ? Math.PI/2 : .57; orbit.phi = view === 'side' ? 1.30 : 1.19; orbit.radius = fitRadius(); dirty = true; for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));},
         setRunning(value) {running = value; lastTime = 0; dirty = true; updateMotionButton(); message(running ? 'Flight playing. Camera controls are available.' : 'Flight paused. Camera controls are still available.');},
         toggle() {this.setRunning(!running);},
         key(event) {
