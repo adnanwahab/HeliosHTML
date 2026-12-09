@@ -9,6 +9,17 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Preserve the former homepage as a first-class workshop route.
+[[redirects]]
+  from = "/workshop"
+  to = "/workshop.html"
+  status = 200
+
+[[redirects]]
+  from = "/workshop/"
+  to = "/workshop.html"
+  status = 200
+
 # Canonical public Helios design list.
 # Archive-era HTML routes are force-shadowed so visitors do not encounter the
 # old 100/118-law collections as the current published list.
