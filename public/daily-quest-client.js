@@ -181,7 +181,7 @@ function setupSwarm() {
   });
 }
 
-function setupNewsletter() {
+export function setupNewsletter() {
   const form = $('newsletter-form'), email = $('newsletter-email'), consent = $('newsletter-consent'), submit = $('newsletter-submit'), status = $('newsletter-status');
   let busy = false;
   function sync() { submit.disabled = busy || !consent.checked; email.disabled = busy; consent.disabled = busy; }
@@ -190,7 +190,7 @@ function setupNewsletter() {
     event.preventDefault();
     if (busy || !consent.checked) return;
     if (!email.value.trim() || !email.checkValidity()) { email.reportValidity(); status.textContent = 'Enter a valid email address.'; status.dataset.state = 'error'; return; }
-    const body = new URLSearchParams({'form-name':'llamatools-election-newsletter', email:email.value.trim(), company:$('newsletter-company').value, source:'slide-100', consent:'election-news'}).toString();
+    const body = new URLSearchParams({'form-name':'llamatools-election-newsletter', email:email.value.trim(), company:$('newsletter-company').value, source:form.dataset.newsletterSource || 'slide-100', consent:'election-news'}).toString();
     busy = true; sync(); status.textContent = 'Saving your email opt-in…'; status.dataset.state = '';
     try {
       const response = await fetch('/public/daily-quest.html', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body, signal:AbortSignal.timeout(15000)});
@@ -203,6 +203,7 @@ function setupNewsletter() {
   sync();
 }
 
-if (typeof document !== 'undefined' && $('quest-title')) {
-  setupDailyQuest(); setupLenses(); setupSwarm(); setupNewsletter();
+if (typeof document !== 'undefined') {
+  if ($('quest-title')) { setupDailyQuest(); setupLenses(); setupSwarm(); }
+  if ($('newsletter-form')) setupNewsletter();
 }

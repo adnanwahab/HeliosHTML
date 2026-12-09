@@ -2,12 +2,13 @@
 
 Source of truth: `public/helios-published-bills.json`. This is the **approved public display list**, not a database of enacted legislation.
 
-- 100 potential design spaces; only #1–#18 currently appear as full-screen panels.
-- **17 editorial draft ideas** in positions #1–#18, with #15 intentionally empty.
-- Slots appear in user-approved order: Free Weed (#1), Neuralink 311 Pensieve (#2), UBI (#3), Longevity (#4), corporate 311 (#5), relationship app (#6), Rainbow Brain (#7), nitrous safety (#8), arcology (#9), therapy (#10), Dr. Katz discussion (#11), courtroom of the future (#12), Dynamicland (#13), autonomous vehicles (#14), open (#15), space camps (#16), psychohistory (#17), SimTube (#18).
+- 100 potential design spaces; **20 numbered panels** appear at #1–#19 and #100. Positions #20–#99 remain unpublished.
+- **19 editorial draft ideas**, with #15 intentionally empty.
+- Slots appear in user-approved order: Free Weed (#1), Neuralink 311 Pensieve (#2), UBI (#3), Longevity (#4), corporate 311 (#5), relationship app (#6), Rainbow Brain (#7), nitrous safety (#8), arcology (#9), therapy (#10), Dr. Katz discussion (#11), courtroom of the future (#12), Dynamicland (#13), autonomous vehicles (#14), open (#15), space camps (#16), psychohistory (#17), SimTube (#18), biotech reactors and 10× medical research funding (#19), and “Fake news or grand design or improv comedy?” (#100).
 - #18 links to the playable SimTube prototype at `/simtube`; simulations are interactive demonstrations, not automatically validated forecasts.
 - #2 now shows a four-component Pensieve Toolkit: consent-first 311 lab, illustrative 3D connectome, the [Digital Pensieve Museum](https://digital-pensieve.fly.dev/), and Daily Quest Club at `/public/daily-quest.html`. The museum opens in an opt-in iframe dialog on wider screens, with a direct link when embedding is blocked or on small screens. Daily Quest Club offers one daily task, browser-local journal entries, and a free digital art download; café and garden reward concepts do not establish fulfillment partners. These examples do not expose private journals or claim neural memory decoding.
-- The Daily Quest Club carousel entry is explicitly labeled **Slide 100** at `/carousel#fake-news-grand-design-improv`. It follows the existing 65 entries without inventing or publishing slides 66–99; the carousel position counter remains distinct from its requested label.
+- On December 9, 2026, the user explicitly authorized adding #19 and #100 to the index’s public bill list. #19 proposes biotech reactor hubs in every city and a 10× public biotech and medical research funding target; it reuses `/public/happybearlandia-bioreactors.html`. #4 retains its separate, existing proposal to triple public health and medical research funding. Neither multiplier is an enacted budget or a delivered result.
+- #100 is titled exactly “Fake news or grand design or improv comedy?” and links to `/public/daily-quest.html`. Its Daily Quest Club carousel entry is also explicitly labeled **Slide 100** at `/carousel#fake-news-grand-design-improv`. The carousel entry follows the existing 65 entries without creating filler entries; its position counter remains distinct from the requested label and the public bill number.
 - #11 is a community-suggested political leadership discussion, not an endorsement or a claim of candidacy.
 - #7's orchestration themes are speculative subjects for examination, not factual claims.
 - The Neuralink and dating proposals do **not** imply third-party API or product access; outside integrations require authorization and privacy review.
@@ -16,7 +17,7 @@ Source of truth: `public/helios-published-bills.json`. This is the **approved pu
 
 ## Canonical visitor routes
 
-`/laws?bill=N` (N=1–18), `/votes`, `/heliosai_acts_orbit`, and legacy HTML entry points → `/public/helios-published-laws.html`.
+`/?bill=N`, `/laws?bill=N` (N=1–19 or 100), `/votes`, `/heliosai_acts_orbit`, and legacy HTML entry points → `/public/helios-published-laws.html`.
 
 `/published-bills.json` → `/public/helios-published-bills.json`.
 
@@ -29,14 +30,14 @@ Generic `/api/catalog` and `/api/laws` remain legacy R&D APIs; they may return t
 - Each proposal uses its own minimum one-viewport-height screen, including open slots.
 - Every adjacent screen is separated by an exact **1px dotted pink border**.
 - Deep links select the corresponding screen and scroll to it on load, while scrolling updates `?bill=N`.
-- Readers can use the **ALL 18** jump dialog, next links, keyboard navigation, and external demo links.
+- Readers can use the **ALL 20** jump dialog, next links, keyboard navigation, and external demo links. Navigation follows published slot order, including the jump from #19 to #100.
 - Browser-local response notes are private and use a new `helios.published.v2.reading.*` key namespace to avoid confusing old per-number notes after reordering.
 - All content is explicitly described as editorial, not enacted or a public vote.
 
 ## Publishing protocol
 
 1. Require explicit user approval before editing numbered public slots.
-2. Keep #15 and slots #19–#100 unpublished until an authorized new list is provided.
+2. Keep #15 open and slots #20–#99 unpublished until an authorized new list is provided. The December 9, 2026 request explicitly authorizes #19 and #100.
 3. Keep editorial drafts, open slots and prototype games distinct.
 4. Don't call device-local reading notes public votes.
 5. Run `node --test test/helios-published-bills.test.js` and `npm run build` before merging.

@@ -64,6 +64,17 @@ try {
     await page.screenshot({path:join(output,'daily-quest-mobile.png'),fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
+  // Exact index routes for the newly authorized, non-contiguous bill numbers.
+  for (const number of [19,100]) {
+    const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
+    const panel = page.locator('#law-' + number);
+    if (remote && (!response?.ok() || !await panel.count())) continue;
+    await panel.waitFor({state:'visible',timeout:20000});
+    await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
   // Capture the complete feature directory and new workspaces first. These
   // views make no public submissions and need no provider credentials.
   for (const [route, selector, name] of [

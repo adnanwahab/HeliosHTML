@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "18 numbered public design slots (#1–#18): 17 editorial draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
-  "publishedDraftCount": 17,
+  "description": "20 numbered public design slots (#1–#19 and #100): 19 editorial draft concepts and one intentionally open slot (#15). Positions #20–#99 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
+  "publishedDraftCount": 19,
   "slots": [
     {
       "number": 1,
@@ -169,6 +169,24 @@
       "summary": "Build a YouTube-like public library for interactive simulations. Explore playable worlds, change parameters, remix experiments, and share what happened instead of only watching videos. Study public access to creative simulation tools and interoperable engine exports.",
       "safeguards": "Label fictional and synthetic scenarios; distinguish demonstrations from evidence or scientific forecasts; respect creators’ rights and licenses; protect privacy; ensure accessible controls, moderation, and transparent model assumptions.",
       "demo": "/simtube",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 19,
+      "title": "Biotech Reactors in Every City · 10× Medical Research Funding",
+      "category": "Biotechnology & public research",
+      "summary": "Propose community-serving biotech reactor hubs in every city and a tenfold public biotech and medical research funding target, defined against a published baseline. Start with independently reviewed pilots and track access, costs, and credible health outcomes.",
+      "safeguards": "Independent biosafety and ethics oversight, qualified operators, equitable access, transparent budgets, environmental review, and evidence-based evaluation.",
+      "demo": "/public/happybearlandia-bioreactors.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 100,
+      "title": "Fake news or grand design or improv comedy?",
+      "category": "Creativity, media & everyday life",
+      "summary": "Explore one playful daily task that can be added to a private journal and unlocks a free digital art download. Compare reported evidence, speculative grand designs, and fictional improv without presenting generated stories as verified events.",
+      "safeguards": "Private journaling, explicit sharing choices, clear separation of facts and fiction, and transparent reward terms. Café and garden rewards remain examples until fulfillment partners exist.",
+      "demo": "/public/daily-quest.html",
       "status": "editorial_draft"
     }
   ],

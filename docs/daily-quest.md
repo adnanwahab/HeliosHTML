@@ -2,6 +2,10 @@
 
 Open /carousel#fake-news-grand-design-improv or /public/daily-quest.html. The live carousel had 65 entries when this was added; the new 66th entry carries the requested explicit label “Slide 100.” Existing ordering is preserved.
 
+On December 9, 2026, the user also explicitly requested this concept on the index as public bill **#100**, titled exactly “Fake news or grand design or improv comedy?” Open `/?bill=100` or `/laws?bill=100`. The public list now contains #1–#19 and #100: 20 numbered panels, 19 editorial drafts, and the intentionally open #15. Positions #20–#99 remain unpublished.
+
+The same request adds public bill **#19**, “Biotech Reactors in Every City · 10× Medical Research Funding,” linked to the existing `/public/happybearlandia-bioreactors.html` demonstration. Its tenfold target is a new funding proposal requiring a published baseline and independent review; #4 retains the earlier proposal to triple public health and medical research funding. Existing simulations and proposed funding multipliers do not establish operating facilities, approved appropriations, or verified medical outcomes.
+
 The public GET /api/daily-quest returns exactly one curated activity per America/Chicago date. It is deterministic, read-only, and independent of private databases, journal data, email credentials, or paid model calls. This example uses a curated generator; it does not claim to call an LLM.
 
 Accepting the task creates one entry in the existing browser journal (helios-private-journal-v1). Completion appends a reflection without replacing manual edits or unrelated entries. Malformed storage is left unchanged. The free reward is the downloadable CC0 sticker sheet. Coffee and seed packets remain illustrative partner concepts.

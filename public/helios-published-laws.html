@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080a17">
-<meta name="description" content="Explore 18 Helios AI public bill design spaces, one full-screen proposal at a time. Seventeen editorial drafts, one open idea, and a pink dotted line between every future.">
-<meta property="og:title" content="Helios AI — 18 Futures, One Screen at a Time">
-<meta property="og:description" content="Swipe through 18 community bill design spaces. Seventeen drafts and one open slot, with research questions, safeguards, and interactive demos.">
+<meta name="description" content="Explore 20 Helios AI public bill design spaces, including Bill 19 and Bill 100. Nineteen editorial drafts, one open idea, and a pink dotted line between every future.">
+<meta property="og:title" content="Helios AI — 20 Futures, One Screen at a Time">
+<meta property="og:description" content="Swipe through 20 community bill design spaces, including biotech cities and Bill 100. Nineteen drafts and one open slot, with safeguards and interactive demos.">
 <link rel="canonical" href="https://helioshtml.com/laws">
-<title>HELIOS AI — 18 Public Bill Designs</title>
+<title>HELIOS AI — 20 Public Bill Designs</title>
 <style>
 :root{color-scheme:dark;--night:#070916;--ink:#f5f2ff;--sub:#b4accb;--pink:#ff87ce;--mint:#90f8de;--hair:#ff8dd1}
 *{box-sizing:border-box}
@@ -141,6 +141,15 @@ h1,h2,h3,p{margin-top:0}
 @media(max-width:960px){.pensieve-bill .art{height:490px;min-height:490px;max-width:640px}.pensieve-bill .art-core{width:100%;height:100%}}
 @media(max-width:580px){.pensieve-bill .art{height:480px;min-height:480px;max-width:100%}.pensieve-bill .art-core{padding:14px}.memory-module{padding:11px;min-height:78px}.memory-suite-head strong{font-size:22px}.museum-head{padding:11px}.museum-head h2{font-size:15px}.museum-tools a{font-size:10px}.museum-head p{display:none}.museum-fallback{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art-core,.orbit{animation:none}.progress{transition:none}.action{transition:none}}
+
+/* Newly authorized, non-contiguous public Bills 19 and 100. */
+.quest-bill .art-core{width:100%;height:78%;aspect-ratio:auto;transform:none;animation:none;border-radius:20px}
+.quest-bill .art-core:after{display:none}.bill-constructor{display:block;width:100%;height:100%;object-fit:cover}
+.biotech-emblem{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px;transform:rotate(8deg)}
+.biotech-emblem>span{font-size:70px;line-height:1}.biotech-emblem strong{font-size:clamp(70px,9vw,150px);line-height:.9;color:var(--accent);letter-spacing:-.09em}.biotech-emblem b{font-size:11px;letter-spacing:.09em}.biotech-emblem small{font-size:11px;color:#c7c3d6}
+.studio-newsletter{padding:65px clamp(24px,7.6vw,150px);display:grid;grid-template-columns:1fr 1fr;gap:50px;background:#24172f;border-top:1px dotted #ff87ce;scroll-snap-align:start}
+.studio-newsletter h2{font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.05em;margin:0 0 20px}.studio-newsletter p{color:#c8bed4}.studio-newsletter label{display:block;font-size:14px;margin-bottom:10px}.studio-newsletter input[type=email]{width:100%;padding:13px;border:1px solid #8e789e;border-radius:8px;background:#140f23;color:#fff;font:inherit;margin-bottom:14px}.studio-newsletter .consent{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px}.studio-newsletter .consent input{margin-top:5px;accent-color:#d5f76c;width:18px;height:18px;flex:none}.studio-newsletter button{padding:13px 25px;border:0;border-radius:100px;background:#d5f76c;color:#1a2110;font-weight:800;min-height:48px}.studio-newsletter button:disabled{opacity:.45}.studio-newsletter .status{font-size:13px;line-height:1.6;min-height:40px;margin-top:16px}.studio-newsletter .status[data-state=error]{color:#ffb29b}.studio-newsletter .honey{position:absolute;left:-9999px;width:1px;overflow:hidden}.studio-footer{padding:34px 24px 46px;text-align:center;background:#160f23}.studio-footer strong{display:block;font-size:34px;letter-spacing:-.06em}.studio-footer strong span{color:#ff9b73}.studio-footer p{margin:5px 0;font-size:14px;color:#c5bad0}
+@media(max-width:650px){.studio-newsletter{grid-template-columns:1fr;gap:20px;padding:45px 22px}.biotech-emblem{gap:7px}.biotech-emblem>span{font-size:45px}.biotech-emblem strong{font-size:70px}.biotech-emblem b,.biotech-emblem small{font-size:9px}.counter{letter-spacing:0}.sitebar{gap:7px}.brand{font-size:11px}}
 </style>
 </head>
 <body>
@@ -149,13 +158,13 @@ h1,h2,h3,p{margin-top:0}
  <div class="sitebar-note">Public bill design studio</div>
  <div class="header-spacer"></div>
  <a class="blog-nav" id="blog-link" href="./helios-blog.html">Blog</a>
- <div class="counter" aria-live="polite"><b id="current-number">01</b> / 18</div>
- <button class="nav-button" id="open-picker" type="button" aria-haspopup="dialog">ALL 18 ↗</button>
+ <div class="counter" aria-live="polite">BILL <b id="current-number">01</b><span id="current-position"> · 1 / 20</span></div>
+ <button class="nav-button" id="open-picker" type="button" aria-haspopup="dialog">ALL 20 ↗</button>
  <div class="progress" id="progress" aria-hidden="true"></div>
 </header>
-<main id="screens" aria-label="18 public design spaces"><div class="loading" role="status">Loading the 18 Helios proposals…</div></main>
+<main id="screens" aria-label="20 public design spaces"><div class="loading" role="status">Loading the 20 Helios proposals…</div></main>
 <dialog class="picker" id="bill-picker" aria-labelledby="picker-heading">
- <div class="picker-head"><div><h2 id="picker-heading">18 spaces for the future</h2><p>17 draft ideas · 1 open slot · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
+ <div class="picker-head"><div><h2 id="picker-heading">20 spaces for the future</h2><p>19 draft ideas · 1 open slot · includes Bill 100 · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
  <nav class="picker-grid" id="picker-grid" aria-label="Jump to a proposal"></nav>
 </dialog>
 <dialog class="connectome-dialog" id="connectome-dialog" aria-labelledby="connectome-heading">
@@ -174,24 +183,29 @@ h1,h2,h3,p{margin-top:0}
  <div class="museum-fallback"><span>If the museum cannot be embedded, open the original site.</span><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open externally ↗</a></div>
 </dialog>
 <footer class="afterword">Helios AI · Community design concepts, not enacted laws, endorsements, established claims, or recorded public votes. Responses are saved only in this browser. Explore the separate <a href="/public/lunar-city-design-challenge.html">Lunar City Design Challenge</a> game (#104), or <a href="/contribute">collaborate on a proposal</a>. Older 100-goal simulations are archival research, not this published list.</footer>
+
+<section class="studio-newsletter" aria-labelledby="newsletter-heading"><div><h2 id="newsletter-heading">To vote in our daily election…</h2><p>Please put your email and subscribe to our newsletter.</p></div><form id="newsletter-form" name="llamatools-election-newsletter" method="POST" data-netlify="true" netlify-honeypot="company" data-newsletter-source="bill-index"><input type="hidden" name="form-name" value="llamatools-election-newsletter"><input type="hidden" name="source" value="bill-index"><label for="newsletter-email">Your email</label><input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required><label class="consent"><input type="checkbox" id="newsletter-consent" name="consent" value="election-news" required><span>I want Llamatools election news by email.</span></label><div class="honey" aria-hidden="true"><label for="newsletter-company">Leave this blank</label><input id="newsletter-company" name="company" tabindex="-1" autocomplete="off"></div><button id="newsletter-submit">Subscribe</button><p id="newsletter-status" class="status" role="status">Your address goes to the Llamatools election-news signup list. Newsletter delivery is being set up. Subscribing does not cast a vote.</p></form></section>
+<footer class="studio-footer"><strong>llamatools <span>♥</span></strong><p>LLC / nonprofit design studio</p><p>Adnan Groundbear Wahab &amp; Mark Chakthan</p></footer>
+<script type="module" src="/public/daily-quest-client.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 $('blog-link').href=location.pathname.includes('/public/')?new URL('./helios-blog.html',location.href).href:'/public/helios-blog.html';
 const PALETTE=['#a6f5b4','#89e3ff','#ffe79f','#ffb3bf','#8be7ef','#f6aaf0','#c5a8ff','#9ce2d8','#a6ef91','#ffbad6','#f7c6a0','#fbacd6','#ffdd8d','#a8e6ff','#d4b6ff','#b3c5ff','#ffa1c4','#fc9eb7'];
 const SYMBOLS=['🌿','🧠','💸','⏳','📣','💞','🌈','♻️','🌱','💗','⚕️','⚖️','🎨','🚘','✧','🚀','🔎','▶️'];
-const TOTAL=18;
+const TOTAL=20;
+const BILL_NUMBERS=[...Array.from({length:19},(_,i)=>i+1),100];
 const ALIASES={'UBI':3,'UBI-002':3,'PNS-311':2,'ARC-001':9,'NITROUS':8,'RAINBOW':7,'DRUID-118':17};
 const state={slots:[],active:1,ready:false};
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two=n=>String(n).padStart(2,'0');
 function changeUrl(n){const u=new URL(location.href);u.searchParams.set('bill',String(n));history.replaceState(null,'',u)}
-function setActive(n,writeUrl=true){if(!Number.isInteger(n)||n<1||n>TOTAL||state.active===n&&state.ready)return;state.active=n;state.ready=true;$('current-number').textContent=two(n);$('progress').style.width=(n/TOTAL*100).toFixed(2)+'%';if(writeUrl)changeUrl(n)}
+function setActive(n,writeUrl=true){const index=BILL_NUMBERS.indexOf(n);if(index<0||state.active===n&&state.ready)return;state.active=n;state.ready=true;$('current-number').textContent=two(n);$('current-position').textContent=' · '+(index+1)+' / '+TOTAL;$('progress').style.width=((index+1)/TOTAL*100).toFixed(2)+'%';if(writeUrl)changeUrl(n)}
 function jump(n,behavior='smooth'){const node=$('law-'+n);if(node){setActive(n);node.scrollIntoView({behavior,block:'start'})}}
 function screen(b){
- const n=b.number,open=!b.title,s=document.createElement('section');
- s.className='law-screen'+(open?' open':'')+(n===18?' simtube-bill':'')+(n===2?' pensieve-bill':'');s.id='law-'+n;s.dataset.serial=two(n);
- s.style.setProperty('--accent',PALETTE[n-1]);s.style.setProperty('--glow',PALETTE[n-1]+'28');
+ const n=b.number,index=BILL_NUMBERS.indexOf(n),open=!b.title,s=document.createElement('section');
+ s.className='law-screen'+(open?' open':'')+(n===18?' simtube-bill':'')+(n===2?' pensieve-bill':'')+(n===19?' biotech-bill':'')+(n===100?' quest-bill':'');s.id='law-'+n;s.dataset.serial=two(n);
+ s.style.setProperty('--accent',PALETTE[index%PALETTE.length]);s.style.setProperty('--glow',PALETTE[index%PALETTE.length]+'28');
  s.setAttribute('aria-labelledby','title-'+n);
  const title=esc(b.title||'An open space for your next idea');
  const header=esc(b.category||'Open proposal slot');
@@ -210,9 +224,9 @@ function screen(b){
  '<a class="memory-module featured" href="'+esc(museumTarget)+'" data-museum-open target="_blank" rel="noopener noreferrer" aria-haspopup="dialog"><span class="memory-module-icon" aria-hidden="true">🏛️</span><span class="memory-module-copy"><b>Digital Pensieve Museum</b><small>Visualizations, Braindance exhibits and experiments</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
  (dailyQuestTarget?'<a class="memory-module" href="'+esc(dailyQuestTarget)+'"><span class="memory-module-icon" aria-hidden="true">✦</span><span class="memory-module-copy"><b>Daily Quest Club · Slide 100</b><small>One playful task, a private journal entry, and free digital art</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>':'')+
  '<p class="memory-suite-foot">Museum preview loads only when selected. Open its site directly for full browser features.</p></div>':'';
- const art=n===2&&memoryPanel?memoryPanel:n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':n===18?'<iframe class="simtube-frame" src="/simtube" title="SimTube — playable simulation gallery" loading="lazy"></iframe>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[n-1]+'</span>';
+ const art=n===100?'<img class="bill-constructor" src="/public/media/universal-constructor-concept.png" alt="AI-generated speculative universal constructor">':n===19?'<div class="biotech-emblem"><span aria-hidden="true">🧬</span><strong>10×</strong><b>BIOTECH + MEDICAL RESEARCH</b><small>Proposed funding multiplier</small></div>':n===2&&memoryPanel?memoryPanel:n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':n===18?'<iframe class="simtube-frame" src="/simtube" title="SimTube — playable simulation gallery" loading="lazy"></iframe>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[index%SYMBOLS.length]+'</span>';
  const note=open?'':'<div class="notes"><span>Private reading note — not a public vote</span><div class="note-buttons" role="group" aria-label="Your private response to law '+n+'"><button type="button" data-choice="support" aria-pressed="false">Interesting</button><button type="button" data-choice="amend" aria-pressed="false">Revise it</button><button type="button" data-choice="question" aria-pressed="false">Need evidence</button></div><p class="note-status" role="status">Saved locally on your device only.</p></div>';
- s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · LAW '+two(n)+' / '+TOTAL+'</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+connectomeAction+museumAction+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" '+(n===2?'aria-label="Interactive components for Bill 2"':'role="img" aria-label="Illustrative visual for proposal '+n+'"')+'><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>'+two(n)+' / '+TOTAL+' · 1px dotted pink divider ↓</span>'+(n<TOTAL?'<a class="next" href="#law-'+(n+1)+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
+ s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · BILL '+two(n)+' · '+(index+1)+' / '+TOTAL+'</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+connectomeAction+museumAction+(n===19?'<a class="action secondary" href="?bill=4">Compare Bill 4’s existing 3× proposal</a>':'')+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" '+(n===2?'aria-label="Interactive components for Bill 2"':'role="img" aria-label="Illustrative visual for proposal '+n+'"')+'><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>BILL '+two(n)+' · '+(index+1)+' / '+TOTAL+' · 1px dotted pink divider ↓</span>'+(index<TOTAL-1?'<a class="next" href="#law-'+BILL_NUMBERS[index+1]+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
  const key='helios.published.v2.reading.'+n,buttons=[...s.querySelectorAll('[data-choice]')];
  let selected='';try{selected=localStorage.getItem(key)||''}catch{}
  for(const btn of buttons){btn.setAttribute('aria-pressed',String(btn.dataset.choice===selected));btn.addEventListener('click',()=>{
@@ -225,10 +239,10 @@ function screen(b){
 function nearest(){const nodes=[...document.querySelectorAll('.law-screen')];let choice=1,distance=Infinity;const middle=innerHeight*.50;for(const node of nodes){const r=node.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-middle);if(d<distance){distance=d;choice=Number(node.id.slice(4))}}return choice}
 let scrollPending=false;
 function onScroll(){if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;if(state.ready)setActive(nearest())})}
-function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==TOTAL||data.slots.filter(x=>x.title).length!==TOTAL-1||data.slots.some((x,i)=>x.number!==i+1))throw Error('Unexpected published catalog');
+function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==TOTAL||data.slots.filter(x=>x.title).length!==TOTAL-1||data.slots.some((x,i)=>x.number!==BILL_NUMBERS[i]))throw Error('Unexpected published catalog');
  state.slots=data.slots;const screens=$('screens'),picker=$('picker-grid');screens.replaceChildren();picker.replaceChildren();
  for(const b of data.slots){screens.append(screen(b));const a=document.createElement('a');a.href='#law-'+b.number;a.className='pick';a.innerHTML='<span class="pick-n">'+two(b.number)+'</span><span class="pick-t">'+esc(b.title||'Open — propose your idea')+'</span>';a.addEventListener('click',()=>{$('bill-picker').close();setActive(b.number)});picker.append(a)}
- const raw=new URL(location.href).searchParams.get('bill'),parsed=Number(raw),n=Number.isInteger(parsed)&&parsed>=1&&parsed<=TOTAL?parsed:(ALIASES[String(raw||'').toUpperCase()]||1);
+ const raw=new URL(location.href).searchParams.get('bill'),parsed=Number(raw),n=BILL_NUMBERS.includes(parsed)?parsed:(ALIASES[String(raw||'').toUpperCase()]||1);
  setActive(n,false);requestAnimationFrame(()=>{const target=$('law-'+n);if(target)target.scrollIntoView({behavior:'instant',block:'start'})});
  window.addEventListener('scroll',onScroll,{passive:true});
 }
@@ -265,8 +279,8 @@ museumDialog.addEventListener('close',()=>museumFrame.removeAttribute('src'));
 $('open-picker').addEventListener('click',()=>$('bill-picker').showModal());
 $('close-picker').addEventListener('click',()=>$('bill-picker').close());
 $('bill-picker').addEventListener('click',e=>{if(e.target===$('bill-picker'))$('bill-picker').close()});
-window.addEventListener('popstate',()=>{const n=Number(new URL(location.href).searchParams.get('bill'));if(n>=1&&n<=TOTAL)jump(n,'instant')});
-window.addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,button,dialog,[contenteditable]'))return;const down=['ArrowDown','PageDown'],up=['ArrowUp','PageUp'];if(down.includes(e.key)){e.preventDefault();jump(Math.min(TOTAL,state.active+1))}else if(up.includes(e.key)){e.preventDefault();jump(Math.max(1,state.active-1))}});
+window.addEventListener('popstate',()=>{const n=Number(new URL(location.href).searchParams.get('bill'));if(BILL_NUMBERS.includes(n))jump(n,'instant')});
+window.addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,button,dialog,[contenteditable]'))return;const down=['ArrowDown','PageDown'],up=['ArrowUp','PageUp'];if(down.includes(e.key)){e.preventDefault();jump(BILL_NUMBERS[Math.min(TOTAL-1,BILL_NUMBERS.indexOf(state.active)+1)])}else if(up.includes(e.key)){e.preventDefault();jump(BILL_NUMBERS[Math.max(0,BILL_NUMBERS.indexOf(state.active)-1)])}});
 const catalogUrl=location.pathname.includes('/public/')?new URL('./helios-published-bills.json',location.href):new URL('/public/helios-published-bills.json',location.origin);
 fetch(catalogUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(build).catch(e=>{$('screens').innerHTML='<div class="loading" role="alert"><div><h2>Catalog temporarily unavailable</h2><p>Unable to load the public proposals: '+esc(e.message)+'</p><a class="action" href="'+esc(catalogUrl.href)+'">Read the JSON catalog ↗</a></div></div>'});
 </script>

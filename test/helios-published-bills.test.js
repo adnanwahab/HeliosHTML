@@ -4,14 +4,14 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public design display has 18 numbered slots, with 17 draft concepts',()=>{
+test('public design display has 20 published slots, preserving bill IDs 1–19 and 100',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
- assert.equal(catalog.slots.length,18);
- assert.deepEqual(catalog.slots.map(s=>s.number),Array.from({length:18},(_,i)=>i+1));
+ assert.equal(catalog.slots.length,20);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:19},(_,i)=>i+1),100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
- assert.equal(catalog.slots.filter(s=>s.title).length,17);
- assert.equal(catalog.publishedDraftCount,17);
+ assert.equal(catalog.slots.filter(s=>s.title).length,19);
+ assert.equal(catalog.publishedDraftCount,19);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
@@ -26,6 +26,15 @@ test('public design display has 18 numbered slots, with 17 draft concepts',()=>{
  assert.match(catalog.slots[16].title,/Psychohistory/);
  assert.match(catalog.slots[17].title,/SimTube/);
  assert.equal(catalog.slots[17].demo,'/simtube');
+ const reactors=catalog.slots.find(slot=>slot.number===19);
+ assert.equal(reactors.title,'Biotech Reactors in Every City · 10× Medical Research Funding');
+ assert.match(reactors.summary,/10\s*[×x]|tenfold|ten times/i);
+ assert.match(reactors.summary,/medical|research/i);
+ assert.equal(reactors.demo,'/public/happybearlandia-bioreactors.html');
+ const dailyQuest=catalog.slots.find(slot=>slot.number===100);
+ assert.equal(dailyQuest.title,'Fake news or grand design or improv comedy?');
+ assert.equal(dailyQuest.demo,'/public/daily-quest.html');
+ assert.equal(dailyQuest.status,'editorial_draft');
 });
 
 test('Lunar #104 is a separate game prototype',()=>{
@@ -45,9 +54,9 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/Lunar City Design Challenge/);
  assert.match(page,/min-height:100svh/);
  assert.match(page,/border-bottom:1px dotted #ff87ce/);
- assert.match(page,/ALL 18/);
+ assert.match(page,/ALL 20/);
  assert.match(page,/data\.slots\.length!==TOTAL/);
- assert.match(page,/const TOTAL=18/);
+ assert.match(page,/const TOTAL=20/);
  assert.match(page,/simtube-frame/);
  assert.match(page,/The Pensieve Toolkit/);
  assert.match(page,/data-museum-open/);
