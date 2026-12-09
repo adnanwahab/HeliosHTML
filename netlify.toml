@@ -76,6 +76,16 @@
 
 # Canonical feature routes. The same table is used by the local/Fly server.
 [[redirects]]
+  from = "/two-worlds"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
+  from = "/two-worlds/"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
   from = "/awareness"
   to = "/public/awareness-filmstrip.html"
   status = 200

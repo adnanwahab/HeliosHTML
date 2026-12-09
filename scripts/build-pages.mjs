@@ -45,7 +45,7 @@ for (const name of demos) {
 }
 await cp(join(root, 'public'), join(out, 'public'), { recursive: true });
 // These feature pages also have portable clean URLs on the static mirror.
-for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awareness-filmstrip.html'], ['courtroom-of-the-future', 'courtroom-of-the-future.html']]) {
+for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awareness-filmstrip.html'], ['courtroom-of-the-future', 'courtroom-of-the-future.html'], ['two-worlds', 'two-worlds.html']]) {
   await mkdir(join(out, route), {recursive: true});
   await copyFile(join(root, 'public', file), join(out, route, 'index.html'));
 }
