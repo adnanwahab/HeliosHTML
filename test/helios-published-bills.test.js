@@ -4,14 +4,14 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public design display has 22 published slots, preserving bill IDs 1–21 and 100',()=>{
+test('public design display has 23 published slots, preserving bill IDs 1–22 and 100',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
- assert.equal(catalog.slots.length,22);
- assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:21},(_,i)=>i+1),100]);
+ assert.equal(catalog.slots.length,23);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:22},(_,i)=>i+1),100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
- assert.equal(catalog.slots.filter(s=>s.title).length,21);
- assert.equal(catalog.publishedDraftCount,21);
+ assert.equal(catalog.slots.filter(s=>s.title).length,22);
+ assert.equal(catalog.publishedDraftCount,22);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
@@ -26,7 +26,12 @@ test('public design display has 22 published slots, preserving bill IDs 1–21 a
  assert.match(catalog.slots[16].title,/Psychohistory/);
  assert.match(catalog.slots[17].title,/SimTube/);
  assert.equal(catalog.slots[17].demo,'/simtube');
- const reactors=catalog.slots.find(slot=>slot.number===19);
+ const globalConsensus=catalog.slots.find(slot=>slot.number===19);
+ assert.equal(globalConsensus.title,'Global Consensus');
+ assert.equal(globalConsensus.demo,'/public/global-consensus.html');
+ assert.match(globalConsensus.summary,/Digital Pensieve.*Helios.*Civic Synthesis.*HappyBearLandia/);
+ assert.match(globalConsensus.safeguards,/integration remains proposed/);
+ const reactors=catalog.slots.find(slot=>slot.number===22);
  assert.equal(reactors.title,'Biotech Reactors in Every City · 10× Medical Research Funding');
  assert.match(reactors.summary,/10\s*[×x]|tenfold|ten times/i);
  assert.match(reactors.summary,/medical|research/i);
@@ -70,10 +75,10 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/Lunar City Design Challenge/);
  assert.match(page,/min-height:100svh/);
  assert.match(page,/border-bottom:1px dotted #ff87ce/);
- assert.match(page,/ALL 22/);
+ assert.match(page,/ALL 23/);
  assert.match(page,/data\.slots\.length!==TOTAL/);
- assert.match(page,/const TOTAL=22/);
- assert.match(page,/const BILL_NUMBERS=\[\.\.\.Array\.from\(\{length:21\}/);
+ assert.match(page,/const TOTAL=23/);
+ assert.match(page,/const BILL_NUMBERS=\[\.\.\.Array\.from\(\{length:22\}/);
  assert.match(page,/Planning horizon<br>not a clinical ETA/);
  assert.match(page,/simtube-frame/);
  assert.match(page,/src="\/lunar-city-design-challenge"/);

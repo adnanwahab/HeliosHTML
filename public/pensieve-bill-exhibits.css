@@ -1,0 +1,26 @@
+.pensieve-exhibits{margin-top:22px;padding:17px 18px;border:1px solid #aeb5ff35;border-radius:14px;background:linear-gradient(120deg,#25234277,#10162688);max-width:730px}
+.consensus-emblem{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;transform:rotate(8deg);text-align:center}.consensus-emblem svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#a2eeddbb;stroke-width:1}.consensus-emblem svg .consensus-dot{fill:#c5ffe4;stroke:#d0ffed;filter:drop-shadow(0 0 6px #97f5d7)}.consensus-emblem strong{font-size:clamp(30px,3.5vw,53px);line-height:1.05;letter-spacing:-.05em;color:#d3ffed;background:#101c2ae8;padding:12px;border-radius:12px;z-index:1}.consensus-emblem small{position:relative;z-index:1;margin-top:14px;font-size:9px;color:#b9e6d8}
+.pensieve-exhibits .pensieve-kicker{font-size:10px;letter-spacing:.13em;font-weight:800;text-transform:uppercase;color:#cab8ff;margin:0 0 9px}
+.pensieve-exhibits p{font-size:12px;line-height:1.65;color:#bcb8d0;margin:0 0 12px}
+.pensieve-exhibit-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pensieve-exhibit-actions button,.pensieve-exhibit-actions a{display:inline-flex;align-items:center;gap:7px;min-height:39px;padding:9px 13px;border:1px solid #a99ae66b;border-radius:8px;background:#4735574d;color:#eee5ff;font:700 11px/1.4 inherit;text-decoration:none;cursor:pointer}
+.pensieve-exhibit-actions button:hover,.pensieve-exhibit-actions a:hover{background:#72528a66;border-color:#d1bcff}
+.pensieve-exhibit-actions button:focus-visible,.pensieve-exhibit-actions a:focus-visible{outline:2px solid #e8ff9d;outline-offset:3px}
+.pensieve-exhibit-actions button,.pensieve-exhibit-actions a{font-family:inherit;font-size:11px;font-weight:700;line-height:1.4}
+.pensieve-fit{font-size:9px;color:#b1cfcb;border:1px solid #b1cfcb44;border-radius:4px;padding:2px 5px;white-space:nowrap;font-weight:500}
+.pensieve-bill-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pensieve-map-card{min-width:0;border:1px solid #aeb5ff35;border-radius:15px;padding:21px;background:linear-gradient(135deg,#26244077,#101626bb)}
+.pensieve-map-card>a{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#94e4c9;text-decoration:none;margin-bottom:15px}
+.pensieve-map-card h3{font-size:20px;line-height:1.2;letter-spacing:-.035em;color:#f0eaff;margin:0 0 13px}.pensieve-map-card>p{font-size:12px;line-height:1.7;color:#b6b7cb;margin:0 0 15px}
+.pensieve-map-card .pensieve-exhibit-actions{display:grid}.pensieve-map-card .pensieve-exhibit-actions button,.pensieve-map-card .pensieve-exhibit-actions a{justify-content:space-between;text-align:left}
+.pensieve-modal{inset:0;margin:auto;padding:0;width:min(96vw,1450px);max-width:none;height:92dvh;max-height:none;border:1px solid #c2b2ff80;border-radius:17px;background:#090c18;color:#f3edff;box-shadow:0 30px 120px #000d;overflow:hidden}
+.pensieve-modal::backdrop{background:#030611e8;backdrop-filter:blur(8px)}
+.pensieve-modal[open]{display:flex;flex-direction:column}.pensieve-modal-head,.pensieve-modal-foot{flex:none}
+.pensieve-modal-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 20px;border-bottom:1px solid #ffffff26;min-height:95px;background:#17182a}
+.pensieve-modal-head h2{font-size:19px;letter-spacing:-.03em;margin:0 0 6px}.pensieve-modal-head p{font-size:11px;line-height:1.5;color:#b7b9cd;margin:0;max-width:90ch}
+.pensieve-modal-tools{display:flex;align-items:center;gap:13px;flex:none}.pensieve-modal-tools a{color:#b6f3df;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}.pensieve-modal-tools button{border:1px solid #a59cc96e;background:#39354b;color:#f6f0ff;border-radius:9px;padding:10px 14px;min-height:40px;font:700 12px inherit;cursor:pointer}
+.pensieve-modal iframe{display:block;border:0;width:100%;height:calc(100% - 143px);background:#090c18}
+.pensieve-modal-foot{height:48px;border-top:1px solid #ffffff20;padding:12px 18px;color:#a3acc5;font-size:11px;line-height:1.6;background:#141728;overflow:auto}
+.pensieve-modal iframe{flex:1;min-height:0;height:0!important}.pensieve-modal-tools button{font-family:inherit;font-size:12px;font-weight:700}
+@media(max-width:1000px){.pensieve-bill-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.pensieve-bill-map{grid-template-columns:1fr}.pensieve-exhibits{padding:15px}.pensieve-modal{height:96dvh;width:98vw;border-radius:10px}.pensieve-modal-head{align-items:flex-start;flex-direction:column;gap:12px;min-height:150px;padding:13px}.pensieve-modal-head h2{font-size:17px}.pensieve-modal-tools{justify-content:space-between;width:100%}.pensieve-modal iframe{height:calc(100% - 198px)}.pensieve-map-card{padding:18px}}

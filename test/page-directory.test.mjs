@@ -18,7 +18,7 @@ async function fixture(t) {
     'public/helios-published-laws.html':'<title>Duplicate list</title>',
     'public/chrome-learning-capture/popup.html':'<title>Extension popup</title>',
   };
-  for (const file of ['public/bioreactor-neighborhood.html','public/longevity-clock.html','public/personal-event-tree.html','public/helios-published-bills.json']) files[file] = await readFile(new URL(file,source),'utf8');
+  for (const file of ['public/bioreactor-neighborhood.html','public/longevity-clock.html','public/personal-event-tree.html','public/global-consensus.html','public/helios-published-bills.json']) files[file] = await readFile(new URL(file,source),'utf8');
   await writeFile(join(root,'netlify.toml'),await readFile(new URL('netlify.toml',source),'utf8'));
   // A source document outside dist must never become a public directory entry.
   await writeFile(join(root,'private-notes.html'),'<title>Private notes</title>');
@@ -36,10 +36,10 @@ test('the public page directory keeps actual demos, distinct workspace views and
   assert.equal(new Set(manifest.pages.map(page => page.url)).size,manifest.pages.length);
   assert.equal(new Set(manifest.pages.map(page => page.id)).size,manifest.pages.length);
   const urls = new Set(manifest.pages.map(page => page.url));
-  for (const url of ['/','/workshop','/carousel','/journal','/account','/draft','/pull-requests','/notifications','/public/bioreactor-neighborhood.html','/public/longevity-clock.html','/public/personal-event-tree.html','/?bill=100']) assert.ok(urls.has(url),'missing '+url);
+  for (const url of ['/','/workshop','/carousel','/journal','/account','/draft','/pull-requests','/notifications','/public/bioreactor-neighborhood.html','/public/longevity-clock.html','/public/personal-event-tree.html','/public/global-consensus.html','/?bill=22','/?bill=100']) assert.ok(urls.has(url),'missing '+url);
   for (const url of ['/index.html','/workshop.html','/carosuel','/carousel/','/public/carousel.html','/law-atlas.html','/laws','/public/helios-published-laws.html','/public/feature-workspace.html','/public/chrome-learning-capture/popup.html','/private-notes.html']) assert.equal(urls.has(url),false,'unexpected '+url);
-  assert.equal(manifest.pages.filter(page => page.category === 'Bill').length,22);
-  assert.equal(urls.has('/?bill=22'),false);
+  assert.equal(manifest.pages.filter(page => page.category === 'Bill').length,23);
+  assert.equal(urls.has('/?bill=23'),false);
   assert.ok(manifest.pages.every(page => isInternalPageUrl(page.url)));
   assert.deepEqual(JSON.parse(await readFile(join(options.out,'public','helios-page-directory.json'),'utf8')),manifest);
 });

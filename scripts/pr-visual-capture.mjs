@@ -91,7 +91,7 @@ try {
     await page.setViewportSize({width:1440,height:900});
   }
   // Exact index routes for the newly authorized, non-contiguous bill numbers.
-  for (const number of [19,20,21,100]) {
+  for (const number of [19,20,21,22,100]) {
     const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
@@ -99,6 +99,14 @@ try {
     await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
     await page.setViewportSize({width:390,height:844});
     await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const consensusResponse=await page.goto(base+'/public/global-consensus.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(consensusResponse?.ok()&&await page.locator('#the-loop').count())){
+    await page.locator('[data-step="happy"]').click();
+    await page.screenshot({path:join(output,'global-consensus-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'global-consensus-mobile.png'),fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
   for (const [route,name] of [['/public/bioreactor-neighborhood.html','bioreactor-neighborhood'],['/public/longevity-clock.html','longevity-clock']]) {

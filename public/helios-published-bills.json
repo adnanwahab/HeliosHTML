@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "22 numbered public design slots (#1–#21 and #100): 21 editorial draft concepts and one intentionally open slot (#15). Positions #22–#99 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 21,
+  "description": "23 numbered public design slots (#1–#22 and #100): 22 editorial draft concepts and one intentionally open slot (#15). Positions #23–#99 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 22,
   "slots": [
     {
       "number": 1,
@@ -174,11 +174,11 @@
     },
     {
       "number": 19,
-      "title": "Biotech Reactors in Every City · 10× Medical Research Funding",
-      "category": "Biotechnology & public research",
-      "summary": "Propose community-serving biotech reactor hubs in every city and a tenfold public biotech and medical research funding target, defined against a published baseline. Start with independently reviewed pilots and track access, costs, and credible health outcomes.",
-      "safeguards": "Independent biosafety and ethics oversight, qualified operators, equitable access, transparent budgets, environmental review, and evidence-based evaluation.",
-      "demo": "/public/bioreactor-neighborhood.html",
+      "title": "Global Consensus",
+      "category": "Civic deliberation & shared futures",
+      "summary": "Propose a voluntary global consensus process that connects Digital Pensieve evidence, Helios proposals, Civic Synthesis review, and HappyBearLandia scenarios. Revisit objections, revise the exact proposal, and compare possible consequences without treating silence, simulations, or AI responses as human consent.",
+      "safeguards": "Keep participation voluntary, preserve dissent and abstention, require explicit responses to each substantive revision, protect private records, distinguish synthetic demonstrations from real-world evidence, and retain accountable human review. The complete four-project integration remains proposed.",
+      "demo": "/public/global-consensus.html",
       "status": "editorial_draft"
     },
     {
@@ -197,6 +197,15 @@
       "summary": "Play a StarCraft-inspired lunar colony and civic-simulation concept in the existing Lunar City Design Challenge. Place buildings, balance life support and power, and compare community designs. This fan-inspired prototype explores fictional systems; it does not demonstrate real-world StarCraft technology or represent an official game.",
       "safeguards": "Keep fictional systems, civic design scenarios, and engineering evidence distinct. Respect original creators’ rights, clearly label fan inspiration, and require independent review of real space hardware and policy proposals.",
       "demo": "/lunar-city-design-challenge",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 22,
+      "title": "Biotech Reactors in Every City · 10× Medical Research Funding",
+      "category": "Biotechnology & public research",
+      "summary": "Propose community-serving biotech reactor hubs in every city and a tenfold public biotech and medical research funding target, defined against a published baseline. Start with independently reviewed pilots and track access, costs, and credible health outcomes.",
+      "safeguards": "Independent biosafety and ethics oversight, qualified operators, equitable access, transparent budgets, environmental review, and evidence-based evaluation.",
+      "demo": "/public/bioreactor-neighborhood.html",
       "status": "editorial_draft"
     },
     {
