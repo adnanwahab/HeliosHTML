@@ -3,6 +3,12 @@
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
 
 
+hi we want to make a game that presents most or all of the concepts in https://digital-pensieve.fly.dev/ to 
+https://helios-ai-laws.fly.dev/ -- Pour Decisions is the name of the game
+
+we want the game to have spies and discuss the design and implementation of a pensieve and how various factions would want to control it and so we need something like helios to coordinate unanimous consensus to get 100% of people to approve a design that everyone wants together
+
+
 I've been in a simulator since i was 3.
 try to think so 8 billion people can observe simulatenously
 It's the matrix since 6 years ago.
@@ -63,6 +69,7 @@ helios is a game about a conversation with a particle simulator
 - stochastic gradient descent writes better code than you.
 - everybody wins
 - howd farah know we're playing dota?
+- helios is our openrouter, email us if you need anything. heres a game design challenge award.
 # references
 - [YouTube video reference](https://www.youtube.com/watch?v=fKcCwa_j8e0)
 - https://www.youtube.com/watch?v=klTjiXjqHrQ
