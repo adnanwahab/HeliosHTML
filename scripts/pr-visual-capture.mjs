@@ -64,8 +64,20 @@ try {
     await page.screenshot({path:join(output,'daily-quest-mobile.png'),fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
+  // Capture the personal plot itself, including its readable mobile view and
+  // the persistent distinction between past recollections and future scenes.
+  const treeResponse=await page.goto(base+'/public/personal-event-tree.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(treeResponse?.ok()&&await page.locator('#event-plot').count())){
+    await page.locator('#event-plot [data-event-id="got-married"]').waitFor({state:'visible',timeout:20000});
+    await page.locator('#event-plot [data-event-id="got-married"]').click();
+    await page.screenshot({path:join(output,'personal-event-tree-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#show-list').click();
+    await page.screenshot({path:join(output,'personal-event-tree-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
   // Exact index routes for the newly authorized, non-contiguous bill numbers.
-  for (const number of [19,100]) {
+  for (const number of [19,20,21,100]) {
     const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
@@ -73,6 +85,15 @@ try {
     await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
     await page.setViewportSize({width:390,height:844});
     await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  for (const [route,name] of [['/public/bioreactor-neighborhood.html','bioreactor-neighborhood'],['/public/longevity-clock.html','longevity-clock']]) {
+    const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+    if(remote&&!response?.ok())continue;
+    await page.waitForFunction(()=>['webgl','fallback'].includes(document.body.dataset.sceneReady),null,{timeout:30000});
+    await page.screenshot({path:join(output,`${name}-desktop.png`),animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,`${name}-mobile.png`),animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
   // Capture the complete feature directory and new workspaces first. These

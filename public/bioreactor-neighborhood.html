@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A playful Three.js neighborhood with walking residents, a bioreactor cutaway, and a four-hour simulated research shift.">
+  <title>Little Lab, Big Neighborhood · Helios</title>
+  <link rel="stylesheet" href="./bioreactor-neighborhood.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/?bill=19"><span class="brand-mark" aria-hidden="true">✳</span><span>HELIOS <small>NEIGHBORHOOD LAB / 019</small></span></a>
+    <nav aria-label="Explore Helios"><a href="/?bill=19">The proposal</a><a href="./longevity-clock.html">Longevity clock</a><a href="/lunar-city-design-challenge">Moon game</a></nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">A SMALL TOWN. A BIG WHAT IF.</p><h1>Little lab.<br><em>Big neighborhood.</em></h1></div>
+      <p>Meet the neighbors. Peek inside the reactor. Follow Mira and her soft little helper through a four-hour research shift.</p>
+      <span class="concept-badge">PLAYABLE CONCEPT<br><b>Fictional people · simulated work</b></span>
+    </section>
+
+    <div class="play-layout">
+      <section class="world-card" aria-labelledby="world-heading">
+        <div class="world-toolbar"><div><span class="live-tag">SUNNY SIDE DISTRICT</span><h2 id="world-heading">A neighborhood that moves.</h2></div><div class="speed-controls" role="group" aria-label="Simulation speed"><button type="button" data-speed="0" aria-pressed="false">Pause</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="3" aria-pressed="false">3×</button></div></div>
+        <div class="scene-wrap" id="scene-wrap">
+          <canvas id="world-canvas" aria-label="Interactive 3D neighborhood with eight walking residents and a central bioreactor. Use the controls below to select a resident or tour the reactor."></canvas>
+          <div class="scene-labels" id="scene-labels" aria-hidden="true"></div>
+          <div class="scene-note"><span class="tiny-diamond" aria-hidden="true"></span> Drag to orbit · scroll or pinch to zoom · tap a neighbor</div>
+          <p class="loading-message" id="scene-message" role="status">Putting the kettle on and opening the lab…</p>
+          <div class="webgl-fallback" id="webgl-fallback" hidden><strong>The 3D scene could not open here.</strong><p>The shift queue and reactor diagram below still work. Try a browser with WebGL enabled to meet the moving neighbors.</p></div>
+        </div>
+        <div class="scene-actions"><button class="primary" id="tour-reactor" type="button">Tour the reactor</button><button id="gather-residents" type="button">Gather the neighbors</button><label class="cutaway-control"><input type="checkbox" id="cutaway-toggle"> Peek inside the tank</label></div>
+        <div class="flow-diagram" aria-label="Illustrative reactor flow"><div class="flow-inputs"><button data-input="water" type="button"><i style="--dot:#54aee8"></i>Water</button><button data-input="feed" type="button"><i style="--dot:#ffb95f"></i>Feed</button><button data-input="air" type="button"><i style="--dot:#bb9bea"></i>Air</button><button data-input="power" type="button"><i style="--dot:#f78591"></i>Power</button></div><span class="flow-join" aria-hidden="true">→</span><button class="flow-tank" id="diagram-reactor" type="button">Tank + mixer</button><span class="flow-join" aria-hidden="true">→</span><span class="flow-output">Research &amp;<br>shared learning</span></div>
+        <p class="diagram-copy" id="diagram-copy">A bioreactor is a controlled vessel. This playful cutaway shows a tank, mixer, air ring, pipes, and sensors. The glowing dots illustrate connections, not actual production.</p>
+      </section>
+
+      <aside class="side-stack">
+        <section class="resident-card" aria-labelledby="resident-name">
+          <div class="card-kicker"><span>MEET YOUR NEIGHBOR</span><span class="resident-count">8 residents</span></div>
+          <div class="resident-head"><span class="avatar-token" id="resident-token" aria-hidden="true">M</span><div><h2 id="resident-name">Mira Chen</h2><p id="resident-role">Researcher · the white coat</p></div></div>
+          <p class="activity" id="resident-activity">Taking a walk before the shift.</p>
+          <label class="field-label" for="resident-select">Choose a neighbor</label><select id="resident-select" aria-describedby="resident-activity"></select>
+          <button id="follow-resident" type="button">Follow Mira</button>
+          <p class="small-note">Everyone is fictional. Routes stay on the connected streets. Mira’s friendly carebot comes along for the shift.</p>
+        </section>
+
+        <section class="shift-card" aria-labelledby="shift-heading">
+          <div class="card-kicker"><span>THE FOUR-HOUR SHIFT</span><span class="shift-state" id="shift-state">Ready</span></div>
+          <h2 id="shift-heading">Mira’s morning,<br>one small task at a time.</h2>
+          <div class="shift-clock-row"><strong id="shift-clock">08:00</strong><span>until 12:00<br><b id="shift-remaining">4h remaining</b></span></div>
+          <progress id="shift-progress" max="240" value="0" aria-label="Four-hour shift progress"></progress>
+          <p class="shift-scale" id="shift-scale">1× = one simulated minute per second.</p>
+          <div class="shift-buttons"><button class="primary" id="shift-start" type="button">Start shift</button><button id="shift-advance" type="button">+15 min</button><button id="shift-next" type="button">Next task</button></div>
+          <ol class="shift-queue" id="shift-queue" aria-label="Mira’s simulated research tasks"></ol>
+          <p class="small-note">An illustrative day, not a laboratory procedure. The clock includes walking, rest, and conversation.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="learning-strip" aria-labelledby="learning-heading"><div><p class="eyebrow">UNDER THE FRIENDLY LITTLE ROOF</p><h2 id="learning-heading">A diagram you can walk around.</h2></div><p><b>Tank.</b> Holds the illustrated process.<br><b>Mixer.</b> Moves the contents.<br><b>Pipes, sensors &amp; air ring.</b> Show how equipment connects.</p><p>This is an original neighborhood and companion design. The characters, readouts, and workday are made up. Research facilities and medical results require real evidence.</p></section>
+  </main>
+  <footer><span>Helios · Imagine, test, improve.</span><a href="https://www.eppendorf.com/gb-en/lab-academy/applied-industries/bioprocessing/introduction-to-bioprocessing/what-is-a-bioreactor/" target="_blank" rel="noopener noreferrer">Bioreactor anatomy reference</a><a href="./longevity-clock.html">Explore the research timeline</a></footer>
+  <script type="module" src="./bioreactor-neighborhood.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive diagonal tree of user-provided recollections, project labels, a dream, and clearly imagined future scenes.">
+<title>Personal Event Tree · Helios Bill 100</title>
+<link rel="stylesheet" href="./personal-event-tree.css">
+</head>
+<body>
+<header class="site-header"><a href="/?bill=100">✳ HELIOS / BILL 100</a><span>PERSONAL EVENT TREE</span><a href="./daily-quest.html">Daily Quest Club</a></header>
+<main>
+<section class="intro" aria-labelledby="tree-title"><div><p class="eyebrow">RECOLLECTIONS / PROJECTS / POSSIBILITIES</p><h1 id="tree-title">One life.<br><em>Many threads.</em></h1><p class="lede">A diagonal story tree from 1995 into an imagined 2027. Choose a whole card to inspect its words and context.</p></div><div class="date-stamp">AS OF<strong>09 DEC 2026</strong><span>Personal notes, dreams &amp; plans.</span></div></section>
+<div class="legend" aria-label="Event types"><span><i class="memory"></i>Recollection</span><span><i class="project"></i>Project / story label</span><span><i class="dream"></i>Dream</span><span><i class="future"></i>Imagined future</span></div>
+<p class="future-note"><strong>2027-12-10 is a future storyboard.</strong> “Met Lauren” and “Got married” are imagined scenes.</p>
+<div class="plot-layout">
+<section class="tree-panel" aria-label="Interactive event plot">
+<div class="toolbar"><div class="view-switch" role="group" aria-label="Choose event view"><button id="show-diagram" type="button" aria-pressed="true">Diagram</button><button id="show-list" type="button" aria-pressed="false">Readable list</button></div><div class="zoom-controls" role="group" aria-label="Diagram zoom"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-fit" type="button">Fit</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div></div>
+<div class="plot-scroll" id="plot-scroll" tabindex="0" aria-label="Scrollable diagram. Zoom to inspect labels, or choose Readable list."><svg id="event-plot" viewBox="0 0 1280 900" role="group" aria-label="Event tree rising from 1995 at bottom left to an imagined December 10, 2027 at top right"></svg></div>
+<div class="event-list" id="event-list" hidden></div>
+<p class="plot-help" id="plot-help">Select any event. Tab moves between cards; Enter or Space opens its details. Zoomed diagrams can be scrolled. On a small screen, try Readable list.</p>
+</section>
+<aside class="inspector" aria-labelledby="selected-title"><p class="eyebrow">THE SELECTED THREAD</p><div class="inspector-meta"><span class="event-kind" id="selected-kind">Project / story label</span><time id="selected-date">2026</time></div><h2 id="selected-title">Make Helios</h2><p id="selected-description"></p><div class="context-card"><span>HOW TO READ THIS</span><p id="selected-context"></p></div><p class="association-note">Connections are narrative associations, not established causes.</p><a class="open-link" href="./personal-event-tree.html" target="_blank" rel="noopener noreferrer">Open the full event tree</a></aside>
+</div>
+<p id="selection-status" class="sr-only" role="status" aria-live="polite"></p>
+<footer>Recollection is a point of view. A project is a label. A dream stays a dream. The future stays open.</footer>
+</main>
+<noscript><p class="noscript">Enable JavaScript to explore the event cards. The December 10, 2027 scenes are imagined future storyboards.</p></noscript>
+<script type="module" src="./personal-event-tree.js"></script>
+</body>
+</html>
