@@ -15,6 +15,9 @@ test('public design display has 18 numbered slots, with 17 draft concepts',()=>{
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
+ assert.equal(catalog.slots[1].demo,'/public/pensieve-311-bill.html');
+ assert.equal(catalog.slots[1].connectomeDemo,'/public/connectome-webgpu.html');
+ assert.equal(catalog.slots[1].museumDemo,'https://digital-pensieve.fly.dev/');
  assert.match(catalog.slots[2].title,/UBI/);
  assert.match(catalog.slots[8].title,/Arcology/);
  assert.equal(catalog.slots[11].title,'Courtroom of the Future');
@@ -45,6 +48,11 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/data\.slots\.length!==TOTAL/);
  assert.match(page,/const TOTAL=18/);
  assert.match(page,/simtube-frame/);
+ assert.match(page,/The Pensieve Toolkit/);
+ assert.match(page,/data-museum-open/);
+ assert.match(page,/museum-frame/);
+ assert.match(page,/museumFrame\.src=url\.href/);
+ assert.match(page,/museumFrame\.removeAttribute\('src'\)/);
  assert.match(page,/src="\/simtube"/);
  assert.doesNotMatch(page,/118 Acts|115 Acts|100 original Acts/);
 });
