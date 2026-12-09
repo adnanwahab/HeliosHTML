@@ -34,6 +34,13 @@ select{width:100%;padding:10px 30px 10px 10px;border:1px solid #2d495c;backgroun
 .pill{font-size:11px;font-weight:700;color:#91d5ef;background:#143347;padding:7px 10px;border-radius:8px;display:inline-block;margin-top:8px}
 .focus{padding:12px;border:1px solid #2e516b;border-radius:10px;background:linear-gradient(140deg,#10344c,#101d2e);font-size:12px;color:#b3d1e4;min-height:88px;line-height:1.55}
 .focus b{display:block;color:#e5f7ff;font-size:14px;margin-bottom:3px}
+.layout-toggle{display:block;width:100%;padding:13px 12px;margin-top:12px;border-radius:12px;background:linear-gradient(130deg,#174965,#24365f);border:1px solid #66c7e7;color:#e9fbff;font-weight:800;font-size:12px;letter-spacing:.01em;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px #57d7ec14}
+.layout-toggle:hover,.layout-toggle:focus-visible{background:linear-gradient(130deg,#246888,#344c86)}
+.layout-toggle[aria-pressed=true]{background:linear-gradient(130deg,#533b77,#183f60);border-color:#ad94ff}
+.layout-description{font-size:11px;line-height:1.6;color:#aac5d9;margin-top:10px}
+.viewer.tract-view{background:#020306}
+.viewer.tract-view:before,.viewer.tract-view:after{opacity:0}
+.viewer.tract-view .top .sub{color:#aac5cf}
 .buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}.btn{padding:9px 7px;background:#142c40;color:#d3e7f5;border:1px solid #315471;border-radius:9px;font-size:11px;font-weight:700}.btn:hover{background:#1f4259}
 .disclaimer{font-size:10px;color:#819bb0;line-height:1.6;margin-top:16px;border-left:2px solid #426c82;padding-left:9px}
 @media(max-width:820px){.app{height:auto;grid-template-columns:1fr;padding:10px;gap:10px}.viewer{min-height:520px;height:66vh}.side{overflow:visible}.top{top:20px;left:20px;right:16px}.bottom{left:18px;right:18px}.hint{display:none}}
@@ -46,7 +53,7 @@ select{width:100%;padding:10px 30px 10px 10px;border:1px solid #2d495c;backgroun
     <canvas id="fallback" aria-label="Connectome network visualization"></canvas>
     <canvas id="gpu" aria-label="WebGPU connectome visualization"></canvas>
     <div class="top">
-      <div><div class="eyebrow">Neuroscience / Network Atlas</div><div class="title">THE CONNECTOME<span style="color:#69dce6">.</span></div><div class="sub">A constellation of brain regions, white-matter pathways, and traveling signals.</div></div>
+      <div><div class="eyebrow">Neuroscience / Network Atlas</div><div class="title">THE CONNECTOME<span style="color:#69dce6">.</span></div><div class="sub" id="visual-description">A constellation of brain regions, white-matter pathways, and traveling signals.</div></div>
       <div class="gpu-badge"><span class="dot" id="engine-dot"></span><span id="engine">Starting renderer…</span></div>
     </div>
     <div class="bottom"><div class="legend" id="legend"></div><div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM<br>CLICK A REGION TO INSPECT</div></div>
@@ -55,7 +62,12 @@ select{width:100%;padding:10px 30px 10px 10px;border:1px solid #2d495c;backgroun
   <aside class="side">
     <div class="small-heading">Network Explorer</div><div class="panel-head">A brain of connections</div><div class="panel-sub">Explore an illustrative left/right hemispheric wiring diagram.</div>
     <div class="stats"><div class="stat"><strong id="regions">420</strong><span>Brain parcels</span></div><div class="stat"><strong id="bundles">—</strong><span>Connection paths</span></div><div class="stat"><strong id="segments">—</strong><span>Fiber segments</span></div><div class="stat"><strong id="active">—</strong><span>Visible paths</span></div></div>
-    <div class="section"><div class="s-title">Visual mode</div><div class="choices" id="modes"><button class="choice active" data-mode="structure">Structure</button><button class="choice" data-mode="signals">Live signals</button></div></div>
+    <div class="section"><div class="s-title">Anatomical presentation</div>
+      <div class="layout-description" id="layout-description">Network layout: illustrative parcels and interhemispheric connections.</div>
+      <button class="layout-toggle" type="button" id="layout-toggle" aria-pressed="false">🧠 Reorganize into brain fibers</button>
+      <p class="age-note">Rearranges this synthetic graph into colored, hair-thin tract bundles inspired by the reference image. Not measured diffusion-MRI tractography.</p>
+    </div>
+    <div class="section"><div class="s-title">Visual mode</div><div class="choices" id="modes"><button class="choice" data-mode="structure">Structure</button><button class="choice active" data-mode="signals">Live signals</button></div></div>
     <div class="section"><div class="s-title">Network filters</div><select id="filter" aria-label="Filter connections"><option value="all">All pathways</option><option value="callosal">Between hemispheres</option><option value="frontal">Frontal network</option><option value="limbic">Limbic connections</option><option value="posterior">Posterior / visual</option></select>
       <label class="field" for="threshold">Minimum connection strength <span class="value" id="strength-value">35%</span></label><input id="threshold" type="range" min="0" max="100" value="35" />
       <label class="line"><input type="checkbox" id="spin" checked /> Slowly rotate the brain</label>
@@ -64,7 +76,7 @@ select{width:100%;padding:10px 30px 10px 10px;border:1px solid #2d495c;backgroun
       <div class="pill" id="age-label">Approx. age 32: transition lens</div><p class="age-note">A conceptual animation of changing network emphasis—not age-specific MRI measurements or a prediction of maturity.</p>
     </div>
     <div class="section"><div class="s-title">Selected region</div><div class="focus" id="focus"><b>No parcel selected</b>Hover or click a glowing node to inspect its hemisphere, lobe, and network connections.</div><div class="buttons"><button class="btn" id="reset">Reset camera</button><button class="btn" id="clear">Clear selection</button></div></div>
-    <div class="disclaimer">Generated demonstration topology. Not a patient's scan, a measured connectome, actual neuron-scale wiring, or measured brain activity. Path colors group illustrative regions.</div>
+    <div class="disclaimer">Generated demonstration topology and simulated activity. The tractography-inspired layout is artistic, not a patient's MRI scan, measured axons, or real neural firing. Colors label illustrative regions.</div>
   </aside>
 </div>
 <script>
@@ -77,6 +89,8 @@ $('legend').innerHTML=lobes.map((l,i)=>'<span class="leg"><i style="background:r
 let seed=149271;function rng(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
 const rand=(a,b)=>a+(b-a)*rng(),mix=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const nodes=[],edges=[],lineSegments=[];
+const tractPalette=[[.32,.77,.96],[.39,.89,.72],[1,.70,.32],[.63,.48,.92],[1,.50,.49],[.82,.57,1],[.61,.93,.87]];
+const tractNames=['Frontal fibers','Parietal fibers','Temporal fibers','Occipital fibers','Limbic pathways','Cerebellar fibers','Brainstem fibers'];
 // Ellipsoidal parcels, colored by illustrative functional-anatomical zones.
 for(let h=0;h<2;h++){
  for(let i=0;i<210;i++){
@@ -114,40 +128,112 @@ for(let i=0;i<200;i++){
  for(let j=210;j<420;j++){let B=nodes[j];let d=Math.hypot(A.y-B.y,A.z-B.z);if(d<.85)cand.push([d+rand(0,.2),j]);}
  cand.sort((a,b)=>a[0]-b[0]);if(cand.length)add(a,cand[Math.floor(rand(0,Math.min(5,cand.length)))][1],-.04);
 }
+// Keep the original synthetic graph intact. The alternative layout only changes
+// the positions and illustrated fiber routes; it is NOT a measured connectome.
+const networkPositions=nodes.map(n=>({x:n.x,y:n.y,z:n.z}));
+const networkEdgeSegments=edges.map(e=>e.segments.slice());
+// Side-view cortical lobes plus an illustrative cerebellum and tapered brainstem.
+const zones=[
+ [-1.06,.30,.66,.73],[-.12,.83,.80,.43],[-.33,-.47,.85,.44],
+ [1.16,.22,.49,.62],[.22,.06,.53,.48],[1.03,-.76,.50,.33],[.48,-1.22,.22,.33]
+];
+const tractHubs=[
+ [-.72,0,-.04],[-.02,0,.14],[-.29,0,-.31],[.76,0,-.03],
+ [.17,0,-.09],[.79,0,-.56],[.47,0,-.89]
+];
+const tractPositions=nodes.map(n=>{
+ // Move a subset of posterior and temporal parcels into extra *illustrative*
+ // zones without changing the underlying node or its graph connections.
+ n.tractKind=n.k===3&&n.i%2===0?5:n.k===2&&n.i%11===0?6:n.k;
+ const z=zones[n.tractKind],a=rand(-Math.PI,Math.PI),r=Math.sqrt(rand(.12,1.));
+ const x=z[0]+Math.cos(a)*z[2]*r,y=(n.h===0?-.17:.17)+rand(-.24,.24);
+ const height=z[1]+Math.sin(a)*z[3]*r;
+ return {x:n.tractKind===6?x+(height+1.22)*.30:x,y,z:height};
+});
+const bezier=(a,b,c,d,t)=>{let u=1-t;return a.map((v,i)=>u*u*u*v+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i]);};
+const tractEdgeSegments=edges.map(e=>{
+ const A=tractPositions[e.a],B=tractPositions[e.b],ka=nodes[e.a].tractKind,kb=nodes[e.b].tractKind;
+ const ha=tractHubs[ka],hb=tractHubs[kb],group=[],steps=13;
+ const strands=3+(e.strength>.75?1:0);
+ for(let strand=0;strand<strands;strand++){
+  const spread=.025+strand*.012,off=()=>rand(-spread,spread);
+  const p0=[A.x+off(),A.y+off(),A.z+off()],p3=[B.x+off(),B.y+off(),B.z+off()];
+  const c1=[mix(A.x,ha[0],.9)+off(),mix(A.y,ha[1],.85)+off(),mix(A.z,ha[2],.9)+off()];
+  const c2=[mix(B.x,hb[0],.9)+off(),mix(B.y,hb[1],.85)+off(),mix(B.z,hb[2],.9)+off()];
+  let last=p0;
+  for(let j=1;j<=steps;j++){
+   const t=j/steps,p=bezier(p0,c1,c2,p3,t);
+   const blend=clamp((t-.3)/.7,0,1),color=tractPalette[ka].map((v,i)=>mix(v,tractPalette[kb][i],blend));
+   group.push({a:last,b:p,edge:e,progress:(j-.5)/steps,start:j===1,color});
+   last=p;
+  }
+ }
+ return group;
+});
+const tractSegmentCount=tractEdgeSegments.reduce((sum,segs)=>sum+segs.length,0);
+let layout=0;
+function setLayout(next){
+ layout=next;
+ const positions=layout?tractPositions:networkPositions,groups=layout?tractEdgeSegments:networkEdgeSegments;
+ for(let i=0;i<nodes.length;i++){nodes[i].x=positions[i].x;nodes[i].y=positions[i].y;nodes[i].z=positions[i].z;}
+ lineSegments.length=0;
+ for(let i=0;i<edges.length;i++){const e=edges[i];e.segments=groups[i];for(const s of e.segments)lineSegments.push(s);}
+ viewer.classList.toggle('tract-view',!!layout);
+ $('layout-toggle').setAttribute('aria-pressed',String(!!layout));
+ $('layout-toggle').textContent=layout?'↩ Return to network layout':'🧠 Reorganize into brain fibers';
+ $('layout-description').textContent=layout?'Tractography-inspired layout: fanning pathways, cortical regions, cerebellum and brainstem.':'Network layout: illustrative parcels and interhemispheric connections.';
+ $('visual-description').textContent=layout?'A colorful, side-on silhouette of bundled fibers with animated simulated impulses.':'A constellation of brain regions, white-matter pathways, and traveling signals.';
+ const names=layout?tractNames:lobes,colors=layout?tractPalette:palette;
+ $('legend').innerHTML=names.map((name,i)=>'<span class="leg"><i style="background:rgb('+colors[i].map(v=>Math.round(v*255)).join(',')+')"></i>'+name+'</span>').join('');
+ $('segments').textContent=lineSegments.length.toLocaleString();
+ if(layout){yaw=0;pitch=0;dist=5.4;auto=false;$('spin').checked=false;}
+ else{yaw=-.32;pitch=.19;dist=5.2;}
+ updateFocus();updateStats();syncGPUData();
+}
 $('regions').textContent=nodes.length.toLocaleString();$('bundles').textContent=edges.length.toLocaleString();$('segments').textContent=lineSegments.length.toLocaleString();
-let width=900,height=700,dpr=1;let yaw=-.32,pitch=.19,dist=5.2,time=0,prev=0,drag=false,dragMoved=false,lastX=0,lastY=0,hover=-1,focus=-1,mode=0,filter=0,threshold=.35,age=32,auto=true,gpuReady=false,gpuRes=null;
+let width=900,height=700,dpr=1;let yaw=-.32,pitch=.19,dist=5.2,time=0,prev=0,drag=false,dragMoved=false,lastX=0,lastY=0,hover=-1,focus=-1,mode=1,filter=0,threshold=.35,age=32,auto=true,gpuReady=false,gpuRes=null;
 const filters={all:0,callosal:1,frontal:2,limbic:3,posterior:4};
 function visibleEdge(e){if(e.strength<threshold*.78+.035)return false;if(filter===1&&!e.cross)return false;if(filter>1&&e.type!==filter)return false;return true;}
 function updateStats(){let vis=edges.reduce((n,e)=>n+(visibleEdge(e)?1:0),0);$('active').textContent=vis.toLocaleString();}
 function fmtColor(rgb,a){return 'rgba('+rgb.map(v=>Math.round(v*255)).join(',')+','+a+')'}
 function project(p){let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x=p[0]*cy+p[1]*sy,y=-p[0]*sy+p[1]*cy;let zz=p[2]*cp-y*sp,depth=dist-(p[2]*sp+y*cp);let k=3.35/Math.max(.5,depth);return [width/2+x*k*height/2,height/2-zz*k*height/2,depth];}
-function draw2D(){if(gpuReady)return;c2d.fillStyle='#07101d';c2d.fillRect(0,0,width,height);
- const glow=c2d.createRadialGradient(width*.5,height*.50,10,width*.5,height*.5,Math.max(width,height)*.55);glow.addColorStop(0,'#13334a');glow.addColorStop(.62,'#0b1a2c');glow.addColorStop(1,'#07101d');c2d.fillStyle=glow;c2d.fillRect(0,0,width,height);
+function draw2D(){if(gpuReady)return;c2d.fillStyle=layout?'#010203':'#07101d';c2d.fillRect(0,0,width,height);
+ if(!layout){const glow=c2d.createRadialGradient(width*.5,height*.50,10,width*.5,height*.5,Math.max(width,height)*.55);glow.addColorStop(0,'#13334a');glow.addColorStop(.62,'#0b1a2c');glow.addColorStop(1,'#07101d');c2d.fillStyle=glow;c2d.fillRect(0,0,width,height);}
  const ageFactor=age<32?(age-9)/23:(age-32)/51;
- for(let e of edges){if(!visibleEdge(e))continue;let emph=focus<0||e.a===focus||e.b===focus;let color=palette[e.k];c2d.lineWidth=emph?(e.strength>0.7?1.13:.72):.42;c2d.beginPath();for(let j=0;j<e.segments.length;j++){let s=e.segments[j],a=project(s.a),b=project(s.b);if(j===0)c2d.moveTo(a[0],a[1]);c2d.lineTo(b[0],b[1]);}
+ for(let e of edges){if(!visibleEdge(e))continue;
+ let emph=focus<0||e.a===focus||e.b===focus;
+ let color=layout?tractPalette[nodes[e.a].tractKind]:palette[e.k];
+ c2d.lineWidth=layout?(emph?.73:.47):(emph?(e.strength>0.7?1.13:.72):.42);
+ c2d.beginPath();
+ let fallbackStrands=0;
+ for(let j=0;j<e.segments.length;j++){
+  const s=e.segments[j];if(layout&&s.start&&++fallbackStrands>2)break;
+  const a=project(s.a),b=project(s.b);if(j===0||s.start)c2d.moveTo(a[0],a[1]);c2d.lineTo(b[0],b[1]);
+ }
  let variability=1+ageFactor*.14*Math.sin(e.phase*7);
- c2d.strokeStyle=fmtColor(color,(focus<0?.13:.03)*(0.35+e.strength)*variability+(emph?.12:.025));c2d.stroke();
- if(mode===1&&emph){let t=(time*.26+e.phase)%1,idx=Math.min(e.segments.length-1,Math.floor(t*e.segments.length)),s=e.segments[idx],p=project(s.a);c2d.beginPath();c2d.arc(p[0],p[1],2.9,0,Math.PI*2);c2d.fillStyle=fmtColor(color,.92);c2d.shadowColor=fmtColor(color,.95);c2d.shadowBlur=13;c2d.fill();c2d.shadowBlur=0;}
+ c2d.strokeStyle=fmtColor(color,layout?(emph?.20:.025):(focus<0?.13:.03)*(0.35+e.strength)*variability+(emph?.12:.025));c2d.stroke();
+ if(mode===1&&emph&&(!layout||e.a%3===0)){let t=(time*.26+e.phase)%1,idx=Math.min(e.segments.length-1,Math.floor(t*e.segments.length)),s=e.segments[idx],p=project(s.a);c2d.beginPath();c2d.arc(p[0],p[1],layout?1.7:2.9,0,Math.PI*2);c2d.fillStyle=fmtColor(color,.92);c2d.shadowColor=fmtColor(color,.95);c2d.shadowBlur=layout?8:13;c2d.fill();c2d.shadowBlur=0;}
  }
  const sorted=[...nodes].sort((a,b)=>project([b.x,b.y,b.z])[2]-project([a.x,a.y,a.z])[2]);
  for(let n of sorted){let p=project([n.x,n.y,n.z]),isFocus=focus===n.i,isHover=hover===n.i,hi=isFocus||isHover,dim=focus>=0&&!isFocus;
- let r=n.size*(isFocus?2.15:isHover?1.6:1)*(5.2/Math.max(3,p[2]));c2d.beginPath();c2d.arc(p[0],p[1],Math.max(.8,r),0,Math.PI*2);c2d.fillStyle=fmtColor(palette[n.k],dim?.12:hi?1:.82);c2d.shadowColor=fmtColor(palette[n.k],1);c2d.shadowBlur=hi?23:9;c2d.fill();c2d.shadowBlur=0;
+ let r=n.size*(isFocus?2.15:isHover?1.6:1)*(5.2/Math.max(3,p[2]))*(layout?.56:1),color=layout?tractPalette[n.tractKind]:palette[n.k];c2d.beginPath();c2d.arc(p[0],p[1],Math.max(.6,r),0,Math.PI*2);c2d.fillStyle=fmtColor(color,dim?.12:hi?1:.82);c2d.shadowColor=fmtColor(color,1);c2d.shadowBlur=hi?18:(layout?5:9);c2d.fill();c2d.shadowBlur=0;
  }
 }
 function setFocus(n){focus=n;updateFocus()}
-function updateFocus(){if(focus<0){$('focus').innerHTML='<b>No parcel selected</b>Hover or click a glowing node to inspect its hemisphere, lobe, and network connections.';return;}const n=nodes[focus];$('focus').innerHTML='<b>'+n.name+'</b><span style="color:#9ac0d7">'+(n.h===0?'Left':'Right')+' hemisphere · '+lobes[n.k]+' network<br>'+n.degree+' connected parcels in the synthetic graph</span>';}
+function updateFocus(){if(focus<0){$('focus').innerHTML='<b>No parcel selected</b>Hover or click a glowing node to inspect its hemisphere, lobe, and network connections.';return;}const n=nodes[focus],name=layout?(n.h===0?'Left ':'Right ')+tractNames[n.tractKind]+' parcel '+(n.i+1):n.name;$('focus').innerHTML='<b>'+name+'</b><span style="color:#9ac0d7">'+(n.h===0?'Left':'Right')+' hemisphere · '+(layout?tractNames[n.tractKind]:lobes[n.k])+'<br>'+n.degree+' connected parcels in the synthetic graph</span>';}
 function onResize(){const rect=viewer.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.8);width=Math.max(1,Math.floor(rect.width*dpr));height=Math.max(1,Math.floor(rect.height*dpr));canvas.width=width;canvas.height=height;gpuCanvas.width=width;gpuCanvas.height=height;if(gpuReady&&gpuRes){gpuRes.context.configure({device:gpuRes.device,format:gpuRes.format,alphaMode:'opaque'});} }
 function pick(e){let r=viewer.getBoundingClientRect(),mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr,closest=-1,best=(17*dpr)**2;for(let n of nodes){let p=project([n.x,n.y,n.z]),d2=(mx-p[0])**2+(my-p[1])**2;if(d2<best){best=d2;closest=n.i;}}return closest;}
 viewer.addEventListener('pointerdown',e=>{if(e.target.closest('.top,.bottom'))return;drag=true;dragMoved=false;lastX=e.clientX;lastY=e.clientY;viewer.setPointerCapture(e.pointerId)});
-viewer.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>1)dragMoved=true;yaw+=dx*.006;pitch=clamp(pitch+dy*.006,-1.4,1.4);lastX=e.clientX;lastY=e.clientY;return;}hover=pick(e);if(hover>=0){let r=viewer.getBoundingClientRect();$('tooltip').style.display='block';$('tooltip').style.left=Math.min(e.clientX-r.left+14,r.width-180)+'px';$('tooltip').style.top=Math.max(110,e.clientY-r.top-32)+'px';$('tooltip').textContent=nodes[hover].name;}else $('tooltip').style.display='none';viewer.style.cursor=hover>=0?'pointer':'grab';});
+viewer.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>1)dragMoved=true;yaw+=dx*.006;pitch=clamp(pitch+dy*.006,-1.4,1.4);lastX=e.clientX;lastY=e.clientY;return;}hover=pick(e);if(hover>=0){let r=viewer.getBoundingClientRect();$('tooltip').style.display='block';$('tooltip').style.left=Math.min(e.clientX-r.left+14,r.width-180)+'px';$('tooltip').style.top=Math.max(110,e.clientY-r.top-32)+'px';$('tooltip').textContent=layout?(nodes[hover].h===0?'Left ':'Right ')+tractNames[nodes[hover].tractKind]+' parcel '+(hover+1):nodes[hover].name;}else $('tooltip').style.display='none';viewer.style.cursor=hover>=0?'pointer':'grab';});
 viewer.addEventListener('pointerup',e=>{if(drag&&!dragMoved)setFocus(pick(e));drag=false;});viewer.addEventListener('pointercancel',()=>drag=false);viewer.addEventListener('pointerleave',()=>{$('tooltip').style.display='none';hover=-1;});
 viewer.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.0009),3.1,9.8)},{passive:false});
+$('layout-toggle').addEventListener('click',()=>setLayout(layout?0:1));
 $('modes').addEventListener('click',e=>{let b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode==='signals'?1:0;for(let child of $('modes').children)child.classList.toggle('active',child===b);});
 $('filter').addEventListener('change',e=>{filter=filters[e.target.value];updateStats()});
 $('threshold').addEventListener('input',e=>{threshold=Number(e.target.value)/100;$('strength-value').textContent=e.target.value+'%';updateStats()});
 $('spin').addEventListener('change',e=>auto=e.target.checked);
 $('age').addEventListener('input',e=>{age=Number(e.target.value);$('age-value').textContent=age;$('age-label').textContent=age<20?'Development lens: adolescence':age<32?'Development lens: young adulthood':age===32?'Approx. age 32: transition lens':age<67?'Development lens: adulthood':'Development lens: older adulthood';});
-$('reset').addEventListener('click',()=>{yaw=-.32;pitch=.19;dist=5.2;});$('clear').addEventListener('click',()=>setFocus(-1));
+$('reset').addEventListener('click',()=>{yaw=layout?0:-.32;pitch=layout?0:.19;dist=layout?5.4:5.2;});$('clear').addEventListener('click',()=>setFocus(-1));
 updateStats();new ResizeObserver(onResize).observe(viewer);onResize();
 
 // GPU rendering: instanced quad ribbons for fibers and glowing circular parcels.
@@ -170,7 +256,7 @@ fn projection(p:vec3f)->vec4f {
  let t=coord[vi]; let pos=mix(p0,p1,t);
  let d=(p1.xy/p1.w-p0.xy/p0.w)*u.scr.xy;
  let per=normalize(vec2f(-d.y,d.x)+vec2f(0.0001,0.0001));
- let wid=(0.60+1.07*q.a.w) * max(.55,min(u.scr.w,1.9));
+ let wid=(0.60+1.07*q.a.w) * max(.55,min(u.scr.w,1.9))*select(1.,.63,u.age.y>.5);
  let offset=side[vi]*wid*per*vec2f(2./u.scr.x,2./u.scr.y)*pos.w;
  var o:VOut;o.pos=vec4f(pos.xy+offset,pos.zw);o.color=q.color.xyz;o.meta=q.meta;o.strength=q.a.w;o.progress=mix(q.b.w,q.b.w+0.1,t);return o;
 }
@@ -186,7 +272,7 @@ fn projection(p:vec3f)->vec4f {
  let pulse=pow(max(0.0,1.0-min(phase,1.0-phase)*7.0),3.0);
  let ageEmphasis=1.0+.12*sin((u.age.x-1.0)*3.0+i.meta.x*6.0);
  let on=select(0.18+1.35*pulse,0.48,u.cfg.z<0.5);
- let alpha=attenuation*ageEmphasis*(.13+.34*i.strength)*on;
+ let alpha=min(.95,attenuation*ageEmphasis*(.13+.34*i.strength)*on*select(1.,2.35,u.age.y>.5));
  return vec4f(i.color*select(1.35,1.0,u.cfg.z<.5),alpha);
 }`;
 const WGSL_NODES=`
@@ -204,7 +290,7 @@ fn projection(p:vec3f)->vec4f {
  let q=nodes[ii];let p=projection(q.pos.xyz);
  let coords=array<vec2f,6>(vec2f(-1.,-1.),vec2f(1.,-1.),vec2f(-1.,1.),vec2f(-1.,1.),vec2f(1.,-1.),vec2f(1.,1.));
  let uv=coords[vi];let selected=abs(q.meta.x-u.cfg.y)<.3;
- let r=(4.8+q.pos.w*2.2)*select(1.,1.65,selected)*max(.65,min(u.scr.w,1.9));
+ let r=(4.8+q.pos.w*2.2)*select(1.,1.65,selected)*max(.65,min(u.scr.w,1.9))*select(1.,.6,u.age.y>.5);
  var o:VOut;o.pos=vec4f(p.xy+uv*r*vec2f(2./u.scr.x,2./u.scr.y)*p.w,p.zw);o.uv=uv;o.color=q.color.xyz;o.id=q.meta.x;o.kind=q.meta.y;return o;
 }
 @fragment fn fs(i:VOut)->@location(0) vec4f{
@@ -217,24 +303,39 @@ fn projection(p:vec3f)->vec4f {
 async function setupGPU(){try{
  if(!navigator.gpu)throw Error('WebGPU unavailable');const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw Error('No GPU adapter');
  const device=await adapter.requestDevice();const context=gpuCanvas.getContext('webgpu');if(!context)throw Error('No WebGPU canvas context');const format=navigator.gpu.getPreferredCanvasFormat();context.configure({device,format,alphaMode:'opaque'});
- const segmentData=new Float32Array(lineSegments.length*16),nodeData=new Float32Array(nodes.length*12);
- let x=0;for(let s of lineSegments){let e=s.edge,A=nodes[e.a],B=nodes[e.b],c=palette[e.k];const data=[...s.a,e.strength,...s.b,s.progress,...c,0,e.phase,e.a,e.b,e.type];segmentData.set(data,x);x+=16;}
- x=0;for(let n of nodes){const c=palette[n.k];nodeData.set([n.x,n.y,n.z,n.size/3,...c,1,n.i,n.k,n.h,0],x);x+=12;}
- const createStorage=(data)=>{let b=device.createBuffer({size:data.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});device.queue.writeBuffer(b,0,data);return b;};
- const sb=createStorage(segmentData),nb=createStorage(nodeData),uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+ const sb=device.createBuffer({size:Math.max(lineSegments.length,tractSegmentCount)*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+ const nb=device.createBuffer({size:nodes.length*48,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+ const uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const blend={color:{srcFactor:'src-alpha',dstFactor:'one',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}};
  device.pushErrorScope('validation');
  const make=(source,storage)=>{const module=device.createShaderModule({code:source});const pipeline=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'vs'},fragment:{module,entryPoint:'fs',targets:[{format,blend}]},primitive:{topology:'triangle-list',cullMode:'none'},multisample:{count:1}});const bind=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}},{binding:1,resource:{buffer:storage}}]});return{pipeline,bind};};
  const edgePipe=make(WGSL_EDGES,sb),nodePipe=make(WGSL_NODES,nb);
  const error=await device.popErrorScope();if(error)throw Error(error.message);
- gpuRes={device,context,format,uniform,edgePipe,nodePipe};gpuReady=true;gpuCanvas.style.display='block';canvas.style.display='none';$('engine').textContent='WebGPU renderer active';$('engine-dot').style.background='#5cffbf';
+ gpuRes={device,context,format,uniform,edgePipe,nodePipe,sb,nb};gpuReady=true;syncGPUData();gpuCanvas.style.display='block';canvas.style.display='none';$('engine').textContent='WebGPU renderer active';$('engine-dot').style.background='#5cffbf';
  device.lost.then(()=>{gpuReady=false;gpuCanvas.style.display='none';canvas.style.display='block';$('engine').textContent='Canvas fallback · GPU lost';});
  }catch(err){console.warn('Using Canvas renderer:',err);$('engine').textContent='2D fallback renderer';$('engine-dot').style.background='#f3c87a';}}
-function drawGPU(){if(!gpuReady||!gpuRes)return;let r=gpuRes,uniforms=new Float32Array([yaw,pitch,dist,time,threshold,focus,mode,filter,width,height,width/height,dpr,age/32,0,0,0]);r.device.queue.writeBuffer(r.uniform,0,uniforms);
- const enc=r.device.createCommandEncoder();const view=r.context.getCurrentTexture().createView();const pass=enc.beginRenderPass({colorAttachments:[{view,clearValue:{r:.026,g:.057,b:.11,a:1},loadOp:'clear',storeOp:'store'}]});
+function syncGPUData(){
+ if(!gpuReady||!gpuRes)return;
+ const segData=new Float32Array(lineSegments.length*16),nodeData=new Float32Array(nodes.length*12);
+ let offset=0;
+ for(const s of lineSegments){
+  const e=s.edge,c=layout?s.color:palette[e.k];
+  segData.set([...s.a,e.strength,...s.b,s.progress,...c,0,e.phase,e.a,e.b,e.type],offset);offset+=16;
+ }
+ offset=0;
+ for(const n of nodes){
+  const c=layout?tractPalette[n.tractKind]:palette[n.k];
+  nodeData.set([n.x,n.y,n.z,n.size/3,...c,1,n.i,n.k,n.h,0],offset);offset+=12;
+ }
+ gpuRes.device.queue.writeBuffer(gpuRes.sb,0,segData);
+ gpuRes.device.queue.writeBuffer(gpuRes.nb,0,nodeData);
+}
+function drawGPU(){if(!gpuReady||!gpuRes)return;let r=gpuRes,uniforms=new Float32Array([yaw,pitch,dist,time,threshold,focus,mode,filter,width,height,width/height,dpr,age/32,layout,0,0]);r.device.queue.writeBuffer(r.uniform,0,uniforms);
+ const enc=r.device.createCommandEncoder();const view=r.context.getCurrentTexture().createView();const pass=enc.beginRenderPass({colorAttachments:[{view,clearValue:layout?{r:.005,g:.007,b:.014,a:1}:{r:.026,g:.057,b:.11,a:1},loadOp:'clear',storeOp:'store'}]});
  pass.setPipeline(r.edgePipe.pipeline);pass.setBindGroup(0,r.edgePipe.bind);pass.draw(6,lineSegments.length);
  pass.setPipeline(r.nodePipe.pipeline);pass.setBindGroup(0,r.nodePipe.bind);pass.draw(6,nodes.length);pass.end();r.device.queue.submit([enc.finish()]);}
-function render(t){let dt=Math.min(.07,prev?(t-prev)/1000:.016);prev=t;time+=dt;if(auto&&!drag)yaw+=dt*.075;try{if(gpuReady)drawGPU();else draw2D();}catch(e){console.warn('GPU frame error, returning to fallback',e);gpuReady=false;gpuCanvas.style.display='none';canvas.style.display='block';$('engine').textContent='2D fallback renderer';}requestAnimationFrame(render)}
+let lastCanvasTractFrame=0;
+function render(t){let dt=Math.min(.07,prev?(t-prev)/1000:.016);prev=t;time+=dt;if(auto&&!drag)yaw+=dt*.075;try{if(gpuReady)drawGPU();else if(!layout||t-lastCanvasTractFrame>=34){draw2D();lastCanvasTractFrame=t;}}catch(e){console.warn('GPU frame error, returning to fallback',e);gpuReady=false;gpuCanvas.style.display='none';canvas.style.display='block';$('engine').textContent='2D fallback renderer';}requestAnimationFrame(render)}
 requestAnimationFrame(render);setupGPU();
 })();
 </script>
