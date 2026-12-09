@@ -22,7 +22,7 @@ test('Dyson page has no iframes and subdivides to 720 triangles', () => {
 });
 test('Free Weed and Neural Rights lead, followed by Dyson and Pensieve, without removing the 100 original Acts', () => {
   const page=file('heliosai_acts_orbit.html');
-  assert.match(page,/const ALL=\[FREE_WEED,NEURAL,DYSON,PENSIEVE311,UBI,ARCOLOGY,NITROUS,\.\.\.ACTS\];/);
+  assert.match(page,/const ALL=\[FREE_WEED,NEURAL,DYSON,PENSIEVE311,UBI,ARCOLOGY,NITROUS,DRUID_SPHERE,ZERG_CITY,\.\.\.ACTS\];/);
   assert.match(page,/const originalList=/);
   assert.match(page,/DSN-003/);
   assert.match(page,/PNS-311/);

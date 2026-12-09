@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "collection": "Helios AI · Public design list",
+  "asOf": "2026-12-08",
+  "capacity": 100,
+  "description": "17 numbered public design slots (#1–#17): 16 draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
+  "publishedDraftCount": 16,
+  "slots": [
+    {
+      "number": 1,
+      "title": "Free Weed",
+      "category": "Cannabis policy",
+      "summary": "Explore legal, regulated, equitable adult access to cannabis, including whether any publicly funded access models are justified by health, safety, and fiscal evidence.",
+      "safeguards": "Age restrictions, public-health monitoring, impaired-driving prevention, independent cost review, and compliance with applicable laws.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 2,
+      "title": "Neuralink · 311 Pensieve",
+      "category": "Memory & neurotechnology",
+      "summary": "Imagine an opt-in personal Pensieve where someone can record, organize, and report experiences using 311-style issue logs. Evaluate possible brain–computer interfaces without assuming any vendor can read or store memories.",
+      "safeguards": "Explicit consent, no covert recording, strong encryption, deletion and export rights, medical-device oversight, and no unapproved Neuralink integration.",
+      "demo": "/public/pensieve-311-bill.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 3,
+      "title": "UBI for Everybody!",
+      "category": "Economic security",
+      "summary": "Explore a universal basic income and continuous payment options, with public modeling of taxes, costs, eligibility, and distribution.",
+      "safeguards": "Independent fiscal analysis, opt-in pilots where appropriate, fraud controls, and transparent effects on existing benefits.",
+      "demo": "/public/ubi-streaming-bill.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 4,
+      "title": "Longevity & Medical Discovery Act",
+      "category": "Health & science",
+      "summary": "Consider tripling public health and medical research funding, with a Healthy Years Clock measuring credible progress in healthy lifespan—not a promise of immortality.",
+      "safeguards": "Budget and ethics review, independent research evaluation, equitable access, and honest uncertainty.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 5,
+      "title": "311 for Companies — Public Issue Logging Act",
+      "category": "Open government",
+      "summary": "Build a 311-style public service-request system for companies: report problems, track responses, and publish resolution metrics.",
+      "safeguards": "Protect private data, trade secrets, due process, and against harassment or fraudulent reports.",
+      "demo": "/public/pensieve-311-bill.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 6,
+      "title": "Fairer Dating Apps & Consent-First Connection",
+      "category": "Relationships",
+      "summary": "Make dating apps fairer with enforceable in-app boundaries, clear moderation reasons, meaningful appeals, and design that supports connection without exploiting loneliness. Retain opt-in, polyamory-friendly profiles and consent-first video rooms.",
+      "safeguards": "Define and test prevention controls for actions the platform can reliably enforce. Protect consent, privacy, reporter safety and fair review. Study loneliness-related interpretation with appropriate uncertainty; proposed legal duties require jurisdiction-specific review.",
+      "demo": "/public/fairer-dating-apps.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 7,
+      "title": "Rainbow Brain — News, Design & Evidence",
+      "category": "Media & knowledge",
+      "summary": "Explore creative storytelling, news production, and evidence provenance. Claims that a hidden group orchestrates the news are hypotheses for verification, not established facts.",
+      "safeguards": "Independent verification, freedom of expression, anti-manipulation protections, and clear fiction/satire labels.",
+      "demo": "/rainbow_brain.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 8,
+      "title": "Subsidized Nitrous — Refillable Cylinder Safety Act",
+      "category": "Health & safety",
+      "summary": "Study subsidies for certified reusable nitrous oxide cylinders and safe returns in licensed medical, culinary, and industrial systems; excludes recreational inhalation.",
+      "safeguards": "Licensed handling, inspection, occupational safety, emissions reduction, and no promotion of unsafe use.",
+      "demo": "/public/nitrous-refill-bill.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 9,
+      "title": "The Arcology & Vertical Ecology Bill",
+      "category": "Cities & ecology",
+      "summary": "Support voluntary, community-designed neighborhoods combining affordable housing, green space, food growing, transit, renewable energy, and water reuse.",
+      "safeguards": "Independent safety review, accessibility, community governance, cost transparency, and protections against displacement.",
+      "demo": "/public/arcology-simulator.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 10,
+      "title": "Therapy for Everybody",
+      "category": "Mental health",
+      "summary": "Explore affordable access to licensed mental healthcare alongside optional AI-assisted journaling feedback, where each person decides whether and what to share.",
+      "safeguards": "Human clinician oversight, journal privacy by default, consent, affordability, and crisis pathways.",
+      "demo": "/public/therapy-for-8-billion.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 11,
+      "title": "Dr. Katz for President — Healthcare Leadership Idea",
+      "category": "Civic leadership",
+      "summary": "A user-proposed discussion about healthcare leadership and Dr. Katz. This is a political idea, not enacted legislation or confirmation of a candidacy.",
+      "safeguards": "Consent to endorsement, verifiable credentials and positions, and lawful democratic elections.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 12,
+      "title": "Courtroom of the Future",
+      "category": "Justice & open knowledge",
+      "summary": "Design accessible courtrooms where people can trace evidence to its source, challenge interpretations, and revise the record. Explore AI-assisted organization and plain-language tools while human judges and juries retain responsibility for decisions.",
+      "safeguards": "Protect confidential records, equal participation, access to counsel, correction and review. Label AI assistance, verify its outputs against original sources, preserve a contestable audit trail, and never treat a generated reconstruction as proof of what happened.",
+      "demo": "/public/courtroom-of-the-future.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 13,
+      "title": "Dynamicland in Every City",
+      "category": "Education & creativity",
+      "summary": "Study public creative-computing spaces inspired by Dynamicland, where neighbors can learn and build physical, collaborative computing projects.",
+      "safeguards": "Accessibility, nonprofit/community partnerships, equitable funding, and local governance.",
+      "demo": "/embed/dynamicland",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 14,
+      "title": "Autonomous Vehicle Manufacturing in Every City",
+      "category": "Industry & mobility",
+      "summary": "Explore distributed local manufacturing, training, and safe autonomous-mobility pilots in willing cities.",
+      "safeguards": "Manufacturing feasibility, labor safeguards, road safety certification, emissions and accessibility assessment.",
+      "demo": "/public/self-driving-world.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 15,
+      "title": null,
+      "category": null,
+      "summary": null,
+      "safeguards": null,
+      "demo": null,
+      "status": "unassigned"
+    },
+    {
+      "number": 16,
+      "title": "Public Affairs Officers & Space Camps Everywhere",
+      "category": "Space & education",
+      "summary": "Expand public-facing science outreach and accessible space-camp programs in communities, with trained staff to explain publicly funded missions.",
+      "safeguards": "Inclusive access, nonpartisan public communications, educational standards, and audited costs.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 17,
+      "title": "Psychohistory — Grand Design, News & Improv",
+      "category": "Media & knowledge",
+      "summary": "Create interactive tools for comparing reported facts, uncertain interpretations, speculative 'grand design' narratives, misinformation, and improvisational comedy. You decide what the evidence supports.",
+      "safeguards": "Do not assert unverifiable orchestration; distinguish observations, interpretation, prediction, and fiction.",
+      "demo": "/public/grand-designer.html",
+      "status": "editorial_draft"
+    }
+  ],
+  "prototypes": [
+    {
+      "conceptNumber": 104,
+      "title": "Lunar City Design Challenge",
+      "status": "game_prototype_not_published_bill",
+      "url": "/public/lunar-city-design-challenge.html"
+    }
+  ]
+}

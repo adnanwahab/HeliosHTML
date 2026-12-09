@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a24"><title>Book & Game of the Day · Helios AI</title>
+<meta name="description" content="Cast an advisory community vote for today's book and game. Two daily ballots, real counts, and yesterday's results.">
+<link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./account.css"><script type="module" src="./account.js"></script>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0a141b;color:#e7f6f3;--muted:#a5b9bd;--line:#35525d;--accent:#baf3d2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#203a52,transparent 55%),#0a141b;min-height:100vh}
+a{color:#b7e8ff}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #c9e8ff;outline-offset:3px}
+header{border-bottom:1px solid var(--line)}header>div{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.1em;text-decoration:none;color:#e7f6f3}nav{display:flex;gap:20px;flex-wrap:wrap}
+main{max-width:1100px;margin:0 auto;padding:50px 24px 70px}.eyebrow{text-transform:uppercase;letter-spacing:.19em;color:#9ae8c6;font-size:12px;font-weight:800}
+h1{font-size:clamp(42px,7vw,84px);letter-spacing:-.065em;line-height:1;max-width:850px;margin:12px 0 20px}
+.intro{font-size:clamp(16px,2vw,20px);color:var(--muted);line-height:1.55;max-width:760px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 33px}.chip{border:1px solid var(--line);border-radius:30px;padding:8px 13px;background:#14242c;color:#b8d7e2;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ballot{background:linear-gradient(145deg,#1d303b,#101c25 80%);border:1px solid var(--line);border-radius:22px;padding:27px;min-width:0}
+.ballot h2{font-size:clamp(25px,3vw,37px);margin:7px 0 8px;letter-spacing:-.04em}.subtitle{font-size:14px;color:var(--muted);margin-bottom:20px}
+.choice{background:#0d1b23;border:1px solid #365361;border-radius:13px;padding:14px;margin:10px 0;text-align:left;width:100%;color:inherit;display:flex;gap:12px;align-items:center;justify-content:space-between;transition:background .15s,border-color .15s}
+.choice:hover:not(:disabled){background:#1b3542;border-color:#85d8ed}.choice[aria-pressed=true]{border-color:#a2ffd4;background:#1c413a}
+.choice:disabled{cursor:not-allowed}.choice .title{font-size:16px;font-weight:750}.choice .creator{color:var(--muted);display:block;font-size:12px;margin-top:3px}.count{font-size:13px;color:#b7e8ff;white-space:nowrap}
+.bar{height:4px;background:#27414b;border-radius:6px;overflow:hidden;margin-top:8px}.fill{height:100%;background:linear-gradient(90deg,#6dd9f5,#aff4c7);width:0}
+.change{background:none;color:#aaf3c4;border:0;padding:12px 0;text-decoration:underline;font-weight:700}
+.previous{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-size:13px;color:var(--muted);line-height:1.6}
+.previous strong{color:#e2f5f0}
+#status{min-height:25px;color:#a8d9ec;margin-bottom:14px}#status.error{color:#ffb9a8}
+.notes{border-top:1px solid var(--line);margin-top:36px;padding-top:25px;color:var(--muted);max-width:800px;line-height:1.6}
+.cta{display:inline-block;background:#aff4c7;color:#122621;text-decoration:none;padding:13px 18px;border-radius:10px;font-weight:750;margin-top:14px}
+@media(max-width:760px){.board{grid-template-columns:1fr}main{padding-top:32px}.ballot{padding:20px}header>div{padding:16px 20px}}
+</style></head><body>
+<header><div><a href="../index.html" class="brand">✳ HELIOS AI</a><nav aria-label="Navigation"><a href="../index.html">Home</a><a href="../laws">Public bills</a><a href="./blue-resonance.html">Blue Resonance</a><button type="button" data-open-login style="background:none;border:0;color:#b7e8ff;text-decoration:underline">Sign in</button></nav></div></header>
+<main><p class="eyebrow">Helios / Community culture</p><h1>What should we experience today?</h1>
+<p class="intro">A community-curated book and game, selected by daily advisory votes. Pick one in each category, explore what other visitors chose, and return tomorrow for a fresh selection.</p>
+<div class="meta"><span id="day" class="chip">Loading UTC day…</span><span id="close" class="chip">Next ballot: —</span><span class="chip">Two categories only</span></div>
+<p id="status" role="status" aria-live="polite">Connecting to the public vote board…</p>
+<section class="board" aria-label="Today's community ballots">
+<article class="ballot" id="book"><div class="eyebrow">01 / Reading</div><h2>📚 Book of the Day</h2><p class="subtitle">What book should the Helios community read?</p><div class="choices"></div><button type="button" class="change" hidden>Remove my vote</button><div class="previous"></div></article>
+<article class="ballot" id="game"><div class="eyebrow">02 / Playing</div><h2>🎮 Game of the Day</h2><p class="subtitle">What game should the Helios community play?</p><div class="choices"></div><button type="button" class="change" hidden>Remove my vote</button><div class="previous"></div></article>
+</section>
+<section class="notes"><strong style="color:#e7f6f3">How this works</strong><p>Votes are non-governmental, optional, and advisory. Each signed-in account or anonymous browser session gets one changeable vote per category per UTC day. Anonymous sessions are not verified unique people; counts are individual submitted ballots, not a scientific poll. There are no invented tallies.</p>
+<p>Voting only works when Helios's shared database is connected. Static and preview builds are read-only; they do not record local practice votes as public votes. New titles and nominations are not accepted in this first release.</p><a class="cta" href="./blue-resonance.html">Explore the Blue Resonance exhibit ↗</a></section>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s);
+let board=null,session=null,pending=false;
+const status=(msg,error=false)=>{const el=$('#status');el.textContent=msg;el.classList.toggle('error',error);};
+const int=n=>new Intl.NumberFormat().format(n);
+function previousText(d){
+ const el=document.createElement('div');
+ const top=document.createElement('strong');top.textContent='Yesterday · '+d.previous.day;el.append(top,document.createElement('br'));
+ const p=d.previous;
+ const names=p.choices.filter(c=>p.winners.includes(c.id)).map(c=>c.title);
+ el.append(document.createTextNode(p.total===0?'No votes were recorded.':p.tie?'Tie: '+names.join(' / '):'Winner: '+names[0]+' · '+int(p.choices.find(c=>c.id===p.winners[0]).votes)+' votes'));
+ return el;
+}
+function render(){
+ if(!board)return;
+ $('#day').textContent='Ballot date · '+board.day+' UTC';
+ const remaining=Math.max(0,Date.parse(board.closesAt)-Date.now());
+ $('#close').textContent='Closes in '+Math.floor(remaining/3600000)+'h '+Math.floor(remaining%3600000/60000)+'m';
+ for(const ballot of board.categories){
+   const card=$('#'+ballot.category),list=card.querySelector('.choices');list.replaceChildren();
+   for(const option of ballot.choices){
+     const btn=document.createElement('button');btn.type='button';btn.className='choice';btn.disabled=!board.writable||pending;
+     btn.setAttribute('aria-pressed',String(ballot.myVote===option.id));
+     const left=document.createElement('span');left.style.flex='1';
+     const title=document.createElement('span');title.className='title';title.textContent=option.title;
+     const creator=document.createElement('span');creator.className='creator';creator.textContent=option.creator;
+     const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('div');fill.className='fill';fill.style.width=(board.countsAvailable===false?0:ballot.total?100*option.votes/ballot.total:0)+'%';bar.append(fill);
+     left.append(title,creator,bar);const count=document.createElement('span');count.className='count';count.textContent=board.countsAvailable===false?'Counts unavailable':int(option.votes)+' · '+(ballot.total?Math.round(100*option.votes/ballot.total):0)+'%';
+     btn.append(left,count);btn.addEventListener('click',()=>vote(ballot.category,option.id));list.append(btn);
+   }
+   const remove=card.querySelector('.change');remove.hidden=!ballot.myVote;remove.disabled=pending||!board.writable;remove.onclick=()=>vote(ballot.category,null);
+   const prior=card.querySelector('.previous');prior.replaceChildren(board.countsAvailable===false?document.createTextNode('Historical results unavailable on this read-only preview.'):previousText(ballot));
+ }
+}
+async function load(){
+ try{
+ const r=await fetch('/api/daily-picks',{cache:'no-store',credentials:'same-origin'});
+ if(!r.ok)throw Error('Community vote service is not responding ('+r.status+').');
+ const b=await r.json();
+ if(!Array.isArray(b.categories)||b.categories.length!==2)throw Error('The server did not return both daily ballots.');
+ board=b;render();status(board.writable?'Live community vote counts · choose a title, or change your vote.':'Read-only preview: candidate titles are available, but shared counts and voting are unavailable.');
+ }catch(e){board=null;status('Unable to load shared votes: '+e.message,true);}
+}
+async function vote(category,choice){
+ if(pending||!board?.writable)return;
+ pending=true;render();status('Recording your choice…');
+ try{
+ if(!session){const r=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Could not establish a voting session.');session=await r.json();}
+ const auth=window.HeliosAccount?await window.HeliosAccount.fetchHeaders('votes'):{};
+ const r=await fetch('/api/daily-picks/vote',{
+   method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':session.csrfToken,'idempotency-key':crypto.randomUUID(),...auth},
+   body:JSON.stringify({day:board.day,category,choice})
+ });
+ const data=await r.json();
+ if(!r.ok)throw Error(data.error||'Your vote was not saved.');
+ await load();status('Vote saved in the shared Helios ballot. You can change it until midnight UTC.');
+ }catch(e){status('Not saved: '+e.message,true);}finally{pending=false;render();}
+}
+load();
+setInterval(()=>{if(board&&Date.now()>=Date.parse(board.closesAt))load();else if(board)render();},30000);
+window.addEventListener('helios:auth-changed',()=>{session=null;load();});
+</script></body></html>

@@ -9,10 +9,62 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Canonical public Helios design list.
+# Archive-era HTML routes are force-shadowed so visitors do not encounter the
+# old 100/118-law collections as the current published list.
+[[redirects]]
+  from = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lunar-city-design-challenge"
+  to = "/public/lunar-city-design-challenge.html"
+  status = 200
+
+[[redirects]]
+  from = "/published-bills.json"
+  to = "/public/helios-published-bills.json"
+  status = 200
+
 # Geographic preference lab; all assets stay in the copied public directory.
 [[redirects]]
   from = "/world-map"
   to = "/public/world-map/index.html"
+  status = 200
+
+# Daily culture ballots and their linked interactive exhibit.
+[[redirects]]
+  from = "/daily-picks"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/daily-picks/"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance"
+  to = "/public/blue-resonance.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance/"
+  to = "/public/blue-resonance.html"
   status = 200
 
 # /api/*, /email/unsubscribe and /proxy/ycr/* are served by netlify/functions/api.mjs
@@ -40,10 +92,62 @@
 
 [[redirects]]
   from = "/laws"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
+[[redirects]]
+  from = "/two-worlds"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
+  from = "/two-worlds/"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
+  from = "/awareness"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/awareness/"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future/"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
+# Private email workspace; keep /email/unsubscribe and API routes independent.
+[[redirects]]
+  from = "/email"
+  to = "/public/helios-email.html"
+  status = 200
+
+[[redirects]]
+  from = "/email/"
+  to = "/public/helios-email.html"
+  status = 200
+
+# Capture the Flag: three creative challenges, with a browser-local checklist.
+[[redirects]]
+  from = "/capture-the-flag"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
+[[redirects]]
+  from = "/capture-the-flag/"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
 # Share-friendly public-facing pages; only editorial content, no backend changes.
 [[redirects]]
   from = "/showcase"
@@ -77,7 +181,7 @@
 
 [[redirects]]
   from = "/votes"
-  to = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
@@ -203,22 +307,22 @@
 # Stable user-facing Acts route: preserve query params such as ?bill=ARC-001.
 [[redirects]]
   from = "/heliosai_acts_orbit"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/heliosai_acts_orbit/"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/embed/orbit"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/embed/goals"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]

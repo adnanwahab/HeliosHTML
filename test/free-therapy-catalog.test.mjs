@@ -9,10 +9,10 @@ assert.ok(start>=0&&end>start,'The authored catalogue must be extractable');
 const inventory=JSON.parse(runInNewContext(html.slice(start,end)+'\nJSON.stringify({all:ALL,raw:RAW})',{}, {timeout:1000}));
 
 test('free therapy expands the existing Act 4 without duplicating or dropping any original bill',()=>{
-  assert.equal(inventory.all.length,117);
+  assert.equal(inventory.all.length,119);
   assert.equal(inventory.raw.length,100);
   const ids=inventory.all.map(b=>b.id||b.t);
-  assert.equal(new Set(ids).size,117);
+  assert.equal(new Set(ids).size,119);
   for(let n=1;n<=100;n++) assert.equal(ids.filter(id=>id==='Act '+n).length,1,'Original Act '+n);
   const therapy=inventory.all.find(b=>b.id==='Act 4');
   assert.equal(therapy.t,'Free Therapy for Everyone Act');
