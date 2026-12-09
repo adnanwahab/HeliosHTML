@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-netlify.mjs",
-    "dev": "node scripts/build-netlify.mjs && node scripts/dev-server.js",
+    "dev": "bun scripts/dev-vite.mjs",
+    "dev:static": "node scripts/build-netlify.mjs && node scripts/dev-server.js",
+    "test:dev": "bun test test/dev-vite.test.mjs",
     "test": "bun test",
     "migrate:sqlite": "bun scripts/migrate-sqlite.js",
     "email:status": "node scripts/email-status.js",
@@ -26,7 +28,7 @@
   },
   "engines": {
     "bun": ">=1.3.0",
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
@@ -35,6 +37,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",
     "@playwright/test": "1.63.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "vite": "8.4.2"
   }
 }

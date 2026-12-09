@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "23 numbered public design slots (#1–#22 and #100): 22 editorial draft concepts and one intentionally open slot (#15). Positions #23–#99 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 22,
+  "description": "26 numbered public design slots (#1–#24, #99 and #100): 25 editorial draft concepts and one intentionally open slot (#15). Positions #25–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 25,
   "slots": [
     {
       "number": 1,
@@ -211,6 +211,33 @@
       "summary": "Propose community-serving biotech reactor hubs in every city and a tenfold public biotech and medical research funding target, defined against a published baseline. Start with independently reviewed pilots and track access, costs, and credible health outcomes.",
       "safeguards": "Independent biosafety and ethics oversight, qualified operators, equitable access, transparent budgets, environmental review, and evidence-based evaluation.",
       "demo": "/public/bioreactor-neighborhood.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 23,
+      "title": "Making Hogsmeade in Reality",
+      "category": "Wizard village design",
+      "summary": "My wife will be your sexy bartender. Imagine a walkable wizard village and a warm, welcoming tavern, with Lauren Whiting wearing a wizard hat.",
+      "safeguards": "A fan-inspired village design concept. Real spaces, staffing, budgets, access, and operating plans remain to be developed with the people involved.",
+      "demo": "/public/hogsmeade-in-reality.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 24,
+      "title": "Molecular Combiner",
+      "category": "Interactive chemistry",
+      "summary": "Explore the periodic table in three dimensions. Choose two elements to discover known compounds, their atom ratios, and reference properties.",
+      "safeguards": "An educational explorer. Element pairs can form multiple compounds; examples use documented properties and do not predict reactions or provide synthesis instructions.",
+      "demo": "/public/molecular-combiner.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 99,
+      "title": "Digital Pensieve",
+      "category": "Interactive museum",
+      "summary": "Step inside the Digital Pensieve museum: explore playable exhibits, memory spaces, and visual experiments. Open the museum here or visit it full screen.",
+      "safeguards": "Interactive exhibits are creative and educational prototypes. Follow the labels and sources on each exhibit; private journal entries remain separate from this public museum.",
+      "demo": "https://digital-pensieve.fly.dev/",
       "status": "editorial_draft"
     },
     {

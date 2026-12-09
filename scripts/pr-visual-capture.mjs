@@ -91,14 +91,35 @@ try {
     await page.setViewportSize({width:1440,height:900});
   }
   // Exact index routes for the newly authorized, non-contiguous bill numbers.
-  for (const number of [19,20,21,22,100]) {
+  for (const number of [19,20,21,22,23,24,99,100]) {
     const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
     await panel.waitFor({state:'visible',timeout:20000});
+    if(number===23)await page.waitForFunction(()=>{const portrait=document.querySelector('#law-23 img');return portrait?.complete&&portrait.naturalWidth>0;},null,{timeout:20000});
     await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
     await page.setViewportSize({width:390,height:844});
     await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const villageResponse=await page.goto(base+'/public/hogsmeade-in-reality.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(villageResponse?.ok()&&await page.locator('#page-title').count())){
+    await page.locator('#page-title').waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>{const portrait=document.querySelector('#lauren img');return portrait?.complete&&portrait.naturalWidth>0;},null,{timeout:20000});
+    await page.screenshot({path:join(output,'hogsmeade-in-reality-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'hogsmeade-in-reality-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const combinerResponse=await page.goto(base+'/public/molecular-combiner.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(combinerResponse?.ok()&&await page.locator('#compound-results').count())){
+    await page.locator('body[data-scene-ready="ready"]').waitFor({state:'visible',timeout:30000});
+    await page.locator('button[data-pair="H,O"]').click();
+    await page.locator('#compound-results [data-compound="water"]').waitFor({state:'visible'});
+    await page.screenshot({path:join(output,'molecular-combiner-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('button[data-layout="readable"]').click();
+    await page.screenshot({path:join(output,'molecular-combiner-mobile.png'),fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
   const consensusResponse=await page.goto(base+'/public/global-consensus.html',{waitUntil:'domcontentloaded'});

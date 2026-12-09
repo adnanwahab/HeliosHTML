@@ -2,15 +2,21 @@
 
 Open /carousel#fake-news-grand-design-improv or /public/daily-quest.html. The live carousel had 65 entries when this was added; the new 66th entry carries the requested explicit label “Slide 100.” Existing ordering is preserved.
 
-On December 9, 2026, the user also explicitly requested this concept on the index as public bill **#100**, titled exactly “Fake news or grand design or improv comedy?” Open `/?bill=100` or `/laws?bill=100`. The public list now contains #1–#22 and #100: 23 numbered panels, 22 editorial drafts, and the intentionally open #15. Positions #23–#99 remain unpublished.
+On December 9, 2026, the user also explicitly requested this concept on the index as public bill **#100**, titled exactly “Fake news or grand design or improv comedy?” Open `/?bill=100` or `/laws?bill=100`. The public list now contains #1–#24, #99, and #100: 26 numbered panels, 25 editorial drafts, and the intentionally open #15. Positions #25–#98 remain unpublished.
 
 The same request adds public bill **#22**, “Biotech Reactors in Every City · 10× Medical Research Funding,” linked to the Sims-style `/public/bioreactor-neighborhood.html` demonstration. The original `/public/happybearlandia-bioreactors.html` concept remains available through the feature carousel. Its tenfold target is a new funding proposal requiring a published baseline and independent review; #4 retains the earlier proposal to triple public health and medical research funding. Existing simulations and proposed funding multipliers do not establish operating facilities, approved appropriations, or verified medical outcomes.
 
 Public bill **#19**, “Global Consensus,” opens `/public/global-consensus.html`. It proposes a four-project learning loop: Digital Pensieve evidence → Helios proposals → Civic Synthesis human review → HappyBearLandia inspectable scenarios → revision with evidence. The full integration remains proposed. Three independent, on-demand Digital Pensieve exhibits explore a hypothetical electorate, fictional debate practice, and synthetic voting-latency data. They do not establish worldwide participation or consent. The landing page also maps Pensieve exhibits to Bills 1–18. Biotech Reactors has moved from #19 to #22 while #20, #21, and #100 retain their identities.
 
-Public bill **#20**, “Longevity Clock · Zerg Biotech Research,” opens `/public/longevity-clock.html`. Its 2027–2036 clock and high-level Gantt roadmap are illustrative research planning tools, paired with a fictional Zerg-inspired Mutalisk model. The planning dates do not promise a clinical treatment, lifespan extension, or an engineered creature. The public picker and next/previous controls follow #19 → #20 → #21 → #22 → #100 while retaining the deliberately open #15.
+Public bill **#20**, “Longevity Clock · Zerg Biotech Research,” opens `/public/longevity-clock.html`. Its 2027–2036 clock and high-level Gantt roadmap are illustrative research planning tools, paired with a fictional Zerg-inspired Mutalisk model. The planning dates do not promise a clinical treatment, lifespan extension, or an engineered creature. The public picker and next/previous controls follow #19 → #20 → #21 → #22 → #23 → #24 → #99 → #100 while retaining the deliberately open #15.
 
 Public bill **#21**, “StarCraft in Real Life,” embeds the existing 2D Lunar City Design Challenge at `/lunar-city-design-challenge`, alongside a full-screen link. It is a fan-inspired lunar colony and civic-simulation prototype, not an official StarCraft game or real-world StarCraft technology. The game retains its separate concept **#104** identity.
+
+Public bill **#23**, “Making Hogsmeade in Reality,” opens `/public/hogsmeade-in-reality.html`. The winter village and tavern concept includes Lauren Whiting wearing a wizard hat, the requested bartender captions, and a return link to its index panel. It appears after Biotech Reactors #22 and before Molecular Combiner #24.
+
+Public bill **#24**, “Molecular Combiner,” opens `/public/molecular-combiner.html`. Its interactive assembly concept appears after Hogsmeade #23 and before Digital Pensieve #99. Existing bill identities remain intact.
+
+Public bill **#99**, “Digital Pensieve,” embeds the museum at `https://digital-pensieve.fly.dev/` and offers a full-screen link. The iframe is lazy-loaded and titled “Digital Pensieve Museum — interactive exhibits.” Bill 100 follows it without changing its identity or existing content.
 
 The public GET /api/daily-quest returns exactly one curated activity per America/Chicago date. It is deterministic, read-only, and independent of private databases, journal data, email credentials, or paid model calls. This example uses a curated generator; it does not claim to call an LLM.
 

@@ -433,7 +433,18 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:3000/ or http://localhost:3000/laws. Without `SUPABASE_DB_URL` the dev server keeps the 100 goals, proposals and amendment history in a local PGlite database (`.data/pglite`). Browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
+Open http://127.0.0.1:3000/. Vite serves the generated Netlify homepage; `/laws` opens the dedicated bill gallery and `/workshop` opens the former homepage. Development runs on Bun (1.3 or newer); the production builder also supports Node 22.12 or newer. `npm run dev` also works when Bun is installed.
+
+CSS updates without reloading. JavaScript modules use Vite HMR when they have an `import.meta.hot.accept()` boundary; other module changes reload the page. HTML, bill catalogs and build-script edits rerun the production builder and reload. Edit the source files, since `dist/` is generated. The production build remains `bun run build`.
+
+The server binds to `127.0.0.1` and uses a strict port: if port 3000 is occupied, it stops instead of choosing another port. Keep the existing process and choose a port explicitly:
+
+```sh
+bun run dev --port 3001
+# npm run dev -- --port 3001
+```
+
+`bun run dev:static` keeps the previous build-once server without HMR. Both servers run the same API. Without `SUPABASE_DB_URL` or `DATABASE_URL`, API data is kept in local PGlite (`.data/pglite`); browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
 
 
 

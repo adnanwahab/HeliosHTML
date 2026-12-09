@@ -4,14 +4,14 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public design display has 23 published slots, preserving bill IDs 1–22 and 100',()=>{
+test('public design display has 26 published slots, preserving bill IDs 1–24, 99 and 100',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
- assert.equal(catalog.slots.length,23);
- assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:22},(_,i)=>i+1),100]);
+ assert.equal(catalog.slots.length,26);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:24},(_,i)=>i+1),99,100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
- assert.equal(catalog.slots.filter(s=>s.title).length,22);
- assert.equal(catalog.publishedDraftCount,22);
+ assert.equal(catalog.slots.filter(s=>s.title).length,25);
+ assert.equal(catalog.publishedDraftCount,25);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
@@ -52,6 +52,18 @@ test('public design display has 23 published slots, preserving bill IDs 1–22 a
  assert.match(starcraft.summary,/fan-inspired prototype/);
  assert.match(starcraft.summary,/fictional systems/);
  assert.equal(starcraft.status,'editorial_draft');
+ const hogsmeade=catalog.slots.find(slot=>slot.number===23);
+ assert.equal(hogsmeade.title,'Making Hogsmeade in Reality');
+ assert.equal(hogsmeade.demo,'/public/hogsmeade-in-reality.html');
+ assert.equal(hogsmeade.status,'editorial_draft');
+ const molecularCombiner=catalog.slots.find(slot=>slot.number===24);
+ assert.equal(molecularCombiner.title,'Molecular Combiner');
+ assert.equal(molecularCombiner.demo,'/public/molecular-combiner.html');
+ assert.equal(molecularCombiner.status,'editorial_draft');
+ const digitalPensieve=catalog.slots.find(slot=>slot.number===99);
+ assert.equal(digitalPensieve.title,'Digital Pensieve');
+ assert.equal(digitalPensieve.demo,'https://digital-pensieve.fly.dev/');
+ assert.equal(digitalPensieve.status,'editorial_draft');
  const dailyQuest=catalog.slots.find(slot=>slot.number===100);
  assert.equal(dailyQuest.title,'Fake news or grand design or improv comedy?');
  assert.equal(dailyQuest.demo,'/public/daily-quest.html');
@@ -75,10 +87,11 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/Lunar City Design Challenge/);
  assert.match(page,/min-height:100svh/);
  assert.match(page,/border-bottom:1px dotted #ff87ce/);
- assert.match(page,/ALL 23/);
+ assert.match(page,/ALL 26/);
  assert.match(page,/data\.slots\.length!==TOTAL/);
- assert.match(page,/const TOTAL=23/);
- assert.match(page,/const BILL_NUMBERS=\[\.\.\.Array\.from\(\{length:22\}/);
+ assert.match(page,/const TOTAL=26/);
+ assert.match(page,/const BILL_NUMBERS=\[\.\.\.Array\.from\(\{length:24\}/);
+ assert.match(page,/src="https:\/\/digital-pensieve\.fly\.dev\/"/);
  assert.match(page,/Planning horizon<br>not a clinical ETA/);
  assert.match(page,/simtube-frame/);
  assert.match(page,/src="\/lunar-city-design-challenge"/);
