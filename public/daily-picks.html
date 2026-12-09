@@ -66,12 +66,12 @@ function render(){
      const left=document.createElement('span');left.style.flex='1';
      const title=document.createElement('span');title.className='title';title.textContent=option.title;
      const creator=document.createElement('span');creator.className='creator';creator.textContent=option.creator;
-     const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('div');fill.className='fill';fill.style.width=(ballot.total?100*option.votes/ballot.total:0)+'%';bar.append(fill);
-     left.append(title,creator,bar);const count=document.createElement('span');count.className='count';count.textContent=int(option.votes)+' · '+(ballot.total?Math.round(100*option.votes/ballot.total):0)+'%';
+     const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('div');fill.className='fill';fill.style.width=(board.countsAvailable===false?0:ballot.total?100*option.votes/ballot.total:0)+'%';bar.append(fill);
+     left.append(title,creator,bar);const count=document.createElement('span');count.className='count';count.textContent=board.countsAvailable===false?'Counts unavailable':int(option.votes)+' · '+(ballot.total?Math.round(100*option.votes/ballot.total):0)+'%';
      btn.append(left,count);btn.addEventListener('click',()=>vote(ballot.category,option.id));list.append(btn);
    }
    const remove=card.querySelector('.change');remove.hidden=!ballot.myVote;remove.disabled=pending||!board.writable;remove.onclick=()=>vote(ballot.category,null);
-   const prior=card.querySelector('.previous');prior.replaceChildren(previousText(ballot));
+   const prior=card.querySelector('.previous');prior.replaceChildren(board.countsAvailable===false?document.createTextNode('Historical results unavailable on this read-only preview.'):previousText(ballot));
  }
 }
 async function load(){
@@ -80,7 +80,7 @@ async function load(){
  if(!r.ok)throw Error('Community vote service is not responding ('+r.status+').');
  const b=await r.json();
  if(!Array.isArray(b.categories)||b.categories.length!==2)throw Error('The server did not return both daily ballots.');
- board=b;render();status(board.writable?'Live community vote counts · choose a title, or change your vote.':'Read-only: shared voting is unavailable on this deployment.');
+ board=b;render();status(board.writable?'Live community vote counts · choose a title, or change your vote.':'Read-only preview: candidate titles are available, but shared counts and voting are unavailable.');
  }catch(e){board=null;status('Unable to load shared votes: '+e.message,true);}
 }
 async function vote(category,choice){
