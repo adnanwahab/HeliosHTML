@@ -64,7 +64,18 @@ if (previewBuild) {
   await writeFile(homepage, html.replace(marker, '<meta name="helios-contribution-mode" content="preview">'));
 }
 await copyFile(join(root, 'docs', 'legacy-home.html'), join(out, 'experiments.html'));
+// Preserve the full original workshop at a dedicated route before replacing /.
+await copyFile(join(out, 'index.html'), join(out, 'workshop.html'));
 await cp(join(root, 'public'), join(out, 'public'), {recursive: true});
+// The published bill studio is the new homepage. The dedicated /laws route stays intact.
+const publishedBills = await readFile(join(out, 'public', 'helios-published-laws.html'), 'utf8');
+const originalBillDefault = "ALIASES[String(raw||'').toUpperCase()]||1";
+if (!publishedBills.includes(originalBillDefault)) throw new Error('Published bill selection initializer changed');
+const homepageBills = publishedBills
+  .replace(originalBillDefault, "ALIASES[String(raw||'').toUpperCase()]||(location.pathname==='/'?5:1)")
+  .replace('<link rel="canonical" href="https://helioshtml.com/laws">', '<link rel="canonical" href="https://helioshtml.com/">')
+  .replace('<title>HELIOS AI — 17 Public Bill Designs</title>', '<title>Helios AI · Public Bill Design Studio</title>');
+await writeFile(join(out, 'index.html'), homepageBills);
 await buildAccount(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
