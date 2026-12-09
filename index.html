@@ -6,28 +6,23 @@
 <meta name="theme-color" content="#101a1a">
 <meta name="helios-mode" content="live">
 <meta name="helios-contribution-mode" content="live">
-<meta name="description" content="Turn a private reflection into a civic proposal for public review.">
+<meta name="description" content="Helios AI is an open civic research workshop. Explore editorial policy Acts, compare possible futures, and collaborate on evidence-backed proposals and simulations.">
 <link rel="canonical" href="https://helioshtml.com/">
 <!-- Static metadata lets messaging crawlers discover media without JavaScript. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helios AI">
 <meta property="og:url" content="https://helioshtml.com/">
-<meta property="og:title" content="Helios AI — Concept Preview">
-<meta property="og:description" content="Turn a private reflection into a civic proposal for public review.">
-<meta property="og:image" content="https://helios-ai-laws.fly.dev/public/media/helios-rainbow-town-hall.jpg">
+<meta property="og:title" content="Helios AI · Imagine better. Test together.">
+<meta property="og:description" content="13 submitted civic design ideas in 15 numbered slots, a lunar city game, and an open civic workshop. Start with an idea, test possibilities, and improve it together.">
+<meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1672">
 <meta property="og:image:height" content="941">
 <meta property="og:image:alt" content="Rainbow town hall with bears building benches: Can everyone agree? No one has to say yes.">
-<meta property="og:video" content="https://helios-ai-laws.fly.dev/public/media/helios-concept-preview.mp4">
-<meta property="og:video:secure_url" content="https://helios-ai-laws.fly.dev/public/media/helios-concept-preview.mp4">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="1280">
-<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Helios AI — Concept Preview">
-<meta name="twitter:description" content="Turn a private reflection into a civic proposal for public review.">
-<meta name="twitter:image" content="https://helios-ai-laws.fly.dev/public/media/helios-rainbow-town-hall.jpg">
+<meta name="twitter:title" content="Helios AI · Imagine better. Test together.">
+<meta name="twitter:description" content="Explore civic proposals and possible futures. Join an open, collaborative research workshop.">
+<meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
 <meta name="twitter:image:alt" content="Rainbow town hall with bears building benches: Can everyone agree? No one has to say yes.">
 <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./public/account.css">
@@ -35,7 +30,7 @@
 <link rel="stylesheet" href="./public/research-entry.css">
 <link rel="stylesheet" href="./public/world-map-entry.css">
 <script type="module" src="./public/world-map-entry.js"></script>
-<title>Helios AI — Citizen & government loops</title>
+<title>Helios AI · Imagine better. Test together.</title>
 <style>
 :root{color-scheme:dark;--bg:#101a1a;--panel:#182625;--text:#eff7ef;--muted:#a9bdb6;--line:#35504b;--accent:#baf2be;--dark:#14251b;--danger:#ffc5b8;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#263d35 0,transparent 45%),var(--bg);color:var(--text);min-height:100vh;line-height:1.55}button,input,textarea,select{font:inherit}button,a,input,textarea,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}a{color:var(--accent)}[hidden]{display:none!important}.wrap{width:min(100% - 32px,900px);margin:auto}
@@ -141,9 +136,47 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </style>
 <style>.top-actions{flex-wrap:wrap;justify-content:flex-end;min-width:0}.community-link{display:inline-flex;align-items:center}.community-link:hover{border-color:var(--accent)}@media(max-width:700px){header.wrap{flex-wrap:wrap}.top-actions{justify-content:flex-start;width:100%}}</style>
 <link rel="stylesheet" href="./public/pr-composer.css">
+<link rel="stylesheet" href="./public/helios-share-ready.css">
+<style id="published-bills-scope">/* Legacy HGA-001–100 research scenarios are not published bills.
+   Keep the editor in the source archive without showing the unapproved list on the homepage. */
+#communal-science-lab {display:none !important}
+</style>
 </head>
 <body>
-<header class="wrap"><div class="brand"><span class="sun" aria-hidden="true">✳</span> HELIOS AI</div><div class="top-actions"><a class="docs-trigger" id="features-link" href="./features" style="text-decoration:none">All features</a><button class="helios-account-trigger" type="button" id="account-open" data-open-login>Sign in</button><div class="topnote">A shared civic workshop</div><a class="footer-archive" href="./grid.html">Grid story ↗</a><a class="footer-archive" href="./lunch.html">Vote for lunch ↗</a><a class="docs-trigger" id="mystery-link" href="./public/mystery.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Play the mystery ↗</a><a class="docs-trigger launch-link" href="./launch-dashboard.html" style="text-decoration:none">Launch dashboard</a><a class="docs-trigger community-link" href="./contribute.html" style="text-decoration:none">Contribute ↗</a><button class="docs-trigger" type="button" id="pr-compose-open" aria-haspopup="dialog" aria-controls="pr-compose">✎ Propose a change</button><button class="docs-trigger" type="button" id="docs-open" aria-haspopup="dialog" aria-controls="docs-drawer">Docs ↗</button></div></header>
+<header class="wrap hs-site-header" aria-label="Helios public navigation">
+  <a class="hs-brand" href="./index.html" aria-label="Helios AI home"><span class="hs-brand-mark" aria-hidden="true">✳</span> HELIOS AI</a>
+  <nav class="hs-site-nav" aria-label="Main navigation">
+    <a href="#how-it-works">How it works</a>
+    <a id="features-link" href="./features">Explore</a>
+    <a href="/ecosystem">Four projects</a>
+    <a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Digital Pensieve ↗</a>
+    <a href="/laws">Public bills</a>
+    <a href="/daily-picks">Book &amp; Game of the Day</a>
+    <a class="hs-nav-primary community-link" href="./contribute.html">Collaborate ↗</a>
+    <button class="helios-account-trigger" type="button" id="account-open" data-open-login>Sign in</button>
+    <details class="hs-tools-menu">
+      <summary>More tools</summary>
+      <div class="hs-tools-list">
+        <a href="./public/helios-blog.html">Helios Blog</a>
+        <a href="./public/awareness-filmstrip.html">Awareness filmstrip</a>
+        <a href="./public/two-worlds.html">Two worlds · Metal &amp; Energy</a>
+        <a href="./public/capture-the-flag.html">Capture the Flag</a>
+        <a href="./public/helios-showcase.html">Share-ready showcase</a>
+        <a href="/previews">Scroll iframe previews</a>
+        <a href="/simtube">SimTube · YouTube for simulators</a>
+        <a href="/public/druid-sphere-consensus.html">Druid Sphere · Consensus game</a>
+         <a href="/lunar-city-design-challenge">Lunar City Design Challenge</a>
+        <a href="/github">GitHub visualizer</a>
+        <a class="launch-link" href="./launch-dashboard.html">Launch dashboard</a>
+        <a href="./grid.html">Grid story</a>
+        <a href="./lunch.html">Vote for lunch</a>
+        <a id="mystery-link" href="./public/mystery.html" target="_blank" rel="noopener noreferrer">Mystery game ↗</a>
+        <button class="docs-trigger" type="button" id="pr-compose-open" aria-haspopup="dialog" aria-controls="pr-compose">✎ Propose a change</button>
+        <button class="docs-trigger" type="button" id="docs-open" aria-haspopup="dialog" aria-controls="docs-drawer">Docs ↗</button>
+      </div>
+    </details>
+  </nav>
+</header>
 <dialog id="pr-compose" aria-labelledby="pr-compose-title">
   <div class="pr-compose-head"><div><p class="eyebrow">HELIOS / CONTRIBUTE</p><h2 id="pr-compose-title">What should we build next?</h2></div><button type="button" class="secondary" id="pr-compose-close" aria-label="Close message modal">×</button></div>
   <p class="hint">Suggest a law revision, simulator, feature or fix. Write in plain language. No Helios account required.</p>
@@ -180,6 +213,56 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 <p class="docs-viewer-note" id="docs-viewer-note" role="status">Some external or restricted pages must be opened in a separate tab.</p>
 </section></div></dialog>
 <main class="wrap">
+<section id="start" class="hs-stage" aria-labelledby="hs-hero-title">
+  <div class="hs-hero-copy">
+    <p class="hs-kicker">An open civic research workshop</p>
+    <h1 id="hs-hero-title" class="hs-title">Imagine better.<br><em>Test together.</em></h1>
+    <p class="hs-lede">Helios helps people turn everyday concerns into reviewable proposals, explore possible outcomes, and learn from evidence and disagreement. Good ideas become better when everyone can inspect the assumptions.</p>
+    <div class="hs-actions">
+      <a class="hs-cta" href="/laws">Explore the 15 design slots ↗</a>
+      <a class="hs-cta hs-cta-alt" href="#citizen-view">Try the civic workshop ↓</a>
+      <a class="hs-cta hs-cta-alt" href="/public/druid-sphere-consensus.html">✦ Play Druid Sphere ↗</a>
+    </div>
+    <p class="hs-micro"><strong>Open source · Experimental.</strong> Draft bills and simulations are not enacted laws, official votes or real-world policy outcomes.</p>
+  </div>
+  <div class="hs-model" aria-label="Illustration of the research cycle in three steps">
+    <div class="hs-model-top"><span>HELIOS / CIVIC LOOP</span><span>EXPLORE · REVISE</span></div>
+    <div class="hs-progress"><span></span><span></span><span></span></div>
+    <div class="hs-step"><span>01 · ASK</span><strong>What could make housing more affordable?</strong><p>Start with a real concern. Keep your personal journal private until you choose to share.</p></div>
+    <div class="hs-step"><span>02 · COMPARE</span><strong>Explore possible futures.</strong><p>Change the assumptions; see trade-offs across simulated outcomes.</p></div>
+    <div class="hs-step"><span>03 · IMPROVE</span><strong>Make a clearer proposal.</strong><p>Invite objections, independent evidence and human review.</p></div>
+    <p class="hs-model-note">Illustrative workflow · simulations are synthetic, never evidence of public consensus.</p>
+  </div>
+</section>
+<div class="hs-measures" aria-label="Helios project scope">
+  <div><strong>13</strong><span>Submitted editorial ideas in the public bill list</span></div>
+  <div><strong>2</strong><span>Open numbered slots awaiting future ideas</span></div>
+  <div><strong>3</strong><span>Core actions: express, compare, improve</span></div>
+</div>
+<section class="hs-section" id="how-it-works" aria-labelledby="hs-method-title">
+  <div class="hs-section-heading"><div><p class="hs-overline">A clearer public process</p><h2 id="hs-method-title">From a thought to a testable proposal.</h2></div><p>Evidence first. Uncertainty visible. A project that welcomes disagreement instead of pretending every question is settled.</p></div>
+  <div class="hs-path">
+    <article class="hs-path-item"><span>01 / EXPRESS</span><h3>Bring a question.</h3><p>Write privately, then share only what you choose. Describe the problem in ordinary language.</p></article>
+    <article class="hs-path-item"><span>02 / SIMULATE</span><h3>Compare alternatives.</h3><p>See modeled outcomes with explicit assumptions. Separate simulations from observed results.</p></article>
+    <article class="hs-path-item"><span>03 / COLLABORATE</span><h3>Improve together.</h3><p>Read objections, investigate evidence and propose changes for human review.</p></article>
+  </div>
+</section>
+<section class="hs-section" id="explore" aria-labelledby="hs-explore-title">
+  <div class="hs-section-heading"><div><p class="hs-overline">Start with a live prototype</p><h2 id="hs-explore-title">Four ways to explore Helios.</h2></div><p>Open a real browser demo, not a promotional mockup. Some experiments use generated data or fictional scenarios.</p></div>
+  <div class="hs-showcase-grid">
+    <a class="hs-demo" style="--hs-accent:#a4f2d6" href="/laws"><div class="hs-demo-top"><span>Public policy</span><span class="hs-demo-emoji" aria-hidden="true">⚖</span></div><strong>15-slot public bill gallery</strong><p>Explore the 13 submitted ideas, two open slots and linked lunar design game.</p><span class="hs-demo-end">Explore the Acts ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#c3adff" href="./public/consensus-world.html"><div class="hs-demo-top"><span>Scenario modeling</span><span class="hs-demo-emoji" aria-hidden="true">◈</span></div><strong>Consensus World</strong><p>Simulate responses to policy drafts under reproducible assumptions; no simulated vote equals real consent.</p><span class="hs-demo-end">Run a scenario ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#a6e6af" href="./public/arcology-bill.html"><div class="hs-demo-top"><span>Three-dimensional city</span><span class="hs-demo-emoji" aria-hidden="true">🌱</span></div><strong>Arcology ONE</strong><p>Design a vertical neighborhood with gardens, infrastructure, plants and living spaces.</p><span class="hs-demo-end">See the 3D city ↗</span></a>
+    <a class="hs-demo" style="--hs-accent:#96d8f6" href="./public/civic-refill-atlas.html"><div class="hs-demo-top"><span>Geospatial policy</span><span class="hs-demo-emoji" aria-hidden="true">◎</span></div><strong>Policy Atlas</strong><p>Explore a deck.gl map of synthetic civic scenarios and clearly fictional pilot sites.</p><span class="hs-demo-end">Explore the map ↗</span></a>
+  </div>
+  <div style="padding:16px 0 20px;display:flex;gap:16px;flex-wrap:wrap"><a class="hs-cta" href="/daily-picks">📚 Vote for Book &amp; Game of the Day ↗</a><a class="hs-cta hs-cta-alt" href="/blue-resonance">✳ Explore Blue Resonance ↗</a></div>
+  <div class="hs-section-foot"><div><strong>Building for researchers, designers and curious people.</strong><p>Review a model, challenge an assumption, contribute code, or help explain a public idea in plain language.</p></div><a href="./contribute.html">See how to collaborate ↗</a></div>
+</section>
+<section class="hs-section-foot" aria-label="The four-project universe">
+  <div><strong>Four connected worlds. One shared idea.</strong><p>Helios proposes, Civic Synthesis deliberates, HappyBearLandia simulates, and Digital Pensieve preserves the experiments. Explore the complete map of responsibilities or scroll through live project and Netlify preview iframes.</p></div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px"><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open Digital Pensieve ↗</a><a href="/ecosystem">Project directory ↗</a><a href="/previews">Scroll previews ↗</a><a href="/simtube">SimTube ↗</a> <a href="/daily-picks">Daily book/game ballot ↗</a> <a href="/blue-resonance">Blue Resonance · Three.js + D3 ↗</a></div>
+</section>
+<div class="hs-experiments-title" aria-label="Experimental gallery introduction"><span>THE LAB</span><h2>More experiments</h2><p>Games, memory tools, visualizations and exploratory prototypes.</p></div>
 <!-- Featured carousel: the slides are listed in public/feature-carousel.js. Also at /carousel. -->
 <section id="feature-carousel" aria-label="Featured pages"><noscript><p><a href="./public/double-date.html">Pour Decisions</a> · <a href="./public/pensieve-key-finder.html">Where are my keys?</a> · <a href="./public/retrace-replay.html">When did you lose your keys, and why?</a> · <a href="./public/therapy-for-8-billion.html">Therapy for all 8 billion of us</a></p></noscript></section>
 <script type="module">import {mountCarousel} from './public/feature-carousel.js';mountCarousel(document.getElementById('feature-carousel'))</script>
@@ -190,7 +273,7 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </aside>
 <aside class="law-assembly-feature" id="consensus-world-feature" aria-labelledby="consensus-world-title">
 <div><p class="eyebrow">HELIOS / CONSENSUS WORLD · SIMULATION LAB</p><h2 id="consensus-world-title">Can we design a law for everyone?</h2><p>Choose any of Helios’s 100 shared law drafts (or write your own), simulate up to eight billion synthetic choices, listen to objections and revise. Compare the same population across drafts.</p></div>
-<div class="law-top-actions"><a class="primary" id="consensus-world-link" href="./public/consensus-world.html">Simulate the 100 laws ↗</a><a class="secondary" id="law-research-link" href="./public/law-research.html">100-law research dashboard ↗</a></div>
+<div class="law-top-actions"><a class="primary" id="consensus-world-link" href="./public/consensus-world.html">Simulate the 100 core bills ↗</a><a class="secondary" id="law-research-link" href="./public/law-research.html">100-bill research dashboard ↗</a></div>
 <div class="law-assembly-links"><a id="human-flourishing-atlas-link" href="./public/human-flourishing-atlas.html">Human Flourishing Atlas — what makes a good life? ↗</a></div>
 <p class="hint">Experimental model · local processing · simulated support is not real consent.</p>
 </aside>
@@ -202,13 +285,15 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </section>
 <section class="world-map-entry" aria-labelledby="helios-notion-title">
   <div class="world-map-entry-heading">
-    <div></div>
+    <div>
       <p class="eyebrow">HELIOS / NOTION</p>
       <h2 id="helios-notion-title">Helios Notion board</h2>
     </div>
   </div>
-  <iframe src="https://abstracted-pen-985.notion.site/ebd//429d70c303a98149bf2dde7bc619b9f7" width="100%" height="600" frameborder="0" allowfullscreen title="Helios Notion"></iframe>
+  <!-- Like the world map and carousel, the embed is created on first open rather than written into the page. -->
+  <details id="notion-disclosure"><summary>Open the Notion board here</summary><div id="notion-slot" data-src="https://abstracted-pen-985.notion.site/ebd//429d70c303a98149bf2dde7bc619b9f7"><p class="hint">The Notion board loads when you open it.</p></div></details>
 </section>
+<script type="module">const d=document.getElementById('notion-disclosure'),slot=document.getElementById('notion-slot');d?.addEventListener('toggle',()=>{if(!d.open||slot.querySelector('iframe'))return;const f=document.createElement('iframe');Object.assign(f,{src:slot.dataset.src,title:'Helios Notion',loading:'lazy',allowFullscreen:true});f.style.cssText='display:block;width:100%;height:600px;border:0';slot.replaceChildren(f)})</script>
 <div id="journal-workbench" class="law-anchor"></div>
 <div class="rolebar"><div class="role-switch" role="group" aria-label="Choose workflow"><button type="button" id="mode-citizen" aria-pressed="true" aria-controls="citizen-view">Citizen</button><button type="button" id="mode-government" aria-pressed="false" aria-controls="government-view">Government preview</button></div><div class="rolebar-extra"><span id="mode-caption" class="role-caption">Express → Synthesize → Decide</span>
 <details class="demo-pill" id="demo-pill"><summary>Demo mode · what is real?</summary><div class="demo-body"><ul>
@@ -290,7 +375,7 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 <div class="actions"><button class="secondary" type="button" data-back="2">← Synthesis</button><button class="secondary" type="button" id="download">Download draft</button><button class="secondary" type="button" id="preview-response">Preview a government response →</button><button class="primary" id="publish" type="submit" disabled>Submit public proposal</button></div>
 <p id="publish-status" class="status" role="status" aria-live="polite"></p>
 </form>
-<div id="receipt" class="receipt" hidden><h2 tabindex="-1" id="receipt-heading">Proposal submitted for review.</h2><p id="receipt-id"></p><p>It is a public proposal, not a passed law. You can revisit its record and suggest amendments.</p><div class="actions"><a id="receipt-link" class="secondary" href="/laws">View proposal ↗</a><button type="button" id="review-published" class="secondary">Review in government preview →</button><button type="button" id="restart" class="primary">Start a new journal →</button></div></div>
+<div id="receipt" class="receipt" hidden><h2 tabindex="-1" id="receipt-heading">Proposal submitted for review.</h2><p id="receipt-id"></p><p>It is a public proposal, not a passed law. You can revisit its record and suggest amendments.</p><div class="actions"><a id="receipt-link" class="secondary" href="/bills">View proposal ↗</a><button type="button" id="review-published" class="secondary">Review in government preview →</button><button type="button" id="restart" class="primary">Start a new journal →</button></div></div>
 </section>
 </div>
 <aside class="constitution-board loop-lane" aria-labelledby="constitution-title">
@@ -387,19 +472,19 @@ header.wrap,main.wrap,footer.wrap{width:min(100% - 40px,1560px)}#government-view
 </section>
 </div>
 <aside class="law-assembly-feature" id="first-law" aria-labelledby="first-law-title">
-<div><p class="eyebrow">PROPOSED LAW 01 · NEW DRAFT</p><h2 id="first-law-title">Free Weed for Everyone</h2><p>Explore a hypothetical, publicly funded cannabis policy for eligible adults aged 21 and over. Compare program costs and safeguards before considering any implementation.</p></div>
-<a class="primary" href="./law-atlas.html#cannabis-budget">Explore the first law ↗</a>
-<p class="hint">Policy draft only · requires legal authorization and independent public-health review · no cannabis is provided.</p>
+<div><p class="eyebrow">PUBLIC DESIGN SLOT 01 · EDITORIAL DRAFT</p><h2 id="first-law-title">UBI for Everybody!</h2><p>Explore universal basic income and streaming payments, compare possible costs, and review distributional trade-offs.</p></div>
+<a class="primary" href="/laws?bill=1">Explore bill #1 ↗</a>
+<p class="hint">Draft concept only · public funding, costs, and eligibility remain open research questions.</p>
 </aside>
 <aside class="law-assembly-feature" id="second-law" aria-labelledby="second-law-title">
-<div><p class="eyebrow">PROPOSED LAW 02 · HGA-031</p><h2 id="second-law-title">The Affordable Childcare and Family Freedom Act</h2><p>Make regular childcare and occasional babysitting more affordable while protecting caregiver pay. Change the hours, hourly rate, subsidy and participation to explore the public budget.</p></div>
-<a class="primary" href="./law-atlas.html#childcare-budget">Explore the second law ↗</a>
-<p class="hint">Draft policy scenario · not enacted law or evidence of consensus.</p>
+<div><p class="eyebrow">PUBLIC DESIGN SLOT 02 · EDITORIAL DRAFT</p><h2 id="second-law-title">Longevity &amp; Medical Discovery Act</h2><p>Explore tripling medical research investment, with a Healthy Years Clock and independent evaluation of benefits and costs.</p></div>
+<a class="primary" href="/laws?bill=2">Explore bill #2 ↗</a>
+<p class="hint">Draft concept only · longevity and research results cannot be guaranteed.</p>
 </aside>
 
 <section id="communal-science-lab" class="research-lab" aria-labelledby="research-lab-title">
  <div class="research-intro">
-  <div><p class="eyebrow">HELIOS / OPEN RESEARCH WORKSHOP</p><h2 id="research-lab-title">The Communal Science Lab</h2><p class="lede">A hundred proposals. A thousand questions. Pick one, explore possible futures, and help make the draft clearer.</p></div>
+  <div><p class="eyebrow">HELIOS / ARCHIVED RESEARCH TOOL</p><h2 id="research-lab-title">The Communal Science Lab</h2><p class="lede">An experimental legacy library of 100 simulated policy scenarios, separate from the 15-slot public bill design list.</p></div>
   <div class="research-orb" aria-hidden="true">✳</div>
  </div>
  <p class="notice">Editorial drafts, not enacted laws. Research planning slots are illustrative, not live agents or votes. Only the connected shared law board records advisory positions and proposed updates.</p>
@@ -573,10 +658,10 @@ busy=true;setPublish();const controls=[...$('proposal-form').querySelectorAll('i
 try{const session=await jsonRequest('/api/session');if(typeof session.csrfToken!=='string')throw Error('Could not establish a submission session.');
 const result=await jsonRequest('/api/laws',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken,'Idempotency-Key':receiptKey},body});
 const id=result.law?.id;if(typeof id!=='string'||!/^HGP-[A-Za-z0-9-]+$/.test(id))throw Error('The server did not confirm a proposal record.');
-lastPublished={...result.law,source:'Public library'};catalogCache=null;submitted=true;clearSavedDraft();$('receipt-id').textContent='Record: '+id;$('receipt-link').href='/laws?goal='+encodeURIComponent(id);$('receipt').hidden=false;message('publish-status','');$('receipt-heading').focus();$('receipt').scrollIntoView({block:'nearest'});
+lastPublished={...result.law,source:'Public library'};catalogCache=null;submitted=true;clearSavedDraft();$('receipt-id').textContent='Record: '+id;$('receipt-link').href='/bills?goal='+encodeURIComponent(id);$('receipt').hidden=false;message('publish-status','');$('receipt-heading').focus();$('receipt').scrollIntoView({block:'nearest'});
 }catch(err){message('publish-status','Submission not confirmed: '+err.message+' Retry the unchanged draft to reuse the same request key.',true)}
 finally{busy=false;if(!submitted)for(const control of controls)control.disabled=false;setPublish()}});
-function resetCitizen(){for(const form of document.querySelectorAll('#citizen-view form')){form.reset();for(const control of form.querySelectorAll('input,textarea,select,button'))control.disabled=false}priorJournal='';priorSynthesis='';receiptKey=null;receiptBody=null;submitted=false;busy=false;lastConsidered=null;lastAutoTop=null;$('journal-excerpt').textContent='';$('receipt-id').textContent='';$('receipt-link').href='/laws';$('receipt').hidden=true;for(const id of ['journal-status','synthesis-status','publish-status'])message(id,'');for(const id of ['sentence-chips','privacy-hint','outcome-suggest','approach-suggest','related-note','consent-note','restore-banner'])$(id).hidden=true;$('related-auto').replaceChildren();$('related-list').replaceChildren();$('bill-card').replaceChildren();count();setPublish();showNewProposal();clearSavedDraft();fire('journal');show(1)}
+function resetCitizen(){for(const form of document.querySelectorAll('#citizen-view form')){form.reset();for(const control of form.querySelectorAll('input,textarea,select,button'))control.disabled=false}priorJournal='';priorSynthesis='';receiptKey=null;receiptBody=null;submitted=false;busy=false;lastConsidered=null;lastAutoTop=null;$('journal-excerpt').textContent='';$('receipt-id').textContent='';$('receipt-link').href='/bills';$('receipt').hidden=true;for(const id of ['journal-status','synthesis-status','publish-status'])message(id,'');for(const id of ['sentence-chips','privacy-hint','outcome-suggest','approach-suggest','related-note','consent-note','restore-banner'])$(id).hidden=true;$('related-auto').replaceChildren();$('related-list').replaceChildren();$('bill-card').replaceChildren();count();setPublish();showNewProposal();clearSavedDraft();fire('journal');show(1)}
 $('restart').addEventListener('click',resetCitizen);
 
 const sample={id:'DEMO-001',title:'Shaded Transit Stops Initiative',category:categories[1],sharedGoal:'Make bus stops accessible and comfortable in summer heat.',illustrativeLocalOption:'Pilot shelters at high-exposure stops, with accessibility review and rider feedback.',risksAndSafeguards:'Check costs, maintenance, accessibility and equitable distribution.',suggestedMeasures:['Shade coverage at pilot stops','Rider comfort and access','Installation and maintenance cost'],source:'Illustrative sample'};
@@ -585,7 +670,7 @@ const samples=[sample,sample2];let catalogCache=null,lastPublished=null,selected
 const originalHeading=$('heading-3').textContent, originalLede=$('decision-lede').textContent;
 function safeRecord(p){return p&&typeof p.id==='string'&&/^(HGA|HGP)-[A-Za-z0-9-]+$/.test(p.id)&&typeof p.title==='string'}
 async function publicCatalog(){if(isStatic)return {records:samples,label:'Illustrative sample proposals · no live library on this static site.'};if(catalogCache)return catalogCache;const result=await jsonRequest('/api/catalog');if(!Array.isArray(result.goals))throw Error('Unexpected catalog response.');catalogCache={records:result.goals.filter(safeRecord).map(p=>({...p,source:'Public library'})),label:'Live public proposal library · not a representative poll.'};return catalogCache}
-function recordPath(p){return isStatic||!safeRecord(p)?null:'/laws?goal='+encodeURIComponent(p.id)}
+function recordPath(p){return isStatic||!safeRecord(p)?null:'/bills?goal='+encodeURIComponent(p.id)}
 function recordSummary(target,p,full=false){target.replaceChildren(make('p',p.source+' · '+p.id,'eyebrow'),make('h2',p.title),make('p',p.sharedGoal||'No public goal provided.'));if(full){target.append(make('p','Implementation: '+(p.illustrativeLocalOption||'Not specified.')),make('p','Safeguards: '+(p.risksAndSafeguards||'Not specified.')));if(Array.isArray(p.suggestedMeasures))target.append(make('p','Measures: '+p.suggestedMeasures.join('; ')))}const position=positions.get(p.id);if(position)target.append(make('p','Your local preview choice: '+position,'hint decision-stamp'))}
 function rank(records,text,category){return M.rank(records,text,{fields:goalText,title:p=>p.title,category}).map(r=>({p:r.record,score:r.score,why:r.why,categoryMatch:r.categoryMatch}))}
 function renderCards(target,rows,onSelect,buttonText){target.replaceChildren();if(!rows.length){target.append(make('p','No matches in this list. Try another word, or keep going: your idea may be new.','hint'));return}for(const row of rows){const p=row.p||row,card=make('article',undefined,'candidate');card.append(make('p',p.source+' · '+p.id,'eyebrow'),make('h3',p.title),make('p',p.sharedGoal||''));if(row.p)card.append(make('p',row.why&&row.why.length?'Matches: '+row.why.join(' · ')+(row.categoryMatch?' · same policy area':''):'Same policy area · check relevance yourself','hint'));const action=make('button',buttonText,'secondary');action.type='button';action.addEventListener('click',()=>onSelect(p));card.append(action);target.append(card)}}

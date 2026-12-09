@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "1440px: exact caption visible; presets, range, intro start and reset preserve it; no overflow",
+    "390px: exact caption visible; presets, range, intro start and reset preserve it; no overflow",
+    "320px: exact caption visible; presets, range, intro start and reset preserve it; no overflow"
+  ],
+  "pageErrors": [],
+  "screenshots": [
+    "/private/tmp/two-worlds-caption-qa/desktop.png",
+    "/private/tmp/two-worlds-caption-qa/mobile-scene.png"
+  ]
+}

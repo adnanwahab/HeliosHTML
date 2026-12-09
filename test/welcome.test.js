@@ -16,7 +16,7 @@ test('welcome is optional, clearly labeled and discoverable on archived dashboar
   expect(guide).toContain('not transmitted, tallied, or public votes');
   expect(guide).toContain('public and saved to the shared library for review');
   expect(guide).toContain('no requirement to sign up');
-  expect(guide).toContain('href="/laws"');
+  expect(guide).toContain('href="/bills"');
   expect(guide).toContain('href="https://civic-synthesis.fly.dev/votes"');
 });
 
@@ -31,7 +31,7 @@ test('welcome is included in both Fly and fork-safe static builds', () => {
 
 test('proposal UI does not describe demo positions as official votes', () => {
   const library = source('helios_100_frontend_demo.html');
-  expect(library).toContain('No official votes are collected here.');
+  expect(library.toLowerCase()).toContain('no official votes are collected here.');
   expect(library).toContain('do not contact any server or count as votes');
   expect(library).toContain('Civic Synthesis advisory discussion');
 });

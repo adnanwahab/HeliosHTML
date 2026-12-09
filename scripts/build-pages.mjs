@@ -44,6 +44,11 @@ for (const name of demos) {
   await copyFile(join(root, name), join(out, name));
 }
 await cp(join(root, 'public'), join(out, 'public'), { recursive: true });
+// These feature pages also have portable clean URLs on the static mirror.
+for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awareness-filmstrip.html'], ['courtroom-of-the-future', 'courtroom-of-the-future.html'], ['two-worlds', 'two-worlds.html']]) {
+  await mkdir(join(out, route), {recursive: true});
+  await copyFile(join(root, 'public', file), join(out, route, 'index.html'));
+}
 await buildAccount(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
@@ -143,6 +148,7 @@ if (!research.includes(mode)) throw new Error('Research mode marker missing');
 await writeFile(join(out, 'research.html'), research.replace(mode, '<meta name="helios-mode" content="static">').replaceAll('href="./features"', 'href="./public/feature-directory.html"'));
 // All welcome links remain under a fork's GitHub Pages base path.
 const welcome = (await readFile(join(root, 'welcome.html'), 'utf8'))
+  .replaceAll('href="/bills"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/laws"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/"', 'href="./index.html"');
 await writeFile(join(out, 'welcome.html'), welcome);
