@@ -1,0 +1,29 @@
+# Slide 100: Daily Quest Club
+
+Open /carousel#fake-news-grand-design-improv or /public/daily-quest.html. The live carousel had 65 entries when this was added; the new 66th entry carries the requested explicit label “Slide 100.” Existing ordering is preserved.
+
+The public GET /api/daily-quest returns exactly one curated activity per America/Chicago date. It is deterministic, read-only, and independent of private databases, journal data, email credentials, or paid model calls. This example uses a curated generator; it does not claim to call an LLM.
+
+Accepting the task creates one entry in the existing browser journal (helios-private-journal-v1). Completion appends a reflection without replacing manual edits or unrelated entries. Malformed storage is left unchanged. The free reward is the downloadable CC0 sticker sheet. Coffee and seed packets remain illustrative partner concepts.
+
+## Bot example
+
+Run node scripts/daily-quest.mjs --api-url https://helioshtml.com/api/daily-quest --directory /path/to/private-quest-journal. One YYYY-MM-DD.json record is created; repeated runs reuse it. Use --journal-file /path/to/note.txt to record completion locally. The file is never uploaded. A cron example is shown on the page. The local bot journal and the browser journal are separate storage locations.
+
+Daily email delivery is a separate user-requested Codex automation using connected Gmail, addressed only to the user. No email credential or private recipient address belongs in this repository. The public newsletter form uses the existing opt-in endpoint; it does not cast a vote or itself enable a daily election/newsletter delivery system.
+
+## Exhibits
+
+“Government wants VersaLife” is labeled a fictional policy pitch after Deus Ex. The existing Nanoswarm WebGPU scene is reused at /public/nanoswarm.html?embed=swarm; its full page remains unchanged without the query. The existing fabrication demo is /public/universal-constructor.html.
+
+The concept picture is public/media/universal-constructor-concept.png, created with the built-in image_gen tool and visually inspected. It is speculative artwork, not a photograph of existing technology.
+
+Final image prompt:
+
+> Use case: stylized-concept. Asset type: wide website feature illustration, 16:9 landscape. A sophisticated hypothetical molecular universal constructor in a tangible science-fiction laboratory, visibly speculative concept art rather than a photograph of existing technology. A compact precision fabrication machine with slender copper manipulator arms inside a transparent glass chamber, assembling a geometric cup-like object layer by layer from glowing teal and amber modular atom-scale units. Cinematic industrial-design concept illustration, credible fine engineering detail, brushed copper, graphite ceramic, clear glass and dark anodized metal. Wide three-quarter close view, full main chamber and arms in frame, restrained out-of-focus laboratory background. Deep ink shadows with amber/copper task lighting. No weapons, people, logos, labels, typography or watermark. Show the physical constructor and assembly process rather than a generic robot or abstract glowing network.
+
+## Validation
+
+Relevant Bun tests cover the carousel, daily API, bot idempotency, invalid remote output, date/DST boundaries, and bypassing the database-backed catchall. Published-bill catalog tests verify Bill 2’s link. The static Netlify build succeeds. Browser review checked desktop/mobile layout, accepting and completing one quest, the saved entry at /journal, the reward link, newsletter consent, the swarm, and the explicit Slide 100 label. CI captures the exact new route on desktop and mobile.
+
+Production publication still follows the repository’s current-head checks and human review policy.

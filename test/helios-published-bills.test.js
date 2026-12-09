@@ -18,6 +18,7 @@ test('public design display has 18 numbered slots, with 17 draft concepts',()=>{
  assert.equal(catalog.slots[1].demo,'/public/pensieve-311-bill.html');
  assert.equal(catalog.slots[1].connectomeDemo,'/public/connectome-webgpu.html');
  assert.equal(catalog.slots[1].museumDemo,'https://digital-pensieve.fly.dev/');
+ assert.equal(catalog.slots[1].dailyQuestDemo,'/public/daily-quest.html');
  assert.match(catalog.slots[2].title,/UBI/);
  assert.match(catalog.slots[8].title,/Arcology/);
  assert.equal(catalog.slots[11].title,'Courtroom of the Future');

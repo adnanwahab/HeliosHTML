@@ -24,7 +24,8 @@
       "demo": "/public/pensieve-311-bill.html",
       "status": "editorial_draft",
       "connectomeDemo": "/public/connectome-webgpu.html",
-      "museumDemo": "https://digital-pensieve.fly.dev/"
+      "museumDemo": "https://digital-pensieve.fly.dev/",
+      "dailyQuestDemo": "/public/daily-quest.html"
     },
     {
       "number": 3,

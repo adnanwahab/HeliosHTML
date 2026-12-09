@@ -7,6 +7,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {createPGliteDatabase, pgliteDataDir} from '../src/db-pglite.js';
 import {createRuntime} from '../src/runtime.js';
+import dailyQuest from '../netlify/functions/daily-quest.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -46,7 +47,8 @@ const server = createServer(async (req, res) => {
   for (const [name, value] of Object.entries(req.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
   const init = {method: req.method, headers};
   if (chunks.length) init.body = Buffer.concat(chunks);
-  const response = await runtime.app(new Request(url, init), req.socket.remoteAddress || 'local');
+  const request = new Request(url, init);
+  const response = url.pathname === '/api/daily-quest' ? await dailyQuest(request) : await runtime.app(request, req.socket.remoteAddress || 'local');
   const out = {};
   response.headers.forEach((value, name) => { if (name !== 'set-cookie') out[name] = value; });
   const cookies = response.headers.getSetCookie?.() ?? [];

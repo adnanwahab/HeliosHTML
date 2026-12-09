@@ -55,6 +55,15 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  // Slide 100: capture the exact new route before unrelated legacy pages.
+  const questResponse = await page.goto(base + '/public/daily-quest.html', {waitUntil:'domcontentloaded'});
+  if (!remote || questResponse?.ok() && await page.locator('#quest-title').count()) {
+    await page.waitForFunction(() => document.getElementById('quest-status')?.textContent.includes('Curated by Helios'), null, {timeout:20000});
+    await page.screenshot({path:join(output,'daily-quest-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'daily-quest-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
   // Capture the complete feature directory and new workspaces first. These
   // views make no public submissions and need no provider credentials.
   for (const [route, selector, name] of [
