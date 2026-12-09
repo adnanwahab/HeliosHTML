@@ -22,7 +22,7 @@ export const isApiPath = path => path.startsWith('/api/') || path === '/email/un
 function sourceAction(root, file) {
   const name = relative(root, file).split(sep).join('/');
   if (name.startsWith('public/')) {
-    if (['.html', '.json'].includes(extname(name)) || ['public/account.js', 'public/feature-routes.js'].includes(name)) return 'build';
+    if (['.html', '.json'].includes(extname(name)) || ['public/account.js', 'public/feature-routes.js', 'public/idea-delivery-data.js'].includes(name)) return 'build';
     return 'copy';
   }
   if (/^[^/]+\.(html|txt|xml)$/.test(name) || name === 'netlify.toml' || name === 'docs/legacy-home.html' || name === 'data/catalog.json' || name === 'src/notion.js' || /^scripts\/build[^/]*\.mjs$/.test(name)) return 'build';

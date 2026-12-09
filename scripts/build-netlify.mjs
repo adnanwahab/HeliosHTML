@@ -4,6 +4,7 @@ import {copyFile, cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {buildAccount} from './build-account.mjs';
 import {buildPageDirectory} from './build-page-directory.mjs';
+import {buildDelivery} from './build-delivery.mjs';
 import {buildPlanDocument} from '../src/notion.js';
 import seedCatalog from '../data/catalog.json' with {type: 'json'};
 
@@ -83,7 +84,7 @@ const homepageBills = publishedBills
   .replace('</style>', '@media(max-width:580px){#blog-link{display:none}}</style>')
   .replace(originalBillDefault, "ALIASES[String(raw||'').toUpperCase()]||(location.pathname==='/'?5:1)")
   .replace('<link rel="canonical" href="https://helioshtml.com/laws">', '<link rel="canonical" href="https://helioshtml.com/">')
-  .replace('<title>HELIOS AI — 26 Public Bill Designs</title>', '<title>Helios AI · Public Bill Design Studio</title>');
+  .replace(/<title>HELIOS AI — \d+ Public Bill Designs<\/title>/, '<title>Helios AI · Public Bill Design Studio</title>');
 await writeFile(join(out, 'index.html'), homepageBills);
 await buildAccount(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
@@ -92,5 +93,6 @@ await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCata
 await writeFile(join(out, 'notion-preview.json'), JSON.stringify(buildPlanDocument(seedCatalog)));
 await writeFile(join(out, 'grid-catalog.json'), JSON.stringify({goals: seedCatalog.goals}));
 const pageDirectory = await buildPageDirectory({root,out});
+await buildDelivery({root,out});
 console.log(`Indexed ${pageDirectory.pages.length} published Helios pages.`);
 console.log(`Built Netlify static site in dist/ (${pages.length} files plus public assets).`);

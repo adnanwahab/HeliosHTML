@@ -1,11 +1,14 @@
 import {test,expect} from '@playwright/test';
 
+const MAX_SEQUENTIAL=41,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
 const BILL_21='StarCraft in Real Life';
 const BILL_23='Making Hogsmeade in Reality';
 const BILL_24='Molecular Combiner';
+const BILL_25='Less Punishment in the World';
+const BILL_26='Measure 13 Hows in Every Neighborhood';
 const BILL_99='Digital Pensieve';
 const BILL_100='Fake news or grand design or improv comedy?';
 
@@ -22,13 +25,14 @@ test('moving Biotech to 22 preserves its private response without attributing it
  await expect(page.locator('#law-19 [data-choice][aria-pressed="true"]')).toHaveCount(0);
 });
 
-test('the main index opens Bill 100 and the picker preserves the 26 published bill IDs',async({page})=>{
+test('the main index opens Bill 100 and the picker preserves the authorized bill IDs',async({page})=>{
+ test.setTimeout(60000);
  await page.goto('/?bill=100');
- await expect(page.locator('#screens .law-screen')).toHaveCount(26);
+ await expect(page.locator('#screens .law-screen')).toHaveCount(PUBLIC_COUNT);
  await expect(page.locator('#law-100 .law-title')).toHaveText(BILL_100);
  await expect(page.locator('#law-100 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('100');
- await expect(page.locator('#open-picker')).toContainText('ALL 26');
+ await expect(page.locator('#open-picker')).toContainText('ALL '+PUBLIC_COUNT);
  await expect(page.locator('#law-100 a[href="/public/daily-quest.html"]')).toBeVisible();
  // The unpublished gap stays empty, and Bill 100 keeps its explicit identity.
  for(let number=1;number<=18;number++)await expect(page.locator('#law-'+number)).toHaveCount(1);
@@ -38,21 +42,25 @@ test('the main index opens Bill 100 and the picker preserves the 26 published bi
  await expect(page.locator('#law-21 .law-title')).toHaveText(BILL_21);
  await expect(page.locator('#law-23 .law-title')).toHaveText(BILL_23);
  await expect(page.locator('#law-24 .law-title')).toHaveText(BILL_24);
+ await expect(page.locator('#law-25 .law-title')).toHaveText(BILL_25);
+ await expect(page.locator('#law-26 .law-title')).toHaveText(BILL_26);
  await expect(page.locator('#law-99 .law-title')).toHaveText(BILL_99);
- await expect(page.locator('#law-25')).toHaveCount(0);
+ await expect(page.locator('#law-'+(MAX_SEQUENTIAL+1))).toHaveCount(0);
  await page.locator('#open-picker').click();
  await expect(page.locator('#bill-picker')).toBeVisible();
- await expect(page.locator('#picker-heading')).toHaveText('26 spaces for the future');
- await expect(page.locator('.picker-head p')).toContainText('25 draft ideas · 1 open slot');
- await expect(page.locator('#picker-grid .pick')).toHaveCount(26);
- for(let number=1;number<=24;number++)await expect(page.locator(`#picker-grid a[href="#law-${number}"]`)).toHaveCount(1);
+ await expect(page.locator('#picker-heading')).toHaveText(PUBLIC_COUNT+' spaces for the future');
+ await expect(page.locator('.picker-head p')).toContainText((PUBLIC_COUNT-1)+' draft ideas · 1 open slot');
+ await expect(page.locator('#picker-grid .pick')).toHaveCount(PUBLIC_COUNT);
+ for(let number=1;number<=MAX_SEQUENTIAL;number++)await expect(page.locator(`#picker-grid a[href="#law-${number}"]`)).toHaveCount(1);
  await expect(page.locator('#picker-grid a[href="#law-20"]')).toContainText(BILL_20);
  await expect(page.locator('#picker-grid a[href="#law-21"]')).toContainText(BILL_21);
  await expect(page.locator('#picker-grid a[href="#law-100"]')).toContainText(BILL_100);
  await expect(page.locator('#picker-grid a[href="#law-23"]')).toContainText(BILL_23);
  await expect(page.locator('#picker-grid a[href="#law-24"]')).toContainText(BILL_24);
+ await expect(page.locator('#picker-grid a[href="#law-25"]')).toContainText(BILL_25);
+ await expect(page.locator('#picker-grid a[href="#law-26"]')).toContainText(BILL_26);
  await expect(page.locator('#picker-grid a[href="#law-99"]')).toContainText(BILL_99);
- await expect(page.locator('#picker-grid a[href="#law-25"]')).toHaveCount(0);
+ await expect(page.locator('#picker-grid a[href="#law-'+(MAX_SEQUENTIAL+1)+'"]')).toHaveCount(0);
  await page.locator('#picker-grid a[href="#law-19"]').click();
  await expect(page.locator('#bill-picker')).toBeHidden();
  await expect(page.locator('#law-19 .law-title')).toBeInViewport();
@@ -91,7 +99,28 @@ test('the main index opens Bill 100 and the picker preserves the 26 published bi
  await expect(page.locator('#current-number')).toHaveText('24');
  await expect(page).toHaveURL(/\?bill=24(?:#.*)?$/);
  await expect(page.locator('#law-24 a[href="/public/molecular-combiner.html"]')).toBeVisible();
- await expect(page.locator('#law-24 .next')).toHaveAttribute('href','#law-99');
+ await expect(page.locator('#law-24 .next')).toHaveAttribute('href','#law-25');
+ await page.locator('#open-picker').click();
+ await page.locator('#picker-grid a[href="#law-25"]').click();
+ await expect(page.locator('#law-25 .law-title')).toBeInViewport();
+ await expect(page.locator('#current-number')).toHaveText('25');
+ await expect(page.locator('#law-25 a[href="/public/less-punishment-world.html"]')).toBeVisible();
+ await expect(page.locator('#law-25 .next')).toHaveAttribute('href','#law-26');
+ await page.locator('#open-picker').click();
+ await page.locator('#picker-grid a[href="#law-26"]').click();
+ await expect(page.locator('#law-26 .law-title')).toBeInViewport();
+ await expect(page.locator('#current-number')).toHaveText('26');
+ await expect(page.locator('#law-26 a[href="/public/neighborhood-hows.html"]')).toBeVisible();
+ await expect(page.locator('#law-26 .next')).toHaveAttribute('href','#law-27');
+ for(const[number,path]of [[27,'robot-nurse-medic'],[28,'private-journal-rooms'],[29,'concern-to-proposal'],[30,'what-would-change'],[31,'public-cloud'],[32,'daily-idea-voting'],[33,'pensieve-spy-romance'],[34,'rainbow-brain-network'],[35,'city-concerts-poi'],[36,'braindance-yorinobu-suite'],[37,'legal-latency'],[38,'replay-analyzer'],[39,'fusion-reactor'],[40,'inception-shared-dreams'],[41,'mushroom-world-garden']]){
+  await page.locator('#open-picker').click();
+  await page.locator('#picker-grid a[href="#law-'+number+'"]').click();
+  await expect(page.locator('#current-number')).toHaveText(String(number));
+  await expect(page.locator('#law-'+number+' .law-title')).toBeInViewport();
+  await expect(page.locator('#law-'+number+' a[href="/public/'+path+'.html"]')).toBeVisible();
+  await expect(page.locator('#law-'+number+' .next')).toHaveAttribute('href','#law-'+(number===MAX_SEQUENTIAL?99:number+1));
+ }
+
  await page.locator('#open-picker').click();
  await page.locator('#picker-grid a[href="#law-99"]').click();
  await expect(page.locator('#law-99 .law-title')).toBeInViewport();
@@ -105,39 +134,24 @@ test('the main index opens Bill 100 and the picker preserves the 26 published bi
  await expect(page).toHaveURL(/\?bill=100(?:#.*)?$/);
 });
 
-test('keyboard navigation advances through Bills 19, 20, 21, 22, 23, 24, 99 and 100 in published order',async({page})=>{
- await page.goto('/?bill=19');
- await expect(page.locator('#law-19 .law-title')).toBeInViewport();
- await expect(page.locator('#current-number')).toHaveText('19');
- for(const number of [20,21,22,23,24,99,100]){
-  await page.keyboard.press('PageDown');
-  await expect(page.locator(`#law-${number} .law-title`)).toBeInViewport();
-  await expect(page.locator('#current-number')).toHaveText(String(number));
-  await expect(page).toHaveURL(new RegExp(`\\?bill=${number}(?:#.*)?$`));
- }
- for(const number of [99,24,23,22,21,20,19]){
-  await page.keyboard.press('PageUp');
-  await expect(page.locator(`#law-${number} .law-title`)).toBeInViewport();
+test('keyboard navigation follows sequential bills and the gap before 99 and 100',async({page})=>{
+ await page.goto('/?bill='+(MAX_SEQUENTIAL-1));
+ await expect(page.locator('#current-number')).toHaveText(String(MAX_SEQUENTIAL-1));
+ for(const[key,number]of [['PageDown',MAX_SEQUENTIAL],['ArrowDown',99],['PageDown',100],['PageUp',99],['ArrowUp',MAX_SEQUENTIAL],['PageUp',MAX_SEQUENTIAL-1]]){
+  await page.keyboard.press(key);
+  await expect(page.locator('#law-'+number+' .law-title')).toBeInViewport();
   await expect(page.locator('#current-number')).toHaveText(String(number));
  }
- for(const number of [20,21,22,23,24,99,100]){
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator(`#law-${number} .law-title`)).toBeInViewport();
- }
- for(const number of [99,24,23,22,21,20,19]){
-  await page.keyboard.press('ArrowUp');
-  await expect(page.locator(`#law-${number} .law-title`)).toBeInViewport();
- }
- await expect(page.locator('#law-25')).toHaveCount(0);
+ await expect(page.locator('#law-'+(MAX_SEQUENTIAL+1))).toHaveCount(0);
 });
 
 test('Bill 20 opens directly on the index with its research clock and demo link',async({page})=>{
  await page.goto('/?bill=20');
- await expect(page.locator('#screens .law-screen')).toHaveCount(26);
+ await expect(page.locator('#screens .law-screen')).toHaveCount(PUBLIC_COUNT);
  await expect(page.locator('#law-20 .law-title')).toHaveText(BILL_20);
  await expect(page.locator('#law-20 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('20');
- await expect(page.locator('#current-position')).toContainText('20 / 26');
+ await expect(page.locator('#current-position')).toContainText('20 / '+PUBLIC_COUNT);
  await expect(page.locator('#law-20 .longevity-clock')).toContainText('2027');
  await expect(page.locator('#law-20 .longevity-clock')).toContainText('2036');
  await expect(page.locator('#law-20 .longevity-clock')).toContainText('not a clinical ETA');
@@ -146,11 +160,11 @@ test('Bill 20 opens directly on the index with its research clock and demo link'
 
 test('Bill 21 embeds the existing lunar game and links to its full-screen route',async({page})=>{
  await page.goto('/?bill=21');
- await expect(page.locator('#screens .law-screen')).toHaveCount(26);
+ await expect(page.locator('#screens .law-screen')).toHaveCount(PUBLIC_COUNT);
  await expect(page.locator('#law-21 .law-title')).toHaveText(BILL_21);
  await expect(page.locator('#law-21 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('21');
- await expect(page.locator('#current-position')).toContainText('21 / 26');
+ await expect(page.locator('#current-position')).toContainText('21 / '+PUBLIC_COUNT);
  await expect(page.locator('#law-21 iframe')).toHaveAttribute('src','/lunar-city-design-challenge');
  await expect(page.locator('#law-21 iframe')).toHaveAttribute('title','StarCraft in Real Life — Lunar City Design Challenge playable prototype');
  await expect(page.locator('#law-21 .actions a[href="/lunar-city-design-challenge"]')).toHaveText(/Play Lunar City full screen/);
@@ -163,7 +177,7 @@ test('Bill 23 opens directly and reaches Lauren’s winter village page',async({
  await expect(page.locator('#law-23 .law-title')).toHaveText(BILL_23);
  await expect(page.locator('#law-23 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('23');
- await expect(page.locator('#current-position')).toContainText('23 / 26');
+ await expect(page.locator('#current-position')).toContainText('23 / '+PUBLIC_COUNT);
  await page.locator('#law-23 a[href="/public/hogsmeade-in-reality.html"]').click();
  await expect(page).toHaveURL(/\/public\/hogsmeade-in-reality\.html$/);
  await expect(page.locator('#page-title')).toContainText(/Making\s*Hogsmeade\s*in Reality/);
@@ -178,7 +192,7 @@ test('Bill 24 opens the Molecular Combiner and discovers known compounds',async(
  await expect(page.locator('#law-24 .law-title')).toHaveText(BILL_24);
  await expect(page.locator('#law-24 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('24');
- await expect(page.locator('#current-position')).toContainText('24 / 26');
+ await expect(page.locator('#current-position')).toContainText('24 / '+PUBLIC_COUNT);
  await page.locator('#law-24 a[href="/public/molecular-combiner.html"]').click();
  await expect(page).toHaveURL(/\/public\/molecular-combiner\.html$/);
  await expect(page.locator('#page-title')).toContainText(/Molecular\s*Combiner/);
@@ -191,12 +205,61 @@ test('Bill 24 opens the Molecular Combiner and discovers known compounds',async(
  await expect(page.locator('#compound-results [data-compound="hydrogen-peroxide"]')).toBeVisible();
 });
 
+test('Bill 25 opens a clearly fictional voluntary-support scenario',async({page})=>{
+ await page.goto('/?bill=25');
+ await expect(page.locator('#law-25 .law-title')).toHaveText(BILL_25);
+ await expect(page.locator('#current-number')).toHaveText('25');
+ await page.locator('#law-25 a[href="/public/less-punishment-world.html"]').click();
+ await expect(page.locator('#page-title')).toContainText(/Less\s*Punishment\s*in\s*the\s*World/);
+ await expect(page.locator('body')).toHaveAttribute('data-scenario-ready','ready');
+ await expect(page.locator('#fiction-label')).toContainText('fiction');
+ await expect(page.locator('#back-to-bill')).toHaveAttribute('href','/?bill=25');
+ await page.locator('#back-to-bill').click();
+ await expect(page.locator('#current-number')).toHaveText('25');
+});
+
+test('Bill 26 links to the neighborhood Hows map',async({page})=>{
+ await page.goto('/?bill=26');
+ await expect(page.locator('#law-26 .law-title')).toHaveText(BILL_26);
+ await expect(page.locator('#current-number')).toHaveText('26');
+ await page.locator('#law-26 a[href="/public/neighborhood-hows.html"]').click();
+ await expect(page).toHaveURL(/\/public\/neighborhood-hows\.html$/);
+ await expect(page.locator('#page-title')).toContainText(/How is life/);
+ await expect(page.locator('body')).toHaveAttribute('data-map-ready',/ready|fallback/);
+ await expect(page.locator('.synthetic-badge')).toHaveText('Synthetic demonstration');
+ await expect(page.locator('#score-table tbody tr')).toHaveCount(13);
+ await page.locator('[data-back-to-bill]').first().click();
+ await expect(page.locator('#current-number')).toHaveText('26');
+});
+
+test('Braindance loads only on request and preserves the selected fictional scene',async({page})=>{
+ await page.goto('/public/braindance-yorinobu-suite.html');
+ const frame=page.locator('#braindance-frame');
+ await expect(frame).not.toHaveAttribute('src');
+ await page.locator('#load-braindance').click();
+ await expect(frame).toHaveAttribute('src','https://digital-pensieve.fly.dev/braindance/webgpu-lab.html?scene=cp2077-yorinobu-suite');
+ await page.locator('#unload-braindance').click();
+ await expect(frame).not.toHaveAttribute('src');
+ await expect(page.locator('#braindance-fullscreen')).toHaveAttribute('href','https://digital-pensieve.fly.dev/braindance/webgpu-lab.html?scene=cp2077-yorinobu-suite');
+});
+
+test('legal latency changes an illustrative assumption without claiming measured court effects',async({page})=>{
+ await page.goto('/public/legal-latency.html');
+ await page.locator('#records-delay').press('Home');
+ await expect(page.locator('#legal-total')).toContainText('48');
+ await page.locator('#records-delay').press('End');
+ await expect(page.locator('#legal-total')).toContainText('138');
+ await expect(page.locator('#legal-model-status')).toContainText('synthetic');
+ await page.locator('[data-legal-stage="checking"]').click();
+ await expect(page.locator('#legal-stage-note')).toContainText('authenticity');
+});
+
 test('Bill 99 embeds the Digital Pensieve museum and preserves Bill 100',async({page})=>{
  await page.goto('/?bill=99',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#law-99 .law-title')).toHaveText(BILL_99);
  await expect(page.locator('#law-99 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('99');
- await expect(page.locator('#current-position')).toContainText('25 / 26');
+ await expect(page.locator('#current-position')).toContainText((PUBLIC_COUNT-1)+' / '+PUBLIC_COUNT);
  const museum=page.locator('#law-99 iframe');
  await expect(museum).toHaveAttribute('src','https://digital-pensieve.fly.dev/');
  await expect(museum).toHaveAttribute('title','Digital Pensieve Museum — interactive exhibits');
@@ -207,6 +270,43 @@ test('Bill 99 embeds the Digital Pensieve museum and preserves Bill 100',async({
  await expect(page.locator('#law-100 .law-title')).toBeInViewport();
  await expect(page.locator('#law-100 .law-title')).toHaveText(BILL_100);
  await expect(page.locator('#current-number')).toHaveText('100');
+});
+
+test('Bill 99 opens daily book and game spotlights without a vote-service dependency',async({page})=>{
+ await page.goto('/?bill=99',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#screens .law-screen')).toHaveCount(PUBLIC_COUNT);
+ const dailyLink=page.locator('#law-99 [data-museum-daily-picks]');
+ await expect(dailyLink).toHaveAttribute('href','/public/museum-daily-picks.html');
+ await expect(dailyLink).toContainText('Book & Game of the Day');
+ let dailyApiRequests=0;
+ page.on('request',request=>{if(new URL(request.url()).pathname==='/api/daily-picks')dailyApiRequests++;});
+ await dailyLink.click();
+ await expect(page).toHaveURL(/\/public\/museum-daily-picks\.html$/);
+ await expect(page.locator('body')).toHaveAttribute('data-daily-ready','true');
+ await expect(page.locator('#book-spotlight .spotlight-title')).not.toBeEmpty();
+ await expect(page.locator('#game-spotlight .spotlight-title')).not.toBeEmpty();
+ await page.locator('#more-daily-picks summary').click();
+ await expect(page.locator('#book-candidates').locator('li')).toHaveCount(4);
+ await expect(page.locator('#game-candidates').locator('li')).toHaveCount(4);
+ expect(dailyApiRequests).toBe(0);
+ await page.locator('[data-back-to-bill]').first().click();
+ await expect(page.locator('#current-number')).toHaveText('99');
+ await expect(page.locator('#law-99 iframe')).toHaveAttribute('src','https://digital-pensieve.fly.dev/');
+});
+
+test('the existing daily ballot keeps read-only candidates visible when the API is unavailable',async({page})=>{
+ await page.route('**/api/daily-picks',route=>route.fulfill({status:503,contentType:'application/json',body:'{"error":"Unavailable"}'}));
+ await page.goto('/public/daily-picks.html');
+ await expect(page.locator('#status')).toContainText(/read-only/i);
+ for(const category of ['book','game']){
+  const choices=page.locator(`#${category} .choices button`);
+  await expect(choices).toHaveCount(4);
+  for(const choice of await choices.all()){
+   await expect(choice).toBeDisabled();
+   await expect(choice.locator('.count')).toHaveText('Counts unavailable');
+  }
+ }
+ await expect(page.locator('.previous').first()).toContainText('Historical results unavailable');
 });
 
 

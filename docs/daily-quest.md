@@ -2,7 +2,7 @@
 
 Open /carousel#fake-news-grand-design-improv or /public/daily-quest.html. The live carousel had 65 entries when this was added; the new 66th entry carries the requested explicit label “Slide 100.” Existing ordering is preserved.
 
-On December 9, 2026, the user also explicitly requested this concept on the index as public bill **#100**, titled exactly “Fake news or grand design or improv comedy?” Open `/?bill=100` or `/laws?bill=100`. The public list now contains #1–#24, #99, and #100: 26 numbered panels, 25 editorial drafts, and the intentionally open #15. Positions #25–#98 remain unpublished.
+On December 9, 2026, the user also explicitly requested this concept on the index as public bill **#100**, titled exactly “Fake news or grand design or improv comedy?” Open `/?bill=100` or `/laws?bill=100`. The public list now contains #1–#41, #99, and #100: 43 numbered panels, 42 editorial drafts, and the intentionally open #15. Positions #42–#98 remain unpublished.
 
 The same request adds public bill **#22**, “Biotech Reactors in Every City · 10× Medical Research Funding,” linked to the Sims-style `/public/bioreactor-neighborhood.html` demonstration. The original `/public/happybearlandia-bioreactors.html` concept remains available through the feature carousel. Its tenfold target is a new funding proposal requiring a published baseline and independent review; #4 retains the earlier proposal to triple public health and medical research funding. Existing simulations and proposed funding multipliers do not establish operating facilities, approved appropriations, or verified medical outcomes.
 
@@ -46,6 +46,6 @@ Final image prompt:
 
 ## Validation
 
-Relevant Bun tests cover the carousel, daily API, bot idempotency, invalid remote output, date/DST boundaries, and bypassing the database-backed catchall. Published-bill catalog tests verify Bill 2’s link. The static Netlify build succeeds. Browser review checked desktop/mobile layout, accepting and completing one quest, the saved entry at /journal, the reward link, newsletter consent, the swarm, and the explicit Slide 100 label. CI captures the exact new route on desktop and mobile.
+Relevant Bun tests cover the carousel, daily API, bot idempotency, invalid remote output, date/DST boundaries, and bypassing the database-backed catchall. Published-bill catalog tests verify Bill 2’s link. The static Netlify build succeeds. Browser review checked desktop/mobile layout, accepting and completing one quest, the saved entry at /journal, the reward link, newsletter consent, the swarm, and the explicit Slide 100 label. The visual-capture script includes the exact new route on desktop and mobile; running it requires an available review runner.
 
 Production publication still follows the repository’s current-head checks and human review policy.

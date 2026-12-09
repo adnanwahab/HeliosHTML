@@ -26,3 +26,23 @@ for (const button of document.querySelectorAll('[data-exhibit]')) button.addEven
 $('close-exhibit').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 dialog.addEventListener('close',()=>frame.removeAttribute('src'));
+
+
+// Fictional routing choices illustrate the proposed intermediary. No messages,
+// identities, permissions, representatives, or messaging APIs are connected.
+{
+  const routes={
+    now:{title:'Keep the conversation direct.',description:'Your example rule would bring this topic to you for review now. You decide whether and how to respond.'},
+    digest:{title:'Make room for a later digest.',description:'Your example rule would group this nonurgent question into a later digest. You could change the timing, inspect the original, or return to direct review.'},
+    representative:{title:'Work through someone you choose.',description:'Your example rule would route this topic through a chosen representative within a limited, revocable mandate. That route alone would not authorize a vote or consent on your behalf.'}
+  };
+  document.querySelectorAll('[data-communication-route]').forEach(button=>button.addEventListener('click',()=>{
+    const selected=button.dataset.communicationRoute,route=routes[selected];if(!route)return;
+    document.querySelectorAll('[data-communication-route]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.communicationRoute===selected)));
+    document.querySelectorAll('[data-communication-path]').forEach(path=>path.dataset.active=String(path.dataset.communicationPath===selected));
+    document.getElementById('communication-route-title').textContent=route.title;
+    document.getElementById('communication-route-description').textContent=route.description;
+    document.getElementById('communication-example-status').textContent='Example routing; nothing sent.';
+    document.getElementById('communication-intermediary').dataset.exampleRoute=selected;
+  }));
+}

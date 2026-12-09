@@ -2,16 +2,17 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const MAX_SEQUENTIAL=41,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public design display has 26 published slots, preserving bill IDs 1–24, 99 and 100',()=>{
+test('public design display preserves authorized bill IDs and the open slot',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
- assert.equal(catalog.slots.length,26);
- assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:24},(_,i)=>i+1),99,100]);
+ assert.equal(catalog.slots.length,PUBLIC_COUNT);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:MAX_SEQUENTIAL},(_,i)=>i+1),99,100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
- assert.equal(catalog.slots.filter(s=>s.title).length,25);
- assert.equal(catalog.publishedDraftCount,25);
+ assert.equal(catalog.slots.filter(s=>s.title).length,PUBLIC_COUNT-1);
+ assert.equal(catalog.publishedDraftCount,PUBLIC_COUNT-1);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
@@ -60,9 +61,41 @@ test('public design display has 26 published slots, preserving bill IDs 1–24, 
  assert.equal(molecularCombiner.title,'Molecular Combiner');
  assert.equal(molecularCombiner.demo,'/public/molecular-combiner.html');
  assert.equal(molecularCombiner.status,'editorial_draft');
+ const lessPunishment=catalog.slots.find(slot=>slot.number===25);
+ assert.equal(lessPunishment.title,'Less Punishment in the World');
+ assert.equal(lessPunishment.demo,'/public/less-punishment-world.html');
+ assert.equal(lessPunishment.status,'editorial_draft');
+ const neighborhoodHows=catalog.slots.find(slot=>slot.number===26);
+ assert.equal(neighborhoodHows.title,'Measure 13 Hows in Every Neighborhood');
+ assert.equal(neighborhoodHows.demo,'/public/neighborhood-hows.html');
+ assert.equal(neighborhoodHows.status,'editorial_draft');
+ const newDemos=[
+  [27,'Robot Nurse / Medic','robot-nurse-medic'],
+  [28,'Private Journal, Memory Calendar & Explorable Rooms','private-journal-rooms'],
+  [29,'Turn an Everyday Concern Into a Tracked Proposal','concern-to-proposal'],
+  [30,'What Would Need to Change for Your Support?','what-would-change'],
+  [31,'Public Cloud · GPUs for Everyone','public-cloud'],
+  [32,'Daily Voting · Everyone Can Make an Idea','daily-idea-voting'],
+  [33,null,'pensieve-spy-romance'],
+  [34,null,'rainbow-brain-network'],
+  [35,null,'city-concerts-poi'],
+  [36,null,'braindance-yorinobu-suite'],
+  [37,null,'legal-latency'],
+  [38,null,'replay-analyzer'],
+  [39,null,'fusion-reactor'],
+  [40,null,'inception-shared-dreams'],
+  [41,null,'mushroom-world-garden']
+ ];
+ for(const[number,title,path]of newDemos){
+  const bill=catalog.slots.find(slot=>slot.number===number);
+  assert.equal(bill.demo,'/public/'+path+'.html');
+  assert.equal(bill.status,'editorial_draft');
+  if(title)assert.equal(bill.title,title);else assert.ok(bill.title?.length>0);
+ }
  const digitalPensieve=catalog.slots.find(slot=>slot.number===99);
  assert.equal(digitalPensieve.title,'Digital Pensieve');
  assert.equal(digitalPensieve.demo,'https://digital-pensieve.fly.dev/');
+ assert.equal(digitalPensieve.dailyPicksDemo,'/public/museum-daily-picks.html');
  assert.equal(digitalPensieve.status,'editorial_draft');
  const dailyQuest=catalog.slots.find(slot=>slot.number===100);
  assert.equal(dailyQuest.title,'Fake news or grand design or improv comedy?');
@@ -87,11 +120,13 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/Lunar City Design Challenge/);
  assert.match(page,/min-height:100svh/);
  assert.match(page,/border-bottom:1px dotted #ff87ce/);
- assert.match(page,/ALL 26/);
+ assert.ok(page.includes('ALL '+PUBLIC_COUNT));
  assert.match(page,/data\.slots\.length!==TOTAL/);
- assert.match(page,/const TOTAL=26/);
- assert.match(page,/const BILL_NUMBERS=\[\.\.\.Array\.from\(\{length:24\}/);
+ assert.ok(page.includes('const TOTAL='+PUBLIC_COUNT));
+ assert.ok(page.includes('const BILL_NUMBERS=[...Array.from({length:'+MAX_SEQUENTIAL));
  assert.match(page,/src="https:\/\/digital-pensieve\.fly\.dev\/"/);
+ assert.match(page,/data-museum-daily-picks/);
+ assert.match(page,/Book &amp; Game of the Day|Book & Game of the Day/);
  assert.match(page,/Planning horizon<br>not a clinical ETA/);
  assert.match(page,/simtube-frame/);
  assert.match(page,/src="\/lunar-city-design-challenge"/);
