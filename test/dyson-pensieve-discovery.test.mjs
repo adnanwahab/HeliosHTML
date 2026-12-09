@@ -27,8 +27,11 @@ test('Free Weed and Neural Rights lead, followed by Dyson and Pensieve, without 
   assert.match(page,/DSN-003/);
   assert.match(page,/PNS-311/);
   const goalPage=file('helios_100_frontend_demo.html');
-  assert.match(goalPage,/100 editorial drafts/);
-  assert.match(goalPage,/New editorial Acts #3 and #4/);
+  assert.match(goalPage,/100 canonical editorial bills plus supplemental Bill 311/);
+  assert.match(goalPage,/ACT #3 · DSN-003/);
+  assert.match(goalPage,/ACT #4 · PNS-311/);
+  const dataset=JSON.parse(goalPage.match(/<script id="dataset" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(dataset.goals.map(goal=>goal.id),Array.from({length:100},(_,i)=>'HGA-'+String(i+1).padStart(3,'0')));
 });
 test('Pages and extension scripts parse', () => {
   for (const path of ['public/dyson-sphere.html','public/pensieve-311-bill.html','public/discovery-studio.html','heliosai_acts_orbit.html','helios_100_frontend_demo.html']) {

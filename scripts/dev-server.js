@@ -7,9 +7,10 @@ import {readFile, stat} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {createPGliteDatabase, pgliteDataDir} from '../src/db-pglite.js';
 import {createRuntime} from '../src/runtime.js';
-import dailyQuest from '../netlify/functions/daily-quest.mjs';
+import {createDailyQuestHandler} from '../src/daily-quest.js';
 
 const root = process.cwd();
+const dailyQuest = createDailyQuestHandler();
 const dist = resolve(root, 'dist');
 const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'};
 

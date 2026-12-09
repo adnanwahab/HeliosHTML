@@ -119,10 +119,14 @@ try {
   await page.goto(base + '/', {waitUntil: 'domcontentloaded', timeout: 45000});
   const loop = await page.locator('#journal-form').count() > 0;
   if (loop) await page.locator('#journal').waitFor({timeout: 20000});
-  else {
+  else if (await page.locator('#tab-helios-ai').count()) {
     await page.locator('#tab-helios-ai').waitFor({timeout: 20000});
     await page.frameLocator('#view-helios-ai').locator('body').waitFor({timeout: 30000});
-  }
+  } else if (await page.locator('#screens').count()) {
+    // The published bill studio is now the built homepage. Wait for its
+    // fetched catalogue to render, rather than for the retired iframe tabs.
+    await page.locator('#screens .law-screen').first().waitFor({state:'visible', timeout:20000});
+  } else await page.locator('#hs-hero-title').waitFor({state:'visible', timeout:20000});
   await page.waitForTimeout(3000);
   await page.screenshot({path: join(output, 'desktop.png'), animations: 'disabled'});
 
