@@ -3,6 +3,7 @@ html[data-index-view=alternate] #screens,html[data-index-view=alternate] .counte
 #alternate-view[hidden]{display:none}
 #view-toggle{white-space:nowrap;text-decoration:none;letter-spacing:0;text-transform:none}
 #open-picker{white-space:nowrap}
+.lauren-dedication{padding:34px 24px;text-align:center;border-top:1px solid #ffb4d722;background:radial-gradient(ellipse at 50% 100%,#39243f,#100e1d 75%);color:#ffd0e6;font-size:clamp(18px,2.2vw,27px);font-weight:600;letter-spacing:-.025em}
 .personal-note{margin:0 0 26px;padding:16px 20px;border-left:2px solid var(--accent);background:#ffffff06;border-radius:0 12px 12px 0;color:#eee7f6;font-size:16px;max-width:60ch}
 .personal-note span{display:block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
 .alternate-shell{max-width:1800px;margin:auto;padding:125px clamp(18px,3.5vw,64px) 55px;overflow:visible}
