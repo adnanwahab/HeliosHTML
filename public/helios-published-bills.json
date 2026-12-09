@@ -98,7 +98,12 @@
       "summary": "Explore affordable access to licensed mental healthcare alongside optional AI-assisted journaling feedback, where each person decides whether and what to share.",
       "safeguards": "Human clinician oversight, journal privacy by default, consent, affordability, and crisis pathways.",
       "demo": "/public/therapy-for-8-billion.html",
-      "status": "editorial_draft"
+      "status": "editorial_draft",
+      "employmentTarget": {
+        "jobs": 300000000,
+        "status": "proposed target",
+        "description": "Care and support roles; workforce, funding, and impact assumptions still need to be developed."
+      }
     },
     {
       "number": 11,
