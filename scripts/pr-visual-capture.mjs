@@ -55,6 +55,20 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  // The site-wide alternate index is a 100-cell page directory. Capture the
+  // exact new route before other UI, then the next group of actual pages.
+  const alternateResponse=await page.goto(base+'/?view=alternate',{waitUntil:'domcontentloaded'});
+  if(!remote||(alternateResponse?.ok()&&await page.locator('#alternate-view').count())){
+    await page.locator('#page-grid a.page-card').first().waitFor({state:'visible',timeout:20000});
+    if(await page.locator('#page-grid .page-tile').count()!==100)throw Error('Expected 100 alternate-view grid cells');
+    await page.screenshot({path:join(output,'alternate-view-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'alternate-view-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#grid-next').click();
+    await page.locator('#grid-prev').waitFor({state:'visible'});
+    await page.screenshot({path:join(output,'alternate-view-page-2.png'),fullPage:true,animations:'disabled'});
+  }
   // Slide 100: capture the exact new route before unrelated legacy pages.
   const questResponse = await page.goto(base + '/public/daily-quest.html', {waitUntil:'domcontentloaded'});
   if (!remote || questResponse?.ok() && await page.locator('#quest-title').count()) {
