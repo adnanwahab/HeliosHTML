@@ -46,6 +46,27 @@
   to = "/public/world-map/index.html"
   status = 200
 
+# Daily culture ballots and their linked interactive exhibit.
+[[redirects]]
+  from = "/daily-picks"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/daily-picks/"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance"
+  to = "/public/blue-resonance.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance/"
+  to = "/public/blue-resonance.html"
+  status = 200
+
 # /api/*, /email/unsubscribe and /proxy/ycr/* are served by netlify/functions/api.mjs
 # (paths declared in that file). The backend runs on Supabase Postgres.
 
