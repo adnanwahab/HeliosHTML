@@ -78,6 +78,14 @@ h1,h2,h3,p{margin-top:0}
 .open .symbol{opacity:.58}
 .open .notes{display:none}
 .loading{min-height:100svh;display:grid;place-items:center;text-align:center;padding:100px 25px;color:#c7bed5}
+.connectome-dialog{inset:0;margin:auto;width:min(96vw,1500px);max-width:none;height:min(93dvh,970px);max-height:none;padding:0;border:1px solid #89e3ff88;border-radius:20px;background:#070e1d;color:#e6f5ff;box-shadow:0 30px 120px #000e;overflow:hidden}
+.connectome-dialog::backdrop{background:#04050de0;backdrop-filter:blur(8px)}
+.connectome-head{height:83px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 22px;border-bottom:1px solid #ffffff24;background:#0c1627}
+.connectome-head h2{font-size:20px;font-weight:850;margin:0}.connectome-head p{font-size:11px;color:#a9bfd7;margin:4px 0 0}
+.connectome-tools{display:flex;gap:10px;align-items:center}.connectome-tools a{color:#9dddec;font-size:12px;font-weight:800;white-space:nowrap}
+.connectome-tools button{background:#203548;border:1px solid #6489aa;color:#f4faff;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+.connectome-embed{display:block;width:100%;height:calc(100% - 83px);border:0;background:#070d19}
+@media(max-width:700px){.connectome-head{padding:10px 12px;height:78px}.connectome-head h2{font-size:16px}.connectome-head p{font-size:10px}.connectome-embed{height:calc(100% - 78px)}}
 .picker{padding:0;inset:0;width:min(920px,calc(100vw - 28px));max-height:min(83vh,800px);border:1px solid #ff87ce80;border-radius:21px;background:#0b0d1c;color:#fff;box-shadow:0 32px 110px #000c}
 .picker::backdrop{background:#03030bc9;backdrop-filter:blur(8px)}
 .picker-head{position:sticky;top:0;z-index:1;background:#0b0d1cf7;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px dotted var(--pink);gap:15px}
@@ -114,6 +122,13 @@ h1,h2,h3,p{margin-top:0}
  <div class="picker-head"><div><h2 id="picker-heading">17 spaces for the future</h2><p>16 draft ideas · 1 open slot · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
  <nav class="picker-grid" id="picker-grid" aria-label="Jump to a proposal"></nav>
 </dialog>
+<dialog class="connectome-dialog" id="connectome-dialog" aria-labelledby="connectome-heading">
+ <div class="connectome-head">
+  <div><h2 id="connectome-heading">🧠 Connectome · WebGPU Explorer</h2><p>Illustrative wiring and signals; not measured neurons or brain activity.</p></div>
+  <div class="connectome-tools"><a id="connectome-fullscreen" href="/public/connectome-webgpu.html" target="_blank" rel="noopener noreferrer">Full screen ↗</a><button type="button" id="close-connectome" aria-label="Close connectome viewer">Close ✕</button></div>
+ </div>
+ <iframe class="connectome-embed" id="connectome-frame" title="Interactive 3D connectome WebGPU visualization" loading="lazy"></iframe>
+</dialog>
 <footer class="afterword">Helios AI · Community design concepts, not enacted laws, endorsements, established claims, or recorded public votes. Responses are saved only in this browser. Explore the separate <a href="/public/lunar-city-design-challenge.html">Lunar City Design Challenge</a> game (#104), or <a href="/contribute">collaborate on a proposal</a>. Older 100-goal simulations are archival research, not this published list.</footer>
 <script>
 'use strict';
@@ -138,10 +153,12 @@ function screen(b){
  const summary=esc(b.summary||'This position is intentionally empty. No draft has been submitted. What should the next community experiment explore?');
  const demoTarget=b.demo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.demo.slice(8),location.href).href:b.demo;
  const demo=demoTarget?'<a class="action" href="'+esc(demoTarget)+'">Explore related demo ↗</a>':'';
+ const connectomeTarget=b.connectomeDemo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.connectomeDemo.slice(8),location.href).href:b.connectomeDemo;
+ const connectomeAction=connectomeTarget?'<a class="action secondary" data-connectome-open href="'+esc(connectomeTarget)+'" aria-haspopup="dialog">🧠 Explore 3D connectome ↗</a>':'';
  const issue='https://github.com/adnanwahab/HeliosHTML/issues/new?title='+encodeURIComponent('Proposal feedback for Helios #'+n+': '+(b.title||'Open slot'));
  const art=n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[n-1]+'</span>';
  const note=open?'':'<div class="notes"><span>Private reading note — not a public vote</span><div class="note-buttons" role="group" aria-label="Your private response to law '+n+'"><button type="button" data-choice="support" aria-pressed="false">Interesting</button><button type="button" data-choice="amend" aria-pressed="false">Revise it</button><button type="button" data-choice="question" aria-pressed="false">Need evidence</button></div><p class="note-status" role="status">Saved locally on your device only.</p></div>';
- s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · LAW '+two(n)+' / 17</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" role="img" aria-label="Illustrative visual for proposal '+n+'"><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>'+two(n)+' / 17 · 1px dotted pink divider ↓</span>'+(n<17?'<a class="next" href="#law-'+(n+1)+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
+ s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · LAW '+two(n)+' / 17</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+connectomeAction+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" role="img" aria-label="Illustrative visual for proposal '+n+'"><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>'+two(n)+' / 17 · 1px dotted pink divider ↓</span>'+(n<17?'<a class="next" href="#law-'+(n+1)+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
  const key='helios.published.v2.reading.'+n,buttons=[...s.querySelectorAll('[data-choice]')];
  let selected='';try{selected=localStorage.getItem(key)||''}catch{}
  for(const btn of buttons){btn.setAttribute('aria-pressed',String(btn.dataset.choice===selected));btn.addEventListener('click',()=>{
@@ -161,6 +178,21 @@ function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==1
  setActive(n,false);requestAnimationFrame(()=>{const target=$('law-'+n);if(target)target.scrollIntoView({behavior:'instant',block:'start'})});
  window.addEventListener('scroll',onScroll,{passive:true});
 }
+// Open the standalone connectome as an on-demand in-page science exhibit.
+const connectomeDialog=$('connectome-dialog'),connectomeFrame=$('connectome-frame');
+$('screens').addEventListener('click',e=>{
+ const link=e.target.closest('[data-connectome-open]');
+ if(!link||!connectomeDialog.showModal||window.innerWidth<700)return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin)return;
+ e.preventDefault();
+ $('connectome-fullscreen').href=url.href;
+ connectomeFrame.src=url.href;
+ connectomeDialog.showModal();
+});
+$('close-connectome').addEventListener('click',()=>connectomeDialog.close());
+connectomeDialog.addEventListener('click',e=>{if(e.target===connectomeDialog)connectomeDialog.close()});
+connectomeDialog.addEventListener('close',()=>connectomeFrame.removeAttribute('src'));
 $('open-picker').addEventListener('click',()=>$('bill-picker').showModal());
 $('close-picker').addEventListener('click',()=>$('bill-picker').close());
 $('bill-picker').addEventListener('click',e=>{if(e.target===$('bill-picker'))$('bill-picker').close()});

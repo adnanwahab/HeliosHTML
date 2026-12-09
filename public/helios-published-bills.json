@@ -22,7 +22,8 @@
       "summary": "Imagine an opt-in personal Pensieve where someone can record, organize, and report experiences using 311-style issue logs. Evaluate possible brain–computer interfaces without assuming any vendor can read or store memories.",
       "safeguards": "Explicit consent, no covert recording, strong encryption, deletion and export rights, medical-device oversight, and no unapproved Neuralink integration.",
       "demo": "/public/pensieve-311-bill.html",
-      "status": "editorial_draft"
+      "status": "editorial_draft",
+      "connectomeDemo": "/public/connectome-webgpu.html"
     },
     {
       "number": 3,
