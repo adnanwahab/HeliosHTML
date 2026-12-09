@@ -190,14 +190,12 @@ function setupNewsletter() {
     event.preventDefault();
     if (busy || !consent.checked) return;
     if (!email.value.trim() || !email.checkValidity()) { email.reportValidity(); status.textContent = 'Enter a valid email address.'; status.dataset.state = 'error'; return; }
-    const body = {email:email.value.trim(), company:$('newsletter-company').value, source:'llamatools-daily-election-newsletter', consent:true};
+    const body = new URLSearchParams({'form-name':'llamatools-election-newsletter', email:email.value.trim(), company:$('newsletter-company').value, source:'slide-100', consent:'election-news'}).toString();
     busy = true; sync(); status.textContent = 'Saving your email opt-in…'; status.dataset.state = '';
     try {
-      const response = await fetch('/api/email/subscribe', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(body), signal:AbortSignal.timeout(15000)});
-      let data;
-      try { data = await response.json(); } catch { throw Error('The subscription service returned an unreadable response.'); }
-      if (!response.ok || data?.ok !== true) throw Error(typeof data?.error === 'string' ? data.error.slice(0,300) : 'The server did not confirm your subscription.');
-      status.textContent = typeof data.message === 'string' && data.message.length <= 600 ? data.message : 'Your opt-in was saved. No daily email schedule has been confirmed.';
+      const response = await fetch('/public/daily-quest.html', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body, signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw Error('The newsletter service did not confirm your signup. Please try again.');
+      status.textContent = 'Your election-news signup was received. Newsletter delivery is being set up. No vote has been cast.';
       status.dataset.state = 'success'; form.reset();
     } catch (error) { status.textContent = `Subscription not confirmed: ${error.message || 'Please try again.'}`; status.dataset.state = 'error'; }
     finally { busy = false; sync(); }

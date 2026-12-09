@@ -10,7 +10,7 @@ Accepting the task creates one entry in the existing browser journal (helios-pri
 
 Run node scripts/daily-quest.mjs --api-url https://helioshtml.com/api/daily-quest --directory /path/to/private-quest-journal. One YYYY-MM-DD.json record is created; repeated runs reuse it. Use --journal-file /path/to/note.txt to record completion locally. The file is never uploaded. A cron example is shown on the page. The local bot journal and the browser journal are separate storage locations.
 
-Daily email delivery is a separate user-requested Codex automation using connected Gmail, addressed only to the user. No email credential or private recipient address belongs in this repository. The public newsletter form uses the existing opt-in endpoint; it does not cast a vote or itself enable a daily election/newsletter delivery system.
+Daily email delivery is a separate user-requested Codex automation using connected Gmail, addressed only to the user. No email credential or private recipient address belongs in this repository. The public newsletter form uses a dedicated Netlify Forms signup list (llamatools-election-newsletter), with explicit consent and a honeypot. It does not trigger the older one-email Helios follow-up, cast a vote, or itself deliver a newsletter. The page discloses that newsletter delivery is being set up.
 
 ## Exhibits
 
