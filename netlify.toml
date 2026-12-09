@@ -9,10 +9,73 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Preserve the former homepage as a first-class workshop route.
+[[redirects]]
+  from = "/workshop"
+  to = "/workshop.html"
+  status = 200
+
+[[redirects]]
+  from = "/workshop/"
+  to = "/workshop.html"
+  status = 200
+
+# Canonical public Helios design list.
+# Archive-era HTML routes are force-shadowed so visitors do not encounter the
+# old 100/118-law collections as the current published list.
+[[redirects]]
+  from = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lunar-city-design-challenge"
+  to = "/public/lunar-city-design-challenge.html"
+  status = 200
+
+[[redirects]]
+  from = "/published-bills.json"
+  to = "/public/helios-published-bills.json"
+  status = 200
+
 # Geographic preference lab; all assets stay in the copied public directory.
 [[redirects]]
   from = "/world-map"
   to = "/public/world-map/index.html"
+  status = 200
+
+# Daily culture ballots and their linked interactive exhibit.
+[[redirects]]
+  from = "/daily-picks"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/daily-picks/"
+  to = "/public/daily-picks.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance"
+  to = "/public/blue-resonance.html"
+  status = 200
+
+[[redirects]]
+  from = "/blue-resonance/"
+  to = "/public/blue-resonance.html"
   status = 200
 
 # /api/*, /email/unsubscribe and /proxy/ycr/* are served by netlify/functions/api.mjs
@@ -40,16 +103,83 @@
 
 [[redirects]]
   from = "/bills"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
-# Legacy route retained so existing links and API clients do not break.
 [[redirects]]
   from = "/laws"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 # Canonical feature routes. The same table is used by the local/Fly server.
+[[redirects]]
+  from = "/two-worlds"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
+  from = "/two-worlds/"
+  to = "/public/two-worlds.html"
+  status = 200
+
+[[redirects]]
+  from = "/awareness"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/awareness/"
+  to = "/public/awareness-filmstrip.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
+[[redirects]]
+  from = "/courtroom-of-the-future/"
+  to = "/public/courtroom-of-the-future.html"
+  status = 200
+
+# Private email workspace; keep /email/unsubscribe and API routes independent.
+[[redirects]]
+  from = "/email"
+  to = "/public/helios-email.html"
+  status = 200
+
+[[redirects]]
+  from = "/email/"
+  to = "/public/helios-email.html"
+  status = 200
+
+# Capture the Flag: three creative challenges, with a browser-local checklist.
+[[redirects]]
+  from = "/capture-the-flag"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
+[[redirects]]
+  from = "/capture-the-flag/"
+  to = "/public/capture-the-flag.html"
+  status = 200
+
+# Share-friendly public-facing pages; only editorial content, no backend changes.
+[[redirects]]
+  from = "/showcase"
+  to = "/public/helios-showcase.html"
+  status = 200
+
+[[redirects]]
+  from = "/showcase/"
+  to = "/public/helios-showcase.html"
+  status = 200
+
+[[redirects]]
+  from = "/collaborate"
+  to = "/contribute.html"
+  status = 200
+
 [[redirects]]
   from = "/features"
   to = "/public/feature-directory.html"
@@ -67,7 +197,7 @@
 
 [[redirects]]
   from = "/votes"
-  to = "/law-atlas.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
@@ -190,14 +320,25 @@
   to = "/three_editor_merge.html"
   status = 200
 
+# Stable user-facing Acts route: preserve query params such as ?bill=ARC-001.
+[[redirects]]
+  from = "/heliosai_acts_orbit"
+  to = "/public/helios-published-laws.html"
+  status = 200
+
+[[redirects]]
+  from = "/heliosai_acts_orbit/"
+  to = "/public/helios-published-laws.html"
+  status = 200
+
 [[redirects]]
   from = "/embed/orbit"
-  to = "/heliosai_acts_orbit.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
   from = "/embed/goals"
-  to = "/helios_100_frontend_demo.html"
+  to = "/public/helios-published-laws.html"
   status = 200
 
 [[redirects]]
@@ -335,6 +476,49 @@
   to = "/public/blogroll.html"
   status = 200
 
+# Four-project information architecture and scrollable iframe/deploy preview reel.
+[[redirects]]
+  from = "/ecosystem"
+  to = "/public/ecosystem.html"
+  status = 200
+
+[[redirects]]
+  from = "/ecosystem/"
+  to = "/public/ecosystem.html"
+  status = 200
+
+[[redirects]]
+  from = "/previews"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/previews/"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+[[redirects]]
+  from = "/reel"
+  to = "/public/preview-carousel.html"
+  status = 200
+
+# SimTube originated in HappyBearLandia, whose Fly route is not currently live.
+# Its standalone static HTML/CSS/JS are safely published by Helios under public/simtube/.
+[[redirects]]
+  from = "/simtube"
+  to = "/public/simtube/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/simtube/"
+  to = "/public/simtube/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/simtube/simulator"
+  to = "/public/simtube/simulator.html"
+  status = 200
+
 # Apps: HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios side by side in
 # live iframes. Civic Synthesis loads /embed, the only route it lets other sites frame.
 [[redirects]]
@@ -375,3 +559,20 @@
   from = "/github/"
   to = "/public/github.html"
   status = 200
+
+# The therapy policy sketch needs only local scripts/styles and no network
+# connections, embedded third-party tools, or capture permissions. Cover both
+# the file URL and Netlify's pretty URL; keep other exhibits unaffected.
+[[headers]]
+  for = "/public/free-therapy.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/public/free-therapy"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

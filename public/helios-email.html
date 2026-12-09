@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a1a">
+<meta name="description" content="Helios private email workspace: compose, preview, and manage an invitation.">
+<title>Email workspace · Helios</title>
+<style>
+:root{color-scheme:dark;--bg:#101a1a;--panel:#17261f;--ink:#f1f8ef;--muted:#b0c5bb;--line:#395149;--mint:#baf2be;--pink:#ffc2dd;--warn:#ffe0aa;font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 95% 0,#2b3542,transparent 45%),var(--bg);color:var(--ink)}a{color:var(--mint);text-underline-offset:4px}button,input,textarea,select{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:4px}button:disabled{opacity:.42;cursor:default}[hidden]{display:none!important}.shell{width:min(1260px,calc(100% - 48px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:23px 0;border-bottom:1px solid var(--line)}.brand{font-size:14px;letter-spacing:.13em;font-weight:850;color:var(--ink);text-decoration:none}.brand span{font-size:24px;color:var(--mint);vertical-align:middle;margin-right:8px}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center}main{padding:43px 0 30px}.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font-weight:750;margin:0 0 12px}h1{font-size:clamp(35px,5.5vw,60px);line-height:1.05;letter-spacing:-.05em;margin:0 0 15px}.lede{color:var(--muted);font-size:18px;max-width:760px;margin:0 0 27px}.summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}.summary-item{border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:#17271f}.summary-item span{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}.summary-item strong{display:block;font-size:15px;font-weight:700}.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(300px,.84fr);gap:22px;align-items:start}.column{min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:20px}.panel h2{font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}.panel h3{font-size:17px;margin:19px 0 9px}.hint{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0 0}.status{font-size:14px;color:var(--muted);margin:13px 0 0;min-height:22px;overflow-wrap:anywhere}.status.error{color:#ffbdaf}.status.success{color:var(--mint)}label{display:block;font-size:14px;font-weight:650;margin:17px 0 7px}input:not([type=checkbox]),textarea,select{width:100%;display:block;min-width:0;background:#101c17;color:var(--ink);border:1px solid #617367;border-radius:8px;padding:11px}input::placeholder,textarea::placeholder{color:#879f91}textarea{resize:vertical;min-height:155px;line-height:1.6}input[type=time]{min-height:48px}input[type=file]{font-size:14px;padding:8px}input[type=file]::file-selector-button{font:inherit;background:#273c30;color:var(--ink);border:1px solid #6c8573;border-radius:6px;padding:8px;cursor:pointer}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>input{flex:1;min-width:180px}.row .button{flex:none}.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--mint);border-radius:8px;background:var(--mint);color:#15231b;font-size:14px;font-weight:750;text-decoration:none}.button:hover:enabled{filter:brightness(1.08)}.button.secondary{background:transparent;color:var(--ink);border-color:#637c6d}.button.quiet{background:transparent;color:var(--muted);border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:3px}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.recipient-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.recipient-grid label{margin-top:12px}.recipient-grid input{font-size:14px;padding-inline:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.check{display:flex;gap:11px;align-items:flex-start;font-weight:450;margin:17px 0 0;cursor:pointer}.check input{width:21px;height:21px;margin:2px 0 0;accent-color:var(--mint);flex:none}.check span{min-width:0}.check small{display:block;font-size:13px;color:var(--muted);margin-top:3px}.divider{border:0;border-top:1px solid var(--line);margin:23px 0}.save-status{font-size:13px;color:var(--muted);margin:11px 0 0}.preview-panel{position:static}.preview-top{display:flex;justify-content:space-between;gap:15px;align-items:baseline;margin-bottom:16px}.preview-top h2{margin:0}.tag{font-size:12px;border:1px solid #6b8f79;border-radius:30px;color:var(--mint);padding:3px 9px;white-space:nowrap}.mail-preview{background:#f5f8f2;color:#17271d;border-radius:11px;padding:23px;overflow-wrap:anywhere}.preview-label{display:block;color:#526659;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:750;margin-bottom:5px}.preview-to{white-space:pre-line;font-size:13px;color:#526659;margin-bottom:17px}.mail-preview h3{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:0 0 20px;color:#17271d}.preview-message{white-space:pre-wrap;line-height:1.7;font-size:16px;margin:0}.preview-copy{font-size:13px;color:#526659;margin:18px 0 0}.gif-grid{display:grid;gap:12px;margin-top:18px}.gif-grid img{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:7px}.gif-error{color:#526659;font-size:14px;margin:0}.schedule-state{padding:13px 15px;border:1px solid #6c6748;border-radius:9px;background:#322e1d;color:var(--warn);font-size:14px;margin-top:17px}.schedule-state.active{border-color:#6b8f79;background:#1b3427;color:var(--mint)}.history{display:grid;gap:10px;margin-top:13px}.receipt{padding:13px 15px;background:#101e17;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}.receipt strong{display:block;font-size:14px}.receipt p{font-size:13px;color:var(--muted);margin:5px 0 0}.receipt .accepted{color:var(--mint)}.receipt .failed{color:#ffbdaf}.screenshot-preview{margin-top:16px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#101a1a}.screenshot-preview img{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:auto}.private-note{border-left:2px solid var(--pink);padding-left:12px}.selected-info{color:var(--muted);font-size:14px;margin:12px 0 0}.locked-note{font-size:14px;color:var(--muted)}details>summary{font-size:15px;color:var(--mint);cursor:pointer;font-weight:650}footer{border-top:1px solid var(--line);padding:25px 0 32px;color:var(--muted);font-size:14px}footer p{margin:0}dialog{width:min(600px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid #6b8f79;border-radius:15px;background:#17261f;color:var(--ink);padding:25px}dialog::backdrop{background:#050c09bb}dialog h2{font-size:25px;margin:0 0 13px}.review-detail{padding:14px;border:1px solid var(--line);border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;font-size:15px}.review-detail strong{display:block;color:var(--mint);font-size:13px;margin-bottom:6px}.review-note{color:var(--muted);font-size:14px}@media(max-width:900px){.layout{grid-template-columns:1fr}.preview-panel{position:static}.recipient-grid{grid-template-columns:1fr}.recipient-grid label{margin-top:8px}}@media(max-width:560px){.shell{width:calc(100% - 32px)}header{align-items:flex-start;flex-direction:column;gap:4px}main{padding-top:30px}.lede{font-size:16px}.summary-strip{grid-template-columns:1fr;gap:8px}.summary-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px}.summary-item span{margin:0}.summary-item strong{font-size:14px}.panel{padding:18px}.panel h2{font-size:22px}.two{grid-template-columns:1fr;gap:0}.row>input{min-width:0;flex-basis:100%}.actions .button{flex:1}.preview-top{align-items:flex-start;flex-direction:column;gap:8px}.mail-preview{padding:18px}.mail-preview h3{font-size:22px}.tag{font-size:12px}dialog{padding:20px}.review-detail{font-size:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><a class="brand" id="home-link" href="../index.html"><span aria-hidden="true">✳</span>HELIOS AI</a><nav aria-label="Email navigation"><a id="blog-link" href="./helios-blog.html">Back to the blog</a></nav></header>
+<main>
+<p class="eyebrow">Helios / Private email workspace</p>
+<h1>Compose an invitation.</h1>
+<p class="lede">Review the message, recipients, and GIFs before sending. Recipient details and send history stay in the private workspace.</p>
+<div class="summary-strip" aria-label="Email service status">
+ <div class="summary-item"><span>Workspace</span><strong id="access-state">Locked</strong></div>
+ <div class="summary-item"><span>Resend delivery</span><strong id="delivery-state">Checking…</strong></div>
+ <div class="summary-item"><span>Daily sending</span><strong id="daily-state">Not active</strong></div>
+</div>
+<div class="layout">
+<div class="column">
+<section class="panel" aria-labelledby="access-heading">
+ <h2 id="access-heading">Private access</h2>
+ <p class="hint">Unlock to save a private daily draft, send once, or view sending history. Your access token stays in memory and clears when this page closes.</p>
+ <label for="maintainer-token">Maintainer token</label>
+ <div class="row"><input id="maintainer-token" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your private access token"><button id="unlock" class="button" type="button">Unlock</button><button id="lock" class="button secondary" type="button" disabled>Lock</button></div>
+ <p class="status" id="access-status" role="status">The composer and local preview are available while locked.</p>
+ <div id="saved-drafts-section" hidden><label for="saved-drafts">Saved private drafts</label><select id="saved-drafts"><option value="">Choose a saved draft</option></select><p class="hint">Loading a saved draft replaces the fields below.</p></div>
+</section>
+<section class="panel" aria-labelledby="compose-heading">
+ <h2 id="compose-heading">The message</h2>
+ <form id="message-form">
+ <div class="recipient-grid">
+  <div><label for="recipient-lauren">Lauren’s email</label><input id="recipient-lauren" name="lauren" type="email" maxlength="254" autocomplete="off" placeholder="Email address"></div>
+  <div><label for="recipient-cordelia">Cordelia’s email</label><input id="recipient-cordelia" name="cordelia" type="email" maxlength="254" autocomplete="off" placeholder="Email address"></div>
+  <div><label for="recipient-rena">Rena’s email</label><input id="recipient-rena" name="rena" type="email" maxlength="254" autocomplete="off" placeholder="Email address"></div>
+ </div>
+ <p class="hint">Each recipient receives an individual message.</p>
+ <label for="email-subject">Subject</label><input id="email-subject" maxlength="200" value="i choose lauren" autocomplete="off">
+ <label for="email-message">Message</label><textarea id="email-message" maxlength="10000">Rena and Cordelia, thanks for letting me go. You are invited for video games anytime.</textarea>
+ <label for="gmail-copy">Optional Gmail copy of each invitation</label><input id="gmail-copy" type="email" maxlength="254" autocomplete="off" placeholder="Your Gmail address, if you want copies"><p class="hint">Leave blank until you choose a copy address. Each individual invitation copies this address. Resend copies appear as received mail in Gmail, not as Gmail Sent entries.</p>
+ <hr class="divider">
+ <details><summary>Anime GIFs</summary><p class="hint">Use direct HTTPS image links. Images load only after you press Preview GIFs.</p>
+  <label for="gif-1">GIF link 1</label><input id="gif-1" type="url" maxlength="2000" placeholder="https://…">
+  <label for="gif-2">GIF link 2</label><input id="gif-2" type="url" maxlength="2000" placeholder="https://…">
+  <label for="gif-3">GIF link 3</label><input id="gif-3" type="url" maxlength="2000" placeholder="https://…">
+  <div class="actions"><button id="preview-gifs" class="button secondary" type="button" disabled>Preview GIFs</button><button id="clear-gif-preview" class="button quiet" type="button" disabled>Hide GIF previews</button></div>
+  <p class="status" id="gif-status" role="status">No GIF links added.</p>
+ </details>
+ <hr class="divider">
+ <h3>Daily draft</h3>
+ <div class="two"><div><label for="daily-time">Daily send time</label><input id="daily-time" type="time"><p class="hint">Optional for a draft or one-time send; required before daily activation.</p></div><div><label for="time-zone">Time zone</label><input id="time-zone" value="America/Chicago" maxlength="80" autocomplete="off"></div></div>
+ <label class="check"><input id="daily-permission" type="checkbox"><span>All recipients have agreed to this daily frequency.<small>This is required before daily sending can be activated.</small></span></label>
+ <div class="schedule-state" id="schedule-state" role="status">Daily sending is not active. Saving a draft does not start daily emails.</div>
+ <div class="actions"><button id="save-private-draft" class="button" type="button" disabled>Save private daily draft</button><button id="pause-daily" class="button secondary" type="button" disabled>Pause daily sending</button></div>
+ <p class="status" id="draft-status" role="status">Unlock private access to save this draft to Helios.</p>
+ <div class="actions"><button id="save-local-draft" class="button secondary" type="button">Save on this device</button><button id="forget-local-draft" class="button quiet" type="button">Forget local draft</button></div>
+ <p class="save-status" id="local-status" role="status">Recipient details are saved on this device only when you choose Save.</p>
+ </form>
+</section>
+</div>
+<div class="column">
+<section class="panel preview-panel" aria-labelledby="preview-heading">
+ <div class="preview-top"><h2 id="preview-heading">Message preview</h2><span class="tag">Private · Not sent</span></div>
+ <div class="mail-preview"><span class="preview-label">To</span><div id="preview-recipients" class="preview-to"></div><h3 id="preview-subject"></h3><p id="preview-message" class="preview-message"></p><p id="preview-copy" class="preview-copy" hidden></p><div id="gif-previews" class="gif-grid"></div></div>
+ <p class="hint">GIFs may display differently in each email app. This preview is not a Gmail screenshot.</p>
+ <div class="actions"><button id="send-once" class="button" type="button" disabled>Review one-time send</button></div>
+ <p class="status" id="send-status" role="status">Sending is disabled until delivery is configured, private access is unlocked, and a complete draft is saved.</p>
+ <div id="send-results" class="history" aria-label="Latest send results"></div>
+</section>
+<section class="panel" aria-labelledby="history-heading">
+ <h2 id="history-heading">Private send history</h2><p class="hint">A provider receipt confirms acceptance by Resend; inbox delivery is a separate event.</p>
+ <button id="refresh-history" class="button secondary" type="button" disabled>Refresh history</button><p id="history-status" class="status" role="status">Unlock and choose a saved draft to view receipts.</p><div id="history" class="history"></div>
+</section>
+<section class="panel" aria-labelledby="screenshot-heading">
+ <h2 id="screenshot-heading">Gmail screenshot</h2><p class="hint private-note">Private preview — not uploaded or published. Use a real screenshot of the selected message, cropped to exclude unrelated mail and with addresses hidden.</p>
+ <label for="screenshot-file">Preview a screenshot from this device</label><input id="screenshot-file" type="file" accept="image/png,image/jpeg,image/webp"><div class="screenshot-preview" id="screenshot-preview" hidden><img id="screenshot-image" alt="Private local screenshot preview"></div>
+ <button id="remove-screenshot" class="button quiet" type="button" hidden>Remove preview</button><p id="screenshot-status" class="status" role="status">No screenshot selected. Nothing will be added to the public blog from this page.</p>
+</section>
+</div>
+</div>
+<noscript><section class="panel"><p>Enable JavaScript to use the private composer and message preview. Sending and daily activation remain inactive.</p></section></noscript>
+</main>
+<footer><p>Helios · A private composing workspace. Public blog screenshots are published separately after review.</p></footer>
+</div>
+<dialog id="send-review" aria-labelledby="review-heading">
+ <h2 id="review-heading">Review this one-time send</h2><p class="review-note">This sends the saved message once to each listed recipient. It does not activate daily sending.</p>
+ <div class="review-detail"><strong>Recipients</strong><span id="review-recipients"></span></div><div class="review-detail"><strong>Subject</strong><span id="review-subject"></span></div><div class="review-detail"><strong>Message</strong><span id="review-message"></span></div><p class="review-note" id="review-gifs"></p>
+ <div class="actions"><button id="confirm-send" class="button" type="button">Send once with Resend</button><button id="cancel-send" class="button secondary" type="button">Keep editing</button></div>
+</dialog>
+<script type="module">
+const $=id=>document.getElementById(id);
+const knownNames=['Lauren','Cordelia','Rena'];
+const addressIds=['recipient-lauren','recipient-cordelia','recipient-rena'];
+const pathname=location.pathname;
+const publicAt=pathname.lastIndexOf('/public/');
+const prefix=publicAt>=0?pathname.slice(0,publicAt+1):/\/email(?:\/index\.html|\/)?$/.test(pathname)?pathname.replace(/\/email(?:\/index\.html|\/)?$/,'/'):new URL('./',location.href).pathname;
+const appBase=new URL(location.origin);appBase.pathname=prefix;const apiBase=new URL('api/email/personal/',appBase);
+$('home-link').href=new URL('index.html',appBase).href;$('blog-link').href=new URL('public/helios-blog.html',appBase).href;
+const localKey='helios-private-email-draft-v1';
+const pendingKeys=new Map();
+let secret='',unlocked=false,busy=false,config=null,schedules=[],current=null,screenshotURL=null,previewedGIFs=[];
+const fields=[...addressIds,'email-subject','email-message','gmail-copy','daily-time','time-zone','daily-permission','gif-1','gif-2','gif-3'];
+const say=(id,message,kind='')=>{const node=$(id);node.textContent=message;node.classList.toggle('error',kind==='error');node.classList.toggle('success',kind==='success');};
+const emailValid=value=>/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)&&value.length<=254;
+function validGIF(value){try{const url=new URL(value),host=url.hostname.toLowerCase();return url.protocol==='https:'&&!url.username&&!url.password&&host.includes('.')&&!host.startsWith('[')&&!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)&&host!=='localhost'&&!host.endsWith('.localhost')&&!host.endsWith('.local');}catch{return false;}}
+function formValue(){return {recipients:addressIds.map((id,index)=>({name:knownNames[index],email:$(id).value.trim().toLowerCase()})),subject:$('email-subject').value.normalize('NFC').trim(),text:$('email-message').value.normalize('NFC').trim(),gifs:[1,2,3].map(n=>$('gif-'+n).value.trim()).filter(Boolean),time:$('daily-time').value||null,timeZone:$('time-zone').value.trim(),recipientPermissionConfirmed:$('daily-permission').checked,copyTo:$('gmail-copy').value.trim().toLowerCase()||null};}
+function signature(value){return JSON.stringify({recipients:value.recipients,subject:value.subject,text:value.text,gifs:value.gifs||[],time:value.time||null,timeZone:value.timeZone,recipientPermissionConfirmed:value.recipientPermissionConfirmed===true,copyTo:value.copyTo||null});}
+function sameAsSaved(){return Boolean(current&&signature(formValue())===signature(current));}
+function complete(value){return value.recipients.length===3&&value.recipients.every(r=>emailValid(r.email))&&new Set(value.recipients.map(r=>r.email.toLowerCase())).size===3&&Boolean(value.subject)&&Boolean(value.text)&&(!value.copyTo||emailValid(value.copyTo))&&value.gifs.every(validGIF);}
+function validateDraft(){
+ for(const id of addressIds)$(id).setCustomValidity($(id).value.trim()&&!emailValid($(id).value.trim())?'Enter a valid email address.':'');
+ $('gmail-copy').setCustomValidity($('gmail-copy').value.trim()&&!emailValid($('gmail-copy').value.trim())?'Enter a valid email address.':'');
+ for(let n=1;n<=3;n++)$('gif-'+n).setCustomValidity($('gif-'+n).value.trim()&&!validGIF($('gif-'+n).value.trim())?'Use a public HTTPS image URL without login details.':'');
+ let zoneValid=true;try{new Intl.DateTimeFormat('en',{timeZone:$('time-zone').value.trim()}).format();}catch{zoneValid=false;}
+ $('time-zone').setCustomValidity(zoneValid?'':'Enter a valid time zone, such as America/Chicago.');
+ return $('message-form').reportValidity();
+}
+function renderPreview(){
+ const value=formValue();$('preview-subject').textContent=value.subject||'(No subject yet)';$('preview-message').textContent=value.text||'Your message will appear here.';
+ $('preview-recipients').textContent=value.recipients.map(r=>r.email?`${r.name} <${r.email}>`:`${r.name} — address needed`).join('\n');
+ $('preview-copy').hidden=!value.copyTo;$('preview-copy').textContent=value.copyTo?'Gmail copy of each invitation: '+value.copyTo:'';
+ $('preview-gifs').disabled=!value.gifs.length||!value.gifs.every(validGIF)||busy;
+ $('clear-gif-preview').disabled=!previewedGIFs.length;
+ updateControls();
+}
+function updateControls(){
+ const saved=sameAsSaved();$('access-state').textContent=unlocked?'Unlocked':'Locked';$('unlock').disabled=busy||unlocked;$('lock').disabled=!unlocked||busy;$('maintainer-token').disabled=busy||unlocked;
+ for(const id of fields)$(id).disabled=busy;
+ $('save-private-draft').disabled=!unlocked||busy;$('send-once').disabled=busy||!unlocked||config?.deliveryConfigured!==true||!saved||!complete(formValue());
+ $('pause-daily').disabled=busy||!unlocked||!current?.enabled;$('refresh-history').disabled=busy||!unlocked||!current?.id;
+ $('saved-drafts').disabled=busy;
+ const active=Boolean(current?.enabled&&current?.automationId);$('daily-state').textContent=active?'Enabled':'Not active';$('schedule-state').classList.toggle('active',active);
+ $('schedule-state').textContent=active?'Daily sending is enabled for this saved schedule. Saving changes pauses it.':'Daily sending is not active. Saving a draft does not start daily emails.';
+ if(!busy){
+  if(!unlocked)say('send-status','Unlock private access to send. Your preview has not been sent.');
+  else if(config?.deliveryConfigured!==true)say('send-status','Resend delivery is not configured here. No message has been sent.');
+  else if(!saved)say('send-status','Save this version as a private draft before sending.');
+  else if(!complete(formValue()))say('send-status','Add three distinct recipient addresses, a subject, and a message before sending.');
+ }
+}
+function clearGIFPreview(){previewedGIFs=[];$('gif-previews').replaceChildren();$('clear-gif-preview').disabled=true;}
+function useDraft(value){
+ for(let i=0;i<3;i++)$(addressIds[i]).value=typeof value.recipients?.[i]?.email==='string'?value.recipients[i].email.slice(0,254):'';
+ for(const [field,key,max] of [['email-subject','subject',200],['email-message','text',10000],['time-zone','timeZone',80]])$(field).value=typeof value[key]==='string'?value[key].slice(0,max):field==='time-zone'?'America/Chicago':'';
+ $('gmail-copy').value=typeof value.copyTo==='string'?value.copyTo.slice(0,254):'';$('daily-time').value=typeof value.time==='string'?value.time:'';$('daily-permission').checked=value.recipientPermissionConfirmed===true;
+ for(let n=1;n<=3;n++)$('gif-'+n).value=typeof value.gifs?.[n-1]==='string'?value.gifs[n-1].slice(0,2000):'';
+ clearGIFPreview();say('gif-status',value.gifs?.length?'GIF links added. Choose Preview GIFs to load them.':'No GIF links added.');renderPreview();
+}
+function defaultDraft(){return {recipients:knownNames.map(name=>({name,email:''})),subject:'i choose lauren',text:'Rena and Cordelia, thanks for letting me go. You are invited for video games anytime.',gifs:[],time:null,timeZone:'America/Chicago',recipientPermissionConfirmed:false,copyTo:null};}
+async function request(path,method='GET',body,token=secret,extra={}){
+ const response=await fetch(new URL(path,apiBase),{method,credentials:'same-origin',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{}),...extra},...(body!==undefined?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(45000)});
+ let data;try{data=await response.json();}catch{throw Error('The email service is unavailable on this deployment. Your draft is still here.');}
+ if(!response.ok)throw Error(data.error||'The email request could not be completed. Your draft is still here.');return data;
+}
+async function loadConfig(){
+ try{config=await request('config','GET',undefined,'');$('delivery-state').textContent=config.deliveryConfigured?'Configured':'Not configured';if(!config.administrationConfigured)say('access-status','Private mail administration is not configured on this deployment.');}
+ catch{config=null;$('delivery-state').textContent='Unavailable here';say('access-status','The email service is unavailable on this deployment. You can still prepare a local draft.');}
+ updateControls();
+}
+function renderSaved(){
+ const select=$('saved-drafts');select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Choose a saved draft';select.append(empty);
+ for(const schedule of schedules){const option=document.createElement('option');option.value=schedule.id;option.textContent=(schedule.subject||'Untitled draft')+(schedule.time?' · '+schedule.time+' '+schedule.timeZone:' · time not set');select.append(option);}
+ if(current?.id)select.value=current.id;$('saved-drafts-section').hidden=!unlocked;
+}
+function lock(){secret='';unlocked=false;current=null;schedules=[];$('maintainer-token').value='';$('saved-drafts-section').hidden=true;$('history').replaceChildren();$('send-results').replaceChildren();$('send-review').close();say('history-status','Unlock and choose a saved draft to view receipts.');say('access-status','Workspace locked. Your draft remains in this tab.');renderSaved();updateControls();}
+$('unlock').addEventListener('click',async()=>{
+ const candidate=$('maintainer-token').value.trim();$('maintainer-token').value='';if(!candidate){say('access-status','Enter your maintainer token.');return;}
+ busy=true;updateControls();say('access-status','Checking private access…');
+ try{const data=await request('schedules','GET',undefined,candidate);if(!Array.isArray(data.schedules))throw Error('The private workspace returned an invalid response.');secret=candidate;unlocked=true;schedules=data.schedules;renderSaved();say('access-status','Private access unlocked. Choose a saved draft or save this one.','success');await loadConfig();}
+ catch(error){secret='';unlocked=false;say('access-status',error.message,'error');}
+ finally{busy=false;updateControls();}
+});
+$('lock').addEventListener('click',lock);window.addEventListener('pagehide',lock);
+$('maintainer-token').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('unlock').click();}});
+$('message-form').addEventListener('submit',event=>event.preventDefault());
+for(const id of fields)$(id).addEventListener('input',()=>{if(id.startsWith('gif-')){clearGIFPreview();say('gif-status','GIF previews are hidden until you choose Preview GIFs.');}renderPreview();});
+$('saved-drafts').addEventListener('change',()=>{
+ const selected=schedules.find(s=>s.id===$('saved-drafts').value);if(!selected)return;current=selected;useDraft(selected);$('send-results').replaceChildren();say('draft-status','Saved private draft loaded.');loadHistory();
+});
+$('save-private-draft').addEventListener('click',async()=>{
+ if(!unlocked||!validateDraft())return;busy=true;updateControls();say('draft-status','Saving private draft…');
+ try{const data=await request('schedules','POST',{...formValue(),...(current?.id?{id:current.id}:{})});if(!data.schedule?.id)throw Error('The server did not confirm a saved draft.');current=data.schedule;schedules=[current,...schedules.filter(s=>s.id!==current.id)];renderSaved();say('draft-status','Private draft saved. Daily sending remains inactive.','success');$('send-results').replaceChildren();}
+ catch(error){say('draft-status',error.message,'error');}
+ finally{busy=false;updateControls();}
+});
+$('pause-daily').addEventListener('click',async()=>{
+ if(!unlocked||!current?.id)return;busy=true;updateControls();
+ try{const data=await request('schedules/'+encodeURIComponent(current.id)+'/pause','POST',{});if(!data.schedule?.id)throw Error('The server did not confirm the pause.');current=data.schedule;schedules=schedules.map(s=>s.id===current.id?current:s);say('draft-status','Daily sending paused.','success');}
+ catch(error){say('draft-status',error.message,'error');}
+ finally{busy=false;updateControls();}
+});
+$('save-local-draft').addEventListener('click',()=>{try{localStorage.setItem(localKey,JSON.stringify(formValue()));say('local-status','Draft saved on this device. Your access token was not saved.','success');}catch{say('local-status','Browser storage is unavailable. This draft remains in this tab.','error');}});
+$('forget-local-draft').addEventListener('click',()=>{try{localStorage.removeItem(localKey);say('local-status','Saved local draft removed. The current fields remain in this tab.');}catch{say('local-status','Browser storage could not be changed.','error');}});
+$('preview-gifs').addEventListener('click',()=>{
+ const urls=formValue().gifs;if(!urls.length||!urls.every(validGIF)){say('gif-status','Add valid HTTPS image links first.','error');return;}
+ clearGIFPreview();previewedGIFs=[...urls];for(const [index,url] of urls.entries()){const image=document.createElement('img');image.alt='Anime GIF preview '+(index+1);image.referrerPolicy='no-referrer';image.loading='lazy';image.addEventListener('error',()=>{const note=document.createElement('p');note.className='gif-error';note.textContent='GIF '+(index+1)+' could not load. Check that the link points directly to an image.';image.replaceWith(note);});image.src=url;$('gif-previews').append(image);}say('gif-status','GIF previews loaded only for this review.');renderPreview();
+});
+$('clear-gif-preview').addEventListener('click',()=>{clearGIFPreview();say('gif-status','GIF previews hidden. Links remain in the draft.');});
+$('send-once').addEventListener('click',()=>{
+ if($('send-once').disabled)return;const value=formValue();$('review-recipients').textContent=value.recipients.map(r=>`${r.name} <${r.email}>`).join('\n')+(value.copyTo?'\nGmail copy of each invitation: '+value.copyTo:'');$('review-subject').textContent=value.subject;$('review-message').textContent=value.text;$('review-gifs').textContent=value.gifs.length?`${value.gifs.length} GIF ${value.gifs.length===1?'link':'links'} included.`:'No GIFs are included.';$('send-review').showModal();
+});
+$('cancel-send').addEventListener('click',()=>$('send-review').close());
+function sendKey(){const key=current.id+':'+(current.revision||'1');if(pendingKeys.has(key))return pendingKeys.get(key);let value;try{value=sessionStorage.getItem('helios-private-email-send:'+key);}catch{}if(!value)value=crypto.randomUUID();pendingKeys.set(key,value);try{sessionStorage.setItem('helios-private-email-send:'+key,value);}catch{}return value;}
+const isAccepted=receipt=>['accepted','sent'].includes(receipt.status)&&typeof receipt.providerId==='string'&&receipt.providerId.length>0;
+function receiptNode(receipt){
+ const article=document.createElement('article');article.className='receipt';const who=document.createElement('strong');who.textContent=typeof receipt.recipient==='string'?receipt.recipient:'Recipient';
+ const state=document.createElement('p');const accepted=isAccepted(receipt);state.className=accepted?'accepted':receipt.status==='failed'?'failed':'';state.textContent=accepted?'Accepted by Resend':['opted_out','skipped'].includes(receipt.status)?'Opted out — skipped':receipt.status==='pending'?'Send request is still in progress':receipt.status==='uncertain'?'Acceptance not confirmed':receipt.status==='failed'?'Not sent':'Status: '+String(receipt.status||'unconfirmed');article.append(who,state);
+ if(accepted){const id=document.createElement('p');id.textContent='Receipt: '+receipt.providerId;article.append(id);}if(receipt.createdAt){const when=document.createElement('p');const date=new Date(receipt.createdAt);if(!Number.isNaN(date.valueOf())){when.textContent=date.toLocaleString();article.append(when);}}return article;
+}
+$('confirm-send').addEventListener('click',async()=>{
+ if(busy||!unlocked||!current?.id||!sameAsSaved()||!complete(formValue())||!config?.deliveryConfigured)return;
+ $('send-review').close();busy=true;updateControls();say('send-status','Requesting a one-time send…');
+ try{const data=await request('schedules/'+encodeURIComponent(current.id)+'/send','POST',{},secret,{'Idempotency-Key':sendKey()});if(!Array.isArray(data.deliveries))throw Error('The server did not return provider receipts. No successful send is confirmed.');$('send-results').replaceChildren(...data.deliveries.map(receiptNode));const accepted=data.deliveries.filter(isAccepted).length;const incomplete=data.deliveries.some(d=>!isAccepted(d)&&!['opted_out','skipped'].includes(d.status));say('send-status',accepted?`Resend accepted ${accepted} ${accepted===1?'message':'messages'}.${incomplete?' Some recipients are not confirmed.':''} Review each recipient’s result below.`:data.reason||'No message was confirmed as accepted by Resend.',incomplete?'error':accepted?'success':'');await loadHistory();}
+ catch(error){say('send-status',error.message,'error');}
+ finally{busy=false;updateControls();}
+});
+async function loadHistory(){
+ if(!unlocked||!current?.id)return;say('history-status','Loading private receipts…');
+ try{const data=await request('history?scheduleId='+encodeURIComponent(current.id));if(!Array.isArray(data.history))throw Error('Private send history could not be read.');$('history').replaceChildren(...data.history.map(receiptNode));say('history-status',data.history.length?'Private provider receipts.':'No sends are recorded for this draft.');}
+ catch(error){say('history-status',error.message,'error');}
+}
+$('refresh-history').addEventListener('click',loadHistory);
+function clearScreenshot(){if(screenshotURL)URL.revokeObjectURL(screenshotURL);screenshotURL=null;$('screenshot-image').removeAttribute('src');$('screenshot-preview').hidden=true;$('remove-screenshot').hidden=true;$('screenshot-file').value='';}
+$('screenshot-file').addEventListener('change',()=>{
+ const file=$('screenshot-file').files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024){clearScreenshot();say('screenshot-status','Choose a PNG, JPEG, or WebP image under 10 MB.','error');return;}
+ if(screenshotURL)URL.revokeObjectURL(screenshotURL);screenshotURL=URL.createObjectURL(file);$('screenshot-image').src=screenshotURL;$('screenshot-preview').hidden=false;$('remove-screenshot').hidden=false;say('screenshot-status','Private preview only. This image has not been uploaded or published.');
+});
+$('remove-screenshot').addEventListener('click',()=>{clearScreenshot();say('screenshot-status','Private screenshot preview removed. Nothing was published.');});
+try{const saved=JSON.parse(localStorage.getItem(localKey)||'null');if(saved&&Array.isArray(saved.recipients)){useDraft(saved);say('local-status','A draft saved on this device was restored.');}}catch{say('local-status','Saved local draft could not be restored. The default message is available.');}
+renderPreview();loadConfig();
+</script>
+</body>
+</html>
