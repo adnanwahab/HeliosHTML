@@ -24,9 +24,9 @@ Daily email delivery is a separate user-requested Codex automation using connect
 
 ## Personal event tree
 
-Bill #100 embeds `/public/personal-event-tree.html?embed` and links to its full view. The SVG plot rises diagonally from 1995 to December 10, 2027, with keyboard-operable event cards, an inspector, zoom, and a readable list for smaller screens. It includes only the exact user-authorized recollections, project/story labels, dream, and future-storyboard details. Connections are narrative associations, not evidence of causality or coordination.
+Bill #100 embeds `/public/personal-event-tree.html?embed` and links to its full view. The SVG plot rises diagonally across six year groups from 1995 to December 10, 2027, with keyboard-operable event cards, an inspector, zoom, and a readable list for smaller screens. It includes only the exact user-authorized recollections, project/story labels, dream, and future-storyboard details. Connections are narrative associations, not evidence of causality or coordination.
 
-The white-space crushing scene stays explicitly labeled a dream. “Met Lauren” and “Got married” on December 10, 2027 stay explicitly **Future storyboard / imagined**, relative to the December 9, 2026 reference date. Other entries are user-provided accounts and labels rather than independently verified claims. The plot does not call remote APIs or read private browser journals. The universal-constructor image remains in the Daily Quest Club VersaLife exhibit.
+The plot now includes thirteen entries, including the 2019 Lauren story note and the quoted 2021 friends/Best Buy account. Those two additions remain personal story notes; the plot does not establish the roles or intentions in the quotation. The white-space crushing scene stays explicitly labeled a dream. “Met Lauren” and “Got married” on December 10, 2027 stay explicitly **Future storyboard / imagined**, relative to the December 9, 2026 reference date. Other entries are user-provided accounts and labels rather than independently verified claims. The plot does not call remote APIs or read private browser journals. The universal-constructor image remains in the Daily Quest Club VersaLife exhibit.
 
 ## Exhibits
 
