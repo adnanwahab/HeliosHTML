@@ -148,6 +148,7 @@ if (!research.includes(mode)) throw new Error('Research mode marker missing');
 await writeFile(join(out, 'research.html'), research.replace(mode, '<meta name="helios-mode" content="static">').replaceAll('href="./features"', 'href="./public/feature-directory.html"'));
 // All welcome links remain under a fork's GitHub Pages base path.
 const welcome = (await readFile(join(root, 'welcome.html'), 'utf8'))
+  .replaceAll('href="/bills"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/laws"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/"', 'href="./index.html"');
 await writeFile(join(out, 'welcome.html'), welcome);

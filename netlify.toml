@@ -102,6 +102,11 @@
   status = 200
 
 [[redirects]]
+  from = "/bills"
+  to = "/public/helios-published-laws.html"
+  status = 200
+
+[[redirects]]
   from = "/laws"
   to = "/public/helios-published-laws.html"
   status = 200
