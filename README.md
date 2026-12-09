@@ -1,5 +1,9 @@
 # Helios AI
 
+# we make zerg #20
+# we make protoss #2 
+# last cell = send us any edits to this document you would want - fill out this netlify form thanks
+
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
 
 
