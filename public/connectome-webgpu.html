@@ -205,7 +205,11 @@ function draw2D(){if(gpuReady)return;c2d.fillStyle=layout?'#010203':'#07101d';c2
  let color=layout?tractPalette[nodes[e.a].tractKind]:palette[e.k];
  c2d.lineWidth=layout?(emph?.73:.47):(emph?(e.strength>0.7?1.13:.72):.42);
  c2d.beginPath();
- for(let j=0;j<e.segments.length;j++){let s=e.segments[j],a=project(s.a),b=project(s.b);if(j===0||s.start)c2d.moveTo(a[0],a[1]);c2d.lineTo(b[0],b[1]);}
+ let fallbackStrands=0;
+ for(let j=0;j<e.segments.length;j++){
+  const s=e.segments[j];if(layout&&s.start&&++fallbackStrands>2)break;
+  const a=project(s.a),b=project(s.b);if(j===0||s.start)c2d.moveTo(a[0],a[1]);c2d.lineTo(b[0],b[1]);
+ }
  let variability=1+ageFactor*.14*Math.sin(e.phase*7);
  c2d.strokeStyle=fmtColor(color,layout?(emph?.20:.025):(focus<0?.13:.03)*(0.35+e.strength)*variability+(emph?.12:.025));c2d.stroke();
  if(mode===1&&emph&&(!layout||e.a%3===0)){let t=(time*.26+e.phase)%1,idx=Math.min(e.segments.length-1,Math.floor(t*e.segments.length)),s=e.segments[idx],p=project(s.a);c2d.beginPath();c2d.arc(p[0],p[1],layout?1.7:2.9,0,Math.PI*2);c2d.fillStyle=fmtColor(color,.92);c2d.shadowColor=fmtColor(color,.95);c2d.shadowBlur=layout?8:13;c2d.fill();c2d.shadowBlur=0;}
@@ -216,11 +220,11 @@ function draw2D(){if(gpuReady)return;c2d.fillStyle=layout?'#010203':'#07101d';c2
  }
 }
 function setFocus(n){focus=n;updateFocus()}
-function updateFocus(){if(focus<0){$('focus').innerHTML='<b>No parcel selected</b>Hover or click a glowing node to inspect its hemisphere, lobe, and network connections.';return;}const n=nodes[focus];$('focus').innerHTML='<b>'+n.name+'</b><span style="color:#9ac0d7">'+(n.h===0?'Left':'Right')+' hemisphere · '+(layout?tractNames[n.tractKind]:lobes[n.k])+'<br>'+n.degree+' connected parcels in the synthetic graph</span>';}
+function updateFocus(){if(focus<0){$('focus').innerHTML='<b>No parcel selected</b>Hover or click a glowing node to inspect its hemisphere, lobe, and network connections.';return;}const n=nodes[focus],name=layout?(n.h===0?'Left ':'Right ')+tractNames[n.tractKind]+' parcel '+(n.i+1):n.name;$('focus').innerHTML='<b>'+name+'</b><span style="color:#9ac0d7">'+(n.h===0?'Left':'Right')+' hemisphere · '+(layout?tractNames[n.tractKind]:lobes[n.k])+'<br>'+n.degree+' connected parcels in the synthetic graph</span>';}
 function onResize(){const rect=viewer.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.8);width=Math.max(1,Math.floor(rect.width*dpr));height=Math.max(1,Math.floor(rect.height*dpr));canvas.width=width;canvas.height=height;gpuCanvas.width=width;gpuCanvas.height=height;if(gpuReady&&gpuRes){gpuRes.context.configure({device:gpuRes.device,format:gpuRes.format,alphaMode:'opaque'});} }
 function pick(e){let r=viewer.getBoundingClientRect(),mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr,closest=-1,best=(17*dpr)**2;for(let n of nodes){let p=project([n.x,n.y,n.z]),d2=(mx-p[0])**2+(my-p[1])**2;if(d2<best){best=d2;closest=n.i;}}return closest;}
 viewer.addEventListener('pointerdown',e=>{if(e.target.closest('.top,.bottom'))return;drag=true;dragMoved=false;lastX=e.clientX;lastY=e.clientY;viewer.setPointerCapture(e.pointerId)});
-viewer.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>1)dragMoved=true;yaw+=dx*.006;pitch=clamp(pitch+dy*.006,-1.4,1.4);lastX=e.clientX;lastY=e.clientY;return;}hover=pick(e);if(hover>=0){let r=viewer.getBoundingClientRect();$('tooltip').style.display='block';$('tooltip').style.left=Math.min(e.clientX-r.left+14,r.width-180)+'px';$('tooltip').style.top=Math.max(110,e.clientY-r.top-32)+'px';$('tooltip').textContent=nodes[hover].name;}else $('tooltip').style.display='none';viewer.style.cursor=hover>=0?'pointer':'grab';});
+viewer.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>1)dragMoved=true;yaw+=dx*.006;pitch=clamp(pitch+dy*.006,-1.4,1.4);lastX=e.clientX;lastY=e.clientY;return;}hover=pick(e);if(hover>=0){let r=viewer.getBoundingClientRect();$('tooltip').style.display='block';$('tooltip').style.left=Math.min(e.clientX-r.left+14,r.width-180)+'px';$('tooltip').style.top=Math.max(110,e.clientY-r.top-32)+'px';$('tooltip').textContent=layout?(nodes[hover].h===0?'Left ':'Right ')+tractNames[nodes[hover].tractKind]+' parcel '+(hover+1):nodes[hover].name;}else $('tooltip').style.display='none';viewer.style.cursor=hover>=0?'pointer':'grab';});
 viewer.addEventListener('pointerup',e=>{if(drag&&!dragMoved)setFocus(pick(e));drag=false;});viewer.addEventListener('pointercancel',()=>drag=false);viewer.addEventListener('pointerleave',()=>{$('tooltip').style.display='none';hover=-1;});
 viewer.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.0009),3.1,9.8)},{passive:false});
 $('layout-toggle').addEventListener('click',()=>setLayout(layout?0:1));
@@ -330,7 +334,8 @@ function drawGPU(){if(!gpuReady||!gpuRes)return;let r=gpuRes,uniforms=new Float3
  const enc=r.device.createCommandEncoder();const view=r.context.getCurrentTexture().createView();const pass=enc.beginRenderPass({colorAttachments:[{view,clearValue:layout?{r:.005,g:.007,b:.014,a:1}:{r:.026,g:.057,b:.11,a:1},loadOp:'clear',storeOp:'store'}]});
  pass.setPipeline(r.edgePipe.pipeline);pass.setBindGroup(0,r.edgePipe.bind);pass.draw(6,lineSegments.length);
  pass.setPipeline(r.nodePipe.pipeline);pass.setBindGroup(0,r.nodePipe.bind);pass.draw(6,nodes.length);pass.end();r.device.queue.submit([enc.finish()]);}
-function render(t){let dt=Math.min(.07,prev?(t-prev)/1000:.016);prev=t;time+=dt;if(auto&&!drag)yaw+=dt*.075;try{if(gpuReady)drawGPU();else draw2D();}catch(e){console.warn('GPU frame error, returning to fallback',e);gpuReady=false;gpuCanvas.style.display='none';canvas.style.display='block';$('engine').textContent='2D fallback renderer';}requestAnimationFrame(render)}
+let lastCanvasTractFrame=0;
+function render(t){let dt=Math.min(.07,prev?(t-prev)/1000:.016);prev=t;time+=dt;if(auto&&!drag)yaw+=dt*.075;try{if(gpuReady)drawGPU();else if(!layout||t-lastCanvasTractFrame>=34){draw2D();lastCanvasTractFrame=t;}}catch(e){console.warn('GPU frame error, returning to fallback',e);gpuReady=false;gpuCanvas.style.display='none';canvas.style.display='block';$('engine').textContent='2D fallback renderer';}requestAnimationFrame(render)}
 requestAnimationFrame(render);setupGPU();
 })();
 </script>
