@@ -2,7 +2,11 @@ import {test,expect} from '@playwright/test';
 
 test('event-tree selection preserves dream and future labels in diagram and readable list',async({page})=>{
   await page.goto('/public/personal-event-tree.html');
-  await expect(page.locator('#event-plot [data-event-id]')).toHaveCount(11);
+  await expect(page.locator('#event-plot [data-event-id]')).toHaveCount(13);
+  await page.locator('#event-plot [data-event-id="friends-best-buy"]').click();
+  await expect(page.locator('#selected-kind')).toContainText('quoted account');
+  await expect(page.locator('#selected-description')).toContainText('"clinical psychologist"');
+  await expect(page.locator('#selected-context')).toContainText('roles and intentions described are not established');
   await expect(page.locator('.future-note')).toContainText('2027-12-10 is a future storyboard');
   await page.locator('#event-plot [data-event-id="white-space-dream"]').focus();
   await page.keyboard.press('Enter');
