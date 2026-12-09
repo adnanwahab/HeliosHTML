@@ -65,13 +65,22 @@ if (previewBuild) {
 }
 await copyFile(join(root, 'docs', 'legacy-home.html'), join(out, 'experiments.html'));
 // Preserve the full original workshop at a dedicated route before replacing /.
-await copyFile(join(out, 'index.html'), join(out, 'workshop.html'));
+// Keep old root-relative links and scripts working on /workshop and /workshop/.
+const originalWorkshop = await readFile(join(out, 'index.html'), 'utf8');
+if (!originalWorkshop.includes('<head>')) throw new Error('Workshop <head> is missing');
+const workshopHtml = originalWorkshop
+  .replace('<head>', '<head>\\n<base href="/">')
+  .replace('<link rel="canonical" href="https://helioshtml.com/">', '<link rel="canonical" href="https://helioshtml.com/workshop">')
+  .replace('<meta property="og:url" content="https://helioshtml.com/">', '<meta property="og:url" content="https://helioshtml.com/workshop">');
+await writeFile(join(out, 'workshop.html'), workshopHtml);
 await cp(join(root, 'public'), join(out, 'public'), {recursive: true});
 // The published bill studio is the new homepage. The dedicated /laws route stays intact.
 const publishedBills = await readFile(join(out, 'public', 'helios-published-laws.html'), 'utf8');
 const originalBillDefault = "ALIASES[String(raw||'').toUpperCase()]||1";
 if (!publishedBills.includes(originalBillDefault)) throw new Error('Published bill selection initializer changed');
 const homepageBills = publishedBills
+  .replace(' <a class="blog-nav" id="blog-link"', ' <a class="blog-nav" href="/workshop">Workshop</a>\\n <a class="blog-nav" id="blog-link"')
+  .replace('</style>', '@media(max-width:580px){#blog-link{display:none}}\\n</style>')
   .replace(originalBillDefault, "ALIASES[String(raw||'').toUpperCase()]||(location.pathname==='/'?5:1)")
   .replace('<link rel="canonical" href="https://helioshtml.com/laws">', '<link rel="canonical" href="https://helioshtml.com/">')
   .replace('<title>HELIOS AI — 17 Public Bill Designs</title>', '<title>Helios AI · Public Bill Design Studio</title>');
