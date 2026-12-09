@@ -4,14 +4,14 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
-test('public design display has 17 numbered slots, with 16 draft concepts',()=>{
+test('public design display has 18 numbered slots, with 17 draft concepts',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
- assert.equal(catalog.slots.length,17);
- assert.deepEqual(catalog.slots.map(s=>s.number),Array.from({length:17},(_,i)=>i+1));
+ assert.equal(catalog.slots.length,18);
+ assert.deepEqual(catalog.slots.map(s=>s.number),Array.from({length:18},(_,i)=>i+1));
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
- assert.equal(catalog.slots.filter(s=>s.title).length,16);
- assert.equal(catalog.publishedDraftCount,16);
+ assert.equal(catalog.slots.filter(s=>s.title).length,17);
+ assert.equal(catalog.publishedDraftCount,17);
  for(const s of catalog.slots)assert.equal(s.status,s.title?'editorial_draft':'unassigned');
  assert.match(catalog.slots[0].title,/Free Weed/);
  assert.match(catalog.slots[1].title,/Neuralink/);
@@ -20,6 +20,8 @@ test('public design display has 17 numbered slots, with 16 draft concepts',()=>{
  assert.equal(catalog.slots[11].title,'Courtroom of the Future');
  assert.equal(catalog.slots[11].demo,'/public/courtroom-of-the-future.html');
  assert.match(catalog.slots[16].title,/Psychohistory/);
+ assert.match(catalog.slots[17].title,/SimTube/);
+ assert.equal(catalog.slots[17].demo,'/simtube');
 });
 
 test('Lunar #104 is a separate game prototype',()=>{
@@ -39,7 +41,10 @@ test('visitor URLs resolve to the public list with full-screen design',()=>{
  assert.match(page,/Lunar City Design Challenge/);
  assert.match(page,/min-height:100svh/);
  assert.match(page,/border-bottom:1px dotted #ff87ce/);
- assert.match(page,/ALL 17/);
- assert.match(page,/data\.slots\.length!==17/);
+ assert.match(page,/ALL 18/);
+ assert.match(page,/data\.slots\.length!==TOTAL/);
+ assert.match(page,/const TOTAL=18/);
+ assert.match(page,/simtube-frame/);
+ assert.match(page,/src="\/simtube"/);
  assert.doesNotMatch(page,/118 Acts|115 Acts|100 original Acts/);
 });

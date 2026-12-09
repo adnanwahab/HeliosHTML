@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "17 numbered public design slots (#1–#17): 16 draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
-  "publishedDraftCount": 16,
+  "description": "18 numbered public design slots (#1–#18): 17 editorial draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
+  "publishedDraftCount": 17,
   "slots": [
     {
       "number": 1,
@@ -158,6 +158,15 @@
       "summary": "Create interactive tools for comparing reported facts, uncertain interpretations, speculative 'grand design' narratives, misinformation, and improvisational comedy. You decide what the evidence supports.",
       "safeguards": "Do not assert unverifiable orchestration; distinguish observations, interpretation, prediction, and fiction.",
       "demo": "/public/grand-designer.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 18,
+      "title": "SimTube — A Public Library of Playable Simulations",
+      "category": "Simulation & learning",
+      "summary": "Build a YouTube-like public library for interactive simulations. Explore playable worlds, change parameters, remix experiments, and share what happened instead of only watching videos. Study public access to creative simulation tools and interoperable engine exports.",
+      "safeguards": "Label fictional and synthetic scenarios; distinguish demonstrations from evidence or scientific forecasts; respect creators’ rights and licenses; protect privacy; ensure accessible controls, moderation, and transparent model assumptions.",
+      "demo": "/simtube",
       "status": "editorial_draft"
     }
   ],
