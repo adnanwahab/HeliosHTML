@@ -83,7 +83,7 @@ const homepageBills = publishedBills
   .replace('</style>', '@media(max-width:580px){#blog-link{display:none}}</style>')
   .replace(originalBillDefault, "ALIASES[String(raw||'').toUpperCase()]||(location.pathname==='/'?5:1)")
   .replace('<link rel="canonical" href="https://helioshtml.com/laws">', '<link rel="canonical" href="https://helioshtml.com/">')
-  .replace('<title>HELIOS AI — 17 Public Bill Designs</title>', '<title>Helios AI · Public Bill Design Studio</title>');
+  .replace('<title>HELIOS AI — 18 Public Bill Designs</title>', '<title>Helios AI · Public Bill Design Studio</title>');
 await writeFile(join(out, 'index.html'), homepageBills);
 await buildAccount(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
