@@ -170,6 +170,16 @@ export function createApp({store, email, notion = null, morphlab = null, moderat
       if (!adminToken || !equal(request.headers.get('authorization'), 'Bearer ' + adminToken)) throw new Problem(403, 'Maintainer authorization required.');
       return response(await store.constitution.moderationQueue());
     }
+    // A public culture ballot, separate from law votes. The database is the
+    // only source of vote counts; preview deployments refuse writes upstream.
+    if(path==='/api/daily-picks' && method==='GET') {
+      const session=await store.authenticate(cookie);
+      return response({...await store.dailyPicks.board(identity.actorId??session?.id),
+        writable:health.storage==='supabase-postgres'||(health.storage==='pglite'&&health.runtime==='node-server')});
+    }
+    if(path==='/api/daily-picks/vote'&&method==='POST'&&
+      !(health.storage==='supabase-postgres'||(health.storage==='pglite'&&health.runtime==='node-server')))
+      throw new Problem(503,'Shared daily voting requires the configured database.');
     // Shared law votes and updates are enabled on Supabase. Local PGlite
     // development may exercise the contract; deployed Fly PGlite is read-only
     // for these new endpoints, avoiding a second public voting database.
@@ -268,6 +278,12 @@ export function createApp({store, email, notion = null, morphlab = null, moderat
     const featureWrite = await features.write(path, body, session, identity, request.headers.get('idempotency-key'), writeHash, remoteIP);
     if (featureWrite) return featureWrite;
 
+    if(path==='/api/daily-picks/vote') {
+      const key=request.headers.get('idempotency-key');
+      if(!key||!/^[a-zA-Z0-9-]{16,80}$/.test(key))throw new Problem(400,'A unique Idempotency-Key is required.');
+      const value=await store.idempotent(actor,key,writeHash,q=>store.dailyPicks.voteIn(q,body,actor));
+      return response(value,201);
+    }
     if (captureRoute) {
       const key = request.headers.get('idempotency-key');
       if (!key || !/^[a-zA-Z0-9-]{16,80}$/.test(key)) throw new Problem(400, 'A unique Idempotency-Key is required.');
