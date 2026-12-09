@@ -23,7 +23,8 @@
       "safeguards": "Explicit consent, no covert recording, strong encryption, deletion and export rights, medical-device oversight, and no unapproved Neuralink integration.",
       "demo": "/public/pensieve-311-bill.html",
       "status": "editorial_draft",
-      "connectomeDemo": "/public/connectome-webgpu.html"
+      "connectomeDemo": "/public/connectome-webgpu.html",
+      "museumDemo": "https://digital-pensieve.fly.dev/"
     },
     {
       "number": 3,

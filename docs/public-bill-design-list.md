@@ -6,6 +6,7 @@ Source of truth: `public/helios-published-bills.json`. This is the **approved pu
 - **17 editorial draft ideas** in positions #1–#18, with #15 intentionally empty.
 - Slots appear in user-approved order: Free Weed (#1), Neuralink 311 Pensieve (#2), UBI (#3), Longevity (#4), corporate 311 (#5), relationship app (#6), Rainbow Brain (#7), nitrous safety (#8), arcology (#9), therapy (#10), Dr. Katz discussion (#11), courtroom of the future (#12), Dynamicland (#13), autonomous vehicles (#14), open (#15), space camps (#16), psychohistory (#17), SimTube (#18).
 - #18 links to the playable SimTube prototype at `/simtube`; simulations are interactive demonstrations, not automatically validated forecasts.
+- #2 now shows a three-component Pensieve Toolkit: consent-first 311 lab, illustrative 3D connectome, and the [Digital Pensieve Museum](https://digital-pensieve.fly.dev/). The museum opens in an opt-in iframe dialog on wider screens, with a direct link when embedding is blocked or on small screens. This does not expose private journals or claim neural memory decoding.
 - #11 is a community-suggested political leadership discussion, not an endorsement or a claim of candidacy.
 - #7's orchestration themes are speculative subjects for examination, not factual claims.
 - The Neuralink and dating proposals do **not** imply third-party API or product access; outside integrations require authorization and privacy review.

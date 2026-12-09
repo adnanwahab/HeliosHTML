@@ -109,6 +109,37 @@ h1,h2,h3,p{margin-top:0}
 .simtube-bill .art-core:after{display:none}
 .simtube-bill .simtube-frame{display:block;width:100%;height:100%;border:0;background:#0b0c11}
 @media(max-width:700px){.simtube-bill .art{height:400px;min-height:400px}}
+
+/* Bill #2: visible component dashboard with opt-in museum preview. */
+.pensieve-bill .art-grid,.pensieve-bill .orbit{display:none}
+.pensieve-bill .art-core{width:100%;max-width:650px;aspect-ratio:auto;height:95%;padding:25px;display:block;border-radius:22px;transform:none;animation:none;overflow:auto;background:linear-gradient(145deg,#1d173b 0%,#11182f 48%,#070e1b 100%);border:1px solid #a99bf17a;box-shadow:0 35px 95px #000b,0 0 55px #ab9bff22}
+.pensieve-bill .art-core:after{display:none}
+.memory-suite{display:flex;flex-direction:column;gap:12px;min-width:0}
+.memory-suite-head{padding:1px 3px 9px}
+.memory-suite-kicker{display:block;font-size:10px;color:#c4b9ff;font-weight:850;letter-spacing:.19em}
+.memory-suite-head strong{display:block;margin:8px 0 5px;font-size:clamp(21px,2vw,30px);letter-spacing:-.04em}
+.memory-suite-head p{color:#b8bad0;font-size:12px;line-height:1.6;margin:0}
+.memory-module{display:flex;align-items:center;gap:13px;min-height:82px;padding:15px;border-radius:15px;border:1px solid #ffffff32;background:#ffffff0b;text-decoration:none;color:#fff;transition:background .18s,border-color .18s,transform .18s}
+.memory-module:hover,.memory-module:focus-visible{background:#ffffff18;border-color:#b4abff;transform:translateY(-2px)}
+.memory-module.featured{border-color:#c6a7ff8f;background:linear-gradient(120deg,#42346d66,#2e365a55)}
+.memory-module-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:11px;background:#bba9ff25;font-size:23px}
+.memory-module-copy{flex:1;min-width:0}
+.memory-module-copy b{display:block;font-size:14px;line-height:1.35}
+.memory-module-copy small{display:block;font-size:11px;color:#b8bfda;line-height:1.5;margin-top:4px}
+.memory-module-arrow{flex:none;font-size:20px;font-weight:700;color:#d6d0ff}
+.memory-suite-foot{font-size:10px;color:#acacc1;line-height:1.5;padding:0 3px;margin:2px 0 0}
+.museum-dialog{inset:0;margin:auto;padding:0;width:min(96vw,1500px);max-width:none;height:min(93dvh,960px);max-height:none;border:1px solid #c2aeff80;border-radius:20px;background:#0b0c17;color:#f6f1ff;box-shadow:0 35px 120px #000e;overflow:hidden}
+.museum-dialog::backdrop{background:#060712e8;backdrop-filter:blur(7px)}
+.museum-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 21px;min-height:78px;background:#17172d;border-bottom:1px solid #ffffff26}
+.museum-head h2{font-size:19px;margin:0}.museum-head p{font-size:11px;color:#c7bfdb;margin:3px 0 0}
+.museum-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.museum-tools a{font-size:12px;color:#dfceff;font-weight:800}
+.museum-tools button{padding:9px 14px;border-radius:9px;border:1px solid #b7a7e7;background:#2b254d;color:white}
+.museum-embed{display:block;width:100%;height:calc(100% - 118px);border:0;background:#0b1020}
+.museum-fallback{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 16px;border-top:1px solid #ffffff24;font-size:11px;color:#c4bfda}
+.museum-fallback a{color:#e0d0ff;font-weight:800}
+@media(max-width:960px){.pensieve-bill .art{height:490px;min-height:490px;max-width:640px}.pensieve-bill .art-core{width:100%;height:100%}}
+@media(max-width:580px){.pensieve-bill .art{height:480px;min-height:480px;max-width:100%}.pensieve-bill .art-core{padding:14px}.memory-module{padding:11px;min-height:78px}.memory-suite-head strong{font-size:22px}.museum-head{padding:11px}.museum-head h2{font-size:15px}.museum-tools a{font-size:10px}.museum-head p{display:none}.museum-fallback{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art-core,.orbit{animation:none}.progress{transition:none}.action{transition:none}}
 </style>
 </head>
@@ -134,6 +165,14 @@ h1,h2,h3,p{margin-top:0}
  </div>
  <iframe class="connectome-embed" id="connectome-frame" title="Interactive 3D connectome WebGPU visualization" loading="lazy"></iframe>
 </dialog>
+<dialog class="museum-dialog" id="museum-dialog" aria-labelledby="museum-heading">
+ <div class="museum-head">
+  <div><h2 id="museum-heading">🏛️ Digital Pensieve Museum</h2><p>Explore visualizations, interactive exhibits, and memory reconstruction experiments.</p></div>
+  <div class="museum-tools"><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open full museum ↗</a><button type="button" id="close-museum" aria-label="Close museum preview">Close ✕</button></div>
+ </div>
+ <iframe class="museum-embed" id="museum-frame" title="Digital Pensieve Museum preview" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen; autoplay; xr-spatial-tracking"></iframe>
+ <div class="museum-fallback"><span>If the museum cannot be embedded, open the original site.</span><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open externally ↗</a></div>
+</dialog>
 <footer class="afterword">Helios AI · Community design concepts, not enacted laws, endorsements, established claims, or recorded public votes. Responses are saved only in this browser. Explore the separate <a href="/public/lunar-city-design-challenge.html">Lunar City Design Challenge</a> game (#104), or <a href="/contribute">collaborate on a proposal</a>. Older 100-goal simulations are archival research, not this published list.</footer>
 <script>
 'use strict';
@@ -151,7 +190,7 @@ function setActive(n,writeUrl=true){if(!Number.isInteger(n)||n<1||n>TOTAL||state
 function jump(n,behavior='smooth'){const node=$('law-'+n);if(node){setActive(n);node.scrollIntoView({behavior,block:'start'})}}
 function screen(b){
  const n=b.number,open=!b.title,s=document.createElement('section');
- s.className='law-screen'+(open?' open':'')+(n===18?' simtube-bill':'');s.id='law-'+n;s.dataset.serial=two(n);
+ s.className='law-screen'+(open?' open':'')+(n===18?' simtube-bill':'')+(n===2?' pensieve-bill':'');s.id='law-'+n;s.dataset.serial=two(n);
  s.style.setProperty('--accent',PALETTE[n-1]);s.style.setProperty('--glow',PALETTE[n-1]+'28');
  s.setAttribute('aria-labelledby','title-'+n);
  const title=esc(b.title||'An open space for your next idea');
@@ -161,10 +200,17 @@ function screen(b){
  const demo=demoTarget?'<a class="action" href="'+esc(demoTarget)+'">'+(n===18?'▶ Open SimTube':'Explore related demo')+' ↗</a>':'';
  const connectomeTarget=b.connectomeDemo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.connectomeDemo.slice(8),location.href).href:b.connectomeDemo;
  const connectomeAction=connectomeTarget?'<a class="action secondary" data-connectome-open href="'+esc(connectomeTarget)+'" aria-haspopup="dialog">🧠 Explore 3D connectome ↗</a>':'';
+ const museumTarget=n===2&&b.museumDemo==='https://digital-pensieve.fly.dev/'?b.museumDemo:null;
+ const museumAction=museumTarget?'<a class="action secondary" href="'+esc(museumTarget)+'" target="_blank" rel="noopener noreferrer">🏛️ Digital Pensieve Museum ↗</a>':'';
  const issue='https://github.com/adnanwahab/HeliosHTML/issues/new?title='+encodeURIComponent('Proposal feedback for Helios #'+n+': '+(b.title||'Open slot'));
- const art=n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':n===18?'<iframe class="simtube-frame" src="/simtube" title="SimTube — playable simulation gallery" loading="lazy"></iframe>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[n-1]+'</span>';
+ const memoryPanel=n===2&&museumTarget&&connectomeTarget&&demoTarget?'<div class="memory-suite"><div class="memory-suite-head"><span class="memory-suite-kicker">BILL 02 · THREE CONNECTED COMPONENTS</span><strong>The Pensieve Toolkit</strong><p>Explore privacy, illustrative neural networks, and a museum of visual experiments.</p></div>'+
+ '<a class="memory-module" href="'+esc(demoTarget)+'"><span class="memory-module-icon" aria-hidden="true">🗃️</span><span class="memory-module-copy"><b>311 Pensieve Lab</b><small>Consent-first journaling and public issue logs</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ '<a class="memory-module" href="'+esc(connectomeTarget)+'" data-connectome-open aria-haspopup="dialog"><span class="memory-module-icon" aria-hidden="true">🧠</span><span class="memory-module-copy"><b>3D Connectome Explorer</b><small>Illustrative brain wiring and live signals</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ '<a class="memory-module featured" href="'+esc(museumTarget)+'" data-museum-open target="_blank" rel="noopener noreferrer" aria-haspopup="dialog"><span class="memory-module-icon" aria-hidden="true">🏛️</span><span class="memory-module-copy"><b>Digital Pensieve Museum</b><small>Visualizations, Braindance exhibits and experiments</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ '<p class="memory-suite-foot">Museum preview loads only when selected. Open its site directly for full browser features.</p></div>':'';
+ const art=n===2&&memoryPanel?memoryPanel:n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':n===18?'<iframe class="simtube-frame" src="/simtube" title="SimTube — playable simulation gallery" loading="lazy"></iframe>':'<span class="symbol" aria-hidden="true">'+SYMBOLS[n-1]+'</span>';
  const note=open?'':'<div class="notes"><span>Private reading note — not a public vote</span><div class="note-buttons" role="group" aria-label="Your private response to law '+n+'"><button type="button" data-choice="support" aria-pressed="false">Interesting</button><button type="button" data-choice="amend" aria-pressed="false">Revise it</button><button type="button" data-choice="question" aria-pressed="false">Need evidence</button></div><p class="note-status" role="status">Saved locally on your device only.</p></div>';
- s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · LAW '+two(n)+' / '+TOTAL+'</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+connectomeAction+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" role="img" aria-label="Illustrative visual for proposal '+n+'"><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>'+two(n)+' / '+TOTAL+' · 1px dotted pink divider ↓</span>'+(n<TOTAL?'<a class="next" href="#law-'+(n+1)+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
+ s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · LAW '+two(n)+' / '+TOTAL+'</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p><div class="actions">'+demo+connectomeAction+museumAction+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+'</div><div class="art" '+(n===2?'aria-label="Interactive components for Bill 2"':'role="img" aria-label="Illustrative visual for proposal '+n+'"')+'><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>'+two(n)+' / '+TOTAL+' · 1px dotted pink divider ↓</span>'+(n<TOTAL?'<a class="next" href="#law-'+(n+1)+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
  const key='helios.published.v2.reading.'+n,buttons=[...s.querySelectorAll('[data-choice]')];
  let selected='';try{selected=localStorage.getItem(key)||''}catch{}
  for(const btn of buttons){btn.setAttribute('aria-pressed',String(btn.dataset.choice===selected));btn.addEventListener('click',()=>{
@@ -199,6 +245,21 @@ $('screens').addEventListener('click',e=>{
 $('close-connectome').addEventListener('click',()=>connectomeDialog.close());
 connectomeDialog.addEventListener('click',e=>{if(e.target===connectomeDialog)connectomeDialog.close()});
 connectomeDialog.addEventListener('close',()=>connectomeFrame.removeAttribute('src'));
+// Keep the external museum inert until a reader explicitly selects it.
+// If iframe previews are unavailable, the original link still opens the museum.
+const museumDialog=$('museum-dialog'),museumFrame=$('museum-frame');
+$('screens').addEventListener('click',e=>{
+ const link=e.target.closest('[data-museum-open]');
+ if(!link||!museumDialog.showModal||window.innerWidth<700)return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!=='https://digital-pensieve.fly.dev')return;
+ e.preventDefault();
+ museumFrame.src=url.href;
+ museumDialog.showModal();
+});
+$('close-museum').addEventListener('click',()=>museumDialog.close());
+museumDialog.addEventListener('click',e=>{if(e.target===museumDialog)museumDialog.close()});
+museumDialog.addEventListener('close',()=>museumFrame.removeAttribute('src'));
 $('open-picker').addEventListener('click',()=>$('bill-picker').showModal());
 $('close-picker').addEventListener('click',()=>$('bill-picker').close());
 $('bill-picker').addEventListener('click',e=>{if(e.target===$('bill-picker'))$('bill-picker').close()});
