@@ -1,24 +1,264 @@
 {
-  "version":1,
-  "origin":"https://digital-pensieve.fly.dev",
-  "bills":[
-    {"bill":1,"title":"Free Weed","note":"A playful cultural connection; no cannabis-policy exhibit matched.","exhibits":[{"title":"The Six Factions","path":"/visualizations/the-six-factions.html","fit":"The Green Room is a fictional greenhouse and social faction.","kind":"related","embed":false}]},
-    {"bill":2,"title":"Neuralink · 311 Pensieve","note":"A journal interface for revisiting entries.","exhibits":[{"title":"Pensieve Journal","path":"/visualizations/pensieve-journal.html","fit":"Explore a memory basin and journal; it does not extract neural memories.","kind":"direct","embed":true}]},
-    {"bill":3,"title":"UBI for Everybody!","note":"A voting exercise with UBI among its proposals.","exhibits":[{"title":"Quadratic Voting Demo","path":"/visualizations/heliosai-03-quadratic-vote.html","fit":"Allocate voice credits across proposals, including UBI. This models preferences, not fiscal outcomes.","kind":"related","embed":true}]},
-    {"bill":4,"title":"Longevity & Medical Discovery","note":"A related research-process exhibit; no exact longevity exhibit matched.","exhibits":[{"title":"Helios Research Commons","path":"/visualizations/helios-research-commons.html","fit":"Connect research missions, evidence, simulations, and human review.","kind":"related","embed":true}]},
-    {"bill":5,"title":"311 for Companies","note":"A concrete accountability analogy for service requests.","exhibits":[{"title":"NYC 311 · The Promise Clock","path":"/visualizations/nyc-311-sla-accountability.html","fit":"Inspect service targets and accountability gaps; targets are distinct from delivered performance.","kind":"direct","embed":true}]},
-    {"bill":6,"title":"Fairer Dating Apps","note":"Fictional relationships with more than one possible outcome.","exhibits":[{"title":"Lifestream · Relationships","path":"/visualizations/lifestream-relationships.html","fit":"Explore friendship, romance, and space through fictional residents and voluntary choices.","kind":"related","embed":true}]},
-    {"bill":7,"title":"Rainbow Brain · News, Design & Evidence","note":"Separate what was observed from how it was interpreted.","exhibits":[{"title":"Same Event, Different Stories","path":"/visualizations/same-event-different-stories.html","fit":"Compare several interpretations of one observable event.","kind":"direct","embed":true}]},
-    {"bill":8,"title":"Nitrous · Refillable Cylinder Safety","note":"No direct Pensieve exhibit matched cylinder returns or nitrous safety. Keep the existing Helios refill demo.","exhibits":[]},
-    {"bill":9,"title":"Arcology & Vertical Ecology","note":"A direct visual study of mixed-use vertical neighborhoods.","exhibits":[{"title":"Portmanteau Arcology","path":"/visualizations/portmanteau-arcology.html","fit":"Combine farms, clinics, cafés, labs, libraries, and homes in one neighborhood concept.","kind":"direct","embed":true}]},
-    {"bill":10,"title":"Therapy for Everybody","note":"An illustrative care-access service concept.","exhibits":[{"title":"Therapy for 8 Billion","path":"/visualizations/therapy-for-8-billion.html","fit":"Explore journaling, sharing choices, access to care, and a proposed pilot.","kind":"direct","embed":true}]},
-    {"bill":11,"title":"Dr. Katz · Healthcare Leadership","note":"No Dr. Katz-specific exhibit matched. This is a supporting research tool.","exhibits":[{"title":"Helios Research Commons","path":"/visualizations/helios-research-commons.html","fit":"Review sources, objections, affected groups, and the questions a leadership proposal needs to answer.","kind":"related","embed":false}]},
-    {"bill":12,"title":"Courtroom of the Future","note":"An educational courtroom and evidence-source exhibit.","exhibits":[{"title":"Courtroom of the Future · Wikipedia Exhibit","path":"/visualizations/courtroom-of-the-future-wikipedia-exhibit.html","fit":"Inspect evidence plinths, search public sources, and challenge interpretations.","kind":"direct","embed":true}]},
-    {"bill":13,"title":"Dynamicland in Every City","note":"An independent proposal inspired by shared physical computing.","exhibits":[{"title":"Dynamicland in Every City","path":"/visualizations/dynamicland-every-city.html","fit":"Imagine collaborative computing on tables, walls, and paper in community spaces.","kind":"direct","embed":true}]},
-    {"bill":14,"title":"Autonomous Vehicle Manufacturing","note":"A strong match for mobility; manufacturing is not modeled.","exhibits":[{"title":"Self Driving World","path":"/visualizations/self-driving-world.html","fit":"Explore geofences, traffic coordination, telepresence, and deployment constraints.","kind":"related","embed":true}]},
-    {"bill":15,"title":"Open Proposal Slot","note":"A tool for forming the next idea; this slot remains open.","exhibits":[{"title":"Idea Commons","path":"/visualizations/idea-commons.html","fit":"Shape an idea and explore fictional community perspectives before proposing it.","kind":"related","embed":true}]},
-    {"bill":16,"title":"Public Affairs & Space Camps","note":"No exact space-camp exhibit matched. This is an example collaborative STEM activity.","exhibits":[{"title":"The Communal Science Lab","path":"/visualizations/communal-science-lab.html","fit":"Choose a research role, write a mission brief, and explore review questions.","kind":"related","embed":false}]},
-    {"bill":17,"title":"Psychohistory · Grand Design, News & Improv","note":"An interactive fictional narrative and timing tool.","exhibits":[{"title":"Grand Designer","path":"/visualizations/grand-designer.html","fit":"Move story unlocks in time, change prerequisites, and explore how a fictional narrative changes.","kind":"direct","embed":true}]},
-    {"bill":18,"title":"SimTube","note":"Playable examples for a library of simulations.","exhibits":[{"title":"Contraption Lab · Voice Workshop","path":"/visualizations/contraption-voice-workshop.html","fit":"Build and run a physics contraption with typed or supported voice commands.","kind":"direct","embed":true},{"title":"Molecular Dynamics Lab","path":"/visualizations/molecular-dynamics-lab.html","fit":"Explore a simplified particle teaching model.","kind":"direct","embed":true}]}
+  "version": 1,
+  "origin": "https://digital-pensieve.fly.dev",
+  "bills": [
+    {
+      "bill": 1,
+      "title": "Free Weed",
+      "note": "A playful cultural connection; no cannabis-policy exhibit matched.",
+      "exhibits": [
+        {
+          "title": "The Six Factions",
+          "path": "/visualizations/the-six-factions.html",
+          "fit": "The Green Room is a fictional greenhouse and social faction.",
+          "kind": "related",
+          "embed": false
+        }
+      ]
+    },
+    {
+      "bill": 2,
+      "title": "Neuralink · 311 Pensieve",
+      "note": "Journal interfaces and a related artwork about sensory signals and environmental influences.",
+      "exhibits": [
+        {
+          "title": "Pensieve Journal",
+          "path": "/visualizations/pensieve-journal.html",
+          "fit": "Explore a memory basin and journal; it does not extract neural memories.",
+          "kind": "direct",
+          "embed": true
+        },
+        {
+          "title": "The Perception Chamber",
+          "path": "/visualizations/sensory-reality-puppet-theater.html",
+          "fit": "A fictional Three.js + D3 sensory theater illustrating how outside contexts influence inputs, not literal control of consciousness.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 3,
+      "title": "UBI for Everybody!",
+      "note": "A voting exercise with UBI among its proposals.",
+      "exhibits": [
+        {
+          "title": "Quadratic Voting Demo",
+          "path": "/visualizations/heliosai-03-quadratic-vote.html",
+          "fit": "Allocate voice credits across proposals, including UBI. This models preferences, not fiscal outcomes.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 4,
+      "title": "Longevity & Medical Discovery",
+      "note": "A related research-process exhibit; no exact longevity exhibit matched.",
+      "exhibits": [
+        {
+          "title": "Helios Research Commons",
+          "path": "/visualizations/helios-research-commons.html",
+          "fit": "Connect research missions, evidence, simulations, and human review.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 5,
+      "title": "311 for Companies",
+      "note": "A concrete accountability analogy for service requests.",
+      "exhibits": [
+        {
+          "title": "NYC 311 · The Promise Clock",
+          "path": "/visualizations/nyc-311-sla-accountability.html",
+          "fit": "Inspect service targets and accountability gaps; targets are distinct from delivered performance.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 6,
+      "title": "Fairer Dating Apps",
+      "note": "Fictional relationships with more than one possible outcome.",
+      "exhibits": [
+        {
+          "title": "Lifestream · Relationships",
+          "path": "/visualizations/lifestream-relationships.html",
+          "fit": "Explore friendship, romance, and space through fictional residents and voluntary choices.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 7,
+      "title": "Rainbow Brain · News, Design & Evidence",
+      "note": "Separate what was observed from how it was interpreted.",
+      "exhibits": [
+        {
+          "title": "Same Event, Different Stories",
+          "path": "/visualizations/same-event-different-stories.html",
+          "fit": "Compare several interpretations of one observable event.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 8,
+      "title": "Nitrous · Refillable Cylinder Safety",
+      "note": "No direct Pensieve exhibit matched cylinder returns or nitrous safety. Keep the existing Helios refill demo.",
+      "exhibits": []
+    },
+    {
+      "bill": 9,
+      "title": "Arcology & Vertical Ecology",
+      "note": "A direct visual study of mixed-use vertical neighborhoods.",
+      "exhibits": [
+        {
+          "title": "Portmanteau Arcology",
+          "path": "/visualizations/portmanteau-arcology.html",
+          "fit": "Combine farms, clinics, cafés, labs, libraries, and homes in one neighborhood concept.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 10,
+      "title": "Therapy for Everybody",
+      "note": "An illustrative care-access service concept.",
+      "exhibits": [
+        {
+          "title": "Therapy for 8 Billion",
+          "path": "/visualizations/therapy-for-8-billion.html",
+          "fit": "Explore journaling, sharing choices, access to care, and a proposed pilot.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 11,
+      "title": "Dr. Katz · Healthcare Leadership",
+      "note": "No Dr. Katz-specific exhibit matched. This is a supporting research tool.",
+      "exhibits": [
+        {
+          "title": "Helios Research Commons",
+          "path": "/visualizations/helios-research-commons.html",
+          "fit": "Review sources, objections, affected groups, and the questions a leadership proposal needs to answer.",
+          "kind": "related",
+          "embed": false
+        }
+      ]
+    },
+    {
+      "bill": 12,
+      "title": "Courtroom of the Future",
+      "note": "An educational courtroom and evidence-source exhibit.",
+      "exhibits": [
+        {
+          "title": "Courtroom of the Future · Wikipedia Exhibit",
+          "path": "/visualizations/courtroom-of-the-future-wikipedia-exhibit.html",
+          "fit": "Inspect evidence plinths, search public sources, and challenge interpretations.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 13,
+      "title": "Dynamicland in Every City",
+      "note": "An independent proposal inspired by shared physical computing.",
+      "exhibits": [
+        {
+          "title": "Dynamicland in Every City",
+          "path": "/visualizations/dynamicland-every-city.html",
+          "fit": "Imagine collaborative computing on tables, walls, and paper in community spaces.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 14,
+      "title": "Autonomous Vehicle Manufacturing",
+      "note": "A strong match for mobility; manufacturing is not modeled.",
+      "exhibits": [
+        {
+          "title": "Self Driving World",
+          "path": "/visualizations/self-driving-world.html",
+          "fit": "Explore geofences, traffic coordination, telepresence, and deployment constraints.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 15,
+      "title": "Open Proposal Slot",
+      "note": "A tool for forming the next idea; this slot remains open.",
+      "exhibits": [
+        {
+          "title": "Idea Commons",
+          "path": "/visualizations/idea-commons.html",
+          "fit": "Shape an idea and explore fictional community perspectives before proposing it.",
+          "kind": "related",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 16,
+      "title": "Public Affairs & Space Camps",
+      "note": "No exact space-camp exhibit matched. This is an example collaborative STEM activity.",
+      "exhibits": [
+        {
+          "title": "The Communal Science Lab",
+          "path": "/visualizations/communal-science-lab.html",
+          "fit": "Choose a research role, write a mission brief, and explore review questions.",
+          "kind": "related",
+          "embed": false
+        }
+      ]
+    },
+    {
+      "bill": 17,
+      "title": "Psychohistory · Grand Design, News & Improv",
+      "note": "An interactive fictional narrative and timing tool.",
+      "exhibits": [
+        {
+          "title": "Grand Designer",
+          "path": "/visualizations/grand-designer.html",
+          "fit": "Move story unlocks in time, change prerequisites, and explore how a fictional narrative changes.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    },
+    {
+      "bill": 18,
+      "title": "SimTube",
+      "note": "Playable examples for a library of simulations.",
+      "exhibits": [
+        {
+          "title": "Contraption Lab · Voice Workshop",
+          "path": "/visualizations/contraption-voice-workshop.html",
+          "fit": "Build and run a physics contraption with typed or supported voice commands.",
+          "kind": "direct",
+          "embed": true
+        },
+        {
+          "title": "Molecular Dynamics Lab",
+          "path": "/visualizations/molecular-dynamics-lab.html",
+          "fit": "Explore a simplified particle teaching model.",
+          "kind": "direct",
+          "embed": true
+        }
+      ]
+    }
   ]
 }
