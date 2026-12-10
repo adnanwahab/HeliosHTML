@@ -667,6 +667,17 @@ export const SLIDES = [
     hint: 'Landing-page concept · the dots are the lower 48, the four peaks are the nodes, and yellow arcs carry plans between them.',
     accent: '#ffe600', border: '#3a3a1d', bg: 'linear-gradient(115deg,#111111,#1c1c10)',
   },
+  {
+    id: 'fake-news-grand-design-improv',
+    number: 100,
+    eyebrow: 'HELIOS / SLIDE 100 · DAILY QUEST CLUB',
+    title: 'Fake news or grand design or improv comedy?',
+    body: 'Make today a little stranger: one playful daily quest, a private journal entry, and a free digital art pack. Choose the story’s mood, try the task, and keep the memory.',
+    page: './daily-quest.html',
+    frameTitle: 'Daily Quest Club: one daily task, a private journal, and a free digital art pack',
+    hint: 'Slide 100 · a daily API example · journal entries stay in this browser · café and garden rewards are examples.',
+    accent: '#d9ff68', border: '#645087', bg: 'linear-gradient(115deg,#18102b,#30203e)',
+  },
 ];
 
 const CSS = `
@@ -746,7 +757,7 @@ export function mountCarousel(root, {full = false, globalKeys = false, hash = fa
     $('.fc-body').textContent = s.body;
     $('.fc-hint').textContent = s.hint;
     $('.fc-open').href = page.pathname;
-    $('.fc-count').textContent = `${i + 1} / ${SLIDES.length}`;
+    $('.fc-count').textContent = `${s.number ? `Slide ${s.number} · ` : ''}${i + 1} / ${SLIDES.length}`;
     dots.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
     // Only the selected slide has an iframe; the previous one is removed.
     stage.querySelector('iframe')?.remove();

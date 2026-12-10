@@ -6,6 +6,7 @@ import {AccountError,createAccountService} from '../../src/account.js';
 import {deploymentMode,workspacePath,capability} from '../../src/workspace-persistence.js';
 import {featureStatus} from '../../src/feature-status.js';
 import {dateKey,previousDay,choicesFor} from '../../src/daily-picks.js';
+import dailyQuest from './daily-quest.mjs';
 
 const account = createAccountService();
 const accountHeaders = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -90,6 +91,7 @@ export function createApiHandler({loadRuntime=getRuntime,hasDatabase=configuredD
       // Preview code must not mutate or read the production contribution inbox.
       // Production may use the existing configured database or the allowlisted Fly gateway.
       const url=new URL(request.url),path=url.pathname,method=request.method;
+      if(path==='/api/daily-quest')return dailyQuest(request);
       const kind=context?.deploy?.context||env.CONTEXT;
       const deployContext={...context,deploy:{...context?.deploy,context:kind}};
       const mode=deploymentMode(deployContext,url.hostname,env);

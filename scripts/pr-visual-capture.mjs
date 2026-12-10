@@ -6,6 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
+const MAX_SEQUENTIAL=45;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
@@ -55,6 +56,149 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  // Bill 99's daily cultural spotlights work without a vote-service response.
+  const dailyPicksResponse=await page.goto(base+'/public/museum-daily-picks.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(dailyPicksResponse?.ok()&&await page.locator('#book-spotlight').count())){
+    await page.locator('body[data-daily-ready="true"]').waitFor({state:'visible',timeout:20000});
+    await page.screenshot({path:join(output,'museum-daily-picks-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'museum-daily-picks-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  // The site-wide alternate index is a 100-cell page directory. Capture the
+  // exact new route before other UI, then the next group of actual pages.
+  const alternateResponse=await page.goto(base+'/?view=alternate',{waitUntil:'domcontentloaded'});
+  if(!remote||(alternateResponse?.ok()&&await page.locator('#alternate-view').count())){
+    await page.locator('#page-grid a.page-card').first().waitFor({state:'visible',timeout:20000});
+    if(await page.locator('#page-grid .page-tile').count()!==100)throw Error('Expected 100 alternate-view grid cells');
+    await page.screenshot({path:join(output,'alternate-view-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'alternate-view-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#grid-next').click();
+    await page.locator('#grid-prev').waitFor({state:'visible'});
+    await page.screenshot({path:join(output,'alternate-view-page-2.png'),fullPage:true,animations:'disabled'});
+    if(await page.locator('#grid-next').isEnabled()){
+      await page.locator('#grid-next').click();
+      await page.screenshot({path:join(output,'alternate-view-page-3.png'),fullPage:true,animations:'disabled'});
+    }
+  }
+  // Slide 100: capture the exact new route before unrelated legacy pages.
+  const questResponse = await page.goto(base + '/public/daily-quest.html', {waitUntil:'domcontentloaded'});
+  if (!remote || questResponse?.ok() && await page.locator('#quest-title').count()) {
+    await page.waitForFunction(() => document.getElementById('quest-status')?.textContent.includes('Curated by Helios'), null, {timeout:20000});
+    await page.screenshot({path:join(output,'daily-quest-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'daily-quest-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  // Capture the personal plot itself, including its readable mobile view and
+  // the persistent distinction between past recollections and future scenes.
+  const treeResponse=await page.goto(base+'/public/personal-event-tree.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(treeResponse?.ok()&&await page.locator('#event-plot').count())){
+    await page.locator('#event-plot [data-event-id="got-married"]').waitFor({state:'visible',timeout:20000});
+    await page.locator('#event-plot [data-event-id="got-married"]').click();
+    await page.screenshot({path:join(output,'personal-event-tree-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#show-list').click();
+    await page.screenshot({path:join(output,'personal-event-tree-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  // Exact index routes for the newly authorized, non-contiguous bill numbers.
+  for (const number of [...Array.from({length:MAX_SEQUENTIAL-18},(_,i)=>i+19),99,100]) {
+    const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
+    const panel = page.locator('#law-' + number);
+    if (remote && (!response?.ok() || !await panel.count())) continue;
+    await panel.waitFor({state:'visible',timeout:20000});
+    if(number===23)await page.waitForFunction(()=>{const portrait=document.querySelector('#law-23 img');return portrait?.complete&&portrait.naturalWidth>0;},null,{timeout:20000});
+    await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const villageResponse=await page.goto(base+'/public/hogsmeade-in-reality.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(villageResponse?.ok()&&await page.locator('#page-title').count())){
+    await page.locator('#page-title').waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>{const portrait=document.querySelector('#lauren img');return portrait?.complete&&portrait.naturalWidth>0;},null,{timeout:20000});
+    await page.screenshot({path:join(output,'hogsmeade-in-reality-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'hogsmeade-in-reality-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const combinerResponse=await page.goto(base+'/public/molecular-combiner.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(combinerResponse?.ok()&&await page.locator('#compound-results').count())){
+    await page.locator('body[data-scene-ready="ready"]').waitFor({state:'visible',timeout:30000});
+    await page.locator('button[data-pair="H,O"]').click();
+    await page.locator('#compound-results [data-compound="water"]').waitFor({state:'visible'});
+    await page.screenshot({path:join(output,'molecular-combiner-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('button[data-layout="readable"]').click();
+    await page.screenshot({path:join(output,'molecular-combiner-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const supportResponse=await page.goto(base+'/public/less-punishment-world.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(supportResponse?.ok()&&await page.locator('#fiction-label').count())){
+    await page.locator('body[data-scenario-ready="ready"]').waitFor({state:'visible',timeout:20000});
+    await page.screenshot({path:join(output,'less-punishment-world-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'less-punishment-world-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const howsResponse=await page.goto(base+'/public/neighborhood-hows.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(howsResponse?.ok()&&await page.locator('.synthetic-badge').count())){
+    await page.locator('body[data-map-ready="ready"],body[data-map-ready="fallback"]').waitFor({state:'visible',timeout:30000});
+    await page.screenshot({path:join(output,'neighborhood-hows-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'neighborhood-hows-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  for(const[route,ready,name]of [
+    ['/public/robot-nurse-medic.html','body[data-placement-ready="ready"]','robot-nurse-medic'],
+    ['/public/private-journal-rooms.html','body[data-pathways-ready="true"]','private-journal-rooms'],
+    ['/public/concern-to-proposal.html','body[data-pathways-ready="true"]','concern-to-proposal'],
+    ['/public/what-would-change.html','body[data-pathways-ready="true"]','what-would-change'],
+    ['/public/public-cloud.html','body[data-cloud-ready="true"]','public-cloud'],
+    ['/public/daily-idea-voting.html','body[data-idea-ready="true"]','daily-idea-voting'],
+    ['/public/pensieve-spy-romance.html','body[data-spy-ready="true"]','pensieve-spy-romance'],
+    ['/public/rainbow-brain-network.html','body[data-network-ready="true"]','rainbow-brain-network'],
+    ['/public/city-concerts-poi.html','body[data-poi-ready="ready"],body[data-poi-ready="fallback"]','city-concerts-poi'],
+    ['/public/braindance-yorinobu-suite.html','body[data-legal-ready="true"]','braindance-yorinobu-suite'],
+    ['/public/legal-latency.html','body[data-legal-ready="true"]','legal-latency'],
+    ['/public/fusion-reactor.html','body[data-fusion-ready="ready"],body[data-fusion-ready="fallback"]','fusion-reactor'],
+    ['/public/inception-shared-dreams.html','body[data-dream-ready="true"]','inception-shared-dreams'],
+    ['/public/replay-analyzer.html','body[data-replay-ready="true"]','replay-analyzer'],
+    ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden'],
+    ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
+    ['/public/subsidized-babysitting.html','body[data-babysitting-ready="true"]','subsidized-babysitting'],
+    ['/public/dyson-star-forge.html','body[data-dyson-ready="ready"],body[data-dyson-ready="fallback"]','dyson-star-forge'],
+    ['/public/hologram-books.html','body[data-book-ready="ready"],body[data-book-ready="fallback"]','hologram-books']
+  ]){
+    const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+    if(remote&&!response?.ok())continue;
+    await page.locator(ready).waitFor({state:'visible',timeout:30000});
+    if(name==='robot-nurse-medic')await page.waitForFunction(()=>{const image=document.getElementById('nightingale-image');return image?.complete&&image.naturalWidth>0;},null,{timeout:20000});
+    await page.screenshot({path:join(output,name+'-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,name+'-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const consensusResponse=await page.goto(base+'/public/global-consensus.html',{waitUntil:'domcontentloaded'});
+  if(!remote||(consensusResponse?.ok()&&await page.locator('#the-loop').count())){
+    await page.locator('[data-step="happy"]').click();
+    await page.screenshot({path:join(output,'global-consensus-desktop.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,'global-consensus-mobile.png'),fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
+  for (const [route,name] of [['/public/bioreactor-neighborhood.html','bioreactor-neighborhood'],['/public/longevity-clock.html','longevity-clock']]) {
+    const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+    if(remote&&!response?.ok())continue;
+    await page.waitForFunction(()=>['webgl','fallback'].includes(document.body.dataset.sceneReady),null,{timeout:30000});
+    await page.screenshot({path:join(output,`${name}-desktop.png`),animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:join(output,`${name}-mobile.png`),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:900});
+  }
   // Capture the complete feature directory and new workspaces first. These
   // views make no public submissions and need no provider credentials.
   for (const [route, selector, name] of [
@@ -87,17 +231,6 @@ try {
     await page.screenshot({path:join(output,'law-research-mobile.png'),animations:'disabled'});
     await page.setViewportSize({width:1440,height:900});
   }
-  // The fixed synthetic report is part of the local static build. Capture its exact route.
-  const labResponse = await page.goto(base + '/consensus-lab/', {waitUntil:'domcontentloaded'});
-  if (!remote || (labResponse?.ok() && await page.locator('#consensus-app').count())) {
-    if (!labResponse?.ok()) throw new Error('Consensus Lab route failed');
-    await page.locator('#agent-grid button').first().waitFor({state:'visible', timeout:15000});
-    if (await page.locator('#agent-grid button').count() !== 100) throw new Error('Expected 100 synthetic agent buttons');
-    await page.screenshot({path:join(output,'consensus-lab-desktop.png'),fullPage:true,animations:'disabled'});
-    await page.setViewportSize({width:390,height:844});
-    await page.screenshot({path:join(output,'consensus-lab-mobile.png'),fullPage:true,animations:'disabled'});
-    await page.setViewportSize({width:1440,height:900});
-  }
   // Capture the new workspace first so its artifacts survive unrelated legacy failures.
   const workspaceResponse=await page.goto(base+'/constitution?law=HGA-012&clause=implementation',{waitUntil:'domcontentloaded'});
   if(workspaceResponse?.ok()&&await page.locator('#explorer-title').count()){
@@ -110,10 +243,14 @@ try {
   await page.goto(base + '/', {waitUntil: 'domcontentloaded', timeout: 45000});
   const loop = await page.locator('#journal-form').count() > 0;
   if (loop) await page.locator('#journal').waitFor({timeout: 20000});
-  else {
+  else if (await page.locator('#tab-helios-ai').count()) {
     await page.locator('#tab-helios-ai').waitFor({timeout: 20000});
     await page.frameLocator('#view-helios-ai').locator('body').waitFor({timeout: 30000});
-  }
+  } else if (await page.locator('#screens').count()) {
+    // The published bill studio is now the built homepage. Wait for its
+    // fetched catalogue to render, rather than for the retired iframe tabs.
+    await page.locator('#screens .law-screen').first().waitFor({state:'visible', timeout:20000});
+  } else await page.locator('#hs-hero-title').waitFor({state:'visible', timeout:20000});
   await page.waitForTimeout(3000);
   await page.screenshot({path: join(output, 'desktop.png'), animations: 'disabled'});
 

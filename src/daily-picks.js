@@ -4,43 +4,10 @@ export const DAILY_PICKS_SCHEMA = [
   "CREATE INDEX IF NOT EXISTS daily_pick_tallies ON daily_pick_votes(day,category,choice)"
 ];
 
-// Stable IDs and public titles. A rotating group of four choices is shared by all
-// visitors for the same UTC date, including historical result lookups.
-const CATALOG = Object.freeze({
-  book: Object.freeze([
-    ['left-hand-darkness','The Left Hand of Darkness','Ursula K. Le Guin'],
-    ['the-dispossessed','The Dispossessed','Ursula K. Le Guin'],
-    ['kindred','Kindred','Octavia E. Butler'],
-    ['parable-of-the-sower','Parable of the Sower','Octavia E. Butler'],
-    ['the-three-body-problem','The Three-Body Problem','Liu Cixin'],
-    ['the-martian','The Martian','Andy Weir'],
-    ['braiding-sweetgrass','Braiding Sweetgrass','Robin Wall Kimmerer'],
-    ['the-hobbit','The Hobbit','J. R. R. Tolkien']
-  ]),
-  game: Object.freeze([
-    ['outer-wilds','Outer Wilds','Mobius Digital'],
-    ['baldurs-gate-3','Baldur’s Gate 3','Larian Studios'],
-    ['disco-elysium','Disco Elysium','ZA/UM'],
-    ['celeste','Celeste','Maddy Makes Games'],
-    ['portal-2','Portal 2','Valve'],
-    ['hades','Hades','Supergiant Games'],
-    ['stardew-valley','Stardew Valley','ConcernedApe'],
-    ['hollow-knight','Hollow Knight','Team Cherry']
-  ])
-});
+import {dateKey,previousDay,choicesFor} from '../public/daily-picks-catalog.js';
+export {dateKey,previousDay,choicesFor} from '../public/daily-picks-catalog.js';
 const categories = ['book','game'];
-export function dateKey(value = new Date()) { return new Date(value).toISOString().slice(0,10); }
-export function previousDay(day) { return dateKey(new Date(day+'T00:00:00.000Z').getTime() - 86400000); }
-export function choicesFor(category,day) {
-  if (!categories.includes(category)) throw Error('Invalid category');
-  const entries=CATALOG[category];
-  const dayIndex=Math.floor(Date.parse(day+'T00:00:00.000Z')/86400000);
-  const start=((dayIndex%entries.length)+entries.length)%entries.length;
-  return Array.from({length:4},(_,i)=>{
-    const [id,title,creator]=entries[(start+i)%entries.length];
-    return {id,title,creator};
-  });
-}
+
 function results(rows, day, category, own=null) {
   const choices=choicesFor(category,day).map(c=>({...c,votes:0}));
   const map=new Map(choices.map(c=>[c.id,c]));

@@ -3,14 +3,15 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "18 numbered public design slots (#1–#18): 17 editorial draft concepts and one intentionally open slot (#15). Drafts are not enacted laws or verified claims. The #104 lunar game remains a separate prototype.",
-  "publishedDraftCount": 17,
+  "description": "47 numbered public design slots (#1–#45, #99 and #100): 46 editorial draft concepts and one intentionally open slot (#15). Positions #46–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 46,
   "slots": [
     {
       "number": 1,
       "title": "Free Weed",
       "category": "Cannabis policy",
       "summary": "Explore legal, regulated, equitable adult access to cannabis, including whether any publicly funded access models are justified by health, safety, and fiscal evidence.",
+      "personalNote": "My yoga teachers said, “Smoke weed every day.”",
       "safeguards": "Age restrictions, public-health monitoring, impaired-driving prevention, independent cost review, and compliance with applicable laws.",
       "demo": null,
       "status": "editorial_draft"
@@ -24,7 +25,8 @@
       "demo": "/public/pensieve-311-bill.html",
       "status": "editorial_draft",
       "connectomeDemo": "/public/connectome-webgpu.html",
-      "museumDemo": "https://digital-pensieve.fly.dev/"
+      "museumDemo": "https://digital-pensieve.fly.dev/",
+      "dailyQuestDemo": "/public/daily-quest.html"
     },
     {
       "number": 3,
@@ -96,7 +98,12 @@
       "summary": "Explore affordable access to licensed mental healthcare alongside optional AI-assisted journaling feedback, where each person decides whether and what to share.",
       "safeguards": "Human clinician oversight, journal privacy by default, consent, affordability, and crisis pathways.",
       "demo": "/public/therapy-for-8-billion.html",
-      "status": "editorial_draft"
+      "status": "editorial_draft",
+      "employmentTarget": {
+        "jobs": 300000000,
+        "status": "proposed target",
+        "description": "Care and support roles; workforce, funding, and impact assumptions still need to be developed."
+      }
     },
     {
       "number": 11,
@@ -169,6 +176,269 @@
       "safeguards": "Label fictional and synthetic scenarios; distinguish demonstrations from evidence or scientific forecasts; respect creators’ rights and licenses; protect privacy; ensure accessible controls, moderation, and transparent model assumptions.",
       "demo": "/simtube",
       "status": "editorial_draft"
+    },
+    {
+      "number": 19,
+      "title": "Global Consensus",
+      "category": "Civic deliberation & shared futures",
+      "summary": "Propose a voluntary global consensus process that connects Digital Pensieve evidence, Helios proposals, Civic Synthesis review, and HappyBearLandia scenarios. Revisit objections, revise the exact proposal, and compare possible consequences without treating silence, simulations, or AI responses as human consent.",
+      "safeguards": "Keep participation voluntary, preserve dissent and abstention, require explicit responses to each substantive revision, protect private records, distinguish synthetic demonstrations from real-world evidence, and retain accountable human review. The complete four-project integration remains proposed.",
+      "demo": "/public/global-consensus.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 20,
+      "title": "Longevity Clock · Zerg Biotech Research",
+      "category": "Longevity & speculative biotechnology",
+      "summary": "Explore longevity science with a 2027–2036 research planning clock, a high-level Gantt roadmap, and a fictional Zerg-inspired Mutalisk model, and a VersaLife worldbuilding section inspired by Deus Ex. The dates are planning assumptions; medical outcomes and creature engineering remain unproven.",
+      "safeguards": "Distinguish fictional creature models and planning milestones from biological evidence. Require independent biosafety, ethics, clinical, and environmental review, with published evidence, uncertainty, and equitable access.",
+      "demo": "/public/longevity-clock.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 21,
+      "title": "StarCraft in Real Life",
+      "category": "Playable worlds",
+      "summary": "Play a StarCraft-inspired lunar colony and civic-simulation concept in the existing Lunar City Design Challenge. Place buildings, balance life support and power, and compare community designs. This fan-inspired prototype explores fictional systems; it does not demonstrate real-world StarCraft technology or represent an official game.",
+      "safeguards": "Keep fictional systems, civic design scenarios, and engineering evidence distinct. Respect original creators’ rights, clearly label fan inspiration, and require independent review of real space hardware and policy proposals.",
+      "demo": "/lunar-city-design-challenge",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 22,
+      "title": "Biotech Reactors in Every City · 10× Medical Research Funding",
+      "category": "Biotechnology & public research",
+      "summary": "Propose community-serving biotech reactor hubs in every city and a tenfold public biotech and medical research funding target, defined against a published baseline. Start with independently reviewed pilots and track access, costs, and credible health outcomes.",
+      "safeguards": "Independent biosafety and ethics oversight, qualified operators, equitable access, transparent budgets, environmental review, and evidence-based evaluation.",
+      "demo": "/public/bioreactor-neighborhood.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 23,
+      "title": "Making Hogsmeade in Reality",
+      "category": "Wizard village design",
+      "summary": "My wife will be your sexy bartender. Imagine a walkable wizard village and a warm, welcoming tavern, with Lauren Whiting wearing a wizard hat.",
+      "safeguards": "A fan-inspired village design concept. Real spaces, staffing, budgets, access, and operating plans remain to be developed with the people involved.",
+      "demo": "/public/hogsmeade-in-reality.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 24,
+      "title": "Molecular Combiner",
+      "category": "Interactive chemistry",
+      "summary": "Explore the periodic table in three dimensions. Choose two elements to discover known compounds, their atom ratios, and reference properties.",
+      "safeguards": "An educational explorer. Element pairs can form multiple compounds; examples use documented properties and do not predict reactions or provide synthesis instructions.",
+      "demo": "/public/molecular-combiner.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 25,
+      "title": "Less Punishment in the World",
+      "category": "Care, prevention & restorative justice",
+      "summary": "A Minority Report-inspired vision of anticipating possible misdeeds years in advance and offering help: free therapy, housing, community support, and voluntary supervised psilocybin care. The forecasts are fictional, and the services are proposed.",
+      "safeguards": "Voluntary support, consent, privacy, and human review. Forecasts cannot establish guilt or justify penalties. Psychedelic care requires lawful access, qualified supervision, clinical suitability, and informed consent; no guaranteed outcomes.",
+      "demo": "/public/less-punishment-world.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 26,
+      "title": "Measure 13 Hows in Every Neighborhood",
+      "category": "Neighborhood wellbeing",
+      "summary": "Explore neighborhood measures based on the twelve challenge areas in Alan Kay’s How? (2019), plus Happiness as a Helios addition. A deck.gl map demonstrates synthetic neighborhood aggregates and proposed measurement questions.",
+      "safeguards": "Voluntary participation and aggregation, clear sample sizes, and suppression of small groups. This demonstration contains fictional neighborhoods and synthetic values; it does not publish real survey responses or locations of individuals.",
+      "demo": "/public/neighborhood-hows.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 27,
+      "title": "Robot Nurse / Medic",
+      "category": "Community care & robotics",
+      "summary": "Imagine a robot nurse or medic in apartment buildings, community hubs, or other shared spaces. The Matsu-Gravas GV-4 Nightingale from Deus Ex is a fictional design reference for a proposal centered on clinician-supported care.",
+      "safeguards": "A design concept, not an available medical device. Qualified clinicians retain responsibility for clinical decisions. Real deployments require evidence, validation, accessibility, consent, privacy, and applicable approvals.",
+      "demo": "/public/robot-nurse-medic.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 28,
+      "title": "Private Journal, Memory Calendar & Explorable Rooms",
+      "category": "Digital Pensieve",
+      "summary": "Explore a private journal through a memory calendar and rooms for reflection. This web prototype keeps its entries in this browser, with deliberate saving and a path back to the Digital Pensieve project.",
+      "safeguards": "Browser-local storage is not an encrypted medical record or a public submission. Keep backups and choose what to share; no journal contents are published by this prototype.",
+      "demo": "/public/private-journal-rooms.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 29,
+      "title": "Turn an Everyday Concern Into a Tracked Proposal",
+      "category": "Helios · Public proposals",
+      "summary": "Turn an everyday concern into a clear draft: describe the problem, propose a change, gather evidence, and track the next step. Prepare locally before deliberately sharing through a proposal workbench.",
+      "safeguards": "Local draft tracking is distinct from submission to a public service or community. Publication requires a deliberate action, source review, and protection of private information.",
+      "demo": "/public/concern-to-proposal.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 30,
+      "title": "What Would Need to Change for Your Support?",
+      "category": "Civic Synthesis · Planned workbench",
+      "summary": "Ask what evidence, changes, or trial conditions would make a proposal worth supporting. Explore a planned Civic Synthesis workbench for recording these conditions and revisiting a revised proposal.",
+      "safeguards": "A planned workbench and local prototype. A condition note is not a recorded public vote or someone else’s consent; people can revise or withdraw their own positions.",
+      "demo": "/public/what-would-change.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 31,
+      "title": "Public Cloud · GPUs for Everyone",
+      "category": "Shared computing & public research",
+      "summary": "Imagine a public cloud that fairly allocates volunteered computing capacity from browser tabs using WebGPU. Explore a local compute test and an allocation model, inspired by Eterna, Foldit, Folding@home, and the PlayStation 3-based Condor Cluster.",
+      "safeguards": "An opt-in computing proposal and local demonstration. No remote GPU pool or external research integration is claimed. Real use requires bounded workloads, consent, result verification, scheduling, and transparent resource allocation.",
+      "demo": "/public/public-cloud.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 32,
+      "title": "Daily Voting · Everyone Can Make an Idea",
+      "category": "Public ideas & human review",
+      "summary": "Everyone can make an idea. We’ll look into it. Explore a daily community workflow for proposing ideas, gathering advisory priorities, reviewing evidence, and reporting what was learned.",
+      "safeguards": "A draft is not a submitted public idea or a recorded vote. Public posting is deliberate; human review and research remain distinct from a promise of adoption or funding.",
+      "demo": "/public/daily-idea-voting.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 33,
+      "title": "Pensieve · Spy Romance & The Great Unlock",
+      "category": "Local multiplayer · Story game",
+      "summary": "Play an original Pensieve spy-romance story through twenty boss encounters and the Great Unlock. Two players share this device in the playable co-op prototype; online rooms are planned.",
+      "safeguards": "The characters, memories, and encounters are fictional. This game does not read private journals or establish real-world espionage.",
+      "demo": "/public/pensieve-spy-romance.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 34,
+      "title": "Rainbow Brain · Collective Networked Consciousness",
+      "category": "Voluntary knowledge networks",
+      "summary": "Use the Netherbrain from Baldur’s Gate 3 as a fictional metaphor for connecting people’s shared ideas and Digital Pensieve visualizations. Explore a voluntary network of creative collaboration.",
+      "safeguards": "Participants choose what to share and may disconnect. The example network does not demonstrate telepathy, a shared biological consciousness, or access to private journals.",
+      "demo": "/public/rainbow-brain-network.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 35,
+      "title": "Burning Man-style Concerts in Every City",
+      "category": "Community arts & recurring gatherings",
+      "summary": "Imagine recurring community concerts, art gatherings, and poi-spinning sessions in participating cities. Explore a 3D WebGPU LED-poi motion study and proposed monthly, quarterly, and annual gathering rhythms.",
+      "safeguards": "A festival concept and visual motion study. No venues or events are booked, no affiliation is implied, and this demonstration gives no physical fire-performance instructions.",
+      "demo": "/public/city-concerts-poi.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 36,
+      "title": "Braindance · Yorinobu Suite",
+      "category": "Digital Pensieve · Fictional reconstruction",
+      "summary": "Explore Digital Pensieve’s Cyberpunk 2077-inspired Yorinobu Suite scene in its WebGPU Braindance lab. Consider how inspectable reconstruction might support evidence review.",
+      "safeguards": "A fictional scene, not a recovered human memory or proof of real events. Any relationship between Braindance, legal decidability, and shorter review times remains a design hypothesis.",
+      "demo": "/public/braindance-yorinobu-suite.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 37,
+      "title": "Lowering Legal Latency",
+      "category": "Evidence, due process & timely review",
+      "summary": "Explore ways to reduce delays between a concern, an inspectable record, and a reviewable human decision. A model examines how clearer evidence might affect some stages of a legal process.",
+      "safeguards": "Illustrative timing assumptions are not court statistics or legal advice. Authenticity, contestability, due process, and human judgment remain necessary; no legal outcome or speedup is guaranteed.",
+      "demo": "/public/legal-latency.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 38,
+      "title": "Replay Analyzer · Everyday Feedback",
+      "category": "Day[9]-inspired review & ambient-sensing concepts",
+      "summary": "Apply replay-style coaching to fictional everyday recordings: cook with your mom or inspect the last observed location of your keys. Day[9] is a creative inspiration for the review-and-learn approach.",
+      "safeguards": "The examples are authored demonstrations with no active sensors, private recordings, or live inference. Ambient sensing would require explicit consent, clear recording scope, retention controls, and review before sharing.",
+      "demo": "/public/replay-analyzer.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 39,
+      "title": "Fusion Reactor",
+      "category": "Fusion energy & public research",
+      "summary": "Explore an educational fusion-reactor concept, magnetic confinement, and a possible path from plasma energy to useful electricity. Inspect the diagram and the research questions behind future power plants.",
+      "safeguards": "A conceptual illustration, not reactor engineering guidance or a validated physics model. Commercial delivery requires evidence, engineering, resources, and approvals; this page establishes no operating power plant or delivery date.",
+      "demo": "/public/fusion-reactor.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 40,
+      "title": "Inception · Shared Dreams & the Honmoon",
+      "category": "Science-fiction dream design",
+      "summary": "Imagine adding a dream scene to a fictional mind, joining perspectives like Nagato’s Six Paths of Pain, and giving an imagined cat its own dream view. Explore an Inception-inspired scene composer and a Honmoon-inspired shared boundary from KPop Demon Hunters.",
+      "safeguards": "A science-fiction design study. The demo synchronizes software illustrations; it does not insert dreams, join human or animal perception, or produce a real energy field.",
+      "demo": "/public/inception-shared-dreams.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 41,
+      "title": "Mushroom World",
+      "category": "Imagined ecosystems & playful exploration",
+      "summary": "Step into a luminous imagined mushroom world. Wander a glowing grove, a mycelium library, and a spore observatory; change the light and explore a fictional fungal ecosystem.",
+      "safeguards": "An original fantasy environment. The mushroom species and interactions are fictional and offer no identification, consumption, or medical guidance.",
+      "demo": "/public/mushroom-world-garden.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 42,
+      "title": "Pachinko · Systems We Can See",
+      "category": "Systems thinking & interactive models",
+      "summary": "Use a pachinko board to explore inputs, routing choices, bottlenecks, outcomes, and feedback. Nine illustrative lenses connect common patterns across institutions, care, learning, supply chains, ecology, computing, energy, and community projects.",
+      "safeguards": "A generic routing analogy using generated tokens, not a model of every known system or a validated forecast. No real people, clinical decisions, financial stakes, or live operational data.",
+      "demo": "/public/pachinko-systems.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 43,
+      "title": "Subsidized Babysitting",
+      "category": "Family support & fairly paid care",
+      "summary": "Explore a public contribution toward trusted babysitting, giving families time for work, appointments, learning, and rest while caregivers receive their full agreed pay. Change the care hours, pay, subsidy, and participation assumptions in an illustrative budget.",
+      "safeguards": "A policy proposal and cost model, not an active benefit or booking service. Eligibility, provider verification, safeguarding, oversight, funding, administration, and fair working conditions need review with families and caregivers.",
+      "demo": "/public/subsidized-babysitting.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 44,
+      "title": "Dyson Sphere · A Star Forge for Civilization",
+      "category": "Speculative stellar energy & orbital industry",
+      "summary": "Imagine a Dyson swarm of orbiting stellar-energy collectors serving an orbital industrial commons. Like the Star Forge in fiction, picture an enormous workshop for habitats, scientific instruments, and infrastructure; explore an original 3D star, swarm, relay, and factory.",
+      "safeguards": "Speculative engineering and fictional inspiration, not an existing energy system or manufacturing capability. The geometry, collector counts, orbits, and energy routes are illustrative; feasibility and delivery remain unestimated.",
+      "demo": "/public/dyson-star-forge.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 45,
+      "title": "Hologram Books",
+      "category": "Immersive reading & spatial learning",
+      "summary": "Imagine books whose illustrations rise into explorable scenes above the pages. Open three original books—a star atlas, a living garden, and a future city—turn their pages, and rotate nine little 3D worlds.",
+      "safeguards": "A browser reading prototype with original text and geometry. The hologram is a 3D screen illustration; physical projection hardware, book uploading, and publishing remain future concepts.",
+      "demo": "/public/hologram-books.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 99,
+      "title": "Digital Pensieve",
+      "category": "Interactive museum",
+      "summary": "Step inside the Digital Pensieve museum: explore playable exhibits, memory spaces, and visual experiments. Discover a daily book and game on the companion page, or visit the museum full screen.",
+      "safeguards": "Interactive exhibits are creative and educational prototypes. Follow the labels and sources on each exhibit; private journal entries remain separate from this public museum.",
+      "demo": "https://digital-pensieve.fly.dev/",
+      "status": "editorial_draft",
+      "dailyPicksDemo": "/public/museum-daily-picks.html"
+    },
+    {
+      "number": 100,
+      "title": "Fake news or grand design or improv comedy?",
+      "category": "Creativity, media & everyday life",
+      "summary": "Explore one playful daily task, a private journal, and a free digital art download. Follow a diagonal event tree of user-provided recollections, project labels, a dream, and explicitly imagined future scenes; compare reported evidence, speculative grand designs, and fictional improv.",
+      "safeguards": "Private journaling, explicit sharing choices, clear separation of facts and fiction, and transparent reward terms. Café and garden rewards remain examples until fulfillment partners exist.",
+      "demo": "/public/daily-quest.html",
+      "status": "editorial_draft",
+      "eventTreeDemo": "/public/personal-event-tree.html"
     }
   ],
   "prototypes": [

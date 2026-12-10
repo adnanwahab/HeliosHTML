@@ -28,7 +28,7 @@ h1{font-size:clamp(42px,7vw,84px);letter-spacing:-.065em;line-height:1;max-width
 .cta{display:inline-block;background:#aff4c7;color:#122621;text-decoration:none;padding:13px 18px;border-radius:10px;font-weight:750;margin-top:14px}
 @media(max-width:760px){.board{grid-template-columns:1fr}main{padding-top:32px}.ballot{padding:20px}header>div{padding:16px 20px}}
 </style></head><body>
-<header><div><a href="../index.html" class="brand">✳ HELIOS AI</a><nav aria-label="Navigation"><a href="../index.html">Home</a><a href="../laws">Public bills</a><a href="./blue-resonance.html">Blue Resonance</a><button type="button" data-open-login style="background:none;border:0;color:#b7e8ff;text-decoration:underline">Sign in</button></nav></div></header>
+<header><div><a href="../index.html" class="brand">✳ HELIOS AI</a><nav aria-label="Navigation"><a href="../index.html">Home</a><a href="../laws">Public bills</a><a href="/public/museum-daily-picks.html">Daily spotlights</a><a href="./blue-resonance.html">Blue Resonance</a><button type="button" data-open-login style="background:none;border:0;color:#b7e8ff;text-decoration:underline">Sign in</button></nav></div></header>
 <main><p class="eyebrow">Helios / Community culture</p><h1>What should we experience today?</h1>
 <p class="intro">A community-curated book and game, selected by daily advisory votes. Pick one in each category, explore what other visitors chose, and return tomorrow for a fresh selection.</p>
 <div class="meta"><span id="day" class="chip">Loading UTC day…</span><span id="close" class="chip">Next ballot: —</span><span class="chip">Two categories only</span></div>
@@ -41,6 +41,7 @@ h1{font-size:clamp(42px,7vw,84px);letter-spacing:-.065em;line-height:1;max-width
 <p>Voting only works when Helios's shared database is connected. Static and preview builds are read-only; they do not record local practice votes as public votes. New titles and nominations are not accepted in this first release.</p><a class="cta" href="./blue-resonance.html">Explore the Blue Resonance exhibit ↗</a></section>
 </main>
 <script type="module">
+import {previewBoard,displayReset} from "/public/daily-picks-catalog.js";
 const $=s=>document.querySelector(s);
 let board=null,session=null,pending=false;
 const status=(msg,error=false)=>{const el=$('#status');el.textContent=msg;el.classList.toggle('error',error);};
@@ -56,8 +57,7 @@ function previousText(d){
 function render(){
  if(!board)return;
  $('#day').textContent='Ballot date · '+board.day+' UTC';
- const remaining=Math.max(0,Date.parse(board.closesAt)-Date.now());
- $('#close').textContent='Closes in '+Math.floor(remaining/3600000)+'h '+Math.floor(remaining%3600000/60000)+'m';
+ $('#close').textContent='Next ballot · '+displayReset(board.closesAt);
  for(const ballot of board.categories){
    const card=$('#'+ballot.category),list=card.querySelector('.choices');list.replaceChildren();
    for(const option of ballot.choices){
@@ -81,7 +81,7 @@ async function load(){
  const b=await r.json();
  if(!Array.isArray(b.categories)||b.categories.length!==2)throw Error('The server did not return both daily ballots.');
  board=b;render();status(board.writable?'Live community vote counts · choose a title, or change your vote.':'Read-only preview: candidate titles are available, but shared counts and voting are unavailable.');
- }catch(e){board=null;status('Unable to load shared votes: '+e.message,true);}
+ }catch(e){board=previewBoard();render();status('Read-only catalog preview: today’s candidates are shown. Shared counts and voting are unavailable.');}
 }
 async function vote(category,choice){
  if(pending||!board?.writable)return;
@@ -98,6 +98,7 @@ async function vote(category,choice){
  await load();status('Vote saved in the shared Helios ballot. You can change it until midnight UTC.');
  }catch(e){status('Not saved: '+e.message,true);}finally{pending=false;render();}
 }
+board=previewBoard();render();
 load();
 setInterval(()=>{if(board&&Date.now()>=Date.parse(board.closesAt))load();else if(board)render();},30000);
 window.addEventListener('helios:auth-changed',()=>{session=null;load();});
