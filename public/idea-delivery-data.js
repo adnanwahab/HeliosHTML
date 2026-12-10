@@ -21,9 +21,9 @@ export const PROFILES = Object.freeze({
   ]}
 });
 
-const PHYSICAL = new Set([9,13,14,16,21,23,35,39]);
+const PHYSICAL = new Set([9,13,14,16,21,23,35,39,44]);
 const MEDICAL = new Set([2,4,8,10,20,22,25,27]);
-const RESEARCH = new Set([2,7,17,20,21,25,27,34,36,38,39,40,100]);
+const RESEARCH = new Set([2,7,17,20,21,25,27,34,36,38,39,40,44,100]);
 export function profileFor({number,title='',category=''}={}) {
   if(MEDICAL.has(number))return 'medical';
   if(PHYSICAL.has(number))return 'physical';

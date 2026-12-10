@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const MAX_SEQUENTIAL=43,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=44,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
@@ -112,7 +112,7 @@ test('the main index opens Bill 100 and the picker preserves the authorized bill
  await expect(page.locator('#current-number')).toHaveText('26');
  await expect(page.locator('#law-26 a[href="/public/neighborhood-hows.html"]')).toBeVisible();
  await expect(page.locator('#law-26 .next')).toHaveAttribute('href','#law-27');
- for(const[number,path]of [[27,'robot-nurse-medic'],[28,'private-journal-rooms'],[29,'concern-to-proposal'],[30,'what-would-change'],[31,'public-cloud'],[32,'daily-idea-voting'],[33,'pensieve-spy-romance'],[34,'rainbow-brain-network'],[35,'city-concerts-poi'],[36,'braindance-yorinobu-suite'],[37,'legal-latency'],[38,'replay-analyzer'],[39,'fusion-reactor'],[40,'inception-shared-dreams'],[41,'mushroom-world-garden'],[42,'pachinko-systems'],[43,'subsidized-babysitting']]){
+ for(const[number,path]of [[27,'robot-nurse-medic'],[28,'private-journal-rooms'],[29,'concern-to-proposal'],[30,'what-would-change'],[31,'public-cloud'],[32,'daily-idea-voting'],[33,'pensieve-spy-romance'],[34,'rainbow-brain-network'],[35,'city-concerts-poi'],[36,'braindance-yorinobu-suite'],[37,'legal-latency'],[38,'replay-analyzer'],[39,'fusion-reactor'],[40,'inception-shared-dreams'],[41,'mushroom-world-garden'],[42,'pachinko-systems'],[43,'subsidized-babysitting'],[44,'dyson-star-forge']]){
   await page.locator('#open-picker').click();
   await page.locator('#picker-grid a[href="#law-'+number+'"]').click();
   await expect(page.locator('#current-number')).toHaveText(String(number));

@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "45 numbered public design slots (#1–#43, #99 and #100): 44 editorial draft concepts and one intentionally open slot (#15). Positions #44–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 44,
+  "description": "46 numbered public design slots (#1–#44, #99 and #100): 45 editorial draft concepts and one intentionally open slot (#15). Positions #45–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 45,
   "slots": [
     {
       "number": 1,
@@ -400,6 +400,15 @@
       "summary": "Explore a public contribution toward trusted babysitting, giving families time for work, appointments, learning, and rest while caregivers receive their full agreed pay. Change the care hours, pay, subsidy, and participation assumptions in an illustrative budget.",
       "safeguards": "A policy proposal and cost model, not an active benefit or booking service. Eligibility, provider verification, safeguarding, oversight, funding, administration, and fair working conditions need review with families and caregivers.",
       "demo": "/public/subsidized-babysitting.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 44,
+      "title": "Dyson Sphere · A Star Forge for Civilization",
+      "category": "Speculative stellar energy & orbital industry",
+      "summary": "Imagine a Dyson swarm of orbiting stellar-energy collectors serving an orbital industrial commons. Like the Star Forge in fiction, picture an enormous workshop for habitats, scientific instruments, and infrastructure; explore an original 3D star, swarm, relay, and factory.",
+      "safeguards": "Speculative engineering and fictional inspiration, not an existing energy system or manufacturing capability. The geometry, collector counts, orbits, and energy routes are illustrative; feasibility and delivery remain unestimated.",
+      "demo": "/public/dyson-star-forge.html",
       "status": "editorial_draft"
     },
     {
