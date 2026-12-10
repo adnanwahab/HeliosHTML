@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const MAX_SEQUENTIAL=45,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
@@ -112,7 +112,7 @@ test('the main index opens Bill 100 and the picker preserves the authorized bill
  await expect(page.locator('#current-number')).toHaveText('26');
  await expect(page.locator('#law-26 a[href="/public/neighborhood-hows.html"]')).toBeVisible();
  await expect(page.locator('#law-26 .next')).toHaveAttribute('href','#law-27');
- for(const[number,path]of [[27,'robot-nurse-medic'],[28,'private-journal-rooms'],[29,'concern-to-proposal'],[30,'what-would-change'],[31,'public-cloud'],[32,'daily-idea-voting'],[33,'pensieve-spy-romance'],[34,'rainbow-brain-network'],[35,'city-concerts-poi'],[36,'braindance-yorinobu-suite'],[37,'legal-latency'],[38,'replay-analyzer'],[39,'fusion-reactor'],[40,'inception-shared-dreams'],[41,'mushroom-world-garden'],[42,'pachinko-systems'],[43,'subsidized-babysitting'],[44,'dyson-star-forge'],[45,'hologram-books']]){
+ for(const[number,path]of [[27,'robot-nurse-medic'],[28,'private-journal-rooms'],[29,'concern-to-proposal'],[30,'what-would-change'],[31,'public-cloud'],[32,'daily-idea-voting'],[33,'pensieve-spy-romance'],[34,'rainbow-brain-network'],[35,'city-concerts-poi'],[36,'braindance-yorinobu-suite'],[37,'legal-latency'],[38,'replay-analyzer'],[39,'fusion-reactor'],[40,'inception-shared-dreams'],[41,'mushroom-world-garden'],[42,'pachinko-systems'],[43,'subsidized-babysitting'],[44,'dyson-star-forge'],[45,'hologram-books'],[46,'gap-finder']]){
   await page.locator('#open-picker').click();
   await page.locator('#picker-grid a[href="#law-'+number+'"]').click();
   await expect(page.locator('#current-number')).toHaveText(String(number));
@@ -132,6 +132,27 @@ test('the main index opens Bill 100 and the picker preserves the authorized bill
  await expect(page.locator('#law-100 .law-title')).toBeInViewport();
  await expect(page.locator('#current-number')).toHaveText('100');
  await expect(page).toHaveURL(/\?bill=100(?:#.*)?$/);
+});
+
+test('Gap Finder keeps capacity limits and local questions visible without external assignments',async({page})=>{
+ await page.goto('/public/gap-finder.html');
+ await expect(page.locator('body')).toHaveAttribute('data-gap-ready','true');
+ await expect(page.locator('#assigned-count')).toHaveText('6');
+ await expect(page.locator('#plan-rows .pair-chip')).toHaveCount(12);
+ for(const input of await page.locator('input[data-person-id]:not([data-person-id="mira"])').all())await input.uncheck();
+ await expect(page.locator('#export-plan')).toBeDisabled();
+ await page.locator('#build-plan').click();
+ await expect(page.locator('#assigned-count')).toHaveText('0');
+ await expect(page.locator('#unassigned-count')).toHaveText('8');
+ await expect(page.locator('#unallocated-list')).toContainText('No two available people');
+ const literal='<script>alert("local question")</script>';
+ await page.locator('#gap-question').fill(literal);
+ await page.locator('#gap-evidence').fill('A short observation outline and questions for review.');
+ await page.locator('#add-gap').click();
+ await expect(page.locator('#gap-selected-count')).toHaveText('9 selected');
+ await expect(page.locator('#company-gaps')).toContainText(literal);
+ await expect(page.locator('#company-gaps script')).toHaveCount(0);
+ await expect(page.locator('#gap-form-status')).toContainText('Nothing was submitted.');
 });
 
 test('keyboard navigation follows sequential bills and the gap before 99 and 100',async({page})=>{

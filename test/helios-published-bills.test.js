@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const MAX_SEQUENTIAL=45,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
 test('public design display preserves authorized bill IDs and the open slot',()=>{
@@ -88,7 +88,8 @@ test('public design display preserves authorized bill IDs and the open slot',()=
   [42,'Pachinko · Systems We Can See','pachinko-systems'],
   [43,'Subsidized Babysitting','subsidized-babysitting'],
   [44,'Dyson Sphere · A Star Forge for Civilization','dyson-star-forge'],
-  [45,'Hologram Books','hologram-books']
+  [45,'Hologram Books','hologram-books'],
+  [46,'Gap Finder','gap-finder']
  ];
  for(const[number,title,path]of newDemos){
   const bill=catalog.slots.find(slot=>slot.number===number);
