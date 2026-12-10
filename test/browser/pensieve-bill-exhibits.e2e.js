@@ -50,3 +50,17 @@ test('the Global Consensus landing maps all eighteen bills without inventing an 
   await page.getByRole('button',{name:'Close Pensieve exhibit',exact:true}).click();
   await expect(page.locator('#pensieve-exhibit-frame')).not.toHaveAttribute('src');
 });
+
+
+test('Global Consensus links directly to the playable Druid Sphere game',async({page})=>{
+  await page.goto('/public/global-consensus.html');
+  await expect(page.locator('#experiments .exhibit')).toHaveCount(4);
+  const card=page.locator('#experiments .exhibit').filter({hasText:'Druid Sphere'});
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('fictional');
+  const play=card.getByRole('link',{name:/Play Druid Sphere/});
+  await expect(play).toHaveAttribute('href','/public/druid-sphere-consensus.html');
+  await play.click();
+  await expect(page).toHaveURL(/\/public\/druid-sphere-consensus\.html$/);
+  await expect(page.getByRole('heading',{name:/Druid Sphere/})).toBeVisible();
+});
