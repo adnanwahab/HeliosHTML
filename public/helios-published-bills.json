@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "43 numbered public design slots (#1–#41, #99 and #100): 42 editorial draft concepts and one intentionally open slot (#15). Positions #42–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 42,
+  "description": "45 numbered public design slots (#1–#43, #99 and #100): 44 editorial draft concepts and one intentionally open slot (#15). Positions #44–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 44,
   "slots": [
     {
       "number": 1,
@@ -382,6 +382,24 @@
       "summary": "Step into a luminous imagined mushroom world. Wander a glowing grove, a mycelium library, and a spore observatory; change the light and explore a fictional fungal ecosystem.",
       "safeguards": "An original fantasy environment. The mushroom species and interactions are fictional and offer no identification, consumption, or medical guidance.",
       "demo": "/public/mushroom-world-garden.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 42,
+      "title": "Pachinko · Systems We Can See",
+      "category": "Systems thinking & interactive models",
+      "summary": "Use a pachinko board to explore inputs, routing choices, bottlenecks, outcomes, and feedback. Nine illustrative lenses connect common patterns across institutions, care, learning, supply chains, ecology, computing, energy, and community projects.",
+      "safeguards": "A generic routing analogy using generated tokens, not a model of every known system or a validated forecast. No real people, clinical decisions, financial stakes, or live operational data.",
+      "demo": "/public/pachinko-systems.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 43,
+      "title": "Subsidized Babysitting",
+      "category": "Family support & fairly paid care",
+      "summary": "Explore a public contribution toward trusted babysitting, giving families time for work, appointments, learning, and rest while caregivers receive their full agreed pay. Change the care hours, pay, subsidy, and participation assumptions in an illustrative budget.",
+      "safeguards": "A policy proposal and cost model, not an active benefit or booking service. Eligibility, provider verification, safeguarding, oversight, funding, administration, and fair working conditions need review with families and caregivers.",
+      "demo": "/public/subsidized-babysitting.html",
       "status": "editorial_draft"
     },
     {

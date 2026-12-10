@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
-const MAX_SEQUENTIAL=41;
+const MAX_SEQUENTIAL=43;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
@@ -167,7 +167,9 @@ try {
     ['/public/fusion-reactor.html','body[data-fusion-ready="ready"],body[data-fusion-ready="fallback"]','fusion-reactor'],
     ['/public/inception-shared-dreams.html','body[data-dream-ready="true"]','inception-shared-dreams'],
     ['/public/replay-analyzer.html','body[data-replay-ready="true"]','replay-analyzer'],
-    ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden']
+    ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden'],
+    ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
+    ['/public/subsidized-babysitting.html','body[data-babysitting-ready="true"]','subsidized-babysitting']
   ]){
     const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
     if(remote&&!response?.ok())continue;
