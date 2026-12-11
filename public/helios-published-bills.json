@@ -3,8 +3,8 @@
   "collection": "Helios AI · Public design list",
   "asOf": "2026-12-09",
   "capacity": 100,
-  "description": "47 numbered public design slots (#1–#45, #99 and #100): 46 editorial draft concepts and one intentionally open slot (#15). Positions #46–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 46,
+  "description": "48 numbered public design slots (#1–#46, #99 and #100): 47 editorial draft concepts and one intentionally open slot (#15). Positions #47–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 47,
   "slots": [
     {
       "number": 1,
@@ -418,6 +418,15 @@
       "summary": "Imagine books whose illustrations rise into explorable scenes above the pages. Open three original books—a star atlas, a living garden, and a future city—turn their pages, and rotate nine little 3D worlds.",
       "safeguards": "A browser reading prototype with original text and geometry. The hologram is a 3D screen illustration; physical projection hardware, book uploading, and publishing remain future concepts.",
       "demo": "/public/hologram-books.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 46,
+      "title": "Gap Finder",
+      "category": "Research allocation & paired learning",
+      "summary": "Find a company knowledge gap and allocate a short research spike to a pair of people with complementary perspectives. Build a timeboxed plan, inspect shared availability, and define the evidence and next decision each pair should bring back.",
+      "safeguards": "A local planning prototype using fictional companies and people. No company is contacted, employee assessment made, calendar booking created, or research completed by generating a plan; proposed assignments need human review.",
+      "demo": "/public/gap-finder.html",
       "status": "editorial_draft"
     },
     {

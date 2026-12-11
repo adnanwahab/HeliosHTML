@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
-const MAX_SEQUENTIAL=45;
+const MAX_SEQUENTIAL=46;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
@@ -171,7 +171,8 @@ try {
     ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
     ['/public/subsidized-babysitting.html','body[data-babysitting-ready="true"]','subsidized-babysitting'],
     ['/public/dyson-star-forge.html','body[data-dyson-ready="ready"],body[data-dyson-ready="fallback"]','dyson-star-forge'],
-    ['/public/hologram-books.html','body[data-book-ready="ready"],body[data-book-ready="fallback"]','hologram-books']
+    ['/public/hologram-books.html','body[data-book-ready="ready"],body[data-book-ready="fallback"]','hologram-books'],
+    ['/public/gap-finder.html','body[data-gap-ready="true"]','gap-finder']
   ]){
     const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
     if(remote&&!response?.ok())continue;
