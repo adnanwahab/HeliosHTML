@@ -1,7 +1,7 @@
 # Helios launch status
 
 **14 / 22 tasks complete.** Target: December 1, 2026, subject to readiness.
-Snapshot: 2026-11-26T18:47:15Z. User-facing dates use America/Chicago.
+Snapshot: 2026-12-14T15:16:01Z. User-facing dates use America/Chicago.
 
 [Dashboard preview](https://deploy-preview-108--heliosailol.netlify.app/launch) · [Launch PR](https://github.com/adnanwahab/HeliosHTML/pull/108)
 
@@ -110,8 +110,8 @@ This file is generated from `public/launch-checklist.json`. A prepared plan does
   Evidence: [Join the public experiment #107](https://github.com/adnanwahab/HeliosHTML/issues/107) · [First experiment runbook](https://github.com/adnanwahab/HeliosHTML/blob/feat/contributor-launch/docs/launch/community-operations.md#first-public-collaborative-law-design-experiment).
 
 - [x] **L22: Publish weekly progress, accepted contributions and upcoming challenges.** — Done
-  The initial public progress report is published with the merged foundation, pending follow-up work, verified accomplishments, unresolved gates and next challenges. Future factual reports are scheduled for Monday mornings around 9 a.m. Chicago time, starting November 30.
-  Evidence: [Published progress report #109](https://github.com/adnanwahab/HeliosHTML/issues/109) · [Weekly progress template](https://github.com/adnanwahab/HeliosHTML/blob/feat/contributor-launch/docs/launch/community-operations.md#weekly-progress-update).
+  The November 25 initial report and December 7 and 14 weekly reports are published. The December 14 report covers December 7–13 merged work, sampled CI/review evidence, observed participation limits, unresolved gates and three next challenges. These dated publications do not establish uninterrupted weekly cadence or sustained response-time compliance.
+  Evidence: [Published progress report #109](https://github.com/adnanwahab/HeliosHTML/issues/109) · [Weekly progress template](https://github.com/adnanwahab/HeliosHTML/blob/feat/contributor-launch/docs/launch/community-operations.md#weekly-progress-update) · [Weekly progress 2026-12-07 (#130)](https://github.com/adnanwahab/HeliosHTML/issues/130) · [Weekly progress 2026-12-14 (#168)](https://github.com/adnanwahab/HeliosHTML/issues/168).
 
 ## Update the dashboard
 
