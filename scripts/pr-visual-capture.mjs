@@ -56,6 +56,16 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  const movo = await page.goto(base + '/movo', {waitUntil:'domcontentloaded'});
+  if (!remote || (movo?.ok() && await page.locator('#preview .scene').count())) {
+    for (const [size,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      await page.locator('[data-stage="0"]').click();
+      await page.locator('#preview .images .on').evaluate(image => image.decode());
+      await page.screenshot({path:join(output,'movo-' + size + '.png'),animations:'disabled'});
+    }
+    await page.setViewportSize({width:1440,height:900});
+  }
   const atlas = await page.goto(base + '/planetary-atlas', {waitUntil: 'domcontentloaded'});
   if (atlas?.ok() && await page.locator('#space #earth').count()) {
     for (const [size, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {

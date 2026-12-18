@@ -6,7 +6,7 @@ const browserCount=FEATURE_ROUTES.filter(item=>item.kind==='browser').length;
 const sharedCount=FEATURE_ROUTES.length-browserCount;
 document.querySelector('[data-filter="all"]').textContent='All '+FEATURE_ROUTES.length+' features';
 const descriptions={'Explore':'Explore locally without a shared database.','Participate':'Make something real, with a receipt you can trust.','Research together':'A shared question. Many perspectives. Human review.'};
-const symbols={'Explore':['✳','◈','◉','◎','◌','▤','✎'],'Participate':['✓','＋','◉','⑂','✦','✉'],'Research together':['✺','▦','◇']};
+const symbols={'Explore':['✳','◈','◉','◎','⌂','◌','▤','✎'],'Participate':['✓','＋','◉','⑂','✦','✉'],'Research together':['✺','▦','◇']};
 let filter='all',requestNumber=0;
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 

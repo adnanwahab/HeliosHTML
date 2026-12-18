@@ -16,7 +16,8 @@ test('unconfigured previews discover browser tools without initializing producti
   const response=await handle(request('/api/features',{preview:true,headers:{'x-helios-access-token':'stale'}}),preview);
   expect(response.status).toBe(200);
   const result=await response.json();
-  expect(result.mode).toBe('practice');expect(result.features.filter(item=>item.available)).toHaveLength(7);
+  expect(result.mode).toBe('practice');expect(result.features.filter(item=>item.available)).toHaveLength(8);
+  expect(feature(result,'movo')).toMatchObject({route:'/movo',state:'browser',available:true});
   expect(feature(result,'planetary-atlas')).toMatchObject({route:'/planetary-atlas',state:'browser',available:true});
   for(const path of ['/api/github/config','/api/drafting/config','/api/email/config']){
     const config=await handle(request(path,{preview:true}),preview);

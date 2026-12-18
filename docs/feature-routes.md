@@ -14,6 +14,7 @@ from observed active worker leases.
 | Landing page | `/` | None for viewing or local drafting | Existing civic workshop and an All features entry. Sharing is an explicit later action. |
 | Three.js / WebGPU experiences | `/experiences` | None for the graphics | Existing interactive experience collection; graphics support depends on the browser/device. |
 | Planetary Atlas | `/planetary-atlas` | None | Five layers, 52 fictional city stories, 100 policy scenarios per city and browser-local saved views. |
+| Movo · Robotic moving | `/movo` | None | Follow furniture through an illustrative move and download a checklist. Measurements are examples. No live scans, booking, or uploads. |
 | World suitability map | `/world-map` | None | Browser calculations, five preference controls, and shareable URL state. |
 | Synthetic population simulations | `/simulate` | None for simulation | Consensus World, editable assumptions and comparisons, distinct from recorded human votes. Optional AI uses the drafting API below. |
 | Browse 100 core bills plus supplemental Bill 311 | `/bills` (legacy `/laws`) | None required; optional `GET /api/catalog`, `GET /api/laws/:id` | Bundled editorial catalog, with connected versions/history when available. Existing `HGP-` proposal receipt links are preserved. |

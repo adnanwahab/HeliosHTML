@@ -267,6 +267,13 @@ function screen(b){
  for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===btn));
  s.querySelector('.note-status').textContent='Private note saved on this device; no public vote was recorded.';
  });}
+ if(n===14){
+   const movo=document.createElement('a');
+   movo.className='action secondary';
+   movo.href=location.pathname.includes('/public/')?'./movo/index.html':'/movo';
+   movo.textContent='Try Movo · Robotic moving';
+   s.querySelector('.actions .action').after(movo);
+ }
  return s;
 }
 function nearest(){const nodes=[...document.querySelectorAll('.law-screen')];let choice=1,distance=Infinity;const middle=innerHeight*.50;for(const node of nodes){const r=node.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-middle);if(d<distance){distance=d;choice=Number(node.id.slice(4))}}return choice}
