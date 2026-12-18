@@ -55,6 +55,11 @@ await buildPlanetaryAtlas(root, out);
 // On a fork, resolve assets relative to the actual directory, without a site-root rewrite.
 const atlasPath = join(out, 'public', 'planetary-atlas', 'index.html');
 await writeFile(atlasPath, (await readFile(atlasPath, 'utf8')).replace('href="/public/planetary-atlas/"', 'href="./"'));
+// Keep local fragment links and SVG icons on the same document under a fork's subpath.
+const movoPath = join(out, 'public', 'movo', 'index.html');
+await writeFile(movoPath, (await readFile(movoPath, 'utf8'))
+  .replaceAll('"/public/movo/', '"./')
+  .replace('href="/?bill=14"', 'href="../helios-published-laws.html?bill=14"'));
 const studioPath = join(out, 'public', 'helios-published-laws.html');
 await writeFile(studioPath, (await readFile(studioPath, 'utf8')).replace('href="/planetary-atlas"', 'href="./planetary-atlas/index.html"'));
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
