@@ -587,3 +587,14 @@
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Standalone discussion simulator linked from the Pensieve bill.
+[[redirects]]
+  from = "/memory-chorus"
+  to = "/public/memory-chorus.html"
+  status = 200
+
+[[redirects]]
+  from = "/memory-chorus/"
+  to = "/public/memory-chorus.html"
+  status = 200

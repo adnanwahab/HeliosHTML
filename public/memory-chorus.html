@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare how one million simulated viewers discuss 35 years of fictional memories in small circles, panels, a council and an open forum."
+    />
+    <title>Memory Chorus — A collective memory simulation</title>
+    <link rel="stylesheet" href="/public/memory-chorus-assets/layout.css" />
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="position: absolute; width: 0; height: 0"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="logo" viewBox="0 0 40 40">
+          <g stroke="currentColor" fill="none" stroke-width="1.45">
+            <ellipse cx="20" cy="20" rx="8" ry="18" />
+            <ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(45 20 20)" />
+            <ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(90 20 20)" />
+            <ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(135 20 20)" />
+          </g>
+        </symbol>
+        <symbol id="info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-9v.5" />
+        </symbol>
+        <symbol id="doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3zM14 3v5h5M9 12h6m-6 4h4" /></symbol>
+        <symbol id="forum" viewBox="0 0 24 24">
+          <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3zM8 10h.2m3.7 0h.2m3.7 0h.2" />
+        </symbol>
+        <symbol id="circle" viewBox="0 0 24 24">
+          <circle cx="12" cy="5.5" r="3" />
+          <circle cx="5.5" cy="16.5" r="3" />
+          <circle cx="18.5" cy="16.5" r="3" />
+          <path d="m3 11 2-3m14 0 2 3m-11 9h4" />
+        </symbol>
+        <symbol id="council" viewBox="0 0 24 24">
+          <path d="m2 8 10-5 10 5H2zm1 12h18M6 11v6m6-6v6m6-6v6" />
+        </symbol>
+        <symbol id="panel" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2" />
+          <circle cx="17.5" cy="6.5" r="3.5" />
+          <circle cx="6.5" cy="17.5" r="3.5" />
+          <rect x="14" y="14" width="7" height="7" rx="2" />
+        </symbol>
+        <symbol id="compare" viewBox="0 0 24 24">
+          <rect x="2" y="4" width="8" height="16" rx="2" />
+          <rect x="14" y="4" width="8" height="16" rx="2" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18" /></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path fill="currentColor" stroke="none" d="M6 3.5Q6 2 7.8 3L21 11q1.5 1 0 2L7.8 21Q6 22 6 20Z" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path stroke-width="5" stroke-linecap="butt" d="M8 4v16M16 4v16" />
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24">
+          <path fill="currentColor" d="m5 5 10 7-10 7z" />
+          <path stroke-width="2.5" d="M18 5v14" />
+        </symbol>
+        <symbol id="repeat" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg><use href="#logo" /></svg>Memory Chorus<a
+          href="/?bill=2"
+          class="bill"
+          aria-label="Return to Helios Bill 02"
+          >Bill 02</a
+        >
+      </div>
+      <nav>
+        <button id="how">
+          <svg><use href="#info" /></svg>How it works</button
+        ><button id="policy">
+          <svg><use href="#doc" /></svg><span>Policy proposal</span><em>Jan 1, 2027</em>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="world" aria-label="Viewer simulation">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div class="kpi"><strong>1,000,000</strong><span>Simulated viewers</span></div>
+        <div class="legend"><i></i> 1 dot = 100 viewers</div>
+        <button id="memory" aria-label="Enlarge memory">
+          <span class="photo"></span
+          ><span class="zoom"
+            ><svg><use href="#expand" /></svg
+          ></span>
+        </button>
+        <div class="switcher">
+          <div id="orgs" role="group" aria-label="Discussion structure"></div>
+          <div id="caption"></div>
+        </div>
+      </section>
+      <aside aria-label="Fictional memory and discussion">
+        <div id="story"></div>
+        <div class="head">
+          <h2>Discussion</h2>
+          <button id="versus">
+            <svg><use href="#compare" /></svg>Compare
+          </button>
+        </div>
+        <div id="thread"></div>
+        <button id="shuffle">
+          <svg><use href="#repeat" /></svg><span></span>
+        </button>
+      </aside>
+    </main>
+    <footer>
+      <div class="transport">
+        <button id="reset" title="Return to the first memory" aria-label="Return to the first memory">
+          <svg><use href="#repeat" /></svg>
+        </button>
+        <button id="prev" aria-label="Previous memory" title="Previous memory">
+          <svg style="transform: rotate(180deg)"><use href="#next" /></svg>
+        </button>
+        <button id="go" aria-label="Play review">
+          <svg><use href="#play" /></svg>
+        </button>
+        <button id="nextButton" aria-label="Next memory" title="Next memory">
+          <svg><use href="#next" /></svg>
+        </button>
+        <button id="speed" aria-label="Change playback speed">1×</button>
+      </div>
+      <section class="review">
+        <div class="line">
+          <span>Review timeline <b id="progress"></b></span><span id="coverage"></span>
+        </div>
+        <div id="ticks"></div>
+      </section>
+    </footer>
+    <dialog id="dialog">
+      <div id="content"></div>
+      <button id="closeButton" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+    </dialog>
+    <script src="/public/memory-chorus-assets/scenes.js"></script>
+    <script src="/public/memory-chorus-assets/field.js"></script>
+    <script src="/public/memory-chorus-assets/app.js"></script>
+  </body>
+</html>
