@@ -56,6 +56,15 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  const atlas = await page.goto(base + '/planetary-atlas', {waitUntil: 'domcontentloaded'});
+  if (atlas?.ok() && await page.locator('#space #earth').count()) {
+    for (const [size, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
+      await page.setViewportSize({width, height});
+      await page.locator('#labels .city:visible').first().waitFor({timeout: 20000});
+      await page.screenshot({path: join(output, 'planetary-atlas-' + size + '.png'), animations: 'disabled'});
+    }
+    await page.setViewportSize({width: 1440, height: 900});
+  }
   // Bill 99's daily cultural spotlights work without a vote-service response.
   const dailyPicksResponse=await page.goto(base+'/public/museum-daily-picks.html',{waitUntil:'domcontentloaded'});
   if(!remote||(dailyPicksResponse?.ok()&&await page.locator('#book-spotlight').count())){
