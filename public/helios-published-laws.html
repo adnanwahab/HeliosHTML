@@ -20,6 +20,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .sitebar{height:78px;position:fixed;z-index:30;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:0 clamp(20px,4.2vw,74px);background:linear-gradient(180deg,#090a19f0,#090a19b8);backdrop-filter:blur(15px);border-bottom:1px solid #ffffff20}
 .brand{text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.15em;white-space:nowrap}.brand span{color:var(--pink)}
 .blog-nav{display:inline-flex;align-items:center;min-height:44px;padding:4px;color:var(--pink);font-size:14px;font-weight:750;text-decoration:none}
+.atlas-link{color:#9ce7ff;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:36px;text-decoration:none;font-weight:750;font-size:14px}
+.atlas-link:hover{color:white}
+@media(max-width:1240px){.sitebar .sitebar-note{display:none}.sitebar{gap:14px}}
+@media(max-width:920px){.sitebar #current-position{display:none}.sitebar{gap:10px;padding-inline:14px}}
+@media(max-width:690px){.atlas-link span{display:none}.sitebar .counter{display:none}}
+@media(max-width:420px){.sitebar .brand{letter-spacing:.05em}.sitebar #open-picker{letter-spacing:0;padding-inline:7px;white-space:nowrap}.sitebar .atlas-link{min-width:28px}}
+@media(max-width:365px){.sitebar .brand span{display:none}header.sitebar{padding-inline:6px;gap:4px}}
 .sitebar-note{color:#c5bbd1;font-size:11px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .header-spacer{flex:1}
 .counter{font-size:12px;letter-spacing:.12em;color:#d9d0e4;white-space:nowrap}.counter b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
@@ -161,6 +168,7 @@ h1,h2,h3,p{margin-top:0}
  <a class="brand" href="../index.html">✳ HELIOS<span> AI</span></a>
  <div class="sitebar-note">Public bill design studio</div>
  <div class="header-spacer"></div>
+ <a class="atlas-link" href="/planetary-atlas" aria-label="Planetary Atlas" title="Planetary Atlas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></svg><span>Atlas</span></a>
  <a class="blog-nav" id="blog-link" href="./helios-blog.html">Blog</a>
  <a class="nav-button" id="view-toggle" href="/?view=alternate">Alternate view</a>
  <div class="counter" aria-live="polite">BILL <b id="current-number">01</b><span id="current-position"> · 1 / 47</span></div>

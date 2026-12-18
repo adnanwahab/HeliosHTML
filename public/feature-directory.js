@@ -2,8 +2,11 @@ import {FEATURE_ROUTES,FEATURE_GROUPS,staticFeatureHref,rewriteStaticFeatureLink
 
 const $=id=>document.getElementById(id),states=new Map();
 const staticMode=document.querySelector('meta[name="helios-mode"]')?.content==='static';
-const descriptions={'Explore':'Six ways to start. No shared database required.','Participate':'Make something real, with a receipt you can trust.','Research together':'A shared question. Many perspectives. Human review.'};
-const symbols={'Explore':['✳','◈','◎','◌','▤','✎'],'Participate':['✓','＋','◉','⑂','✦','✉'],'Research together':['✺','▦','◇']};
+const browserCount=FEATURE_ROUTES.filter(item=>item.kind==='browser').length;
+const sharedCount=FEATURE_ROUTES.length-browserCount;
+document.querySelector('[data-filter="all"]').textContent='All '+FEATURE_ROUTES.length+' features';
+const descriptions={'Explore':'Explore locally without a shared database.','Participate':'Make something real, with a receipt you can trust.','Research together':'A shared question. Many perspectives. Human review.'};
+const symbols={'Explore':['✳','◈','◉','◎','◌','▤','✎'],'Participate':['✓','＋','◉','⑂','✦','✉'],'Research together':['✺','▦','◇']};
 let filter='all',requestNumber=0;
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 
@@ -38,7 +41,7 @@ function render(){
 
 async function checkConnections(){
   const ticket=++requestNumber;$('refresh-capabilities').disabled=true;$('directory-status').textContent='Checking which shared tools are available on this deployment…';
-  if(staticMode){for(const feature of FEATURE_ROUTES.filter(item=>item.kind==='server'))states.set(feature.id,{available:false,reason:'This static preview has no shared backend. You can explore the interface; no shared records are saved.'});$('directory-status').textContent='Static preview · 6 browser tools. Shared services are not connected.';$('refresh-capabilities').disabled=false;render();return;}
+  if(staticMode){for(const feature of FEATURE_ROUTES.filter(item=>item.kind==='server'))states.set(feature.id,{available:false,reason:'This static preview has no shared backend. You can explore the interface; no shared records are saved.'});$('directory-status').textContent=`Static preview · ${browserCount} browser tools. Shared services are not connected.`;$('refresh-capabilities').disabled=false;render();return;}
   try{
     const response=await fetch('/api/features',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});
     const data=await response.json();if(!response.ok||!Array.isArray(data.features))throw Error('Capability response unavailable');
@@ -46,7 +49,7 @@ async function checkConnections(){
     states.clear();for(const feature of data.features)if(FEATURE_ROUTES.some(item=>item.id===feature.id))states.set(feature.id,feature);
     for(const feature of FEATURE_ROUTES.filter(item=>item.kind==='server'))if(!states.has(feature.id))states.set(feature.id,{available:false,reason:'This deployment did not report a connection for this feature.'});
     const count=FEATURE_ROUTES.filter(item=>item.kind==='server'&&states.get(item.id)?.available===true).length;
-    $('directory-status').textContent=`6 browser tools · ${count} of 9 shared capabilities available here. Checked just now; each shared action still needs its own confirmation.`;
+    $('directory-status').textContent=`${browserCount} browser tools · ${count} of ${sharedCount} shared capabilities available here. Each shared action needs its own confirmation.`;
   }catch{
     if(ticket!==requestNumber)return;
     for(const feature of FEATURE_ROUTES.filter(item=>item.kind==='server'))states.set(feature.id,{available:false,reason:'Connection could not be verified. Open the tool for its current status; your browser drafts remain available.'});

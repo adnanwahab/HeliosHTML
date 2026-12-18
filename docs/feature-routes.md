@@ -1,6 +1,6 @@
 # Helios features, routes, and backend setup
 
-Open **`/features`** for the directory of all 15 features. Each card includes its
+Open **`/features`** for the directory of all features. Each card includes its
 route, where work is saved, and the capability reported by this deployment.
 `GET /api/features` provides that public capability list without credentials or
 account data. It checks the configured runtime, not provider billing or delivery:
@@ -13,6 +13,7 @@ from observed active worker leases.
 | --- | --- | --- | --- |
 | Landing page | `/` | None for viewing or local drafting | Existing civic workshop and an All features entry. Sharing is an explicit later action. |
 | Three.js / WebGPU experiences | `/experiences` | None for the graphics | Existing interactive experience collection; graphics support depends on the browser/device. |
+| Planetary Atlas | `/planetary-atlas` | None | Five layers, 52 fictional city stories, 100 policy scenarios per city and browser-local saved views. |
 | World suitability map | `/world-map` | None | Browser calculations, five preference controls, and shareable URL state. |
 | Synthetic population simulations | `/simulate` | None for simulation | Consensus World, editable assumptions and comparisons, distinct from recorded human votes. Optional AI uses the drafting API below. |
 | Browse 100 core bills plus supplemental Bill 311 | `/bills` (legacy `/laws`) | None required; optional `GET /api/catalog`, `GET /api/laws/:id` | Bundled editorial catalog, with connected versions/history when available. Existing `HGP-` proposal receipt links are preserved. |
