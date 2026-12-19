@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
-  "asOf": "2026-12-09",
+  "asOf": "2026-12-18",
   "capacity": 100,
-  "description": "47 numbered public design slots (#1–#45, #99 and #100): 46 editorial draft concepts and one intentionally open slot (#15). Positions #46–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 46,
+  "description": "48 numbered public design slots (#1–#46, #99 and #100): 47 editorial draft concepts and one intentionally open slot (#15). Positions #47–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 47,
   "slots": [
     {
       "number": 1,
@@ -418,6 +418,15 @@
       "summary": "Imagine books whose illustrations rise into explorable scenes above the pages. Open three original books—a star atlas, a living garden, and a future city—turn their pages, and rotate nine little 3D worlds.",
       "safeguards": "A browser reading prototype with original text and geometry. The hologram is a 3D screen illustration; physical projection hardware, book uploading, and publishing remain future concepts.",
       "demo": "/public/hologram-books.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 46,
+      "title": "Movo · Robotic Moving",
+      "category": "Housing & mobility",
+      "summary": "Pilot a robotic moving service that scans both homes with LiDAR. Preview where furniture will fit, approve the layout and track each item from pickup to its new room.",
+      "safeguards": "Require consent before scanning, let residents exclude rooms and delete scans, and provide human help for missing or damaged items.",
+      "demo": "/movo",
       "status": "editorial_draft"
     },
     {

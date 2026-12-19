@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
-const MAX_SEQUENTIAL=45;
+const MAX_SEQUENTIAL=46;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
