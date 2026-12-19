@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060811">
+<meta name="description" content="Explore 100 civilizations over 50 years and see how eight billion simulated voters choose where to live. Change voter priorities and compare the results.">
+<title>100 Worlds · Helios Civilization Simulator</title>
+<link rel="stylesheet" href="/public/civilizations/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="mast">
+    <a class="brand" href="/?bill=19" aria-label="Helios Global Consensus">
+      <svg id="sun" viewBox="-21 -21 42 42" width="38" height="38" fill="none" stroke="currentColor" aria-hidden="true"><circle r="9.4" stroke-width="1.7"/><circle r="6.6" fill="currentColor" stroke="none"/></svg>HELIOS
+    </a>
+    <nav id="modes" aria-label="Simulator views">
+      <button data-mode="orbit" aria-pressed="true"><i data-icon="orbit"></i>Orbit</button>
+      <button data-mode="rankings"><i data-icon="chart"></i>Rankings</button>
+      <button data-mode="compare"><i data-icon="columns"></i>Compare</button>
+    </nav>
+    <div class="tools">
+      <button class="outline" id="priorities" aria-label="Voter priorities"><i data-icon="sliders"></i><span>Voter priorities</span></button>
+      <button class="icon-btn" aria-label="How the simulation works" title="How the simulation works" id="help"><i data-icon="help"></i></button>
+    </div>
+  </header>
+  <main id="stage">
+    <section id="orbit" aria-label="Orbital view of the voting results">
+      <div id="map" role="group" aria-label="Select a planet or use Rankings for the full list. Drag horizontally to rotate the orbits."></div>
+      <div class="identity">
+        <h1>100 Worlds</h1>
+        <div class="population"><i data-icon="users"></i> 8 billion simulated voters</div>
+        <button id="leader" hidden></button>
+      </div>
+      <div id="view-tools">
+        <div class="zoom">
+          <button id="closer" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <button id="farther" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button id="center" title="Reset orbit" aria-label="Reset orbit"><i data-icon="target"></i></button>
+        </div>
+        <span id="gesture"><i data-icon="drag"></i> Drag to rotate</span>
+      </div>
+      <aside id="detail" class="glass">
+        <div class="row">
+          <div class="rank" id="rank"></div>
+          <div class="switcher">
+            <button class="icon-btn" id="prev" title="Previous in rankings" aria-label="Previous in rankings"><i data-icon="prev"></i></button>
+            <button class="icon-btn" id="next" title="Next in rankings" aria-label="Next in rankings"><i data-icon="next"></i></button>
+          </div>
+        </div>
+        <div class="summary">
+          <h2 id="name"></h2>
+          <div id="philosophy"></div>
+        </div>
+        <p id="policy"></p>
+        <div class="tally">
+          <div class="row"><span class="eyebrow">First-choice votes</span><b id="percent"></b></div>
+          <div id="votes"></div>
+        </div>
+        <div id="metrics"></div>
+        <button id="vote" class="primary"></button>
+        <div id="ballotNote" hidden></div>
+      </aside>
+    </section>
+    <section id="rankings" class="page" hidden>
+      <div class="page-head"><div><h2>World rankings</h2><p>8,000,000,000 simulated votes · <span id="count"></span></p></div>
+        <div class="filters">
+          <input aria-label="Search by world" type="search" placeholder="Search worlds" id="search">
+          <select aria-label="Filter by philosophy" id="filter"><option value="">All philosophies</option></select>
+        </div>
+      </div>
+      <div class="ranking-table" role="list" id="results"></div>
+    </section>
+    <section id="compare" class="page" hidden>
+      <div class="page-head"><div><h2>Compare worlds</h2><p>Choose any two civilizations to compare life in the same year.</p></div></div>
+      <div class="versus">
+        <article class="glass"><select id="left" aria-label="First civilization"></select><div id="leftDetail"></div></article>
+        <article class="glass"><select id="right" aria-label="Second civilization"></select><div id="rightDetail"></div></article>
+      </div>
+    </section>
+  </main>
+  <footer class="timeline">
+    <button class="play" id="play" title="Play 50 years" aria-label="Play 50 years"><i data-icon="play"></i></button>
+    <div class="moment"><span class="eyebrow">Simulation</span><strong>Year <span id="year">50</span></strong></div>
+    <div class="scrub">
+      <output id="shock" hidden></output>
+      <input id="clock" aria-label="Simulation year" min="0" max="50" value="50" type="range">
+      <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div>
+    </div>
+    <button id="speed" title="Change playback speed" aria-label="Change playback speed">1×</button>
+    <button id="restart" class="icon-btn" title="Return to year zero" aria-label="Return to year zero"><i data-icon="restart"></i></button>
+  </footer>
+</div>
+<dialog id="settings" aria-labelledby="settings-title" class="glass popup">
+  <form id="weights">
+    <div class="row"><h2 id="settings-title">Voter priorities</h2><button type="button" class="icon-btn close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p>Change how much each group values an outcome. At 1×, groups keep their original preferences.</p>
+    <div id="sliders"></div>
+    <div class="forecast" id="preview" aria-live="polite"></div>
+    <div class="actions"><button id="reset" type="button" class="outline">Reset</button><button class="primary" id="apply">Apply priorities</button></div>
+  </form>
+</dialog>
+<dialog id="about" aria-labelledby="about-title" class="glass popup">
+  <div class="row"><h2 id="about-title">How it works</h2><button class="icon-btn close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Which world would you choose to live in? Each planet pairs one of ten political philosophies with one of ten policies. Select a planet to read its rules. Compare reveals the trade-offs.</p>
+  <h3>50 years of change</h3>
+  <p>All worlds start at 50 out of 100 on five measures. Each year they move 12% toward hypothetical targets. Policy effects build over 15 years. Freedom affects prosperity, equality affects stability, and growth puts pressure on nature.</p>
+  <p>Each world faces the same supply shock in years 8–11, automation boom in years 22–25 and heat wave in years 37–41.</p>
+  <h3>Eight billion simulated votes</h3>
+  <p>Each of 1,000 groups represents eight million people with a mix of priorities. Each year the groups split their first choices across the 100 worlds. Higher weighted scores attract more votes using a softmax model. Rounding preserves the exact total.</p>
+  <p>The world with the most votes ranks first. The center shows your selected world. The next largest planets show other leading choices. When you press play, gold particles flow toward the leading planets. More votes produce denser streams. Use Rankings to find any world.</p>
+  <p>This is a fictional simulation. It uses no real ballots or polling data. Your own vote stays separate on this device. You can change or withdraw it at any time.</p>
+  <div class="engine">Three.js · <span id="engine">Initializing</span></div>
+</dialog>
+<div id="message" role="status"></div>
+<script type="module" src="/public/civilizations/main.js"></script>
+</body>
+</html>

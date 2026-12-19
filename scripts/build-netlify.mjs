@@ -77,6 +77,14 @@ const workshopHtml = originalWorkshop
 await writeFile(join(out, 'workshop.html'), workshopHtml);
 await cp(join(root, 'public'), join(out, 'public'), {recursive: true});
 // The published bill studio is the new homepage. The dedicated /laws route stays intact.
+// The civilization simulator uses the WebGPU renderer and its WebGL 2 fallback.
+// Keep the module pair and its license together without publishing node_modules.
+const worldsDir = join(out, 'public', 'civilizations');
+for (const name of ['three.core.min.js', 'three.webgpu.min.js']) {
+  await copyFile(join(root, 'node_modules', 'three', 'build', name), join(worldsDir, name));
+}
+await copyFile(join(root, 'node_modules', 'three', 'LICENSE'), join(worldsDir, 'three.LICENSE.txt'));
+
 const publishedBills = await readFile(join(out, 'public', 'helios-published-laws.html'), 'utf8');
 const originalBillDefault = "ALIASES[String(raw||'').toUpperCase()]||1";
 if (!publishedBills.includes(originalBillDefault)) throw new Error('Published bill selection initializer changed');

@@ -51,6 +51,16 @@
   to = "/public/helios-published-bills.json"
   status = 200
 
+[[redirects]]
+  from = "/civilizations"
+  to = "/public/civilizations/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/civilizations/"
+  to = "/public/civilizations/index.html"
+  status = 200
+
 # Planetary Atlas uses the same asset root on both clean URL variants.
 [[redirects]]
   from = "/planetary-atlas"
