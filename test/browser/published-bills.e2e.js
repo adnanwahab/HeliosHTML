@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const MAX_SEQUENTIAL=45,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
