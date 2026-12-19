@@ -267,6 +267,13 @@ function screen(b){
  for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===btn));
  s.querySelector('.note-status').textContent='Private note saved on this device; no public vote was recorded.';
  });}
+ if(n===19){
+   const worlds=document.createElement('a');
+   worlds.className='action secondary';
+   worlds.href=location.pathname.includes('/public/')?'./civilizations/index.html':'/civilizations';
+   worlds.textContent='Explore 100 Worlds';
+   s.querySelector('.actions .action').after(worlds);
+ }
  if(n===14){
    const movo=document.createElement('a');
    movo.className='action secondary';
