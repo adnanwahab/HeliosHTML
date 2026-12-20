@@ -16,6 +16,7 @@ const reviewedPaths = new Set([
   '/visualizations/nyc-311-sla-accountability.html',
   '/visualizations/lifestream-relationships.html',
   '/visualizations/same-event-different-stories.html',
+  '/visualizations/rumor-mill-pixel-market.html',
   '/visualizations/portmanteau-arcology.html',
   '/visualizations/therapy-for-8-billion.html',
   '/visualizations/courtroom-of-the-future-wikipedia-exhibit.html',
@@ -71,4 +72,15 @@ test('the idea-forming exhibit leaves public Bill 15 unassigned',()=>{
   const entry=map.bills.find(item=>item.bill===15);
   assert.match(entry.note,/remains open/i);
   assert.ok(entry.exhibits.every(exhibit=>exhibit.kind==='related'));
+});
+
+test('News and Psychohistory launch the same playable Rumor Mill exhibit',()=>{
+  for(const number of [7,17]){
+    const entry=map.bills.find(item=>item.bill===number);
+    const game=entry.exhibits.find(exhibit=>exhibit.path==='/visualizations/rumor-mill-pixel-market.html');
+    assert.ok(game,'missing Rumor Mill on bill '+number);
+    assert.equal(game.title,'Rumor Mill · Pixel Market');
+    assert.equal(game.embed,true);
+    assert.equal(game.kind,'direct');
+  }
 });
