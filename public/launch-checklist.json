@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Helios",
-  "updatedAt": "2026-11-26T18:47:15Z",
+  "updatedAt": "2026-12-21T16:01:40Z",
   "launchTarget": "2026-12-01",
   "timezone": "America/Chicago",
   "sourcePR": "https://github.com/adnanwahab/HeliosHTML/pull/108",
@@ -451,7 +451,7 @@
       "title": "Publish weekly progress, accepted contributions and upcoming challenges.",
       "status": "done",
       "owner": "Community maintainer",
-      "summary": "The initial public progress report is published with the merged foundation, pending follow-up work, verified accomplishments, unresolved gates and next challenges. Future factual reports are scheduled for Monday mornings around 9 a.m. Chicago time, starting November 30.",
+      "summary": "The November 25 initial report and December 7, 14 and 21 weekly reports are published. The December 21 report covers December 14–20 merged work, available CI/review evidence, observed participation limits, unresolved gates and three next challenges. These dated publications do not establish uninterrupted weekly cadence or sustained response-time compliance.",
       "evidence": [
         {
           "label": "Published progress report #109",
@@ -460,6 +460,18 @@
         {
           "label": "Weekly progress template",
           "url": "https://github.com/adnanwahab/HeliosHTML/blob/feat/contributor-launch/docs/launch/community-operations.md#weekly-progress-update"
+        },
+        {
+          "label": "Weekly progress 2026-12-07 (#130)",
+          "url": "https://github.com/adnanwahab/HeliosHTML/issues/130"
+        },
+        {
+          "label": "Weekly progress 2026-12-14 (#168)",
+          "url": "https://github.com/adnanwahab/HeliosHTML/issues/168"
+        },
+        {
+          "label": "Weekly progress 2026-12-21 (#175)",
+          "url": "https://github.com/adnanwahab/HeliosHTML/issues/175"
         }
       ],
       "nextAction": null,
