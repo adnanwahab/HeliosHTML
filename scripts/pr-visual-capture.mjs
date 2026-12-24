@@ -124,7 +124,7 @@ try {
     await page.setViewportSize({width:1440,height:900});
   }
   // Exact index routes for the newly authorized, non-contiguous bill numbers.
-  for (const number of [...Array.from({length:MAX_SEQUENTIAL-18},(_,i)=>i+19),99,100]) {
+  for (const number of [...Array.from({length:MAX_SEQUENTIAL-18},(_,i)=>i+19),50,99,100]) {
     const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
