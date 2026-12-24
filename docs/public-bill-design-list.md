@@ -2,8 +2,8 @@
 
 Source of truth: `public/helios-published-bills.json`. This is the **approved public display list**, not a database of enacted legislation.
 
-- 100 potential design spaces; **48 numbered panels** appear at #1–#46, #99, and #100. Positions #47–#98 remain unpublished.
-- **47 editorial draft ideas**, with #15 intentionally empty.
+- 100 potential design spaces; **49 numbered panels** appear at #1–#46, #50, #99, and #100. Positions #47–#49 and #51–#98 remain unpublished.
+- **48 editorial draft ideas**, with #15 intentionally empty.
 - Slots appear in user-approved order: Free Weed (#1), Neuralink 311 Pensieve (#2), UBI (#3), Longevity (#4), corporate 311 (#5), relationship app (#6), Rainbow Brain (#7), nitrous safety (#8), arcology (#9), therapy (#10), Dr. Katz discussion (#11), courtroom of the future (#12), Dynamicland (#13), autonomous vehicles (#14), open (#15), space camps (#16), psychohistory (#17), SimTube (#18), Global Consensus (#19), Longevity Clock and fictional Zerg biotech research (#20), StarCraft in Real Life (#21), biotech reactors and 10× medical research funding (#22), Making Hogsmeade in Reality (#23), Molecular Combiner (#24), Less Punishment in the World (#25), Measure 13 Hows in Every Neighborhood (#26), Robot Nurse / Medic (#27), Private Journal / Memory Calendar / Rooms (#28), Concern to Proposal (#29), Conditions for Support (#30), Public Cloud (#31), Daily Voting (#32), Spy Romance (#33), Rainbow Brain Network (#34), City Concerts & Poi (#35), Braindance (#36), Lowering Legal Latency (#37), Replay Analyzer (#38), Fusion Reactor (#39), Inception / Shared Dreams & the Honmoon (#40), Mushroom World (#41), Pachinko Systems (#42), Subsidized Babysitting (#43), Dyson Sphere / Star Forge (#44), Hologram Books (#45), Digital Pensieve (#99), and “Fake news or grand design or improv comedy?” (#100).
 - #1 includes the user-requested personal note, “My yoga teachers said, ‘Smoke weed every day.’” The same attributed note appears on `/public/free-weed-bill.html`.
 - #10 includes the user-proposed target of 300 million care and support jobs, displayed as a target rather than a validated employment forecast. Roles, funding, workforce capacity, and employment effects remain to be specified and evaluated. The same target appears at `/public/therapy-for-8-billion.html#jobs-target`.
@@ -30,6 +30,7 @@ Source of truth: `public/helios-published-bills.json`. This is the **approved pu
 - #42 opens `/public/pachinko-systems.html`, a seeded discrete routing analogy with nine system lenses, generated tokens, a capacity-limited queue, feedback, and outcome counts. It makes no universal-model, physical-accuracy, or predictive claim. The earlier `/public/pachinko-lab.html` remains intact.
 - #43 opens `/public/subsidized-babysitting.html`, reusing the existing `childcareBudget` arithmetic for a family/public/caregiver payment explorer. Assumptions are illustrative USD, exclude program overhead, and do not establish an active benefit. The separate HGA-031 research identity remains unchanged.
 - #44 opens `/public/dyson-star-forge.html`, an original Three.js orbital collector swarm, star, relay, and factory with collector-count, route, motion, reset, and component controls plus an SVG fallback. NASA supplies the technosignature context; the Star Forge from Knights of the Old Republic is explicitly a fictional analogy. There is no operating facility or delivery claim.
+- #50 offers [Sulforaphane Farms for Every Home](/?bill=50).
 - #46 opens [Movo](/movo) for a robotic moving walkthrough.
 - #45 opens `/public/hologram-books.html`: three original books, three pages each, with nine explorable Three.js illustrations above an open book. Native page navigation, book selection, projection visibility, motion and camera controls remain separate from the shared ETA widget. A static SVG/readable-page fallback is available; physical holography, uploading and publishing are proposed, not implemented.
 - #99 is titled “Digital Pensieve” and embeds the [Digital Pensieve Museum](https://digital-pensieve.fly.dev/) as an interactive exhibit, with a full-screen original-page link. Its iframe is lazy-loaded and has an accessible title. Bill 100 keeps its existing title, number, and Daily Quest Club link.
@@ -43,7 +44,7 @@ Source of truth: `public/helios-published-bills.json`. This is the **approved pu
 
 ## Canonical visitor routes
 
-`/?bill=N`, `/laws?bill=N` (N=1–46, 99, or 100), `/votes`, `/heliosai_acts_orbit`, and legacy HTML entry points → `/public/helios-published-laws.html`.
+`/?bill=N`, `/laws?bill=N` (N=1–46, 50, 99, or 100), `/votes`, `/heliosai_acts_orbit`, and legacy HTML entry points → `/public/helios-published-laws.html`.
 
 `/published-bills.json` → `/public/helios-published-bills.json`.
 
@@ -56,7 +57,7 @@ Generic `/api/catalog` and `/api/laws` remain legacy R&D APIs; they may return t
 - Each proposal uses its own minimum one-viewport-height screen, including open slots.
 - Every adjacent screen is separated by an exact **1px dotted pink border**.
 - Deep links select the corresponding screen and scroll to it on load, while scrolling updates `?bill=N`.
-- Readers can use the **ALL 48** jump dialog, next links, keyboard navigation, and external demo links. Navigation follows published slot order, including #19 → #20 → #21 → #22 → #23 → #24 → #25 → #26 → #27 → #28 → #29 → #30 → #31 → #32 → #33 → #34 → #35 → #36 → #37 → #38 → #39 → #40 → #41 → #42 → #43 → #44 → #45 → #99 → #100.
+- Readers can use the **ALL 49** jump dialog, next links, keyboard navigation, and external demo links. Navigation follows published slot order, including #19 → #20 → #21 → #22 → #23 → #24 → #25 → #26 → #27 → #28 → #29 → #30 → #31 → #32 → #33 → #34 → #35 → #36 → #37 → #38 → #39 → #40 → #41 → #42 → #43 → #44 → #45 → #46 → #50 → #99 → #100.
 - Browser-local response notes are private and use a new `helios.published.v2.reading.*` key namespace to avoid confusing old per-number notes after reordering.
 - Global Consensus uses `helios.published.v3.reading.global-consensus`, so the former Bill 19 response is not attributed to the new proposal. Biotech Reactors uses `helios.published.v3.reading.biotech-reactors` and reads the former Bill 19 response as a fallback, preserving it at Bill 22 without deleting the original local value.
 - All content is explicitly described as editorial, not enacted or a public vote.
@@ -88,7 +89,7 @@ Final image prompt:
 ## Publishing protocol
 
 1. Require explicit user approval before editing numbered public slots.
-2. Keep #15 open and slots #47–#98 unpublished until an authorized new list is provided. The December 9, 2026 requests explicitly authorize Global Consensus #19, Biotech Reactors #22, Making Hogsmeade in Reality #23, Molecular Combiner #24, Less Punishment in the World #25, Measure 13 Hows in Every Neighborhood #26, new pages #27–#45, and Digital Pensieve #99, while retaining #20, #21, and #100.
+2. Keep #15 open and slots #47–#49 and #51–#98 unpublished until an authorized new list is provided. The December 9, 2026 requests explicitly authorize Global Consensus #19, Biotech Reactors #22, Making Hogsmeade in Reality #23, Molecular Combiner #24, Less Punishment in the World #25, Measure 13 Hows in Every Neighborhood #26, new pages #27–#45, and Digital Pensieve #99, while retaining #20, #21, and #100.
 3. Keep editorial drafts, open slots and prototype games distinct.
 4. Don't call device-local reading notes public votes.
 5. Run `node --test test/helios-published-bills.test.js` and `npm run build` before merging.

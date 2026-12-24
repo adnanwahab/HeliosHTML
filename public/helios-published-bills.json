@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
-  "asOf": "2026-12-18",
+  "asOf": "2026-12-24",
   "capacity": 100,
-  "description": "48 numbered public design slots (#1–#46, #99 and #100): 47 editorial draft concepts and one intentionally open slot (#15). Positions #47–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 47,
+  "description": "49 numbered public design slots (#1–#46, #50, #99 and #100): 48 editorial draft concepts and one intentionally open slot (#15). Positions #47–#49 and #51–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 48,
   "slots": [
     {
       "number": 1,
@@ -427,6 +427,15 @@
       "summary": "Pilot a robotic moving service that scans both homes with LiDAR. Preview where furniture will fit, approve the layout and track each item from pickup to its new room.",
       "safeguards": "Require consent before scanning, let residents exclude rooms and delete scans, and provide human help for missing or damaged items.",
       "demo": "/movo",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 50,
+      "title": "Sulforaphane Farms for Every Home",
+      "category": "Food & urban agriculture",
+      "summary": "Offer every household a countertop broccoli sprout farm, reusable trays and seed refills. Residents who prefer a shared garden could reserve a shelf in their building or neighborhood library. Compare cost per harvest, water use and how many families still grow after six months.",
+      "safeguards": "Participation is voluntary. Include raw sprout safety guidance, seed lot tracking and recall alerts. Offer mature broccoli as an alternative. Make no promises about sulforaphane dose or health outcomes.",
+      "demo": null,
       "status": "editorial_draft"
     },
     {
