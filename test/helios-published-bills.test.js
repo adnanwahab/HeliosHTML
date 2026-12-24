@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+3;
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
 test('public design display preserves authorized bill IDs and the open slot',()=>{
@@ -10,7 +10,7 @@ test('public design display preserves authorized bill IDs and the open slot',()=
  assert.equal(catalog.schemaVersion,2);
  assert.equal(catalog.slots.find(s=>s.number===46).demo,'/movo');
  assert.equal(catalog.slots.length,PUBLIC_COUNT);
- assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:MAX_SEQUENTIAL},(_,i)=>i+1),99,100]);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:MAX_SEQUENTIAL},(_,i)=>i+1),50,99,100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
  assert.equal(catalog.slots.filter(s=>s.title).length,PUBLIC_COUNT-1);
  assert.equal(catalog.publishedDraftCount,PUBLIC_COUNT-1);
