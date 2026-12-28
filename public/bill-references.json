@@ -1,0 +1,1423 @@
+{
+  "1": {
+    "title": "Free Weed",
+    "papers": [
+      {
+        "title": "The implementation and public health impacts of cannabis legalization in Canada: a systematic review",
+        "authors": "Hall et al.",
+        "year": 2023,
+        "venue": "Addiction",
+        "url": "https://doi.org/10.1111/add.16274",
+        "note": "Reviews changes in cannabis use and hospital visits after legalization in Canada, where public subsidies were outside the study’s scope."
+      },
+      {
+        "title": "Evaluating the association between cannabis decriminalization and legalization and cannabis arrests and related disparities: A Systematic review",
+        "authors": "McCarthy et al.",
+        "year": 2025,
+        "venue": "International Journal of Drug Policy",
+        "url": "https://doi.org/10.1016/j.drugpo.2025.104705",
+        "note": "Compares changes in cannabis arrests and disparities across policy approaches in the US and Canada."
+      },
+      {
+        "title": "Price elasticity of cannabis demand in legal adult-use cannabis markets: Evidence from retail scanner data in the United States",
+        "authors": "Cooper & Shi",
+        "year": 2026,
+        "venue": "Addiction",
+        "url": "https://doi.org/10.1111/add.70664",
+        "note": "Uses US retail sales to estimate how purchases change with the price of cannabis flower."
+      }
+    ]
+  },
+  "2": {
+    "title": "Neuralink · 311 Pensieve",
+    "papers": [
+      {
+        "title": "Supporting older and younger adults' memory for recent everyday events: A prospective sampling study using SenseCam",
+        "authors": "Mair et al.",
+        "year": 2017,
+        "venue": "Consciousness and Cognition",
+        "url": "https://doi.org/10.1016/j.concog.2017.02.008",
+        "note": "Tests how reviewing wearable-camera images helps people recall events two weeks later."
+      },
+      {
+        "title": "A high-performance speech neuroprosthesis",
+        "authors": "Willett et al.",
+        "year": 2023,
+        "venue": "Nature",
+        "url": "https://doi.org/10.1038/s41586-023-06377-x",
+        "note": "The implant decoded one participant’s attempted speech, a much narrower task than recording memories."
+      },
+      {
+        "title": "Brain-computer interface (BCI) researcher perspectives on neural data ownership and privacy",
+        "authors": "Naufel & Klein",
+        "year": 2020,
+        "venue": "Journal of Neural Engineering",
+        "url": "https://doi.org/10.1088/1741-2552/ab5b7f",
+        "note": "Surveys researchers on who should control neural recordings after a study ends."
+      }
+    ]
+  },
+  "3": {
+    "title": "UBI for Everybody!",
+    "papers": [
+      {
+        "title": "The Labor Market Impacts of Universal and Permanent Cash Transfers: Evidence from the Alaska Permanent Fund",
+        "authors": "Jones & Marinescu",
+        "year": 2022,
+        "venue": "American Economic Journal: Economic Policy",
+        "url": "https://doi.org/10.1257/pol.20190299",
+        "note": "Examines how Alaska’s annual dividend affected employment and part-time work."
+      },
+      {
+        "title": "Mechanics of replacing benefits systems with a basic income: Comparative results from a microsimulation approach",
+        "authors": "Browne & Immervoll",
+        "year": 2018,
+        "venue": "OECD Social, Employment and Migration Working Papers",
+        "url": "https://doi.org/10.1787/ec38a279-en",
+        "note": "Models which households could gain or lose when a basic income replaces existing benefits."
+      },
+      {
+        "title": "Removing Welfare Traps: Employment Responses in the Finnish Basic Income Experiment",
+        "authors": "Verho et al.",
+        "year": 2022,
+        "venue": "American Economic Journal: Economic Policy",
+        "url": "https://doi.org/10.1257/pol.20200143",
+        "note": "Tests the employment effects of a monthly basic income among Finnish unemployment benefit recipients."
+      }
+    ]
+  },
+  "4": {
+    "title": "Longevity & Medical Discovery Act",
+    "papers": [
+      {
+        "title": "The applied value of public investments in biomedical research",
+        "authors": "Li et al.",
+        "year": 2017,
+        "venue": "Science",
+        "url": "https://doi.org/10.1126/science.aal0010",
+        "note": "Traces links between NIH grants and patents, one way to track discoveries before long-term health data arrive."
+      },
+      {
+        "title": "Global Healthspan-Lifespan Gaps Among 183 World Health Organization Member States",
+        "authors": "Garmany & Terzic",
+        "year": 2024,
+        "venue": "JAMA Network Open",
+        "url": "https://doi.org/10.1001/jamanetworkopen.2024.50241",
+        "note": "Compares total life expectancy with healthy life expectancy across countries, a baseline for the proposed clock."
+      },
+      {
+        "title": "Estimating the returns to UK publicly funded cancer-related research in terms of the net value of improved health outcomes",
+        "authors": "Glover et al.",
+        "year": 2014,
+        "venue": "BMC Medicine",
+        "url": "https://doi.org/10.1186/1741-7015-12-99",
+        "note": "Estimates the value of health gains attributable to public and charitable cancer research funding in the UK."
+      }
+    ]
+  },
+  "5": {
+    "title": "311 for Companies — Public Issue Logging Act",
+    "papers": [
+      {
+        "title": "Public Disclosure and Consumer Financial Protection",
+        "authors": "Dou & Roh",
+        "year": 2024,
+        "venue": "Journal of Financial and Quantitative Analysis",
+        "url": "https://doi.org/10.1017/S0022109023000613",
+        "note": "Examines how mortgage applications and complaints changed after a US regulator published bank complaint data."
+      },
+      {
+        "title": "Potholes, 311 reports, and a theory of heterogeneous resident demand for city services",
+        "authors": "Cook et al.",
+        "year": 2024,
+        "venue": "Policy Studies Journal",
+        "url": "https://doi.org/10.1111/psj.12540",
+        "note": "Shows how unequal participation in Houston’s 311 system can obscure the needs of some neighborhoods."
+      },
+      {
+        "title": "Unequal Responsiveness in City Service Delivery: Evidence from 42 Million 311 Calls",
+        "authors": "Hamel & Holliday",
+        "year": 2024,
+        "venue": "Quarterly Journal of Political Science",
+        "url": "https://doi.org/10.1561/100.00022089",
+        "note": "Shows why comparing response times across neighborhoods requires accounting for the types of requests residents submit."
+      }
+    ]
+  },
+  "6": {
+    "title": "Fairer Dating Apps & Consent-First Connection",
+    "papers": [
+      {
+        "title": "Online Dating as Context to Design Sexual Consent Technology with Women and LGBTQ+ Stakeholders",
+        "authors": "Zytko & Furlo",
+        "year": 2023,
+        "venue": "ACM CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/3544548.3580911",
+        "note": "Explores how women and LGBTQ+ participants would design consent tools for online dating."
+      },
+      {
+        "title": "Does Transparency in Moderation Really Matter? User Behavior After Content Removal Explanations on Reddit",
+        "authors": "Jhaver et al.",
+        "year": 2019,
+        "venue": "Proceedings of the ACM on Human-Computer Interaction",
+        "url": "https://doi.org/10.1145/3359252",
+        "note": "Examines user behavior after Reddit explains removals, a precedent for testing moderation notices on dating apps."
+      },
+      {
+        "title": "Online Dating Platform Safeguards and Self-Protection: How Dating Platforms Characterise, Respond to, and Safeguard Against Harms",
+        "authors": "O’Brien et al.",
+        "year": 2025,
+        "venue": "ACM CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/3706599.3719825",
+        "note": "Reviews how five dating platforms divide responsibility for safety between the company and its users."
+      }
+    ]
+  },
+  "7": {
+    "title": "Rainbow Brain — News, Design & Evidence",
+    "papers": [
+      {
+        "title": "The effect of news labels on perceived credibility",
+        "authors": "Peacock et al.",
+        "year": 2022,
+        "venue": "Journalism",
+        "url": "https://doi.org/10.1177/1464884920971522",
+        "note": "Two experiments found that readers paid little attention to labels identifying the type of news story."
+      },
+      {
+        "title": "Shifting attention to accuracy can reduce misinformation online",
+        "authors": "Pennycook et al.",
+        "year": 2021,
+        "venue": "Nature",
+        "url": "https://doi.org/10.1038/s41586-021-03344-2",
+        "note": "Tests whether prompting readers to consider accuracy changes the quality of news they share."
+      },
+      {
+        "title": "Examining the Impact of Provenance-Enabled Media on Trust and Accuracy Perceptions",
+        "authors": "Feng et al.",
+        "year": 2023,
+        "venue": "Proceedings of the ACM on Human-Computer Interaction",
+        "url": "https://doi.org/10.1145/3610061",
+        "note": "Tests how showing a visual post’s origin and edit history affects trust, including when records are incomplete."
+      }
+    ]
+  },
+  "8": {
+    "title": "Subsidized Nitrous — Refillable Cylinder Safety Act",
+    "papers": [
+      {
+        "title": "Should pipeline nitrous oxide be discontinued in secondary care: A cost-benefit analysis",
+        "authors": "Majeed & Awan",
+        "year": 2024,
+        "venue": "Saudi Journal of Anaesthesia",
+        "url": "https://doi.org/10.4103/sja.sja_791_23",
+        "note": "Estimates savings from switching to portable cylinders in one hospital, without evaluating a public subsidy."
+      },
+      {
+        "title": "A weighing method for measuring nitrous oxide leakage from hospital manifold-pipeline networks",
+        "authors": "Gaff et al.",
+        "year": 2024,
+        "venue": "Anaesthesia and Intensive Care",
+        "url": "https://doi.org/10.1177/0310057X231198123",
+        "note": "Compares cylinder depletion with recorded clinical use to estimate gas lost at one hospital."
+      },
+      {
+        "title": "Exposure to nitrous oxide in delivery suites at six Swedish hospitals",
+        "authors": "Westberg et al.",
+        "year": 2008,
+        "venue": "International Archives of Occupational and Environmental Health",
+        "url": "https://doi.org/10.1007/s00420-007-0271-3",
+        "note": "Measures midwives’ occupational exposure and compares systems for capturing waste gas."
+      }
+    ]
+  },
+  "9": {
+    "title": "The Arcology & Vertical Ecology Bill",
+    "papers": [
+      {
+        "title": "Land use, transport, and population health: estimating the health benefits of compact cities",
+        "authors": "Stevenson et al.",
+        "year": 2016,
+        "venue": "The Lancet",
+        "url": "https://doi.org/10.1016/S0140-6736(16)30067-8",
+        "note": "Models health and road injury trade-offs from denser neighborhoods and changes to transport in six cities."
+      },
+      {
+        "title": "Life cycle assessment of an urban vertical farm benchmark from construction to dismantling and recycling",
+        "authors": "Xie et al.",
+        "year": 2025,
+        "venue": "Building and Environment",
+        "url": "https://doi.org/10.1016/j.buildenv.2025.113729",
+        "note": "Estimates how electricity sources affect the climate footprint of lettuce grown in an urban vertical farm."
+      },
+      {
+        "title": "Effect of Greening Vacant Land on Mental Health of Community-Dwelling Adults: A Cluster Randomized Trial",
+        "authors": "South et al.",
+        "year": 2018,
+        "venue": "JAMA Network Open",
+        "url": "https://doi.org/10.1001/jamanetworkopen.2018.0298",
+        "note": "Tests how greening vacant lots in Philadelphia affects the mental health of nearby residents."
+      }
+    ]
+  },
+  "10": {
+    "title": "Therapy for Everybody",
+    "papers": [
+      {
+        "title": "Improving Access to Psychological Therapies (IAPT) in the United Kingdom: A systematic review and meta-analysis of 10-years of practice-based evidence",
+        "authors": "Wakefield et al.",
+        "year": 2021,
+        "venue": "British Journal of Clinical Psychology",
+        "url": "https://doi.org/10.1111/bjc.12259",
+        "note": "Reviews changes in anxiety and depression symptoms among people receiving care through a national therapy program."
+      },
+      {
+        "title": "Efficacy of journaling in the management of mental illness: a systematic review and meta-analysis",
+        "authors": "Sohal et al.",
+        "year": 2022,
+        "venue": "Family Medicine and Community Health",
+        "url": "https://doi.org/10.1136/fmch-2021-001154",
+        "note": "Reviews conventional journaling as an addition to care, leaving the safety and benefits of AI feedback unresolved."
+      },
+      {
+        "title": "Randomized Trial of a Generative AI Chatbot for Mental Health Treatment",
+        "authors": "Heinz et al.",
+        "year": 2025,
+        "venue": "NEJM AI",
+        "url": "https://doi.org/10.1056/AIoa2400802",
+        "note": "Compares four weeks of chatbot use with a waiting list, leaving comparisons with licensed therapists open."
+      }
+    ]
+  },
+  "11": {
+    "title": "Dr. Katz for President — Healthcare Leadership Idea",
+    "papers": [
+      {
+        "title": "The Doctors in the House: Examining Physician Legislators in the US Congress from 2011 to 2020",
+        "authors": "Kumar et al.",
+        "year": 2022,
+        "venue": "Southern Medical Journal",
+        "url": "https://doi.org/10.14423/SMJ.0000000000001389",
+        "note": "Examines the legislative records of physicians in Congress without assessing any presidential candidate."
+      },
+      {
+        "title": "Medical leadership, a systematic narrative review: do hospitals and healthcare organisations perform better when led by doctors?",
+        "authors": "Clay-Williams et al.",
+        "year": 2017,
+        "venue": "BMJ Open",
+        "url": "https://doi.org/10.1136/bmjopen-2016-014474",
+        "note": "Reviews how physician leadership relates to the performance of healthcare organizations."
+      },
+      {
+        "title": "Pastor Paulo vs. Doctor Carlos: Professional Titles as Voting Heuristics in Brazil",
+        "authors": "Boas",
+        "year": 2014,
+        "venue": "Journal of Politics in Latin America",
+        "url": "https://doi.org/10.1177/1866802X1400600202",
+        "note": "Tests how adding “doctor” to a candidate’s name influenced Brazilian voters in survey experiments."
+      }
+    ]
+  },
+  "12": {
+    "title": "Courtroom of the Future",
+    "papers": [
+      {
+        "title": "Do Jurors Understand Criminal Jury Instructions? Analyzing the Results of the Michigan Juror Comprehension Project",
+        "authors": "Kramer & Koenig",
+        "year": 1990,
+        "venue": "University of Michigan Journal of Law Reform",
+        "url": "https://doi.org/10.36646/mjlr.23.3.do",
+        "note": "Examines how well 600 Michigan jurors understood the instructions given in their trials."
+      },
+      {
+        "title": "Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models",
+        "authors": "Dahl et al.",
+        "year": 2024,
+        "venue": "Journal of Legal Analysis",
+        "url": "https://doi.org/10.1093/jla/laae003",
+        "note": "Documents factual errors in AI answers about court cases and illustrates why original records matter."
+      },
+      {
+        "title": "Digital forensics: An Analytical Crime Scene Procedure Model (ACSPM)",
+        "authors": "Bulbul et al.",
+        "year": 2013,
+        "venue": "Forensic Science International",
+        "url": "https://doi.org/10.1016/j.forsciint.2013.09.007",
+        "note": "Proposes procedures for documenting how digital evidence is collected, preserved and transferred."
+      }
+    ]
+  },
+  "13": {
+    "title": "Dynamicland in Every City",
+    "papers": [
+      {
+        "title": "Tangible Bits: Towards Seamless Interfaces between People, Bits and Atoms",
+        "authors": "Ishii & Ullmer",
+        "year": 1997,
+        "venue": "ACM CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/258549.258715",
+        "note": "Describes how physical objects and shared surfaces can become interfaces for digital work."
+      },
+      {
+        "title": "The Bubbler as Systemwide Makerspace: A Design Case of How Making Became a Core Service of the Public Libraries",
+        "authors": "Halverson et al.",
+        "year": 2017,
+        "venue": "International Journal of Designs for Learning",
+        "url": "https://doi.org/10.14434/ijdl.v8i1.22653",
+        "note": "Documents how a makerspace program spread across nine Madison libraries and community sites."
+      },
+      {
+        "title": "The effect of tangible interfaces on children's collaborative behaviour",
+        "authors": "Stanton et al.",
+        "year": 2002,
+        "venue": "ACM CHI Extended Abstracts",
+        "url": "https://doi.org/10.1145/506558.506614",
+        "note": "Observes four children making a story together with a shared display, physical controls and recorded sounds."
+      }
+    ]
+  },
+  "14": {
+    "title": "Autonomous Vehicle Manufacturing in Every City",
+    "papers": [
+      {
+        "title": "Distributed manufacturing: a new form of localised production?",
+        "authors": "Srai et al.",
+        "year": 2020,
+        "venue": "International Journal of Operations & Production Management",
+        "url": "https://doi.org/10.1108/IJOPM-08-2019-0600",
+        "note": "Uses five case studies to examine the infrastructure and supplier networks needed for local production."
+      },
+      {
+        "title": "Comparison of Waymo rider-only crash data to human benchmarks at 7.1 million miles",
+        "authors": "Kusano et al.",
+        "year": 2024,
+        "venue": "Traffic Injury Prevention",
+        "url": "https://doi.org/10.1080/15389588.2024.2380786",
+        "note": "Waymo researchers compare crashes with human driving benchmarks in Phoenix, San Francisco and Los Angeles."
+      },
+      {
+        "title": "Robots and Jobs: Evidence from US Labor Markets",
+        "authors": "Acemoglu & Restrepo",
+        "year": 2020,
+        "venue": "Journal of Political Economy",
+        "url": "https://doi.org/10.1086/705716",
+        "note": "Estimates how exposure to industrial robots affected local employment and wages, a consideration for workforce planning."
+      }
+    ]
+  },
+  "16": {
+    "title": "Public Affairs Officers & Space Camps Everywhere",
+    "papers": [
+      {
+        "title": "Space Science Activities to Enhance Middle School Students’ Interest in STEM: Follow-up Assessment of Disposition Retention",
+        "authors": "Knezek & Christensen",
+        "year": 2019,
+        "venue": "E-Learn World Conference",
+        "url": "https://iittl.unt.edu/sites/default/files/spacescienceelearn2019.pdf",
+        "note": "Researchers checked whether sixth graders’ interest in space science lasted three months after a four-hour camp."
+      },
+      {
+        "title": "Assessment by Audiences Shows Little Effect of Science Communication Training",
+        "authors": "Rubega et al.",
+        "year": 2021,
+        "venue": "Science Communication",
+        "url": "https://doi.org/10.1177/1075547020971639",
+        "note": "Audience ratings showed little improvement after one science communication course, highlighting the value of testing outreach with listeners."
+      },
+      {
+        "title": "Effects of Out-of-School STEM Learning Environments on Student Interest: a Critical Systematic Literature Review",
+        "authors": "Neher-Asylbekov & Wagner",
+        "year": 2023,
+        "venue": "Journal for STEM Education Research",
+        "url": "https://doi.org/10.1007/s41979-022-00080-8",
+        "note": "This review compares how researchers measure students’ interest in science and technology outside school."
+      }
+    ]
+  },
+  "17": {
+    "title": "Psychohistory — Grand Design, News & Improv",
+    "papers": [
+      {
+        "title": "Fake news game confers psychological resistance against online misinformation",
+        "authors": "Roozenbeek & van der Linden",
+        "year": 2019,
+        "venue": "Palgrave Communications",
+        "url": "https://doi.org/10.1057/s41599-019-0279-9",
+        "note": "Players rated misleading posts as less reliable after practicing common manipulation tactics in a game."
+      },
+      {
+        "title": "Gamified inoculation interventions do not improve discrimination between true and fake news: Reanalyzing existing research with receiver operating characteristic analysis",
+        "authors": "Modirrousta-Galian & Higham",
+        "year": 2023,
+        "venue": "Journal of Experimental Psychology: General",
+        "url": "https://doi.org/10.1037/xge0001395",
+        "note": "A reanalysis found that players became more skeptical of both true and false headlines, raising doubts about gains in accuracy."
+      },
+      {
+        "title": "Lateral reading on the open Internet: A district-wide field study in high school government classes",
+        "authors": "Wineburg et al.",
+        "year": 2022,
+        "venue": "Journal of Educational Psychology",
+        "url": "https://doi.org/10.1037/edu0000740",
+        "note": "Students practiced checking an unfamiliar website’s credibility by looking up independent sources."
+      }
+    ]
+  },
+  "18": {
+    "title": "SimTube — A Public Library of Playable Simulations",
+    "papers": [
+      {
+        "title": "When learning about the real world is better done virtually: A study of substituting computer simulations for laboratory equipment",
+        "authors": "Finkelstein et al.",
+        "year": 2005,
+        "venue": "Physical Review Special Topics – Physics Education Research",
+        "url": "https://doi.org/10.1103/PhysRevSTPER.1.010103",
+        "note": "A physics course compared students who built virtual circuits with those who used physical equipment, then tested their practical skills."
+      },
+      {
+        "title": "Remixing as a Pathway to Computational Thinking",
+        "authors": "Dasgupta et al.",
+        "year": 2016,
+        "venue": "ACM CSCW",
+        "url": "https://doi.org/10.1145/2818048.2819984",
+        "note": "A study of Scratch projects linked remixing other people’s code to later use of the programming ideas it contained."
+      },
+      {
+        "title": "PhET: Interactive Simulations for Teaching and Learning Physics",
+        "authors": "Perkins et al.",
+        "year": 2006,
+        "venue": "The Physics Teacher",
+        "url": "https://doi.org/10.1119/1.2150754",
+        "note": "The PhET team explains how it designs and tests a free library of interactive simulations for students."
+      }
+    ]
+  },
+  "19": {
+    "title": "Global Consensus",
+    "papers": [
+      {
+        "title": "AI can help humans find common ground in democratic deliberation",
+        "authors": "Tessler et al.",
+        "year": 2024,
+        "venue": "Science",
+        "url": "https://doi.org/10.1126/science.adq2852",
+        "note": "Researchers tested how an AI mediator incorporated participants’ criticisms into revised group statements, including dissenting views."
+      },
+      {
+        "title": "Is Deliberation an Antidote to Extreme Partisan Polarization? Reflections on “America in One Room”",
+        "authors": "Fishkin et al.",
+        "year": 2021,
+        "venue": "American Political Science Review",
+        "url": "https://doi.org/10.1017/S0003055421000642",
+        "note": "A US field experiment tracked how voters’ policy views changed after a weekend of structured discussion."
+      },
+      {
+        "title": "Sorting a public? Using quali-quantitative methods to interrogate the role of algorithms in digital democracy platforms",
+        "authors": "Moats & Tseng",
+        "year": 2024,
+        "venue": "Information, Communication & Society",
+        "url": "https://doi.org/10.1080/1369118X.2023.2230286",
+        "note": "A study of vTaiwan traced how participants, moderators and software shaped the debate over legalizing Uber."
+      }
+    ]
+  },
+  "20": {
+    "title": "Longevity Clock · Zerg Biotech Research",
+    "papers": [
+      {
+        "title": "Hallmarks of aging: An expanding universe",
+        "authors": "López-Otín et al.",
+        "year": 2023,
+        "venue": "Cell",
+        "url": "https://doi.org/10.1016/j.cell.2022.11.001",
+        "note": "This review describes twelve biological processes involved in aging without predicting when treatments will extend human lifespan."
+      },
+      {
+        "title": "Are aging clocks based on routine clinical indicators trustworthy and applicable? A systematic review and critical appraisal",
+        "authors": "Zhang et al.",
+        "year": 2026,
+        "venue": "The Journals of Gerontology: Series A",
+        "url": "https://doi.org/10.1093/gerona/glag032",
+        "note": "A review of 81 aging clocks found frequent gaps in validation, limiting confidence in estimates of biological age."
+      },
+      {
+        "title": "DunedinPACE, a DNA methylation biomarker of the pace of aging",
+        "authors": "Belsky et al.",
+        "year": 2022,
+        "venue": "eLife",
+        "url": "https://doi.org/10.7554/eLife.73420",
+        "note": "A cohort study used two decades of health measurements to develop a blood marker for the pace of aging."
+      }
+    ]
+  },
+  "21": {
+    "title": "StarCraft in Real Life",
+    "papers": [
+      {
+        "title": "Lunar ISRU energy storage and electricity generation",
+        "authors": "Palos et al.",
+        "year": 2020,
+        "venue": "Acta Astronautica",
+        "url": "https://doi.org/10.1016/j.actaastro.2020.02.005",
+        "note": "This engineering study compares ways to store energy and supply power through the lunar night using local materials."
+      },
+      {
+        "title": "Environmental Control and Life Support System Selection for the First Lunar Outpost Habitat",
+        "authors": "Adams",
+        "year": 1993,
+        "venue": "International Conference on Environmental Systems",
+        "url": "https://doi.org/10.4271/932065",
+        "note": "A proposed lunar outpost illustrates the trade-off between carrying supplies and bringing equipment to recycle them."
+      },
+      {
+        "title": "Illumination conditions at the lunar south pole using high resolution Digital Terrain Models from LOLA",
+        "authors": "Gläser et al.",
+        "year": 2014,
+        "venue": "Icarus",
+        "url": "https://doi.org/10.1016/j.icarus.2014.08.013",
+        "note": "Terrain models show how a lunar base’s location and the height of its solar panels could affect access to sunlight."
+      }
+    ]
+  },
+  "22": {
+    "title": "Biotech Reactors in Every City · 10× Medical Research Funding",
+    "papers": [
+      {
+        "title": "Public R&D Investments and Private-Sector Patenting: Evidence from NIH Funding Rules",
+        "authors": "Azoulay et al.",
+        "year": 2019,
+        "venue": "The Review of Economic Studies",
+        "url": "https://doi.org/10.1093/restud/rdy034",
+        "note": "This study estimates how NIH grants affect private patenting, leaving the health impact of a tenfold budget increase untested."
+      },
+      {
+        "title": "Contribution of NIH funding to new drug approvals 2010–2016",
+        "authors": "Galkina Cleary et al.",
+        "year": 2018,
+        "venue": "Proceedings of the National Academy of Sciences",
+        "url": "https://doi.org/10.1073/pnas.1715368115",
+        "note": "The authors traced links between publicly funded research and 210 US drug approvals over seven years."
+      },
+      {
+        "title": "Efficacy of Centers of Biomedical Research Excellence (CoBRE) grants to build research capacity in underrepresented states",
+        "authors": "Schaller",
+        "year": 2024,
+        "venue": "The FASEB Journal",
+        "url": "https://doi.org/10.1096/fj.202301610R",
+        "note": "This study tracked grants for shared research facilities and early-career scientists in states that historically received less funding."
+      }
+    ]
+  },
+  "23": {
+    "title": "Making Hogsmeade in Reality",
+    "papers": [
+      {
+        "title": "Social Capital and the Built Environment: The Importance of Walkable Neighborhoods",
+        "authors": "Leyden",
+        "year": 2003,
+        "venue": "American Journal of Public Health",
+        "url": "https://doi.org/10.2105/AJPH.93.9.1546",
+        "note": "A survey in Galway, Ireland, explored how walkable neighborhoods relate to knowing neighbors and participating in community life."
+      },
+      {
+        "title": "How third places foster and shape community cohesion, economic development and social capital: The case of pubs in rural Ireland",
+        "authors": "Cabras & Mount",
+        "year": 2017,
+        "venue": "Journal of Rural Studies",
+        "url": "https://doi.org/10.1016/j.jrurstud.2017.07.013",
+        "note": "Residents and pub owners described how village pubs serve as informal gathering places."
+      },
+      {
+        "title": "Leveraging customer-to-customer interactions to create immersive and memorable theme park experiences",
+        "authors": "Wei et al.",
+        "year": 2022,
+        "venue": "Journal of Hospitality and Tourism Insights",
+        "url": "https://doi.org/10.1108/JHTI-10-2020-0205",
+        "note": "A survey of 561 visitors examined how other guests contribute to the feeling of being inside a fictional world."
+      }
+    ]
+  },
+  "24": {
+    "title": "Molecular Combiner",
+    "papers": [
+      {
+        "title": "PubChem 2023 update",
+        "authors": "Kim et al.",
+        "year": 2023,
+        "venue": "Nucleic Acids Research",
+        "url": "https://doi.org/10.1093/nar/gkac956",
+        "note": "This paper describes a public chemical database that readers can use to check the explorer’s compound records."
+      },
+      {
+        "title": "PubChem3D: a new resource for scientists",
+        "authors": "Bolton et al.",
+        "year": 2011,
+        "venue": "Journal of Cheminformatics",
+        "url": "https://doi.org/10.1186/1758-2946-3-32",
+        "note": "The authors explain how PubChem represents possible three-dimensional shapes of small molecules."
+      },
+      {
+        "title": "Interactive 3D Visualization of Chemical Structure Diagrams Embedded in Text to Aid Spatial Learning Process of Students",
+        "authors": "Fatemah et al.",
+        "year": 2020,
+        "venue": "Journal of Chemical Education",
+        "url": "https://doi.org/10.1021/acs.jchemed.9b00690",
+        "note": "Researchers tested whether linking flat chemical diagrams to interactive 3D models helps students understand molecular shapes."
+      }
+    ]
+  },
+  "25": {
+    "title": "Less Punishment in the World",
+    "papers": [
+      {
+        "title": "The Impact of Housing First on Criminal Justice Outcomes among Homeless People with Mental Illness: A Systematic Review",
+        "authors": "Leclair et al.",
+        "year": 2019,
+        "venue": "The Canadian Journal of Psychiatry",
+        "url": "https://doi.org/10.1177/0706743718815902",
+        "note": "Across five studies, Housing First had little average effect on participants’ involvement with the justice system."
+      },
+      {
+        "title": "The accuracy, fairness, and limits of predicting recidivism",
+        "authors": "Dressel & Farid",
+        "year": 2018,
+        "venue": "Science Advances",
+        "url": "https://doi.org/10.1126/sciadv.aao5580",
+        "note": "Researchers compared human and algorithmic predictions of reoffending, highlighting uncertainty in individual forecasts."
+      },
+      {
+        "title": "Are Restorative Justice Conferences Effective in Reducing Repeat Offending? Findings from a Campbell Systematic Review",
+        "authors": "Sherman et al.",
+        "year": 2015,
+        "venue": "Journal of Quantitative Criminology",
+        "url": "https://doi.org/10.1007/s10940-014-9222-9",
+        "note": "A review of ten randomized trials found a modest reduction in repeat offending among people who agreed to restorative justice conferences."
+      }
+    ]
+  },
+  "26": {
+    "title": "Measure 13 Hows in Every Neighborhood",
+    "papers": [
+      {
+        "title": "Measuring neighborhood: a conundrum for human services researchers and practitioners",
+        "authors": "Nicotera",
+        "year": 2007,
+        "venue": "American Journal of Community Psychology",
+        "url": "https://doi.org/10.1007/s10464-007-9124-1",
+        "note": "This review compares census records, interviews and residents’ own descriptions as ways to measure neighborhood conditions."
+      },
+      {
+        "title": "Happiness and health across the lifespan in five major cities: The impact of place and government performance",
+        "authors": "Hogan et al.",
+        "year": 2016,
+        "venue": "Social Science & Medicine",
+        "url": "https://doi.org/10.1016/j.socscimed.2016.06.030",
+        "note": "Researchers examined how residents’ ratings of city services and surroundings relate to happiness across age groups."
+      },
+      {
+        "title": "Model-based community health surveillance via multilevel small area estimation using state behavioral risk factor surveillance system (BRFSS): a case study in Connecticut",
+        "authors": "Zheng et al.",
+        "year": 2023,
+        "venue": "Annals of Epidemiology",
+        "url": "https://doi.org/10.1016/j.annepidem.2022.12.008",
+        "note": "The study shows how to estimate local health indicators from survey data and report uncertainty for each town."
+      }
+    ]
+  },
+  "27": {
+    "title": "Robot Nurse / Medic",
+    "papers": [
+      {
+        "title": "The use of robots and other automated devices in nurses’ work: An integrative review",
+        "authors": "Kangasniemi et al.",
+        "year": 2019,
+        "venue": "International Journal of Nursing Practice",
+        "url": "https://doi.org/10.1111/ijn.12739",
+        "note": "This review examines nursing tasks that machines can assist with and how studies assessed safety and staff workload."
+      },
+      {
+        "title": "Assessment of the Acceptability and Feasibility of Using Mobile Robotic Systems for Patient Evaluation",
+        "authors": "Chai et al.",
+        "year": 2021,
+        "venue": "JAMA Network Open",
+        "url": "https://doi.org/10.1001/jamanetworkopen.2021.0667",
+        "note": "A Boston emergency department studied patients’ experiences with a mobile robot connecting them to clinicians during triage."
+      },
+      {
+        "title": "Socially assistive robots for people with dementia: Systematic review and meta-analysis of feasibility, acceptability and the effect on cognition, neuropsychiatric symptoms and quality of life",
+        "authors": "Yu et al.",
+        "year": 2022,
+        "venue": "Ageing Research Reviews",
+        "url": "https://doi.org/10.1016/j.arr.2022.101633",
+        "note": "This review separately evaluates whether people accept care robots and whether the devices improve health or quality of life."
+      }
+    ]
+  },
+  "28": {
+    "title": "Private Journal, Memory Calendar & Explorable Rooms",
+    "papers": [
+      {
+        "title": "Retention of autobiographical memories: an Internet-based diary study",
+        "authors": "Kristo et al.",
+        "year": 2009,
+        "venue": "Memory",
+        "url": "https://doi.org/10.1080/09658210903143841",
+        "note": "Diary writers recalled what happened and when more reliably than the finer details of an event."
+      },
+      {
+        "title": "Milestones in Time: The Value of Landmarks in Retrieving Information from Personal Stores",
+        "authors": "Ringel et al.",
+        "year": 2003,
+        "venue": "Proceedings of INTERACT",
+        "url": "https://www.microsoft.com/en-us/research/publication/milestones-in-time-the-value-of-landmarks-in-retrieving-information-from-personal-stores/",
+        "note": "Researchers tested whether photos and calendar events helped people find their own files on a timeline."
+      },
+      {
+        "title": "Virtual memory palaces: immersion aids recall",
+        "authors": "Krokos et al.",
+        "year": 2019,
+        "venue": "Virtual Reality",
+        "url": "https://doi.org/10.1007/s10055-018-0346-3",
+        "note": "Researchers compared how well people remembered faces placed in virtual rooms using a headset or a desktop display."
+      }
+    ]
+  },
+  "29": {
+    "title": "Turn an Everyday Concern Into a Tracked Proposal",
+    "papers": [
+      {
+        "title": "Decide Madrid: A Critical Analysis of an Award-Winning e-Participation Initiative",
+        "authors": "Royo et al.",
+        "year": 2020,
+        "venue": "Sustainability",
+        "url": "https://doi.org/10.3390/su12041674",
+        "note": "A case study of Madrid’s public proposal platform examines barriers citizens and city staff faced at different stages."
+      },
+      {
+        "title": "Crowdsourced Deliberation: The Case of the Law on Off-Road Traffic in Finland",
+        "authors": "Aitamurto & Landemore",
+        "year": 2016,
+        "venue": "Policy & Internet",
+        "url": "https://doi.org/10.1002/poi3.115",
+        "note": "The authors studied how volunteers discussed problems and proposed changes to Finland’s off-road traffic law online."
+      },
+      {
+        "title": "The haves and the have nots: Civic technologies and the pathways to government responsiveness",
+        "authors": "Mellon et al.",
+        "year": 2025,
+        "venue": "Government Information Quarterly",
+        "url": "https://doi.org/10.1016/j.giq.2025.102007",
+        "note": "Using FixMyStreet and three other cases, researchers asked whether differences in who participates translate into unequal government responses."
+      }
+    ]
+  },
+  "30": {
+    "title": "What Would Need to Change for Your Support?",
+    "papers": [
+      {
+        "title": "How to increase public support for carbon pricing with revenue recycling",
+        "authors": "Woerner et al.",
+        "year": 2024,
+        "venue": "Nature Sustainability",
+        "url": "https://doi.org/10.1038/s41893-024-01466-9",
+        "note": "A German experiment measured how support for carbon pricing changed when voters saw different plans for spending the proceeds."
+      },
+      {
+        "title": "Winning Arguments: Interaction Dynamics and Persuasion Strategies in Good-faith Online Discussions",
+        "authors": "Tan et al.",
+        "year": 2016,
+        "venue": "International Conference on World Wide Web",
+        "url": "https://doi.org/10.1145/2872427.2883081",
+        "note": "Researchers examined online discussions where people explicitly acknowledged changing their minds and identified patterns in the exchanges."
+      },
+      {
+        "title": "The Role of Persuasion in Deliberative Opinion Change",
+        "authors": "Westwood",
+        "year": 2015,
+        "venue": "Political Communication",
+        "url": "https://doi.org/10.1080/10584609.2015.1017628",
+        "note": "The author tracked which arguments people heard directly from peers and how those exchanges related to changes in opinion."
+      }
+    ]
+  },
+  "31": {
+    "title": "Public Cloud · GPUs for Everyone",
+    "papers": [
+      {
+        "title": "CrowdCL: Web-Based Volunteer Computing with WebCL",
+        "authors": "MacWilliam & Cecka",
+        "year": 2013,
+        "venue": "IEEE High Performance Extreme Computing Conference",
+        "url": "https://doi.org/10.1109/HPEC.2013.6670348",
+        "note": "CrowdCL distributed work to volunteers’ browsers using WebCL, an earlier technology with a different interface from WebGPU."
+      },
+      {
+        "title": "BOINC: A Platform for Volunteer Computing",
+        "authors": "Anderson",
+        "year": 2020,
+        "venue": "Journal of Grid Computing",
+        "url": "https://doi.org/10.1007/s10723-019-09497-9",
+        "note": "BOINC illustrates how projects can schedule work across donated computers and check the results they return."
+      },
+      {
+        "title": "Dominant Resource Fairness: Fair Allocation of Multiple Resource Types",
+        "authors": "Ghodsi et al.",
+        "year": 2011,
+        "venue": "USENIX NSDI",
+        "url": "https://www.usenix.org/conference/nsdi11/dominant-resource-fairness-fair-allocation-multiple-resource-types",
+        "note": "This paper tests a way to share a computing cluster fairly when different jobs need different amounts of processing power and memory."
+      }
+    ]
+  },
+  "32": {
+    "title": "Daily Voting · Everyone Can Make an Idea",
+    "papers": [
+      {
+        "title": "Escaping the Middleman Paradox: Better Reykjavik and Open Policy Innovation",
+        "authors": "Lackaff",
+        "year": 2015,
+        "venue": "JeDEM – eJournal of eDemocracy and Open Government",
+        "url": "https://doi.org/10.29379/jedem.v7i2.386",
+        "note": "This case study follows how residents used a city platform to propose ideas and debate them with each other."
+      },
+      {
+        "title": "Rank, Pack, or Approve: Voting Methods in Participatory Budgeting",
+        "authors": "Gelauff & Goel",
+        "year": 2024,
+        "venue": "Proceedings of the International AAAI Conference on Web and Social Media",
+        "url": "https://doi.org/10.1609/icwsm.v18i1.31326",
+        "note": "Using real ballots, the authors compare how different ways of voting affect which projects residents prioritize."
+      },
+      {
+        "title": "Understanding Voter Fatigue: Election Frequency and Electoral Abstention Approval",
+        "authors": "Kostelka",
+        "year": 2025,
+        "venue": "British Journal of Political Science",
+        "url": "https://doi.org/10.1017/S0007123425000171",
+        "note": "A survey experiment in five countries found that frequent elections made skipping a vote seem more acceptable."
+      }
+    ]
+  },
+  "33": {
+    "title": "Pensieve · Spy Romance & The Great Unlock",
+    "papers": [
+      {
+        "title": "Game Design Patterns for Collaborative Player Interactions",
+        "authors": "Reuter et al.",
+        "year": 2014,
+        "venue": "Proceedings of DiGRA",
+        "url": "https://doi.org/10.26503/dl.v2014i1.639",
+        "note": "The authors identify game mechanics that give players reasons to coordinate during a shared challenge."
+      },
+      {
+        "title": "Understanding and evaluating cooperative games",
+        "authors": "Seif El-Nasr et al.",
+        "year": 2010,
+        "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/1753326.1753363",
+        "note": "Researchers analyzed recordings of groups playing four games to measure how often players actually cooperated."
+      },
+      {
+        "title": "To Asymmetry and Beyond!: Improving Social Connectedness by Increasing Designed Interdependence in Cooperative Play",
+        "authors": "Harris & Hancock",
+        "year": 2019,
+        "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/3290605.3300239",
+        "note": "Two experiments tested how giving partners different roles and making them rely on each other affected their sense of connection."
+      }
+    ]
+  },
+  "34": {
+    "title": "Rainbow Brain · Collective Networked Consciousness",
+    "papers": [
+      {
+        "title": "Evidence for a Collective Intelligence Factor in the Performance of Human Groups",
+        "authors": "Woolley et al.",
+        "year": 2010,
+        "venue": "Science",
+        "url": "https://doi.org/10.1126/science.1193147",
+        "note": "Two studies tested how consistently small groups performed across different tasks and examined how members shared speaking time."
+      },
+      {
+        "title": "How intermittent breaks in interaction improve collective intelligence",
+        "authors": "Bernstein et al.",
+        "year": 2018,
+        "venue": "Proceedings of the National Academy of Sciences",
+        "url": "https://doi.org/10.1073/pnas.1802407115",
+        "note": "Teams solved a routing puzzle while seeing each other’s solutions constantly, intermittently or never."
+      },
+      {
+        "title": "Creativity in temporal social networks: how divergent thinking is impacted by one’s choice of peers",
+        "authors": "Baten et al.",
+        "year": 2020,
+        "venue": "Journal of the Royal Society Interface",
+        "url": "https://doi.org/10.1098/rsif.2020.0667",
+        "note": "In a web experiment, participants who followed the same creative peers tended to generate more similar ideas."
+      }
+    ]
+  },
+  "35": {
+    "title": "Burning Man-style Concerts in Every City",
+    "papers": [
+      {
+        "title": "The unifying power of live music events: A systematic review of social outcomes for audience members",
+        "authors": "Rickard et al.",
+        "year": 2025,
+        "venue": "Musicae Scientiae",
+        "url": "https://doi.org/10.1177/10298649251349703",
+        "note": "This review examines how people experience social ties at concerts, shows and festivals across genres."
+      },
+      {
+        "title": "Physiological audience synchrony in classical concerts linked with listeners’ experiences and attitudes",
+        "authors": "Tschacher et al.",
+        "year": 2024,
+        "venue": "Scientific Reports",
+        "url": "https://doi.org/10.1038/s41598-024-67455-2",
+        "note": "Across eleven chamber concerts, researchers compared listeners’ physical responses with their accounts of the music."
+      },
+      {
+        "title": "The Effects of Poi on Physical and Cognitive Function in Healthy Older Adults",
+        "authors": "Riegle van West et al.",
+        "year": 2019,
+        "venue": "Journal of Aging and Physical Activity",
+        "url": "https://doi.org/10.1123/japa.2017-0273",
+        "note": "A four-week trial compared poi spinning and tai chi classes for 79 older adults."
+      }
+    ]
+  },
+  "36": {
+    "title": "Braindance · Yorinobu Suite",
+    "papers": [
+      {
+        "title": "Geomatic techniques in forensic science: A review",
+        "authors": "Berezowski et al.",
+        "year": 2020,
+        "venue": "Science & Justice",
+        "url": "https://doi.org/10.1016/j.scijus.2019.10.006",
+        "note": "This review compares the strengths and limits of photographs, laser scans and other tools for reconstructing a scene."
+      },
+      {
+        "title": "Narrative and Spatial Memory for Jury Viewings in a Reconstructed Virtual Environment",
+        "authors": "Reichherzer et al.",
+        "year": 2018,
+        "venue": "IEEE Transactions on Visualization and Computer Graphics",
+        "url": "https://doi.org/10.1109/TVCG.2018.2868569",
+        "note": "A pilot study compared what people remembered after viewing a mock crime scene in person, in photos or in VR."
+      },
+      {
+        "title": "Bringing the Jury to the Scene of the Crime: Memory and Decision-Making in a Simulated Crime Scene",
+        "authors": "Reichherzer et al.",
+        "year": 2021,
+        "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/3411764.3445464",
+        "note": "In a simulated hit-and-run case, researchers tested whether the way they presented the scene influenced participants’ judgments."
+      }
+    ]
+  },
+  "37": {
+    "title": "Lowering Legal Latency",
+    "papers": [
+      {
+        "title": "Alleviating Court Congestion: The Case of the Jerusalem District Court",
+        "authors": "Azaria et al.",
+        "year": 2024,
+        "venue": "INFORMS Journal on Applied Analytics",
+        "url": "https://doi.org/10.1287/inte.2023.0026",
+        "note": "One court changed how it processed cases and tracked both the time spent on that stage and subsequent appeals."
+      },
+      {
+        "title": "Does electronic case-processing enhance court efficacy? New quantitative evidence",
+        "authors": "Castelliano et al.",
+        "year": 2023,
+        "venue": "Government Information Quarterly",
+        "url": "https://doi.org/10.1016/j.giq.2023.101861",
+        "note": "The authors examined how adoption of electronic case files related to the pace of decisions and enforcement in Brazilian labor courts."
+      },
+      {
+        "title": "The Inefficiency of Worker Time Use",
+        "authors": "Coviello et al.",
+        "year": 2015,
+        "venue": "Journal of the European Economic Association",
+        "url": "https://doi.org/10.1111/jeea.12129",
+        "note": "In an Italian court, judges who worked on more cases at once took longer to finish comparable workloads."
+      }
+    ]
+  },
+  "38": {
+    "title": "Replay Analyzer · Everyday Feedback",
+    "papers": [
+      {
+        "title": "Ego4D: Around the World in 3,000 Hours of Egocentric Video",
+        "authors": "Grauman et al.",
+        "year": 2022,
+        "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+        "url": "https://doi.org/10.1109/CVPR52688.2022.01842",
+        "note": "One benchmark asks a system to find the last time an object appeared in a first-person recording."
+      },
+      {
+        "title": "Effectiveness and quality of peer video feedback in health professions education: A systematic review",
+        "authors": "Zhang et al.",
+        "year": 2022,
+        "venue": "Nurse Education Today",
+        "url": "https://doi.org/10.1016/j.nedt.2021.105203",
+        "note": "This review of peer coaching with video highlights how a reviewer’s expertise can affect the quality of feedback."
+      },
+      {
+        "title": "Towards Automatic Learning of Procedures From Web Instructional Videos",
+        "authors": "Zhou et al.",
+        "year": 2018,
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+        "url": "https://doi.org/10.1609/aaai.v32i1.12342",
+        "note": "The authors tested how well software could divide cooking videos into individual recipe steps."
+      }
+    ]
+  },
+  "39": {
+    "title": "Fusion Reactor",
+    "papers": [
+      {
+        "title": "Overview of the third JET deuterium-tritium campaign",
+        "authors": "Kappatou et al.",
+        "year": 2025,
+        "venue": "Plasma Physics and Controlled Fusion",
+        "url": "https://doi.org/10.1088/1361-6587/adbd75",
+        "note": "The JET team reports how a tokamak confined plasma and measured fusion energy during experiments."
+      },
+      {
+        "title": "ARC: A compact, high-field, fusion nuclear science facility and demonstration power plant with demountable magnets",
+        "authors": "Sorbom et al.",
+        "year": 2015,
+        "venue": "Fusion Engineering and Design",
+        "url": "https://doi.org/10.1016/j.fusengdes.2015.07.008",
+        "note": "This conceptual design explores how a compact tokamak could supply electricity and identifies engineering challenges."
+      },
+      {
+        "title": "The value of fusion energy to a decarbonized United States electric grid",
+        "authors": "Schwartz et al.",
+        "year": 2023,
+        "venue": "Joule",
+        "url": "https://doi.org/10.1016/j.joule.2023.02.006",
+        "note": "A grid model estimates what fusion plants would have to cost to compete with other electricity sources in the eastern US."
+      }
+    ]
+  },
+  "40": {
+    "title": "Inception · Shared Dreams & the Honmoon",
+    "papers": [
+      {
+        "title": "Dormio: A targeted dream incubation device",
+        "authors": "Haar Horowitz et al.",
+        "year": 2020,
+        "venue": "Consciousness and Cognition",
+        "url": "https://doi.org/10.1016/j.concog.2020.102938",
+        "note": "Researchers tested whether audio cues at sleep onset could influence the themes people reported in their dreams."
+      },
+      {
+        "title": "Real-time dialogue between experimenters and dreamers during REM sleep",
+        "authors": "Konkoly et al.",
+        "year": 2021,
+        "venue": "Current Biology",
+        "url": "https://doi.org/10.1016/j.cub.2021.01.026",
+        "note": "Some lucid dreamers could signal answers to a waking researcher, while sharing a dream world remains fictional."
+      },
+      {
+        "title": "Neural Decoding of Visual Imagery During Sleep",
+        "authors": "Horikawa et al.",
+        "year": 2013,
+        "venue": "Science",
+        "url": "https://doi.org/10.1126/science.1234330",
+        "note": "The team used brain scans at sleep onset to predict broad categories of objects that participants later described."
+      }
+    ]
+  },
+  "41": {
+    "title": "Mushroom World",
+    "papers": [
+      {
+        "title": "Circadian Control Sheds Light on Fungal Bioluminescence",
+        "authors": "Oliveira et al.",
+        "year": 2015,
+        "venue": "Current Biology",
+        "url": "https://doi.org/10.1016/j.cub.2015.02.021",
+        "note": "The researchers traced one fungus’s glow to a daily rhythm and tested whether glowing mushroom models attracted insects."
+      },
+      {
+        "title": "The Mycelium as a Network",
+        "authors": "Fricker et al.",
+        "year": 2017,
+        "venue": "Microbiology Spectrum",
+        "url": "https://doi.org/10.1128/microbiolspec.FUNK-0033-2017",
+        "note": "This review explains how the shape of a fungal network affects the movement of resources through it."
+      },
+      {
+        "title": "Bioluminescence in the ghost fungus Omphalotus nidiformis does not attract potential spore dispersing insects",
+        "authors": "Weinstein et al.",
+        "year": 2016,
+        "venue": "IMA Fungus",
+        "url": "https://doi.org/10.5598/imafungus.2016.07.02.01",
+        "note": "A field study in Australia found no evidence that the ghost fungus’s glow attracted insects, suggesting the effect may vary by species."
+      }
+    ]
+  },
+  "42": {
+    "title": "Pachinko · Systems We Can See",
+    "papers": [
+      {
+        "title": "Randomness in a Galton board from the viewpoint of predictability: Sensitivity and statistical bias of output states",
+        "authors": "Arai et al.",
+        "year": 2012,
+        "venue": "Physical Review E",
+        "url": "https://doi.org/10.1103/PhysRevE.86.056216",
+        "note": "A model of balls falling through pegs shows how tiny differences in the starting conditions can affect where a ball lands."
+      },
+      {
+        "title": "A Proof for the Queuing Formula: L = λW",
+        "authors": "Little",
+        "year": 1961,
+        "venue": "Operations Research",
+        "url": "https://doi.org/10.1287/opre.9.3.383",
+        "note": "Little relates the average number of items in a stable system to their arrival rate and the time they spend inside."
+      },
+      {
+        "title": "Modeling Managerial Behavior: Misperceptions of Feedback in a Dynamic Decision Making Experiment",
+        "authors": "Sterman",
+        "year": 1989,
+        "venue": "Management Science",
+        "url": "https://doi.org/10.1287/mnsc.35.3.321",
+        "note": "An inventory game shows how delayed feedback can turn individual ordering decisions into large swings in supply."
+      }
+    ]
+  },
+  "43": {
+    "title": "Subsidized Babysitting",
+    "papers": [
+      {
+        "title": "Child care subsidies and the employment of welfare recipients",
+        "authors": "Meyers et al.",
+        "year": 2002,
+        "venue": "Demography",
+        "url": "https://doi.org/10.1353/dem.2002.0008",
+        "note": "This study examines access to child care subsidies and employment among low-income single mothers in California."
+      },
+      {
+        "title": "Universal Child Care, Maternal Labor Supply, and Family Well-Being",
+        "authors": "Baker et al.",
+        "year": 2008,
+        "venue": "Journal of Political Economy",
+        "url": "https://doi.org/10.1086/591908",
+        "note": "Quebec’s child care expansion increased mothers’ employment alongside declines in several measures of family well-being."
+      },
+      {
+        "title": "Money for nothing? Universal child care and maternal employment",
+        "authors": "Havnes & Mogstad",
+        "year": 2011,
+        "venue": "Journal of Public Economics",
+        "url": "https://doi.org/10.1016/j.jpubeco.2011.05.016",
+        "note": "In Norway, subsidized care largely replaced informal arrangements and had little effect on mothers’ employment."
+      }
+    ]
+  },
+  "44": {
+    "title": "Dyson Sphere · A Star Forge for Civilization",
+    "papers": [
+      {
+        "title": "Search for Artificial Stellar Sources of Infrared Radiation",
+        "authors": "Dyson",
+        "year": 1960,
+        "venue": "Science",
+        "url": "https://doi.org/10.1126/science.131.3414.1667",
+        "note": "Dyson proposed looking for infrared waste heat as a possible sign of large-scale use of starlight."
+      },
+      {
+        "title": "Application of the Thermodynamics of Radiation to Dyson Spheres as Work Extractors and Computational Engines and Their Observational Consequences",
+        "authors": "Wright",
+        "year": 2023,
+        "venue": "The Astrophysical Journal",
+        "url": "https://doi.org/10.3847/1538-4357/acf44f",
+        "note": "This theoretical model estimates how much useful work collectors might extract from starlight and how much heat they would emit."
+      },
+      {
+        "title": "Project Hephaistos – I. Upper limits on partial Dyson spheres in the Milky Way",
+        "authors": "Suazo et al.",
+        "year": 2022,
+        "venue": "Monthly Notices of the Royal Astronomical Society",
+        "url": "https://doi.org/10.1093/mnras/stac280",
+        "note": "The team used visible and infrared sky surveys to estimate how common partial Dyson spheres could be."
+      }
+    ]
+  },
+  "45": {
+    "title": "Hologram Books",
+    "papers": [
+      {
+        "title": "The MagicBook: a transitional AR interface",
+        "authors": "Billinghurst et al.",
+        "year": 2001,
+        "venue": "Computers & Graphics",
+        "url": "https://doi.org/10.1016/S0097-8493(01)00117-0",
+        "note": "This prototype overlays virtual models on printed pages and lets readers enter a scene in virtual reality."
+      },
+      {
+        "title": "Comparing reading comprehension between children reading augmented reality and print storybooks",
+        "authors": "Danaei et al.",
+        "year": 2020,
+        "venue": "Computers & Education",
+        "url": "https://doi.org/10.1016/j.compedu.2020.103900",
+        "note": "The authors tested whether children understood plot structure and inferred details differently across two book formats."
+      },
+      {
+        "title": "A photophoretic-trap volumetric display",
+        "authors": "Smalley et al.",
+        "year": 2018,
+        "venue": "Nature",
+        "url": "https://doi.org/10.1038/nature25176",
+        "note": "A laboratory display drew small 3D images in midair by moving and lighting a trapped particle."
+      }
+    ]
+  },
+  "46": {
+    "title": "Movo · Robotic Moving",
+    "papers": [
+      {
+        "title": "Evaluating the accuracy and quality of an iPad Pro's built-in lidar for 3D indoor mapping",
+        "authors": "Teo & Yang",
+        "year": 2023,
+        "venue": "Developments in the Built Environment",
+        "url": "https://doi.org/10.1016/j.dibe.2023.100169",
+        "note": "The authors measured how camera movement and the size of the area scanned affect the accuracy of indoor maps."
+      },
+      {
+        "title": "Interactive Furniture Layout Using Interior Design Guidelines",
+        "authors": "Merrell et al.",
+        "year": 2011,
+        "venue": "ACM Transactions on Graphics",
+        "url": "https://doi.org/10.1145/1964921.1964982",
+        "note": "The prototype suggests arrangements that account for room layout, design guidelines and the resident’s preferences."
+      },
+      {
+        "title": "Moving furniture with teams of autonomous robots",
+        "authors": "Rus et al.",
+        "year": 1995,
+        "venue": "IEEE/RSJ International Conference on Intelligent Robots and Systems",
+        "url": "https://doi.org/10.1109/IROS.1995.525802",
+        "note": "This study explores how robots can coordinate their pushes to reposition furniture within a room."
+      }
+    ]
+  },
+  "47": {
+    "title": "ZCOMBINATOR",
+    "papers": [
+      {
+        "title": "Evaluation of the Impact of a University Accelerator on Students’ Entrepreneurial Attitudes, Intentions, and Learning Experience",
+        "authors": "Miliou & Ioannou",
+        "year": 2024,
+        "venue": "Entrepreneurship Education and Pedagogy",
+        "url": "https://doi.org/10.1177/25151274241267995",
+        "note": "A university health innovation program followed students as they formed teams and built a first product."
+      },
+      {
+        "title": "The Effects of Business Accelerators on Venture Performance: Evidence from Start-Up Chile",
+        "authors": "Gonzalez-Uribe & Leatherbee",
+        "year": 2018,
+        "venue": "The Review of Financial Studies",
+        "url": "https://doi.org/10.1093/rfs/hhx103",
+        "note": "The authors examined what entrepreneurship training added to funding and coworking space for early-stage companies."
+      },
+      {
+        "title": "A meta-analysis towards the effectiveness of startup accelerators",
+        "authors": "Seitz et al.",
+        "year": 2026,
+        "venue": "The Journal of Technology Transfer",
+        "url": "https://doi.org/10.1007/s10961-025-10218-6",
+        "note": "Across 21 studies, results varied with cohort size, program length and region, and who got selected mattered."
+      }
+    ]
+  },
+  "50": {
+    "title": "Sulforaphane Farms for Every Home",
+    "papers": [
+      {
+        "title": "Sulforaphane and its antioxidative effects in broccoli seeds and sprouts of different cultivars",
+        "authors": "Lv et al.",
+        "year": 2020,
+        "venue": "Food Chemistry",
+        "url": "https://doi.org/10.1016/j.foodchem.2020.126216",
+        "note": "Measurements across six broccoli varieties illustrate why a home harvest has no guaranteed sulforaphane content."
+      },
+      {
+        "title": "Outbreaks caused by sprouts, United States, 1998–2010: lessons learned and solutions needed",
+        "authors": "Dechet et al.",
+        "year": 2014,
+        "venue": "Foodborne Pathogens and Disease",
+        "url": "https://doi.org/10.1089/fpd.2013.1705",
+        "note": "A review of US outbreaks documents food safety risks that a sprout distribution program would need to address."
+      },
+      {
+        "title": "Effects of a community gardening intervention on diet, physical activity, and anthropometry outcomes in the USA (CAPS): an observer-blind, randomised controlled trial",
+        "authors": "Litt et al.",
+        "year": 2023,
+        "venue": "The Lancet Planetary Health",
+        "url": "https://doi.org/10.1016/S2542-5196(22)00303-5",
+        "note": "A Colorado trial offers a way to evaluate the shared garden option, though its participants used outdoor plots."
+      }
+    ]
+  },
+  "99": {
+    "title": "Digital Pensieve",
+    "papers": [
+      {
+        "title": "Between Curiosity and Clunkiness: Why Virtual Museums Still Fall Short",
+        "authors": "Singh et al.",
+        "year": 2026,
+        "venue": "CHI Conference on Human Factors in Computing Systems Extended Abstracts",
+        "url": "https://doi.org/10.1145/3772363.3798315",
+        "note": "Twelve visitors compared six virtual museums and described what made exhibits engaging or frustrating to explore."
+      },
+      {
+        "title": "Do life-logging technologies support memory for the past? An experimental study using SenseCam",
+        "authors": "Sellen et al.",
+        "year": 2007,
+        "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems",
+        "url": "https://doi.org/10.1145/1240624.1240636",
+        "note": "This experiment compares how photos taken automatically or by hand help people recall everyday events."
+      },
+      {
+        "title": "The impact of a gamified mobile question-asking app on museum visitor group interactions: an ICAP framing",
+        "authors": "Ha et al.",
+        "year": 2021,
+        "venue": "International Journal of Computer-Supported Collaborative Learning",
+        "url": "https://doi.org/10.1007/s11412-021-09350-w",
+        "note": "At two museums, researchers studied how a question game affected what visitors shared with their companions."
+      }
+    ]
+  },
+  "100": {
+    "title": "Fake news or grand design or improv comedy?",
+    "papers": [
+      {
+        "title": "Source monitoring",
+        "authors": "Johnson et al.",
+        "year": 1993,
+        "venue": "Psychological Bulletin",
+        "url": "https://doi.org/10.1037/0033-2909.114.1.3",
+        "note": "This review explores how people judge whether a memory came from something they saw, heard or imagined."
+      },
+      {
+        "title": "Imagination inflation: Imagining a childhood event inflates confidence that it occurred",
+        "authors": "Garry et al.",
+        "year": 1996,
+        "venue": "Psychonomic Bulletin & Review",
+        "url": "https://doi.org/10.3758/BF03212420",
+        "note": "Imagining childhood events increased participants’ confidence that those events had happened, a reason to label fictional scenes clearly."
+      },
+      {
+        "title": "Comparing beliefs in falsehoods based on satiric and non-satiric news",
+        "authors": "Poulsen et al.",
+        "year": 2023,
+        "venue": "PLOS ONE",
+        "url": "https://doi.org/10.1371/journal.pone.0278639",
+        "note": "This study tracked how often US survey respondents believed claims that originated in political satire."
+      }
+    ]
+  }
+}

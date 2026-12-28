@@ -161,6 +161,7 @@ h1,h2,h3,p{margin-top:0}
 </style>
 <link rel="stylesheet" href="/public/alternate-view.css">
 <link rel="stylesheet" href="/public/pensieve-bill-exhibits.css">
+<link rel="stylesheet" href="/public/bill-references.css">
 <script>if(new URLSearchParams(location.search).get('view')==='alternate')document.documentElement.dataset.indexView='alternate';</script>
 </head>
 <body>
@@ -184,6 +185,24 @@ h1,h2,h3,p{margin-top:0}
  <div class="directory-pager"><button type="button" id="grid-prev" disabled>← Previous</button><p id="grid-page-status" role="status" aria-live="polite">Loading pages…</p><button type="button" id="grid-next" disabled>Next 100 →</button></div>
  <div class="directory-detail"><span id="grid-detail-title">Point to or focus a tile to see its full title and address.</span><a id="grid-detail-link" href="/" hidden></a></div>
 </main>
+<dialog id="bill-references" aria-labelledby="references-title">
+ <header class="refs-head">
+  <div class="refs-row">
+   <h2 id="references-title"><span>#</span>References</h2>
+   <button type="button" id="refs-close" aria-label="Close references" autofocus>×</button>
+  </div>
+  <div class="refs-row">
+   <div role="group" aria-label="Reference scope">
+    <button type="button" id="refs-current" aria-pressed="true">This bill</button>
+    <button type="button" id="refs-all" aria-pressed="false">All bills</button>
+   </div>
+   <span id="refs-count" role="status"></span>
+  </div>
+  <input hidden id="refs-search" type="search" aria-label="Search all references" placeholder="Find a bill, title, author or topic" maxlength="120" autocomplete="off">
+ </header>
+ <div id="refs-list" tabindex="0" role="region" aria-label="Papers by bill"></div>
+ <p class="refs-foot">Selected research on each idea. Some papers study just one part of a proposal.</p>
+</dialog>
 <dialog class="picker" id="bill-picker" aria-labelledby="picker-heading">
  <div class="picker-head"><div><h2 id="picker-heading">48 spaces for the future</h2><p>47 draft ideas · 1 open slot · includes Bill 100 · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
  <nav class="picker-grid" id="picker-grid" aria-label="Jump to a proposal"></nav>
@@ -211,6 +230,7 @@ h1,h2,h3,p{margin-top:0}
 <script type="module" src="/public/daily-quest-client.js"></script>
 <script type="module" src="/public/alternate-view.js"></script>
 <script type="module" src="/public/pensieve-bill-exhibits.js"></script>
+<script type="module" src="/public/bill-references.js"></script>
 <script>
 'use strict';
 const ALTERNATE_VIEW=new URLSearchParams(location.search).get('view')==='alternate';
@@ -267,6 +287,15 @@ function screen(b){
  for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===btn));
  s.querySelector('.note-status').textContent='Private note saved on this device; no public vote was recorded.';
  });}
+ if(!open){
+   const link=document.createElement('a');
+   link.className='action refs-link';
+   link.href='?bill='+n+'#references';
+   link.setAttribute('aria-haspopup','dialog');
+   link.setAttribute('aria-label','References for Bill '+n);
+   link.textContent='#References';
+   s.querySelector('.actions').lastElementChild.before(link);
+ }
  if(n===14){
    const movo=document.createElement('a');
    movo.className='action secondary';
