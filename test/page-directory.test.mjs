@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPageDirectory,decodeLabel,isInternalPageUrl} from '../scripts/build-page-directory.mjs';
 
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=47,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const source = new URL('../',import.meta.url);
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(),'helios-pages-')),out = join(root,'dist');
@@ -44,6 +44,7 @@ test('the public page directory keeps actual demos, distinct workspace views and
   assert.equal(manifest.pages.find(page => page.url === '/?bill=24').title,'Bill 24 · Molecular Combiner');
   assert.equal(manifest.pages.find(page => page.url === '/?bill=25').title,'Bill 25 · Less Punishment in the World');
   assert.equal(manifest.pages.find(page => page.url === '/?bill=26').title,'Bill 26 · Measure 13 Hows in Every Neighborhood');
+  assert.equal(manifest.pages.find(page => page.url === '/?bill=47').title,'Bill 47 · ZCOMBINATOR');
   assert.equal(manifest.pages.find(page => page.url === '/?bill=99').title,'Bill 99 · Digital Pensieve');
   assert.match(manifest.pages.find(page => page.url === '/public/museum-daily-picks.html').title,/Book.*Game|Game.*Book/);
   for(let number=27;number<=MAX_SEQUENTIAL;number++)assert.equal(manifest.pages.filter(page=>page.url==='/?bill='+number).length,1);

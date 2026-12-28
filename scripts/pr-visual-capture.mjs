@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
-const MAX_SEQUENTIAL=46;
+const MAX_SEQUENTIAL=47;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
@@ -129,7 +129,7 @@ try {
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
     await panel.waitFor({state:'visible',timeout:20000});
-    if(number===23)await page.waitForFunction(()=>{const portrait=document.querySelector('#law-23 img');return portrait?.complete&&portrait.naturalWidth>0;},null,{timeout:20000});
+    if(number===23||number===47)await panel.locator('.art-core img').evaluate(img=>img.decode());
     await panel.screenshot({path:join(output,`bill-${number}-desktop.png`),animations:'disabled'});
     await page.setViewportSize({width:390,height:844});
     await panel.screenshot({path:join(output,`bill-${number}-mobile.png`),animations:'disabled'});

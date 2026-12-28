@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=47,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
@@ -11,6 +11,25 @@ const BILL_25='Less Punishment in the World';
 const BILL_26='Measure 13 Hows in Every Neighborhood';
 const BILL_99='Digital Pensieve';
 const BILL_100='Fake news or grand design or improv comedy?';
+
+test('ZCOMBINATOR sits between Movo and the museum and respects reduced motion',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/laws?bill=47');
+ const panel=page.locator('#law-47');
+ await expect(panel.locator('.law-title')).toHaveText('ZCOMBINATOR');
+ await expect(panel.locator('.law-title')).toBeInViewport();
+ await expect(page.locator('#law-46 .next')).toHaveAttribute('href','#law-47');
+ await expect(panel.locator('.next')).toHaveAttribute('href','#law-99');
+ await expect(page.locator('#picker-grid a[href="#law-47"]')).toContainText('ZCOMBINATOR');
+ const art=panel.getByRole('img',{name:/robot cat/});
+ await expect(art).toHaveAttribute('src','/public/media/zcombinator.png');
+ await art.evaluate(img=>img.decode());
+ await panel.getByRole('button',{name:'Play GIF'}).click();
+ await expect(art).toHaveAttribute('src','/public/media/zcombinator.gif');
+ await art.evaluate(img=>img.decode());
+ await panel.getByRole('button',{name:'Show still'}).click();
+ await expect(art).toHaveAttribute('src','/public/media/zcombinator.png');
+});
 
 test('moving Biotech to 22 preserves its private response without attributing it to Global Consensus',async({page})=>{
  await page.addInitScript(()=>{if(!localStorage.getItem('helios.published.v2.reading.19'))localStorage.setItem('helios.published.v2.reading.19','support');});

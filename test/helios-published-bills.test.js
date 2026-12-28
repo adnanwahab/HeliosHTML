@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=47,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
 test('public design display preserves authorized bill IDs and the open slot',()=>{
@@ -97,6 +97,9 @@ test('public design display preserves authorized bill IDs and the open slot',()=
   assert.equal(bill.status,'editorial_draft');
   if(title)assert.equal(bill.title,title);else assert.ok(bill.title?.length>0);
  }
+ const accelerator=catalog.slots.find(s=>s.number===47);
+ assert.equal(accelerator.title,'ZCOMBINATOR');
+ assert.match(accelerator.summary,/Y Combinator.*partner with every university/);
  const digitalPensieve=catalog.slots.find(slot=>slot.number===99);
  assert.equal(digitalPensieve.title,'Digital Pensieve');
  assert.equal(digitalPensieve.demo,'https://digital-pensieve.fly.dev/');
