@@ -44,6 +44,7 @@ export function buildPlanManifest(catalog,pages=[],rewrites=[]) {
       const route=internalRoute(bill[field]);if(route&&!routes[route])routes[route]=plan.id;
     }
   }
+  if(bills[2])routes['/public/memory-chorus.html']=bills[2];
   // The companion page has an explicit museum identity, independent of order.
   if(bills[99])routes['/public/museum-daily-picks.html']=bills[99];
   for(const page of pages){
