@@ -17,6 +17,7 @@ const reviewedPaths = new Set([
   '/visualizations/lifestream-relationships.html',
   '/visualizations/same-event-different-stories.html',
   '/visualizations/rumor-mill-pixel-market.html',
+  '/visualizations/sensory-reality-puppet-theater.html',
   '/visualizations/portmanteau-arcology.html',
   '/visualizations/therapy-for-8-billion.html',
   '/visualizations/courtroom-of-the-future-wikipedia-exhibit.html',
