@@ -89,6 +89,7 @@
       "summary": "Support voluntary, community-designed neighborhoods combining affordable housing, green space, food growing, transit, renewable energy, and water reuse.",
       "safeguards": "Independent safety review, accessibility, community governance, cost transparency, and protections against displacement.",
       "demo": "/public/arcology-simulator.html",
+      "waterfallDemo": "/public/waterfall-garden.html",
       "status": "editorial_draft"
     },
     {

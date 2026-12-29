@@ -186,6 +186,7 @@ try {
     ['/public/fusion-reactor.html','body[data-fusion-ready="ready"],body[data-fusion-ready="fallback"]','fusion-reactor'],
     ['/public/inception-shared-dreams.html','body[data-dream-ready="true"]','inception-shared-dreams'],
     ['/public/replay-analyzer.html','body[data-replay-ready="true"]','replay-analyzer'],
+    ['/public/waterfall-garden.html','body[data-waterfall-ready="true"]','waterfall-garden'],
     ['/public/ambient-sensing.html','#chart svg[aria-valuenow]','ambient-sensing'],
     ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden'],
     ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
