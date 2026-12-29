@@ -159,9 +159,12 @@ h1,h2,h3,p{margin-top:0}
 .studio-newsletter h2{font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.05em;margin:0 0 20px}.studio-newsletter p{color:#c8bed4}.studio-newsletter label{display:block;font-size:14px;margin-bottom:10px}.studio-newsletter input[type=email]{width:100%;padding:13px;border:1px solid #8e789e;border-radius:8px;background:#140f23;color:#fff;font:inherit;margin-bottom:14px}.studio-newsletter .consent{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px}.studio-newsletter .consent input{margin-top:5px;accent-color:#d5f76c;width:18px;height:18px;flex:none}.studio-newsletter button{padding:13px 25px;border:0;border-radius:100px;background:#d5f76c;color:#1a2110;font-weight:800;min-height:48px}.studio-newsletter button:disabled{opacity:.45}.studio-newsletter .status{font-size:13px;line-height:1.6;min-height:40px;margin-top:16px}.studio-newsletter .status[data-state=error]{color:#ffb29b}.studio-newsletter .honey{position:absolute;left:-9999px;width:1px;overflow:hidden}.studio-footer{padding:34px 24px 46px;text-align:center;background:#160f23}.studio-footer strong{display:block;font-size:34px;letter-spacing:-.06em}.studio-footer strong span{color:#ff9b73}.studio-footer p{margin:5px 0;font-size:14px;color:#c5bad0}
 @media(max-width:650px){.studio-newsletter{grid-template-columns:1fr;gap:20px;padding:45px 22px}.biotech-emblem{gap:7px}.biotech-emblem>span{font-size:45px}.biotech-emblem strong{font-size:70px}.biotech-emblem b,.biotech-emblem small{font-size:9px}.counter{letter-spacing:0}.sitebar{gap:7px}.brand{font-size:11px}}
 
+/* Bill 9 already has a delivery button in .actions. Keep the floating
+   duplicate clear of the playable garden on small screens. */
+body[data-active-bill="9"]:has([data-idea-delivery-bill="9"]) #idea-delivery-launcher{display:none}
 #law-9 .art.waterfall-garden,
 #law-38 .art.ambient-room{height:clamp(460px,65vh,680px);max-width:680px;min-width:0;width:100%;align-self:center;perspective:none}
-@media(min-width:961px){#law-9 .art.waterfall-garden{align-self:start;position:sticky;top:clamp(110px,17vh,190px)}}
+@media(min-width:961px){#law-9 .art.waterfall-garden{align-self:start;position:sticky;top:clamp(35px,5vh,60px)}}
 #law-9 .waterfall-garden iframe,
 #law-38 .ambient-room iframe{position:relative;width:100%;height:100%;min-width:0;background:#0c1119;border:1px solid #a2cbef47;border-radius:20px;box-shadow:0 30px 90px #0006}
 @media(max-width:960px){#law-9 .art.waterfall-garden{height:clamp(430px,112vw,560px);min-height:0;margin-bottom:30px}}
@@ -233,7 +236,7 @@ const state={slots:[],active:1,ready:false};
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two=n=>String(n).padStart(2,'0');
 function changeUrl(n){const u=new URL(location.href);u.searchParams.set('bill',String(n));history.replaceState(null,'',u)}
-function setActive(n,writeUrl=true){const index=BILL_NUMBERS.indexOf(n);if(index<0||state.active===n&&state.ready)return;state.active=n;state.ready=true;$('current-number').textContent=two(n);$('current-position').textContent=' · '+(index+1)+' / '+TOTAL;$('progress').style.width=((index+1)/TOTAL*100).toFixed(2)+'%';$('view-toggle').href='/?view=alternate&bill='+n;if(writeUrl)changeUrl(n)}
+function setActive(n,writeUrl=true){const index=BILL_NUMBERS.indexOf(n);if(index<0||state.active===n&&state.ready)return;state.active=n;state.ready=true;document.body.dataset.activeBill=n;$('current-number').textContent=two(n);$('current-position').textContent=' · '+(index+1)+' / '+TOTAL;$('progress').style.width=((index+1)/TOTAL*100).toFixed(2)+'%';$('view-toggle').href='/?view=alternate&bill='+n;if(writeUrl)changeUrl(n)}
 function jump(n,behavior='smooth'){const node=$('law-'+n);if(node){setActive(n);node.scrollIntoView({behavior,block:'start'})}}
 function screen(b){
  const n=b.number,index=BILL_NUMBERS.indexOf(n),open=!b.title,s=document.createElement('section');

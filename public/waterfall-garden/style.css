@@ -90,3 +90,10 @@ a.eyebrow:hover span{text-decoration:underline;text-underline-offset:5px}
 .embedded #reset{padding:7px}
 .embedded .handle::before{width:20px;height:20px}
 @media(max-width:350px){.embedded .tools{gap:4px}.embedded .tool{width:32px;height:32px}.embedded .console{width:calc(100% - 18px);gap:8px}.embedded .flow{gap:8px}.embedded label svg{display:none}.embedded .divider{display:none}}
+/* Helios adds this button at build time. Bill 9 owns it in the embedded view. */
+.embedded ~ #idea-delivery-launcher{display:none}
+.tools #idea-delivery-launcher{position:static;padding:0;width:48px;height:48px;border-radius:50%;font-size:0;line-height:1;color:inherit;background:#0c1c1475;border:1px solid #f0fff94f}
+.tools #idea-delivery-launcher::after{content:'ETA';font:600 12px/1 system-ui,sans-serif}
+@media(max-width:760px),(max-height:560px){.tools #idea-delivery-launcher{width:42px;height:42px}}
+@media(max-width:410px){.eyebrow{font-size:.65rem;letter-spacing:.1em;gap:7px}.mark{width:23px}}
+@media(max-width:370px){.tools #idea-delivery-launcher{width:36px;height:36px}.mark{display:none}}

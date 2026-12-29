@@ -62,3 +62,11 @@ test('a closed inlet drains after the remaining water reaches the pool',()=>{
   assert.ok(sim.impact.every(n=>n===0));
   assert.ok(sim.density.every(n=>n===0));
 });
+
+test('the standalone waterfall shares the Bill 9 delivery plan',async()=>{
+  const {buildPlanManifest}=await import('../scripts/build-delivery.mjs');
+  const catalog=JSON.parse(read('helios-published-bills.json'));
+  const {routes,bills}=buildPlanManifest(catalog);
+  assert.equal(routes['/public/waterfall-garden.html'],bills[9]);
+  assert.equal(routes['/public/arcology-simulator.html'],bills[9]);
+});

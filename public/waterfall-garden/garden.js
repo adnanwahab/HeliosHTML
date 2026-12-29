@@ -4,6 +4,14 @@ const canvas=$('water'),ctx=canvas.getContext('2d'),app=$('experience');
 const audioBed=new WaterAmbience();
 const embedded=window.self!==window.top;
 app.classList.toggle('embedded',embedded);
+// The published Helios build appends the delivery launcher to each page.
+window.addEventListener('load',()=>{
+  const launcher=$('idea-delivery-launcher');
+  if(launcher&&!embedded){
+    launcher.setAttribute('aria-label','View the Bill 9 delivery plan');
+    app.querySelector('.tools').prepend(launcher);
+  }
+},{once:true});
 let inView=true;
 function syncPlayback(){
   audioBed.setPaused(paused||!inView||document.hidden);
