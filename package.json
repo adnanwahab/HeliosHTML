@@ -23,6 +23,7 @@
     "test:blogroll": "bun test test/blogroll-reading.test.js test/blogroll.test.js",
     "votes:8b": "bun scripts/vote-profile-lab/cli.ts",
     "test:votes:8b": "bun test test/vote-profile-lab.test.ts",
+    "research:worker:room": "node scripts/research-worker.mjs",
     "research:worker": "node scripts/mini-symphony-worker.mjs",
     "research:worker:demo": "node scripts/mini-symphony-worker.mjs --demo --once"
   },

@@ -20,6 +20,17 @@
   to = "/workshop.html"
   status = 200
 
+# Archive only. Keep the canonical /laws, /bills and legacy redirects on the public bill studio.
+[[redirects]]
+  from = "/original-atlas"
+  to = "/law-atlas.html"
+  status = 200
+
+[[redirects]]
+  from = "/original-goals"
+  to = "/helios_100_frontend_demo.html"
+  status = 200
+
 # Canonical public Helios design list.
 # Archive-era HTML routes are force-shadowed so visitors do not encounter the
 # old 100/118-law collections as the current published list.

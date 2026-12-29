@@ -1,3 +1,4 @@
+import {readCivicRoute,updateCivicRoute,civicUrl,validClause,scrollToCivicRoute} from './civic-route.js';
 import {normalizeClause,sampleBoard} from './constitution-model.js';
 const $=id=>document.getElementById(id);
 const isStatic=document.querySelector('meta[name="helios-mode"]').content==='static'||/^deploy-preview-\d+--heliosailol\.netlify\.app$/.test(location.hostname);
@@ -6,7 +7,7 @@ const fmt=n=>Number(n||0).toLocaleString();
 const message=(id,text,error=false)=>{$(id).textContent=text;$(id).classList.toggle('error',error)};
 const groups=[
  ['Start here',[['Participation guide','welcome.html'],['Original multi-tab dashboard','experiments.html'],['Email signup','public/signup.html','https://helioshtml.com/signup']]],
- ['Civic tools',[['Helios AI landing','helios_ai_landing_page.html'],['Helios Hippie','helios_hippie_landing.html'],['Helios Unified','helios-unified.html'],['100 Shared Goals','helios_100_frontend_demo.html','helios_100_frontend_demo.html'],['100-law atlas and simulations','law-atlas.html'],['Consensus World · simulate the 100 laws','public/consensus-world.html'],['Plan · Notion','helios_notion_preview.html'],['World suitability map','public/world-map/index.html'],['World Plan Simulator','world_plan_simulator.html'],['Vote Radar','vote_radar.html'],['Neighborhood Consensus','neighborhood_consensus.html'],['Three-Editor Merge','three_editor_merge.html'],['Acts in Orbit','heliosai_acts_orbit.html'],['Support Every Country','support_every_country.html'],['Eight Billion, Five Laws','public/eight-billion-five-laws/index.html'],['Eight Billion Map','eight_billion_map.html'],['Health & Wealth of Nations','health_wealth_of_nations.html']]],
+ ['Civic tools',[['Helios AI landing','helios_ai_landing_page.html'],['Helios Hippie','helios_hippie_landing.html'],['Helios Unified','helios-unified.html'],['100 Shared Goals · archive','original-goals','original-goals'],['100-law atlas and simulations · archive','original-atlas'],['Consensus World · simulate the 100 laws','public/consensus-world.html'],['Plan · Notion','helios_notion_preview.html'],['World suitability map','public/world-map/index.html'],['World Plan Simulator','world_plan_simulator.html'],['Vote Radar','vote_radar.html'],['Neighborhood Consensus','neighborhood_consensus.html'],['Three-Editor Merge','three_editor_merge.html'],['Acts in Orbit','heliosai_acts_orbit.html'],['Support Every Country','support_every_country.html'],['Eight Billion, Five Laws','public/eight-billion-five-laws/index.html'],['Eight Billion Map','eight_billion_map.html'],['Health & Wealth of Nations','health_wealth_of_nations.html']]],
  ['Worlds & experiments',[['The Missing Amendment · mystery game','public/mystery.html'],['Netherbrain fictional campaign','public/netherbrain.html'],['The Long Coil','long_coil.html'],['Communal Science Lab','communal_science_lab_webgpu%20(1).html'],['MorphLab · WebGPU','morphlab.html'],['MorphLab offline demo','morphlab-offline-demo.html'],['HappyBearLandia Pocket','happybearlandia_pocket.html'],['Digital Pensieve','https://digital-pensieve.fly.dev/'],['Braindance','helios_braindance.html'],['Rainbow Brain Realms','rainbow_brain.html'],['Sunshine for Breakfast','sunshine_breakfast.html'],['Particle interface','heliosai-particle-interface.html'],['Sand Castle','sand_castle.html']]],
  ['Project & operations',[['Mail · Resend (locked operator console)','helios_mail.html'],['YC Research','/proxy/ycr/','pages-ycr.html'],['Fork Helios','helios_fork.html'],['Repository documentation','https://github.com/adnanwahab/Helios.AI/tree/main/docs']]]
 ];
@@ -107,9 +108,32 @@ $('docs-search').addEventListener('input',()=>renderDocs($('docs-search').value)
 const M=window.HeliosMatch;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const emptyTally=()=>({support:0,oppose:0,unsure:0,contributors:0,commentCount:0});
-let board=sampleBoard(),connected=false,selected='S-001',busy=false,refreshing=false,csrf=null,lastWrite=null,related=null,lastRelatedId=null,ready=false,lastWhy=[];
+let board=sampleBoard(),connected=false,selected=readCivicRoute().clause||'S-001',connecting=false,busy=false,refreshing=false,csrf=null,lastWrite=null,related=null,lastRelatedId=null,ready=false,lastWhy=[];
 let accountRevision=0,accountKey='guest||false',accountRefreshPending=false;
 const practiceVotes=new Map(),practiceComments=new Map(),practiceClauses=new Map(),commentDrafts=new Map();let eventLog=[];
+let practiceMode=isStatic||readCivicRoute().practice,connectionEpoch=0;
+const unavailable=()=>!connected&&!practiceMode;
+const blocked=()=>busy||unavailable();
+function setSelected(id){
+ if(id!==selected){
+   if(selected)commentDrafts.set(selected,$('clause-comment').value);
+   $('clause-comment').value=commentDrafts.get(id)||'';$('comment-consent').checked=false;$('comment-auto-consent').checked=false;message('comment-status','');message('clause-status','');
+ }
+ selected=id;
+}
+function updateLiveLink(){
+ const route=readCivicRoute(),a=$('board-live-link').querySelector('a');
+ a.href=civicUrl('https://helios-ai-laws.fly.dev/workshop',{clause:route.clause,law:route.law,anchor:route.anchor||'review-title',practice:false}).href;
+ $('board-live-link').hidden=!(isStatic||unavailable()&&!connecting&&location.hostname!=='helios-ai-laws.fly.dev');
+}
+function applyRequestedClause(){
+ const id=readCivicRoute().clause;
+ if(id&&rows().some(row=>row.id===id))setSelected(id);
+ else if(!rows().some(row=>row.id===selected))setSelected(rows()[0]?.id);
+}
+function requestedUnavailable(){const id=readCivicRoute().clause;return id&&!rows().some(row=>row.id===id)}
+function selectedBoardPath(){const id=readCivicRoute().clause;return '/api/constitution'+(id?.startsWith('C-')?'?clause='+encodeURIComponent(id):'')}
+
 const PRACTICE_KEY='helios-practice-v1';
 function storage(){try{return window.localStorage}catch(e){return null}}
 function savePractice(){const s=storage();if(!s)return;try{s.setItem(PRACTICE_KEY,JSON.stringify({v:1,votes:[...practiceVotes],comments:[...practiceComments],clauses:[...practiceClauses.values()].map(({id,topic,text,parent})=>({id,topic,text,parent})),drafts:[...commentDrafts].filter(([,t])=>String(t).trim()),log:eventLog.slice(-80)}))}catch(e){}}
@@ -123,11 +147,11 @@ function loadPractice(){let data=null;try{data=JSON.parse(storage()?.getItem(PRA
  eventLog=(Array.isArray(data.log)?data.log:[]).filter(e=>e&&typeof e.type==='string').slice(-80)}
 function emit(type){document.dispatchEvent(new CustomEvent('helios:board',{detail:{type}}))}
 function logEvent(type,data={}){eventLog.push({type,t:Date.now(),...data});if(eventLog.length>120)eventLog=eventLog.slice(-120);savePractice();emit(type)}
-function rows(){return connected?board.clauses:[...practiceClauses.values(),...board.clauses]}
+function rows(){return !practiceMode?board.clauses:[...practiceClauses.values(),...board.clauses]}
 function current(){return rows().find(x=>x.id===selected)||rows()[0]}
-function myVote(row){return connected?row.myVote:practiceVotes.get(row.id)}
+function myVote(row){return connected?row.myVote:practiceMode?practiceVotes.get(row.id):null}
 // Synthetic counts plus your own practice vote, so voting visibly moves the bar.
-function shown(row){const s=row.synthetic||{},v=connected?null:practiceVotes.get(row.id);return {support:(s.support||0)+(v==='support'?1:0),oppose:(s.oppose||0)+(v==='oppose'?1:0),unsure:(s.unsure||0)+(v==='unsure'?1:0),mine:v||null}}
+function shown(row){const s=row.synthetic||{},v=!practiceMode?null:practiceVotes.get(row.id);return {support:(s.support||0)+(v==='support'?1:0),oppose:(s.oppose||0)+(v==='oppose'?1:0),unsure:(s.unsure||0)+(v==='unsure'?1:0),mine:v||null}}
 function liveTotal(l){return (l?.support||0)+(l?.oppose||0)+(l?.unsure||0)}
 function shortId(id){return /^P-/.test(id)?'your practice clause':id.length>14?id.slice(0,12)+'…':id}
 function syntheticLabel(s){return fmt(s.support)+' support · '+fmt(s.oppose)+' oppose · '+fmt(s.unsure)+' unsure'}
@@ -138,7 +162,7 @@ function flash(id,cls){const card=cardFor(id);if(!card)return;card.classList.rem
 function bump(id,position){if(reduceMotion||!position)return;const wrap=cardFor(id)?.querySelector('.meter-wrap');if(!wrap)return;const tag=create('span','+1 '+position,'plus-one');wrap.append(tag);setTimeout(()=>tag.remove(),1100)}
 function quickActions(row){
  const box=create('div',undefined,'clause-quick');box.setAttribute('role','group');box.setAttribute('aria-label','Quick position on this clause');const mine=myVote(row);
- for(const [position,label] of [['support','Support'],['oppose','Oppose'],['unsure','Unsure']]){const b=create('button',label,'secondary');b.type='button';b.dataset.quickVote=position;b.setAttribute('aria-pressed',String(mine===position));b.disabled=busy;b.addEventListener('click',()=>castVote(row.id,position));box.append(b)}
+ for(const [position,label] of [['support','Support'],['oppose','Oppose'],['unsure','Unsure']]){const b=create('button',label,'secondary');b.type='button';b.dataset.quickVote=position;b.setAttribute('aria-pressed',String(mine===position));b.disabled=blocked();b.addEventListener('click',()=>castVote(row.id,position));box.append(b)}
  const discuss=create('button','Discuss →','quiet quick-discuss');discuss.type='button';discuss.addEventListener('click',()=>{$('clause-comment').focus({preventScroll:true});$('clause-comment').scrollIntoView({block:'center',behavior:reduceMotion?'auto':'smooth'})});box.append(discuss);
  return box;
 }
@@ -156,39 +180,42 @@ function drawList(){
  if(!list.length){const p=create('p','No clause matches “'+query+'”. ','hint'),b=create('button','Suggest it as a new clause','quiet inline');b.type='button';b.addEventListener('click',()=>{if(!$('new-clause').value.trim()){$('new-clause').value=query;updateDedupe()}$('new-clause').focus({preventScroll:true});$('new-clause').scrollIntoView({block:'center',behavior:reduceMotion?'auto':'smooth'})});p.append(b);root.append(p)}
 }
 // Unsent comments are kept per clause, so switching clauses never asks or loses text.
-function choose(id){
+function choose(id,{navigate=true}={}){
  if(busy||!rows().some(r=>r.id===id))return;
- if(id!==selected){commentDrafts.set(selected,$('clause-comment').value);const draft=commentDrafts.get(id)||'';$('clause-comment').value=draft;$('comment-consent').checked=false;$('comment-auto-consent').checked=false;message('comment-status',draft.trim()?'Your unsent comment for this clause is back.':'');message('clause-status','');savePractice()}
- selected=id;drawList();drawReview();renderMatchCardFor(related,lastWhy);emit('select');
+ const changed=id!==selected;setSelected(id);
+ if(navigate)updateCivicRoute({clause:validClause(id)?id:null,...(changed?{law:null}:{}),anchor:'review-title'});
+ if(!navigate)$('clause-search').value='';
+ drawList();drawReview(navigate?'user':'history');updateLiveLink();renderMatchCardFor(related,lastWhy);emit('select');
 }
-function drawReview(){
+function drawReview(navigation='sync'){
  const row=current();if(!row)return;selected=row.id;
  $('clause-topic').textContent=row.topic+' · '+shortId(row.id);
  $('clause-text').textContent=row.text;
  const ideLink=$('government-ide-link');if(ideLink){ideLink.href=row.source==='practice'?'/constitution':'/constitution?community='+encodeURIComponent(row.id);ideLink.textContent=row.source==='practice'?'Open workspace (practice clause is not transferable) ↗':'Open linked constitution workspace ↗';}
  const c=shown(row);
  $('clause-synthetic').textContent=row.source==='synthetic'?'Synthetic: '+syntheticLabel(c)+' · '+fmt(row.synthetic.mentions)+' distinct sample participants'+(c.mine?' · incl. your practice vote':'')+'.':row.source==='practice'?'Your own clause, on this device only.':'No synthetic votes for this community clause.';
- const real=$('clause-real');real.replaceChildren(create('strong',connected?'Shared advisory votes (accounts + guests)':'Practice'),create('span',connected?(liveTotal(row.live)?liveLabel(row.live)+' · '+fmt(row.live.contributors)+' opted-in contributions':'No shared votes yet on this clause. Yours would be the first.'):'Your position is saved on this device only.'));
- const position=myVote(row);
- for(const b of document.querySelectorAll('[data-clause-vote]')){b.setAttribute('aria-pressed',String(position===b.dataset.clauseVote));b.disabled=busy}
- $('clear-vote').disabled=busy;
+ document.dispatchEvent(new CustomEvent('helios:clause-selected',{detail:{id:row.id,topic:row.topic,text:row.text,source:row.source,navigation}}));
+ const real=$('clause-real');real.replaceChildren(create('strong',connected?'Shared advisory votes (accounts + guests)':practiceMode?'Practice only · no shared votes loaded':connecting?'Loading shared review…':'Shared database unavailable'),create('span',connected?liveLabel(row.live)+' · '+fmt(row.live.contributors)+' opted-in contributions':practiceMode?'Your choices here are not sent or counted publicly.':'No votes or comments will be saved until the connection is restored.'));
+ const position=connected?row.myVote:practiceMode?practiceVotes.get(row.id):null;
+ for(const b of document.querySelectorAll('[data-clause-vote]')){b.setAttribute('aria-pressed',String(position===b.dataset.clauseVote));b.disabled=blocked()}
+ $('clear-vote').disabled=blocked();
  const comments=$('clause-comments');comments.replaceChildren();
- const data=connected?row.comments:(practiceComments.get(row.id)||[]);
- if(!data.length)comments.append(create('p',connected?'No visible comments yet.':'No practice comments yet.','hint'));
+ const data=connected?row.comments:practiceMode?(practiceComments.get(row.id)||[]):[];
+ if(!data.length)comments.append(create('p',connected?'No visible comments yet.':practiceMode?'No practice comments yet.':'Comments unavailable until connected.','hint'));
  for(const item of data){const card=create('div',item.text,'comment-card');card.append(create('small',item.status==='pending'?'Your comment · pending moderation':item.status==='practice'?'Practice · not public':'Approved public comment'));comments.append(card)}
- $('review-mode').textContent=connected?'Shared':'Practice';$('comment-consent-wrap').hidden=!connected;$('contribution-consent-wrap').hidden=!connected;$('comment-auto-consent-wrap').hidden=!connected;$('clause-auto-consent-wrap').hidden=!connected;
- $('post-comment').textContent=connected?'Submit comment for review':'Add practice comment';
- $('contribute-clause').textContent=connected?'Submit public clause':'Add to practice draft';
- $('post-comment').disabled=busy;$('contribute-clause').disabled=busy;
+ $('review-mode').textContent=connected?'Shared':practiceMode?'Practice':connecting?'Connecting':'Unavailable';$('comment-consent-wrap').hidden=!connected;$('contribution-consent-wrap').hidden=!connected;$('comment-auto-consent-wrap').hidden=!connected;$('clause-auto-consent-wrap').hidden=!connected;
+ $('post-comment').textContent=practiceMode?'Add practice comment':'Submit comment for review';
+ $('contribute-clause').textContent=practiceMode?'Add to practice draft':'Submit public clause';
+ $('post-comment').disabled=blocked();$('contribute-clause').disabled=blocked();
 }
 function drawPending(){
- const node=$('pending-clauses');node.replaceChildren();node.hidden=!board.pending?.length;
+ const node=$('pending-clauses');node.replaceChildren();node.hidden=!connected||!board.pending?.length;if(!connected)return;
  for(const p of board.pending||[])node.append(create('p','Pending moderation: '+p.text));
 }
 function draw(){
- const s=board.synthetic,mine=connected?0:practiceClauses.size;$('synthetic-people').textContent=fmt(s.participants);$('synthetic-clauses').textContent=fmt(s.clauses+mine);$('yours-count').hidden=!mine;$('yours-count').textContent=mine?'incl. '+mine+' yours':'';$('synthetic-duplicates').textContent=fmt(s.rawMentions-s.uniqueMentions);
- $('board-mode').textContent=connected?'Shared + sample':'Synthetic sample';$('board-connect').hidden=connected||isStatic;$('board-refresh').hidden=!connected;
- if(!rows().some(r=>r.id===selected))selected=rows()[0]?.id;
+ const s=board.synthetic,mine=!practiceMode?0:practiceClauses.size;$('synthetic-people').textContent=fmt(s.participants);$('synthetic-clauses').textContent=fmt(s.clauses+mine);$('yours-count').hidden=!mine;$('yours-count').textContent=mine?'incl. '+mine+' yours':'';$('synthetic-duplicates').textContent=fmt(s.rawMentions-s.uniqueMentions);
+ $('board-mode').textContent=connected?'Shared + sample':practiceMode?'Synthetic sample':connecting?'Connecting':'Unavailable';$('board-connect').hidden=connected||isStatic;$('board-connect').disabled=connecting||busy;$('board-connect').textContent=connecting?'Connecting…':practiceMode?'Join shared review':'Retry shared review';$('board-practice').hidden=isStatic||practiceMode||connecting;$('board-practice').disabled=busy;$('board-refresh').hidden=!connected;
+ if(!rows().some(r=>r.id===selected))setSelected(rows()[0]?.id);updateLiveLink();
  drawList();drawReview();drawPending();updateDedupe();
 }
 async function request(path,options={}){
@@ -201,26 +228,62 @@ async function request(path,options={}){
  if(revision!==accountRevision)throw Error('Your account changed. Refresh the board before trying again.');
  if(!r.ok||!data)throw Error(data?.error||'HTTP '+r.status);return data;
 }
+async function connect({restoreScroll=false}={}){
+ if(isStatic||connected||connecting||busy||practiceMode)return;
+ const epoch=++connectionEpoch;connecting=true;draw();message('board-status','Loading shared constitution from the database…');
+ try{
+   const next=await request(selectedBoardPath());
+   if(epoch!==connectionEpoch||practiceMode)return;
+   if(!Array.isArray(next.clauses)||!next.synthetic)throw Error('Invalid board response');
+   board=next;connected=true;applyRequestedClause();
+   message('board-status',requestedUnavailable()?'The requested clause is not publicly available. Showing the shared board.':'Shared review is live. Advisory positions save to the database; comments and new clauses await moderation.');
+ }catch(e){if(epoch!==connectionEpoch)return;connected=false;message('board-status','Shared database unavailable: '+e.message+' · nothing was saved. Retry, or explicitly choose private practice.',true)}
+ finally{if(epoch===connectionEpoch){connecting=false;draw();updatePulse();emit('connect');if(restoreScroll)scrollToCivicRoute('review-title','constitution-title');if(accountRefreshPending){accountRefreshPending=false;if(connected)refresh();else if(window.HeliosAccount?.getState().status!=='verifying')connect()}}}
+}
 async function refresh(){
- if(!connected||refreshing||busy)return;refreshing=true;$('board-refresh').disabled=true;
- try{const next=await request('/api/constitution');if(!Array.isArray(next.clauses)||!next.synthetic)throw Error('Invalid board response');board=next;draw();emit('refresh');message('board-status','Shared board updated. Counts are advisory votes by accounts and guest sessions, separate from the synthetic corpus.')}
- catch(e){message('board-status','Could not refresh: '+e.message,true)}
- finally{refreshing=false;$('board-refresh').disabled=false;if(accountRefreshPending){accountRefreshPending=false;refresh()}}
+ if(!connected||refreshing||busy)return;const epoch=connectionEpoch;refreshing=true;$('board-refresh').disabled=true;
+ try{
+   const next=await request(selectedBoardPath());
+   if(epoch!==connectionEpoch||practiceMode)return;
+   if(!Array.isArray(next.clauses)||!next.synthetic)throw Error('Invalid board response');
+   board=next;applyRequestedClause();draw();emit('refresh');message('board-status',requestedUnavailable()?'The requested clause is not publicly available. Showing the shared board.':'Shared board updated. Counts are advisory votes by accounts and guest sessions, separate from the synthetic corpus.')
+ }catch(e){if(epoch===connectionEpoch){connected=false;draw();message('board-status','Could not refresh the shared database: '+e.message+' · writes are disabled until you reconnect.',true)}}
+ finally{refreshing=false;$('board-refresh').disabled=false;if(accountRefreshPending){accountRefreshPending=false;if(connected)refresh();else connect()}}
 }
 window.addEventListener('helios:auth-changed',event=>{
  const state=event.detail||{},key=[state.status,state.user?.id||'',state.persistence?.votes===true].join('|');
  if(key===accountKey)return;accountKey=key;accountRevision++;csrf=null;lastWrite=null;
- if(!connected)return;
+ if(connecting){accountRefreshPending=true;return}
+ if(!connected){if(!practiceMode&&state.status!=='verifying')connect();return}
  for(const row of rows())row.myVote=null;
  drawReview();
  if(busy||refreshing)accountRefreshPending=true;else refresh();
 });
-$('board-connect').addEventListener('click',async()=>{
- if(isStatic||connected||busy)return;$('board-connect').disabled=true;message('board-status','Connecting to the shared board…');
- try{const session=await request('/api/session');if(typeof session.csrfToken!=='string')throw Error('No session token');const next=await request('/api/constitution');if(!Array.isArray(next.clauses)||!next.synthetic)throw Error('Invalid board response');csrf=session.csrfToken;board=next;connected=true;$('board-live-link').hidden=true;draw();emit('connect');message('board-status','Connected. Practice activity was not uploaded. Votes are public advisory counts; comments and new clauses await review.')}
- catch(e){message('board-status','Connection unavailable: '+e.message+' · practice remains available.',true);$('board-live-link').hidden=false}
- finally{$('board-connect').disabled=false}
-});
+function enterPractice({navigate=true}={}){
+ ++connectionEpoch;connected=false;connecting=false;practiceMode=true;board=sampleBoard();$('comment-consent').checked=false;$('comment-auto-consent').checked=false;$('contribution-consent').checked=false;$('clause-auto-consent').checked=false;
+ if(navigate)updateCivicRoute({practice:true});
+ applyRequestedClause();draw();updatePulse();emit('practice');
+ message('board-status',isStatic?'Preview practice · no shared review writes. Use the live app to save votes and comments.':'Private practice · votes and comments stay in this browser only. Join shared review to save new activity.');
+}
+function leavePractice({navigate=true}={}){
+ if(isStatic||busy)return;
+ if(practiceMode)board=sampleBoard();practiceMode=false;$('comment-consent').checked=false;$('comment-auto-consent').checked=false;$('contribution-consent').checked=false;$('clause-auto-consent').checked=false;
+ if(navigate)updateCivicRoute({practice:false});
+ connect({restoreScroll:true});
+}
+$('board-connect').addEventListener('click',()=>leavePractice());
+$('board-practice').addEventListener('click',()=>{if(!busy)enterPractice()});
+function restoreClauseRoute(){
+ if(busy)return;
+ const route=readCivicRoute(),shouldPractice=isStatic||route.practice;
+ if(shouldPractice!==practiceMode){if(shouldPractice)enterPractice({navigate:false});else leavePractice({navigate:false})}
+ const id=route.clause||'S-001';
+ if(rows().some(row=>row.id===id))choose(id,{navigate:false});
+ else if(connected&&route.clause)refresh();
+ scrollToCivicRoute('review-title','constitution-title');updateLiveLink();
+}
+window.addEventListener('popstate',restoreClauseRoute);
+document.addEventListener('helios:civic-route-change',updateLiveLink);
 $('board-refresh').addEventListener('click',refresh);
 setInterval(()=>{if(connected&&!document.hidden)refresh()},20000);
 // Offer the optional fast safety check without changing the existing public consent.
@@ -240,14 +303,14 @@ async function write(action,data,statusId,onSuccess){
    const session=await request('/api/session');csrf=session.csrfToken;
    if(revision!==accountRevision)throw Error('Your account changed. Review the action and try again.');
    result=await request('/api/constitution/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':lastWrite.key},body});
-   lastWrite=null;onSuccess(result);message(statusId,action==='vote'?(window.HeliosAccount?.isSavingWithAccount('votes')?'Position recorded with your account.':'Position recorded for this guest browser session.'):result.status==='approved'&&result.moderation==='unflagged'?'Safety check passed; published for discussion.':result.status==='pending'?'Saved · pending moderation.':action==='comment'?'Comment saved.':'Contribution grouped with the existing clause.');
+   lastWrite=null;onSuccess(result);message(statusId,action==='vote'?(window.HeliosAccount?.isSavingWithAccount('votes')?'Position recorded in the database with your account.':'Position recorded in the database for this guest browser session.'):result.status==='approved'&&result.moderation==='unflagged'?'Safety check passed; published for discussion.':result.status==='pending'?'Saved to database · pending moderation.':action==='comment'?'Comment saved.':'Contribution grouped with the existing clause.');
  }catch(e){message(statusId,'Submission not confirmed: '+e.message+' · retry unchanged to reuse the request key.',true)}
- finally{busy=false;drawReview();if(result||accountRefreshPending){accountRefreshPending=false;await refresh()}}
+ finally{busy=false;drawReview();if(result||accountRefreshPending){accountRefreshPending=false;await refresh()}const route=readCivicRoute();if((route.clause&&route.clause!==selected)||(!isStatic&&route.practice!==practiceMode))restoreClauseRoute()}
  return result;
 }
 // One path for every vote button (review lane, quick row, match card, daily deck).
 async function castVote(id,position){
- const row=rows().find(r=>r.id===id);if(!row||busy)return false;
+ const row=rows().find(r=>r.id===id);if(!row||blocked())return false;
  if(id!==selected)choose(id);
  if(connected){const result=await write('vote',{clauseId:row.id,position},'clause-status',()=>{});if(result)logEvent('vote',{id:row.id,topic:row.topic,text:row.text,position,shared:true});return !!result}
  const previous=practiceVotes.get(row.id);practiceVotes.set(row.id,position);drawList();drawReview();renderMatchCardFor(related,lastWhy);
@@ -258,12 +321,12 @@ async function castVote(id,position){
 }
 for(const b of document.querySelectorAll('[data-clause-vote]'))b.addEventListener('click',()=>{const row=current();if(row)castVote(row.id,b.dataset.clauseVote)});
 $('clear-vote').addEventListener('click',()=>{
- const row=current();if(!row||busy)return;
+ const row=current();if(!row||blocked())return;
  if(connected)write('vote',{clauseId:row.id,position:null},'clause-status',()=>{});
  else{practiceVotes.delete(row.id);drawList();drawReview();renderMatchCardFor(related,lastWhy);savePractice();emit('vote');message('clause-status','Practice position cleared.')}
 });
 $('post-comment').addEventListener('click',()=>{
- const row=current(),text=$('clause-comment').value.trim();if(!row||busy||!text)return message('comment-status','Write a comment first.',true);
+ const row=current(),text=$('clause-comment').value.trim();if(!row||blocked()||!text)return message('comment-status','Write a comment first.',true);
  if(connected){if(!$('comment-consent').checked)return message('comment-status','Confirm the exact public comment before submitting.',true);write('comment',{clauseId:row.id,text,consent:true,...($('comment-auto-consent').checked?{autoModerationConsent:true}:{})},'comment-status',()=>{$('clause-comment').value='';commentDrafts.delete(row.id);$('comment-consent').checked=false;$('comment-auto-consent').checked=false})}
  else{const list=practiceComments.get(row.id)||[];list.unshift({text,status:'practice'});practiceComments.set(row.id,list.slice(0,8));$('clause-comment').value='';commentDrafts.delete(row.id);drawReview();message('comment-status','Practice comment added. Nothing was sent.');logEvent('comment',{id:row.id,topic:row.topic,text})}
 });
@@ -279,9 +342,9 @@ $('use-concern').addEventListener('click',()=>{
  const before=$('new-clause').value;$('new-clause').value=main.slice(0,280);$('contribution-consent').checked=false;$('clause-auto-consent').checked=false;updateDedupe();$('new-clause').focus();
  if(before.trim()&&before!==$('new-clause').value&&window.HeliosUndo)window.HeliosUndo('Clause draft replaced.',()=>{$('new-clause').value=before;updateDedupe()});
 });
-function addPracticeClause(text,topic,parent=null){const id='P-'+crypto.randomUUID(),label=topic||'Your practice contribution';practiceClauses.set(id,practiceRow(id,String(text).slice(0,280),label,parent));selected=id;draw();flash(id,'fresh');logEvent(parent?'amendment':'clause',{id,topic:label,text:String(text).slice(0,280),parent});return id}
+function addPracticeClause(text,topic,parent=null){const id='P-'+crypto.randomUUID(),label=topic||'Your practice contribution';practiceClauses.set(id,practiceRow(id,String(text).slice(0,280),label,parent));if(practiceMode)setSelected(id);draw();flash(id,'fresh');logEvent(parent?'amendment':'clause',{id,topic:label,text:String(text).slice(0,280),parent});return id}
 $('contribute-clause').addEventListener('click',()=>{
- const text=$('new-clause').value.trim();if(!text||busy)return message('contribution-status','Write a short clause first.',true);
+ const text=$('new-clause').value.trim();if(!text||blocked())return message('contribution-status','Write a short clause first.',true);
  if(connected){if(!$('contribution-consent').checked)return message('contribution-status','Confirm the exact public wording before submitting.',true);write('contribute',{text,consent:true,...($('clause-auto-consent').checked?{autoModerationConsent:true}:{})},'contribution-status',()=>{$('new-clause').value='';$('contribution-consent').checked=false;$('clause-auto-consent').checked=false})}
  else{const hit=rows().find(r=>normalizeClause(r.text)===normalizeClause(text));if(hit){choose(hit.id);flash(hit.id,'echo');message('contribution-status','Matched existing wording. No duplicate clause added.')}
  else{addPracticeClause(text);message('contribution-status','Added to your practice draft, at the top of the constitution.')}
@@ -294,7 +357,7 @@ function renderMatchCardFor(row,why=null){
  const card=$('match-card');if(!row||!$('journal').value.trim()){card.hidden=true;return}card.hidden=false;
  $('match-kicker').textContent=row.source==='synthetic'?'You + '+fmt(row.synthetic.mentions)+' sample journals said something like this':row.source==='practice'?'Close to your own practice clause':'Close to a community clause';
  $('match-text').textContent='“'+row.text+'”'+(why&&why.length?' · matched on '+why.join(', '):'');
- const mine=myVote(row);$('match-support').textContent=mine==='support'?'Supported ✓':'Support it';$('match-support').disabled=busy||mine==='support';
+ const mine=myVote(row);$('match-support').textContent=mine==='support'?'Supported ✓':'Support it';$('match-support').disabled=blocked()||mine==='support';
 }
 function celebrate(row,why){
  if(!ready)return;const card=cardFor(row.id);if(!card)return;
@@ -334,5 +397,14 @@ window.HeliosBoard=Object.freeze({
  log:()=>eventLog.slice(),note:(type,data)=>logEvent(type,data),
  stats:()=>({...board.synthetic,practiceClauses:practiceClauses.size})
 });
+document.addEventListener('helios:active-idea',e=>{
+ const idea=e.detail;if(!idea){$('active-board-idea').hidden=true;return;}
+ const query=idea.issue||idea.title||'';
+ const candidates=globalThis.HeliosIdeas.rank(rows(),query).slice(0,3);
+ const box=$('active-board-idea');const summary=create('p',candidates.length?'Related sample/shared clauses to compare:':'No confident clause match. Your concern remains distinct.','hint');box.append(summary);
+ for(const hit of candidates){const b=create('button',hit.p.topic+' · '+hit.p.id.slice(0,14),'secondary');b.type='button';b.addEventListener('click',()=>choose(hit.p.id));box.append(b)}
+});
 loadPractice();$('clause-comment').value=commentDrafts.get(selected)||'';
-draw();message('board-status',isStatic?'Static practice · no network writes or public tallies.':'Practice mode. Connect to see shared counts and cast advisory votes.');updatePulse();ready=true;emit('ready');
+if(practiceMode){enterPractice({navigate:false});scrollToCivicRoute('review-title','constitution-title')}else{connect({restoreScroll:true})}
+
+ready=true;emit('ready');

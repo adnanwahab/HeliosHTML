@@ -303,7 +303,7 @@ try {
   }
 
   if(await page.locator('#pr-compose-open').count()){
-    await page.goto(base+'/?compose=pr',{waitUntil:'domcontentloaded'});
+    await page.goto(base+'/workshop?compose=pr',{waitUntil:'domcontentloaded'});
     await page.locator('#pr-title').fill('Improve the childcare simulator');
     await page.locator('#pr-message').fill('Show the hourly rate and subsidy side by side with a short explanation of the estimated public cost.');
     await page.screenshot({path:join(output,'message-pr-mobile.png'),animations:'disabled'});
@@ -317,7 +317,7 @@ try {
   }
   await page.setViewportSize({width: 1440, height: 900});
   // The homepage lab embeds the board behind a tab, so capture the standalone atlas unless it is already showing.
-  if (!(await page.locator('#law-tiles').isVisible())) await page.goto(base + '/law-atlas.html',{waitUntil:'domcontentloaded'});
+  if (!(await page.locator('#law-tiles').isVisible())) await page.goto(base + '/original-atlas',{waitUntil:'domcontentloaded'});
   if (await page.locator('#law-tiles').count()) {
     await page.locator('#law-tiles .law-tile').first().waitFor({state:'visible'});
     await page.locator('#laws-workbench').scrollIntoViewIfNeeded();
@@ -373,7 +373,7 @@ try {
     await page.screenshot({path: join(output, 'citizen-feedback.png'), fullPage: true, animations: 'disabled'});
   }
   if (await page.locator('#docs-open').count()) {
-    await page.goto(base + '/', {waitUntil:'domcontentloaded'});
+    await page.goto(base + '/workshop?review=practice', {waitUntil:'domcontentloaded'});
     await page.locator('#constitution-list .clause-card').first().waitFor({state:'visible'});
     await page.locator('#journal').fill('Our bus stops need accessible shade. Everyone should have a comfortable commute.');
     await page.locator('#review-match').click();
@@ -444,7 +444,7 @@ try {
   }
   // Historical preview backfills may not have the new public page.
   await page.goto(base + '/', {waitUntil:'domcontentloaded'});
-  if (!(await page.locator('[aria-labelledby="law-assembly-title"]').count())) await page.goto(base + '/law-atlas.html',{waitUntil:'domcontentloaded'});
+  if (!(await page.locator('[aria-labelledby="law-assembly-title"]').count())) await page.goto(base + '/original-atlas',{waitUntil:'domcontentloaded'});
   if (await page.locator('[aria-labelledby="law-assembly-title"]').count()) {
     await page.setViewportSize({width:1440,height:900});
     await page.locator('[aria-labelledby="law-assembly-title"]').scrollIntoViewIfNeeded();
@@ -474,7 +474,7 @@ try {
   }
   // Public futures fullscreen story, when present in this preview.
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-  if(!(await page.locator('#law-futures-title').count())) await page.goto(base + '/law-atlas.html',{waitUntil:'domcontentloaded'});
+  if(!(await page.locator('#law-futures-title').count())) await page.goto(base + '/original-atlas',{waitUntil:'domcontentloaded'});
   if(await page.locator('#law-futures-title').count()){
     await page.setViewportSize({width:1440,height:900});
     await page.goto(base+'/public/helios-futures.html',{waitUntil:'domcontentloaded'});
@@ -592,6 +592,39 @@ try {
   }
   await page.unroute('https://api.github.com/**');
   await page.unroute('https://avatars.githubusercontent.com/**');
+  // The bottom law workshop is read-only during screenshot capture.
+  await page.goto(base + '/workshop', {waitUntil:'domcontentloaded'});
+  if(await page.locator('#linked-laws').count()){
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#ll-tiles .ll-tile').first().waitFor({state:'visible',timeout:30000});
+    await page.locator('#linked-laws').scrollIntoViewIfNeeded();
+    await page.screenshot({path:join(output,'linked-laws-desktop.png'),animations:'disabled'});
+    if(await page.locator('#ll-propose').isEnabled()){
+      await page.locator('#ll-propose').click();
+      await page.locator('#ll-problem').fill('Bus stops need shade and accessible seating.');
+      await page.locator('#ll-change').fill('Pilot shaded neighborhood bus stops.');
+      await page.screenshot({path:join(output,'linked-laws-quiz.png'),animations:'disabled'});
+      await page.locator('#ll-manual').click();
+      await page.locator('#ll-draft-chart').scrollIntoViewIfNeeded();
+      await page.screenshot({path:join(output,'linked-laws-draft.png'),animations:'disabled'});
+      await page.locator('#ll-close').click();
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#ll-title').scrollIntoViewIfNeeded();
+    await page.screenshot({path:join(output,'linked-laws-mobile.png'),animations:'disabled'});
+  }
+  // Visual evidence of a durable selected-law/selected-clause URL, without writes.
+  await page.goto(base+'/workshop?clause=S-002&law=HGA-012#review-title',{waitUntil:'domcontentloaded'});
+  if(await page.locator('#linked-laws').count()){
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#constitution-list [data-clause-id="S-002"][aria-pressed="true"]').waitFor({state:'visible'});
+    await page.locator('#review-title').scrollIntoViewIfNeeded();
+    await page.screenshot({path:join(output,'shared-review-route.png'),animations:'disabled'});
+    await page.goto(base+'/workshop?clause=S-002&law=HGA-012#ll-detail',{waitUntil:'domcontentloaded'});
+    await page.locator('#ll-tiles [data-law-id="HGA-012"][aria-pressed="true"]').waitFor({state:'visible'});
+    await page.locator('#ll-detail').scrollIntoViewIfNeeded();
+    await page.screenshot({path:join(output,'law-detail-route.png'),animations:'disabled'});
+  }
   console.log('Captured desktop and mobile screenshots from ' + (remote ? 'Netlify deployment' : 'local PR build'));
 } finally {
   await browser?.close().catch(() => {});

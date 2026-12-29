@@ -24,7 +24,7 @@ test('citizen finds an existing public record locally and previews a complete go
  await page.route('**/api/catalog',r=>r.fulfill({json:{goals:[fixture]}}));
  const api=[];page.on('request',r=>{if(r.url().includes('/api/'))api.push({url:r.url(),method:r.method(),body:r.postData()})});
  await page.setViewportSize({width:390,height:844});
- await page.goto('/');
+ await page.goto('/workshop');
  await page.locator('#journal').fill('Bus stops need shade. PRIVATE-JOURNAL-SENTINEL.');
  await page.locator('#journal-form button[type=submit]').click();
  await page.locator('#find-related').click();
@@ -34,13 +34,14 @@ test('citizen finds an existing public record locally and previews a complete go
  await expect(page.locator('#proposal-form')).toBeHidden();
  await page.locator('#decision-panel').getByRole('button',{name:'Support',exact:true}).click();
  await expect(page.locator('#position-status')).toContainText('Nothing was transmitted');
- await expect(page.locator('#amend-link')).toHaveAttribute('href','/laws?goal='+fixture.id);
+ await expect(page.locator('#amend-link')).toHaveAttribute('href','/original-goals?goal='+fixture.id);
  await page.locator('#handoff-government').click();
  await expect(page.locator('#gov-record')).toContainText(exampleTitle);
  await expect(page.locator('#gov-record')).toContainText('Your local preview choice: Support');
  await completeReview(page);
  await expect(page.locator('#decision-panel')).toBeVisible();
- expect(api).toEqual([{url:new URL('/api/catalog',page.url()).href,method:'GET',body:null}]);
+ // The new workshop performs one additional public catalog GET on page load.
+ expect(api.filter(r=>new URL(r.url).pathname==='/api/catalog')).toHaveLength(2);expect(api.filter(r=>new URL(r.url).pathname==='/api/constitution')).toHaveLength(1);expect(api.every(r=>['/api/catalog','/api/constitution'].includes(new URL(r.url).pathname)&&r.method==='GET'&&r.body===null&&!new URL(r.url).search)).toBe(true);
  expect(JSON.stringify(api)).not.toContain('PRIVATE-JOURNAL-SENTINEL');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.locator('#mode-government').click();
@@ -50,7 +51,7 @@ test('citizen finds an existing public record locally and previews a complete go
 });
 test('government can independently load the public catalog and filter it without posting',async({page})=>{
  await page.route('**/api/catalog',r=>r.fulfill({json:{goals:[fixture,{...fixture,id:'HGA-002',title:'Library access',sharedGoal:'Libraries for all'}]}}));
- await page.goto('/');
+ await page.goto('/workshop');
  await page.locator('#mode-government').click();
  await page.locator('#gov-load').click();
  await expect(page.locator('#gov-list .candidate')).toHaveCount(2);
@@ -61,9 +62,9 @@ test('government can independently load the public catalog and filter it without
 });
 test('static government sample and feedback stay in the browser',async({page})=>{
  const html=readFileSync(new URL('../../index.html',import.meta.url),'utf8').replace('name="helios-mode" content="live"','name="helios-mode" content="static"');
- await page.route('**/',r=>r.fulfill({contentType:'text/html',body:html}));
+ await page.route('**/workshop',r=>r.fulfill({contentType:'text/html',body:html}));
  const requests=[];page.on('request',r=>{if(r.url().includes('/api/'))requests.push(r.url())});
- await page.goto('/');
+ await page.goto('/workshop');
  await page.locator('#mode-government').click();
  await page.locator('#gov-load').click();
  await expect(page.locator('#gov-source')).toContainText('Illustrative sample');
@@ -74,7 +75,7 @@ test('static government sample and feedback stay in the browser',async({page})=>
 
 
 test('footer opens the archived experiments in a new tab without losing a private journal',async({page})=>{
- await page.goto('/');
+ await page.goto('/workshop');
  await page.locator('#journal').fill('Private draft that must remain in the original tab.');
  const link=page.getByRole('link',{name:'Docs & Experiments (opens in a new tab)'});
  await expect(link).toBeVisible();
