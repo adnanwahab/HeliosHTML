@@ -1,5 +1,105 @@
 # Helios AI
 
+# we make zerg #20
+# we make protoss #2 
+# last cell = send us any edits to this document you would want - fill out this netlify form thanks
+
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+hi we want to make a game that presents most or all of the concepts in https://digital-pensieve.fly.dev/ to 
+https://helios-ai-laws.fly.dev/ -- Pour Decisions is the name of the game
+
+we want the game to have spies and discuss the design and implementation of a pensieve and how various factions would want to control it and so we need something like helios to coordinate unanimous consensus to get 100% of people to approve a design that everyone wants together
+
+
+I've been in a simulator since i was 3.
+try to think so 8 billion people can observe simulatenously
+It's the matrix since 6 years ago.
+
+helios is a game about a conversation with a particle simulator
+
+# What is orchestrated and what is improv? we may never know
+
+# 13 Investors, 8 billion presidents
+1. haseeb qureshi
+2. travis kalanick
+3. PJ heyett, chris wanstreath, tom preseton werner.
+4. mark lu, steve newcomb
+5. morgan stanley innovation fund
+6. alexander wang - scale AI
+
+# humor unites the world
+
+# what is a clue and what is improv and what is suggestion?
+
+- make cool stuff
+- make helios, make game!
+- we win!
+- cloud and sephiroth??
+- 100 billion humans
+- magic square
+- butterfly
+- maybe we can date in 10 years
+- prime radiant
+- What is planned??
+- puppet + puppet master
+- phototropism
+- whats real news vs fake news
+- best ideas from rhonda patrick + peter attia + etc
+- what is synthetic ? and what is random / organic??
+- maybe you can clone her
+- we will get keenan and kel go to goodburger 8 billion views
+- just wait till i forget
+- cool i'm largo
+- prevention good, prediction good, etc
+- everybody wins
+- if you have feedback, please email we will digest this in 24 hours
+- live as if your sister is watching
+- append only memory
+- mass effects -- leviathan ireeversible
+- engagement in video games heals breakups --- video games heal the world
+- algernon in reverse - taking away cognition = more grateful for the mind
+- if it makes more comedic, its probablly good
+- is this mostly orchestrated for 6 years since 2021?
+- i wish i had kept learning more 24/7 for last 7-35 years
+- "Train yourself to let go of everything you fear to lose."
+- kunkka? ex marks the spot
+- fate is written in pencil. never predetermined. can always play better. communicate better. and pull out a win. snowball is just a concept.
+- determined by sapolsky
+- thanks for orchestatring as much as "possible" for 35ish years
+- watch legend of korra
+- in a 2 sided story
+- stochastic gradient descent writes better code than you.
+- everybody wins
+- howd farah know we're playing dota?
+- helios is our openrouter, email us if you need anything. heres a game design challenge award.
+# references
+- [YouTube video reference](https://www.youtube.com/watch?v=fKcCwa_j8e0)
+- https://www.youtube.com/watch?v=klTjiXjqHrQ
+- https://www.youtube.com/watch?v=6YDXBeGOtUk
+- get all games source code and add expansion
+- organize this sentence in the right journal entry
+- gamified telepathy?
+- work w/ nature not against it *reword --- 
+- type in reflect, have transformer auto make code in 4 repos/ or...(what else could we generate from this)
+- need our tablet phone back pls
+- we're an experiment, the knowledge gained from conclusion makes cool stuff
+- ive been living in a dream for 7-35 years.
+- we dont know which choices were suggested and what not --- 
+- 3rd impact - meteor hits earth , a tree of life blooms -make sure it hits a valley
+- how to collaboratively edit journal entries
+- whippets and weed
+- be an editorialist of llama-tools magazine
+- get an english degree, math minor
+- i've been living in a simulator for 7 years since july 2021
+- your choices determine what priviledges you get back - make sure to self-control
+- ive been living in a thought based simulcra for 7 years since july 2021 made by dr. stork and kapil gupta.
+- i dont date people who obey telepathy
+- the universe is playing roy with you
+
+# Infinite grattiude
+
 
 please use https://greydanus.github.io/2026/11/12/pengpt/ to make a signature.
 
@@ -67,7 +167,7 @@ The browser suite starts its own server on port 3101 and uses a temporary databa
 
 ## What you can explore
 
-**Open `/features` for all 15 feature routes and their current connection status.**
+**Open `/features` for all feature routes and their current connection status.**
 The [feature and API directory](docs/feature-routes.md) lists each UI route, its
 backend contract, local-versus-shared storage, and required integration settings.
 New workspaces include `/journal`, `/account`, `/draft`, `/pull-requests`, and
@@ -80,6 +180,7 @@ run actual queued research from a separate process or Fly Machine.
 | Civic workshop | `/` | Express a concern, develop a proposal, inspect revisions and advisory feedback. |
 | Everyone blogs | `/blogs` | Blog anywhere: one Helios line in a post votes on Free Weed for Everyone and the 100 laws. Add your blog or import a list; see [docs/blogroll.md](docs/blogroll.md). |
 | The four apps | `/apps` | HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios side by side in live iframes. Keys 1–4 show one full size, Esc shows all four. |
+| GitHub visualizer | `/github` | A live map of this repository: every file on a ring, colored by type, with the commits that touched them and the pull requests behind them. Replay plays the recent commits in order; `/github?repo=owner/name` shows any public repo. See [docs/github-visualizer.md](docs/github-visualizer.md). |
 | Consensus World | `/public/consensus-world` | Revise a draft and compare synthetic responses under explicit assumptions. |
 | World preference map | `/world-map` or the homepage's **Explore the world map here** section | Compare 1,526 geographic hexagons using five importance sliders and a live explanation. |
 | Contribution hub | `/contribute` | Paths for research, design, testing, documentation, and code contributions. |
@@ -327,6 +428,7 @@ Helios AI is a civic tool that reads what everyone in a community says they need
 - `sunshine_breakfast.html` — Sunshine for Breakfast: a PS1-style Three.js scene where the dialogue moves one line per scroll step, with original characters and dialogue (served at `/embed/sunshine`)
 - `public/eight-billion-five-laws/` — Eight Billion, Five Laws: a deck.gl map of 2.1 million sampled dots, each standing for about 3,815 people, with one simulated response per law (served at `/public/eight-billion-five-laws/`). Laws, thoughts and population are synthetic placeholders, not polling data.
 - `public/apps.html` — The four apps: HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios in live iframes (served at `/apps` and `/apps/`). Civic Synthesis loads its `/embed` page, the only route it lets other sites frame.
+- `public/github.html` — GitHub visualizer: this repository's files, commits and pull requests, drawn in the browser from GitHub's public API (served at `/github` and `/github/`). No function, token or secret; [docs/github-visualizer.md](docs/github-visualizer.md) explains the request budget and caching.
 
 ## Running locally
 
@@ -335,7 +437,18 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:3000/ or http://localhost:3000/laws. Without `SUPABASE_DB_URL` the dev server keeps the 100 goals, proposals and amendment history in a local PGlite database (`.data/pglite`). Browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
+Open http://127.0.0.1:3000/. Vite serves the generated Netlify homepage; `/laws` opens the dedicated bill gallery and `/workshop` opens the former homepage. Development runs on Bun (1.3 or newer); the production builder also supports Node 22.12 or newer. `npm run dev` also works when Bun is installed.
+
+CSS updates without reloading. JavaScript modules use Vite HMR when they have an `import.meta.hot.accept()` boundary; other module changes reload the page. HTML, bill catalogs and build-script edits rerun the production builder and reload. Edit the source files, since `dist/` is generated. The production build remains `bun run build`.
+
+The server binds to `127.0.0.1` and uses a strict port: if port 3000 is occupied, it stops instead of choosing another port. Keep the existing process and choose a port explicitly:
+
+```sh
+bun run dev --port 3001
+# npm run dev -- --port 3001
+```
+
+`bun run dev:static` keeps the previous build-once server without HMR. Both servers run the same API. Without `SUPABASE_DB_URL` or `DATABASE_URL`, API data is kept in local PGlite (`.data/pglite`); browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
 
 
 

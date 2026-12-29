@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a17">
+<meta name="description" content="Explore 49 Helios AI public bill design spaces, including biotech cities, the Longevity Clock, StarCraft-inspired lunar play, and Bill 100. Forty-eight editorial drafts and one open idea.">
+<meta property="og:title" content="Helios AI — 49 Futures, One Screen at a Time">
+<meta property="og:description" content="Swipe through 49 community bill design spaces, including biotech cities, the Longevity Clock, StarCraft-inspired lunar play, and Bill 100. Forty-eight drafts and one open slot.">
+<link rel="canonical" href="https://helioshtml.com/laws">
+<title>HELIOS AI — 49 Public Bill Designs</title>
+<style>
+:root{color-scheme:dark;--night:#070916;--ink:#f5f2ff;--sub:#b4accb;--pink:#ff87ce;--mint:#90f8de;--hair:#ff8dd1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-width:320px}
+button,a,summary{touch-action:manipulation}a{color:inherit}button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.sitebar{height:78px;position:fixed;z-index:30;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:0 clamp(20px,4.2vw,74px);background:linear-gradient(180deg,#090a19f0,#090a19b8);backdrop-filter:blur(15px);border-bottom:1px solid #ffffff20}
+.brand{text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.15em;white-space:nowrap}.brand span{color:var(--pink)}
+.blog-nav{display:inline-flex;align-items:center;min-height:44px;padding:4px;color:var(--pink);font-size:14px;font-weight:750;text-decoration:none}
+.atlas-link{color:#9ce7ff;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:36px;text-decoration:none;font-weight:750;font-size:14px}
+.atlas-link:hover{color:white}
+@media(max-width:1240px){.sitebar .sitebar-note{display:none}.sitebar{gap:14px}}
+@media(max-width:920px){.sitebar #current-position{display:none}.sitebar{gap:10px;padding-inline:14px}}
+@media(max-width:690px){.atlas-link span{display:none}.sitebar .counter{display:none}}
+@media(max-width:420px){.sitebar .brand{letter-spacing:.05em}.sitebar #open-picker{letter-spacing:0;padding-inline:7px;white-space:nowrap}.sitebar .atlas-link{min-width:28px}}
+@media(max-width:365px){.sitebar .brand span{display:none}header.sitebar{padding-inline:6px;gap:4px}}
+.sitebar-note{color:#c5bbd1;font-size:11px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.header-spacer{flex:1}
+.counter{font-size:12px;letter-spacing:.12em;color:#d9d0e4;white-space:nowrap}.counter b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.nav-button{border:1px solid #ff9bd878;color:#ffe8f5;background:#42193655;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.nav-button:hover{background:#712b5880}
+.progress{position:absolute;left:0;bottom:0;height:2px;background:var(--pink);width:0;transition:width .2s}
+main{overflow:clip}
+.law-screen{--accent:#ff92cf;--glow:#ff92cf26;position:relative;isolation:isolate;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:clamp(24px,5vw,92px);align-items:center;padding:clamp(115px,12vh,160px) clamp(24px,7.6vw,150px) clamp(70px,8vh,120px);border-bottom:1px dotted #ff87ce;scroll-snap-align:start;overflow:hidden;background:radial-gradient(ellipse at 84% 47%,var(--glow) 0,transparent 43%),radial-gradient(ellipse at 4% 98%,#34316440,transparent 44%),linear-gradient(120deg,#090b19,#0f1025 72%,#0b0d1f)}
+.law-screen:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.17;pointer-events:none;background-image:radial-gradient(#e8d3fe 0.65px,transparent 0.8px);background-size:24px 24px;mask-image:linear-gradient(to right,transparent 0%,black 55%,black 100%)}
+.law-screen:after{content:attr(data-serial);position:absolute;z-index:-1;right:-.03em;bottom:-.24em;font-weight:900;font-size:clamp(260px,38vw,720px);letter-spacing:-.11em;line-height:1;color:#ffffff06;pointer-events:none}
+.copy{position:relative;z-index:2;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;line-height:1.6;letter-spacing:.19em;text-transform:uppercase;font-weight:850;color:var(--accent)}
+.eyebrow:before{content:"";display:block;width:33px;height:1px;background:var(--accent)}
+h1,h2,h3,p{margin-top:0}
+.law-title{font-size:clamp(52px,6.5vw,116px);font-weight:900;line-height:.99;letter-spacing:-.076em;max-width:1050px;margin:30px 0;overflow-wrap:break-word;text-wrap:balance}
+.law-title .accent{color:var(--accent)}
+.summary{font-size:clamp(16px,1.42vw,21px);line-height:1.65;max-width:64ch;color:#cfc9df;margin-bottom:29px}
+.meta-line{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.tag{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #ffffff2b;border-radius:50px;color:#c8bed8;background:#ffffff06;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}
+.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:10px;border:1px solid var(--accent);border-radius:999px;padding:14px 21px;font-size:13px;font-weight:800;min-height:46px;background:var(--accent);color:#110d1f;transition:transform .15s,background .15s}
+.action:hover{transform:translateY(-2px)}
+.action.secondary{background:#ffffff0a;border-color:#ffffff55;color:#f3e9ff}
+.action.secondary:hover{background:#ffffff18}
+.safeguards{max-width:730px;background:#090d1b99;border:1px solid #ffffff1a;border-radius:17px;padding:0 18px;margin-top:19px}
+.safeguards summary{color:#dfd2e9;padding:13px 0;list-style:none;font-size:13px;font-weight:800;cursor:pointer}
+.safeguards summary:after{content:"+";float:right;font-size:20px;line-height:1;color:var(--accent)}
+.safeguards[open] summary:after{content:"−"}
+.safeguards p{font-size:13px;line-height:1.7;color:#aeb0c9;margin:0 0 16px}
+.notes{margin-top:20px}.notes>span{font-size:11px;letter-spacing:.08em;color:#9c9db5;text-transform:uppercase}
+.note-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.note-buttons button{border:1px solid #ffffff2c;background:#ffffff06;color:#e5ddf0;border-radius:7px;padding:7px 12px;font-size:11px}
+.note-buttons button[aria-pressed=true]{border-color:var(--accent);background:var(--glow);color:#fff}
+.note-status{font-size:10px;color:#918ca5;min-height:14px;margin:8px 0 0}
+.art{position:relative;isolation:isolate;height:min(68vh,660px);min-height:340px;display:grid;place-items:center;perspective:1000px}
+.art:before{content:"";position:absolute;width:98%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--glow),transparent 68%);filter:blur(18px)}
+.art-grid{position:absolute;width:min(98%,580px);aspect-ratio:1;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 30px #ffffff04,0 0 0 60px #ffffff04,0 0 0 105px #ffffff03;transform:rotateX(25deg)}
+.orbit{position:absolute;width:86%;aspect-ratio:1;border:1px solid #ffffff2a;border-radius:50%;transform:rotate(-25deg) scaleY(.72);animation:spin 30s linear infinite}
+.orbit:before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 25px var(--accent)}
+.orbit.o2{width:66%;transform:rotate(65deg) scaleY(.83);animation:spin2 27s linear infinite reverse;border-color:#ffffff40}
+.orbit.o2:before{width:7px;height:7px}
+.orbit.o3{width:98%;border-style:dashed;border-color:#ffffff19;animation:spin 60s linear infinite}
+.art-core{width:min(70%,440px);aspect-ratio:1;border-radius:40px;border:1px solid #ffffff47;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#ffffff22,#ffffff06 48%,#00000033),radial-gradient(circle at 45% 35%,var(--glow),#11162990 74%);box-shadow:inset 0 0 75px #ffffff08,0 45px 120px #0008,0 0 80px var(--glow);transform:rotate(-8deg);animation:float 7s ease-in-out infinite}
+.art-core:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff25;border-radius:32px;pointer-events:none}
+.symbol{font-family:system-ui;font-size:clamp(110px,15vw,225px);line-height:1;filter:drop-shadow(0 9px 24px #0006);transform:rotate(8deg);user-select:none}
+.art-number{position:absolute;left:0;top:7%;font-size:11px;font-weight:850;letter-spacing:.18em;color:#ffffffa1;writing-mode:vertical-rl}
+.art-label{position:absolute;right:0;bottom:3%;text-transform:uppercase;letter-spacing:.2em;color:#ffffffa1;font-size:10px}
+.terraces{position:absolute;inset:22% 25% 17%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;transform:rotate(-8deg)}
+.terraces i{display:block;height:16%;width:var(--w);border-radius:7px 7px 2px 2px;border:1px solid #8df9c2;background:linear-gradient(90deg,#194736,#388d72,#102b29);box-shadow:0 7px 15px #0006;position:relative}
+.terraces i:before{content:"🌳 🌿 🌳";position:absolute;bottom:70%;left:0;right:0;font-size:clamp(15px,2vw,29px);text-align:center;white-space:nowrap}
+.terraces i:last-child{height:13%}
+.screen-foot{position:absolute;bottom:27px;left:clamp(24px,7.6vw,150px);right:clamp(24px,7.6vw,150px);display:flex;align-items:center;justify-content:space-between;gap:14px;color:#9f98b7;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.screen-foot .next{color:#fff;text-decoration:none;padding:8px 0;font-weight:850}.screen-foot .next:hover{color:var(--accent)}
+.open .law-title{color:#d5c6e3}
+.open .art-core{border-style:dashed;background:linear-gradient(145deg,#ffffff08,#00000022)}
+.open .symbol{opacity:.58}
+.open .notes{display:none}
+.loading{min-height:100svh;display:grid;place-items:center;text-align:center;padding:100px 25px;color:#c7bed5}
+.connectome-dialog{inset:0;margin:auto;width:min(96vw,1500px);max-width:none;height:min(93dvh,970px);max-height:none;padding:0;border:1px solid #89e3ff88;border-radius:20px;background:#070e1d;color:#e6f5ff;box-shadow:0 30px 120px #000e;overflow:hidden}
+.connectome-dialog::backdrop{background:#04050de0;backdrop-filter:blur(8px)}
+.connectome-head{height:83px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 22px;border-bottom:1px solid #ffffff24;background:#0c1627}
+.connectome-head h2{font-size:20px;font-weight:850;margin:0}.connectome-head p{font-size:11px;color:#a9bfd7;margin:4px 0 0}
+.connectome-tools{display:flex;gap:10px;align-items:center}.connectome-tools a{color:#9dddec;font-size:12px;font-weight:800;white-space:nowrap}
+.connectome-tools button{background:#203548;border:1px solid #6489aa;color:#f4faff;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+.connectome-embed{display:block;width:100%;height:calc(100% - 83px);border:0;background:#070d19}
+@media(max-width:700px){.connectome-head{padding:10px 12px;height:78px}.connectome-head h2{font-size:16px}.connectome-head p{font-size:10px}.connectome-embed{height:calc(100% - 78px)}}
+.picker{padding:0;inset:0;width:min(920px,calc(100vw - 28px));max-height:min(83vh,800px);border:1px solid #ff87ce80;border-radius:21px;background:#0b0d1c;color:#fff;box-shadow:0 32px 110px #000c}
+.picker::backdrop{background:#03030bc9;backdrop-filter:blur(8px)}
+.picker-head{position:sticky;top:0;z-index:1;background:#0b0d1cf7;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px dotted var(--pink);gap:15px}
+.picker h2{font-size:24px;letter-spacing:-.04em;margin:0}.picker p{font-size:12px;color:#aba5c1;margin:6px 0 0}
+.picker-head button{border-radius:100px;background:#fff2;color:#fff;border:1px solid #ffffff55;padding:8px 14px}
+.picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:22px}
+.pick{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff05;text-decoration:none}
+.pick:hover,.pick:focus-visible{border-color:var(--pink);background:#ff87ce13}
+.pick-n{font-size:20px;font-weight:900;color:var(--pink);min-width:35px}
+.pick-t{font-size:12px;font-weight:800;line-height:1.4}
+.afterword{padding:50px clamp(24px,7.6vw,150px) 70px;background:#080b16;color:#bbb2cb;font-size:13px}
+.afterword a{color:var(--pink)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-17px) rotate(-5deg)}}
+@keyframes spin{to{transform:rotate(335deg) scaleY(.72)}}
+@keyframes spin2{to{transform:rotate(425deg) scaleY(.83)}}
+@media(max-width:960px){.sitebar-note{display:none}.law-screen{grid-template-columns:1fr;gap:0;padding-top:125px}.law-title{font-size:clamp(46px,11vw,85px);margin:22px 0}.art{height:310px;min-height:310px;max-width:420px;width:100%;justify-self:center;order:-1;margin-top:-15px;margin-bottom:22px}.copy{order:2}.art-core{width:55%;border-radius:25px}.art-core:after{border-radius:19px}.symbol{font-size:100px}.terraces{inset:22% 33% 19%}.terraces i:before{font-size:12px}.law-screen{padding-bottom:95px}.screen-foot{bottom:23px}}
+@media(max-width:580px){.sitebar{height:65px;padding:0 16px}.brand{font-size:13px}.counter{font-size:10px}.counter b{font-size:14px}.nav-button{padding:8px 11px;font-size:10px}.law-screen{padding:92px 19px 85px;min-height:100svh}.law-title{font-size:clamp(44px,11vw,67px)}.summary{font-size:15px;line-height:1.55}.art{height:235px;min-height:235px;max-width:300px;margin-bottom:12px}.symbol{font-size:77px}.art-core{border-radius:21px}.art-core:after{border-radius:15px}.art-label{display:none}.safeguards{margin-top:10px}.screen-foot{left:19px;right:19px}.picker-grid{grid-template-columns:1fr}.picker-head{padding:17px}.picker-grid{padding:13px}}
+@media(max-width:580px){.sitebar{gap:8px}.blog-nav{font-size:12px}}
+.simtube-bill .art-grid,.simtube-bill .orbit{display:none}
+.simtube-bill .art-core{width:100%;height:85%;max-width:700px;aspect-ratio:auto;transform:none;animation:none;border-radius:18px;background:#0b0c11;overflow:hidden}
+.simtube-bill .art-core:after{display:none}
+.simtube-bill .simtube-frame{display:block;width:100%;height:100%;border:0;background:#0b0c11}
+@media(max-width:700px){.simtube-bill .art{height:400px;min-height:400px}}
+
+/* Bill #2: visible component dashboard with opt-in museum preview. */
+.pensieve-bill .art-grid,.pensieve-bill .orbit{display:none}
+.pensieve-bill .art-core{width:100%;max-width:650px;aspect-ratio:auto;height:95%;padding:25px;display:block;border-radius:22px;transform:none;animation:none;overflow:auto;background:linear-gradient(145deg,#1d173b 0%,#11182f 48%,#070e1b 100%);border:1px solid #a99bf17a;box-shadow:0 35px 95px #000b,0 0 55px #ab9bff22}
+.pensieve-bill .art-core:after{display:none}
+.memory-suite{display:flex;flex-direction:column;gap:12px;min-width:0}
+.memory-suite-head{padding:1px 3px 9px}
+.memory-suite-kicker{display:block;font-size:10px;color:#c4b9ff;font-weight:850;letter-spacing:.19em}
+.memory-suite-head strong{display:block;margin:8px 0 5px;font-size:clamp(21px,2vw,30px);letter-spacing:-.04em}
+.memory-suite-head p{color:#b8bad0;font-size:12px;line-height:1.6;margin:0}
+.memory-module{display:flex;align-items:center;gap:13px;min-height:82px;padding:15px;border-radius:15px;border:1px solid #ffffff32;background:#ffffff0b;text-decoration:none;color:#fff;transition:background .18s,border-color .18s,transform .18s}
+.memory-module:hover,.memory-module:focus-visible{background:#ffffff18;border-color:#b4abff;transform:translateY(-2px)}
+.memory-module.featured{border-color:#c6a7ff8f;background:linear-gradient(120deg,#42346d66,#2e365a55)}
+.memory-module-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:11px;background:#bba9ff25;font-size:23px}
+.memory-module-copy{flex:1;min-width:0}
+.memory-module-copy b{display:block;font-size:14px;line-height:1.35}
+.memory-module-copy small{display:block;font-size:11px;color:#b8bfda;line-height:1.5;margin-top:4px}
+.memory-module-arrow{flex:none;font-size:20px;font-weight:700;color:#d6d0ff}
+.memory-suite-foot{font-size:10px;color:#acacc1;line-height:1.5;padding:0 3px;margin:2px 0 0}
+.museum-dialog{inset:0;margin:auto;padding:0;width:min(96vw,1500px);max-width:none;height:min(93dvh,960px);max-height:none;border:1px solid #c2aeff80;border-radius:20px;background:#0b0c17;color:#f6f1ff;box-shadow:0 35px 120px #000e;overflow:hidden}
+.museum-dialog::backdrop{background:#060712e8;backdrop-filter:blur(7px)}
+.museum-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 21px;min-height:78px;background:#17172d;border-bottom:1px solid #ffffff26}
+.museum-head h2{font-size:19px;margin:0}.museum-head p{font-size:11px;color:#c7bfdb;margin:3px 0 0}
+.museum-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.museum-tools a{font-size:12px;color:#dfceff;font-weight:800}
+.museum-tools button{padding:9px 14px;border-radius:9px;border:1px solid #b7a7e7;background:#2b254d;color:white}
+.museum-embed{display:block;width:100%;height:calc(100% - 118px);border:0;background:#0b1020}
+.museum-fallback{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 16px;border-top:1px solid #ffffff24;font-size:11px;color:#c4bfda}
+.museum-fallback a{color:#e0d0ff;font-weight:800}
+@media(max-width:960px){.pensieve-bill .art{height:490px;min-height:490px;max-width:640px}.pensieve-bill .art-core{width:100%;height:100%}}
+@media(max-width:580px){.pensieve-bill .art{height:480px;min-height:480px;max-width:100%}.pensieve-bill .art-core{padding:14px}.memory-module{padding:11px;min-height:78px}.memory-suite-head strong{font-size:22px}.museum-head{padding:11px}.museum-head h2{font-size:15px}.museum-tools a{font-size:10px}.museum-head p{display:none}.museum-fallback{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art-core,.orbit{animation:none}.progress{transition:none}.action{transition:none}}
+
+/* Newly authorized public Bills 19, 20, 21 and 100. */
+.quest-bill .art{height:min(78vh,760px);min-height:500px}.quest-bill .art-grid,.quest-bill .orbit,.quest-bill .art-number{display:none}.quest-bill .art-core{width:100%;height:92%;aspect-ratio:auto;transform:none;animation:none;border-radius:20px}.quest-bill .personal-event-frame{display:block;width:100%;height:100%;border:0;background:#080b19}
+.quest-bill .art-core:after{display:none}.bill-constructor{display:block;width:100%;height:100%;object-fit:cover}
+.biotech-emblem{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px;transform:rotate(8deg)}
+.biotech-emblem>span{font-size:70px;line-height:1}.biotech-emblem strong{font-size:clamp(70px,9vw,150px);line-height:.9;color:var(--accent);letter-spacing:-.09em}.biotech-emblem b{font-size:11px;letter-spacing:.09em}.biotech-emblem small{font-size:11px;color:#c7c3d6}
+.longevity-clock{position:relative;width:92%;height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(8deg);gap:9px;padding:16px}.longevity-clock svg{position:absolute;inset:2%;width:96%;height:96%;opacity:.65}.longevity-clock strong{font-size:clamp(32px,4.5vw,68px);line-height:1.05;letter-spacing:-.055em;color:var(--accent);z-index:1;background:#111629d9;padding:8px 13px;border-radius:10px}.longevity-clock strong span{display:block;font-size:.7em;color:#e4dcff}.longevity-clock .clock-kicker,.longevity-clock small{position:relative;z-index:1;font-size:10px;letter-spacing:.12em;max-width:22ch;line-height:1.5}.longevity-clock small{letter-spacing:.04em;color:#c7c3d6}.longevity-clock .clock-kicker{color:var(--accent);font-weight:800}
+.studio-newsletter{padding:65px clamp(24px,7.6vw,150px);display:grid;grid-template-columns:1fr 1fr;gap:50px;background:#24172f;border-top:1px dotted #ff87ce;scroll-snap-align:start}
+.studio-newsletter h2{font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.05em;margin:0 0 20px}.studio-newsletter p{color:#c8bed4}.studio-newsletter label{display:block;font-size:14px;margin-bottom:10px}.studio-newsletter input[type=email]{width:100%;padding:13px;border:1px solid #8e789e;border-radius:8px;background:#140f23;color:#fff;font:inherit;margin-bottom:14px}.studio-newsletter .consent{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px}.studio-newsletter .consent input{margin-top:5px;accent-color:#d5f76c;width:18px;height:18px;flex:none}.studio-newsletter button{padding:13px 25px;border:0;border-radius:100px;background:#d5f76c;color:#1a2110;font-weight:800;min-height:48px}.studio-newsletter button:disabled{opacity:.45}.studio-newsletter .status{font-size:13px;line-height:1.6;min-height:40px;margin-top:16px}.studio-newsletter .status[data-state=error]{color:#ffb29b}.studio-newsletter .honey{position:absolute;left:-9999px;width:1px;overflow:hidden}.studio-footer{padding:34px 24px 46px;text-align:center;background:#160f23}.studio-footer strong{display:block;font-size:34px;letter-spacing:-.06em}.studio-footer strong span{color:#ff9b73}.studio-footer p{margin:5px 0;font-size:14px;color:#c5bad0}
+@media(max-width:650px){.studio-newsletter{grid-template-columns:1fr;gap:20px;padding:45px 22px}.biotech-emblem{gap:7px}.biotech-emblem>span{font-size:45px}.biotech-emblem strong{font-size:70px}.biotech-emblem b,.biotech-emblem small{font-size:9px}.counter{letter-spacing:0}.sitebar{gap:7px}.brand{font-size:11px}}
+
+#law-40 .art.foldspace{width:100%;max-width:730px;min-width:0;height:clamp(375px,57vh,610px);perspective:none}
+#law-40 .foldspace iframe{position:relative;display:block;width:100%;height:100%;border:1px solid #ffce9166;border-radius:20px;background:#102231;box-shadow:0 30px 80px #0007}
+@media(max-width:960px){#law-40 .art.foldspace{min-height:0;max-width:670px;height:clamp(280px,70vw,445px);margin-bottom:26px}}
+#law-38 .art.ambient-room{height:clamp(460px,65vh,680px);max-width:680px;min-width:0;width:100%;align-self:center;perspective:none}
+#law-38 .ambient-room iframe{position:relative;width:100%;height:100%;min-width:0;background:#0c1119;border:1px solid #a2cbef47;border-radius:20px;box-shadow:0 30px 90px #0006}
+@media(max-width:960px){#law-38 .art.ambient-room{height:clamp(370px,100vw,560px);min-height:0;margin-bottom:30px}}
+</style>
+<link rel="stylesheet" href="/public/alternate-view.css">
+<link rel="stylesheet" href="/public/pensieve-bill-exhibits.css">
+<script>if(new URLSearchParams(location.search).get('view')==='alternate')document.documentElement.dataset.indexView='alternate';</script>
+</head>
+<body>
+<header class="sitebar">
+ <a class="brand" href="../index.html">✳ HELIOS<span> AI</span></a>
+ <div class="sitebar-note">Public bill design studio</div>
+ <div class="header-spacer"></div>
+ <a class="atlas-link" href="/planetary-atlas" aria-label="Planetary Atlas" title="Planetary Atlas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></svg><span>Atlas</span></a>
+ <a class="blog-nav" id="blog-link" href="./helios-blog.html">Blog</a>
+ <a class="nav-button" id="view-toggle" href="/?view=alternate">Alternate view</a>
+ <div class="counter" aria-live="polite">BILL <b id="current-number">01</b><span id="current-position"> · 1 / 49</span></div>
+ <button class="nav-button" id="open-picker" type="button" aria-haspopup="dialog">ALL 49 ↗</button>
+ <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+<main id="screens" aria-label="49 public design spaces"><div class="loading" role="status">Loading the 49 Helios proposals…</div></main>
+<main id="alternate-view" class="alternate-shell grid-fit" hidden aria-labelledby="alternate-title">
+ <div class="alternate-intro"><div><p class="alternate-kicker">HELIOS / ALTERNATE VIEW</p><h1 id="alternate-title">A hundred little doors.<br><em>Find your next world.</em></h1><p>Every Helios demo, page, and bill in one place. Explore a 10 × 10 grid, then turn the page to keep going.</p></div><div class="grid-count"><strong id="page-directory-count">—</strong>pages &amp; possibilities</div></div>
+ <div class="directory-toolbar"><div class="directory-field search"><label for="page-search">Find a page</label><input id="page-search" type="search" placeholder="Try bioreactor, Moon, journal…" maxlength="180" autocomplete="off"></div><div class="directory-field"><label for="page-category">Explore</label><select id="page-category"><option value="all">All pages</option><option value="Bill">Bills</option><option value="Demo">Demos</option><option value="Workspace">Workspaces</option><option value="Page">Pages</option></select></div><div class="grid-scale" role="group" aria-label="Grid size"><button type="button" data-grid-scale="fit" aria-pressed="true">Fit grid</button><button type="button" data-grid-scale="readable" aria-pressed="false">Readable</button></div></div>
+ <div class="directory-status"><p id="directory-result-status" role="status" aria-live="polite">Gathering the Helios pages…</p><p class="grid-hint" id="grid-scale-hint">100 tiles per page. Choose Readable to enlarge the grid.</p></div>
+ <div class="page-grid-scroll" id="page-grid-scroll" tabindex="0" aria-label="Scrollable 10 by 10 page directory"><nav class="page-grid" id="page-grid" aria-label="Helios pages"></nav></div>
+ <div class="directory-pager"><button type="button" id="grid-prev" disabled>← Previous</button><p id="grid-page-status" role="status" aria-live="polite">Loading pages…</p><button type="button" id="grid-next" disabled>Next 100 →</button></div>
+ <div class="directory-detail"><span id="grid-detail-title">Point to or focus a tile to see its full title and address.</span><a id="grid-detail-link" href="/" hidden></a></div>
+</main>
+<dialog class="picker" id="bill-picker" aria-labelledby="picker-heading">
+ <div class="picker-head"><div><h2 id="picker-heading">49 spaces for the future</h2><p>48 draft ideas · 1 open slot · includes Bill 100 · none are enacted laws</p></div><button id="close-picker" type="button">Close ✕</button></div>
+ <nav class="picker-grid" id="picker-grid" aria-label="Jump to a proposal"></nav>
+</dialog>
+<dialog class="connectome-dialog" id="connectome-dialog" aria-labelledby="connectome-heading">
+ <div class="connectome-head">
+  <div><h2 id="connectome-heading">🧠 Connectome · WebGPU Explorer</h2><p>Illustrative wiring and signals; not measured neurons or brain activity.</p></div>
+  <div class="connectome-tools"><a id="connectome-fullscreen" href="/public/connectome-webgpu.html" target="_blank" rel="noopener noreferrer">Full screen ↗</a><button type="button" id="close-connectome" aria-label="Close connectome viewer">Close ✕</button></div>
+ </div>
+ <iframe class="connectome-embed" id="connectome-frame" title="Interactive 3D connectome WebGPU visualization" loading="lazy"></iframe>
+</dialog>
+<dialog class="museum-dialog" id="museum-dialog" aria-labelledby="museum-heading">
+ <div class="museum-head">
+  <div><h2 id="museum-heading">🏛️ Digital Pensieve Museum</h2><p>Explore visualizations, interactive exhibits, and memory reconstruction experiments.</p></div>
+  <div class="museum-tools"><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open full museum ↗</a><button type="button" id="close-museum" aria-label="Close museum preview">Close ✕</button></div>
+ </div>
+ <iframe class="museum-embed" id="museum-frame" title="Digital Pensieve Museum preview" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen; autoplay; xr-spatial-tracking"></iframe>
+ <div class="museum-fallback"><span>If the museum cannot be embedded, open the original site.</span><a href="https://digital-pensieve.fly.dev/" target="_blank" rel="noopener noreferrer">Open externally ↗</a></div>
+</dialog>
+<footer class="afterword">Helios AI · Community design concepts, not enacted laws, endorsements, established claims, or recorded public votes. Responses are saved only in this browser. Explore the separate <a href="/public/lunar-city-design-challenge.html">Lunar City Design Challenge</a> game (#104), or <a href="/contribute">collaborate on a proposal</a>. Older 100-goal simulations are archival research, not this published list.</footer>
+
+<section class="studio-newsletter" aria-labelledby="newsletter-heading"><div><h2 id="newsletter-heading">To vote in our daily election…</h2><p>Please put your email and subscribe to our newsletter.</p></div><form id="newsletter-form" name="llamatools-election-newsletter" method="POST" data-netlify="true" netlify-honeypot="company" data-newsletter-source="bill-index"><input type="hidden" name="form-name" value="llamatools-election-newsletter"><input type="hidden" name="source" value="bill-index"><label for="newsletter-email">Your email</label><input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required><label class="consent"><input type="checkbox" id="newsletter-consent" name="consent" value="election-news" required><span>I want Llamatools election news by email.</span></label><div class="honey" aria-hidden="true"><label for="newsletter-company">Leave this blank</label><input id="newsletter-company" name="company" tabindex="-1" autocomplete="off"></div><button id="newsletter-submit">Subscribe</button><p id="newsletter-status" class="status" role="status">Your address goes to the Llamatools election-news signup list. Newsletter delivery is being set up. Subscribing does not cast a vote.</p></form></section>
+<footer class="studio-footer"><strong>llamatools <span>♥</span></strong><p>LLC / nonprofit design studio</p><p>Adnan Groundbear Wahab &amp; Mark Chakthan</p></footer>
+<div class="lauren-dedication">for lauren my lovely wife</div>
+<script type="module" src="/public/daily-quest-client.js"></script>
+<script type="module" src="/public/alternate-view.js"></script>
+<script type="module" src="/public/pensieve-bill-exhibits.js"></script>
+<script>
+'use strict';
+const ALTERNATE_VIEW=new URLSearchParams(location.search).get('view')==='alternate';
+const $=id=>document.getElementById(id);
+$('blog-link').href=location.pathname.includes('/public/')?new URL('./helios-blog.html',location.href).href:'/public/helios-blog.html';
+const PALETTE=['#a6f5b4','#89e3ff','#ffe79f','#ffb3bf','#8be7ef','#f6aaf0','#c5a8ff','#9ce2d8','#a6ef91','#ffbad6','#f7c6a0','#fbacd6','#ffdd8d','#a8e6ff','#d4b6ff','#b3c5ff','#ffa1c4','#fc9eb7'];
+const SYMBOLS=['🌿','🧠','💸','⏳','📣','💞','🌈','♻️','🌱','💗','⚕️','⚖️','🎨','🚘','✧','🚀','🔎','▶️'];
+const TOTAL=49;
+const BILL_NUMBERS=[...Array.from({length:46},(_,i)=>i+1),50,99,100];
+const ALIASES={'UBI':3,'UBI-002':3,'PNS-311':2,'ARC-001':9,'NITROUS':8,'RAINBOW':7,'DRUID-118':17};
+const state={slots:[],active:1,ready:false};
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const two=n=>String(n).padStart(2,'0');
+function changeUrl(n){const u=new URL(location.href);u.searchParams.set('bill',String(n));history.replaceState(null,'',u)}
+function setActive(n,writeUrl=true){const index=BILL_NUMBERS.indexOf(n);if(index<0||state.active===n&&state.ready)return;state.active=n;state.ready=true;$('current-number').textContent=two(n);$('current-position').textContent=' · '+(index+1)+' / '+TOTAL;$('progress').style.width=((index+1)/TOTAL*100).toFixed(2)+'%';$('view-toggle').href='/?view=alternate&bill='+n;if(writeUrl)changeUrl(n)}
+function jump(n,behavior='smooth'){const node=$('law-'+n);if(node){setActive(n);node.scrollIntoView({behavior,block:'start'})}}
+function screen(b){
+ const n=b.number,index=BILL_NUMBERS.indexOf(n),open=!b.title,s=document.createElement('section');
+ s.className='law-screen'+(open?' open':'')+(n===18||n===21?' simtube-bill':'')+(n===2?' pensieve-bill':'')+(n===22?' biotech-bill':'')+(n===19?' consensus-bill':'')+(n===20?' longevity-bill':'')+(n===100?' quest-bill':'')+(n===23?' hogsmeade-bill':'')+(n===24?' molecular-bill':'')+(n===99?' museum-bill':'')+(n===25?' care-bill':'')+(n===26?' hows-bill':'')+(n===27?' robot-bill':'');s.id='law-'+n;s.dataset.serial=two(n);
+ s.style.setProperty('--accent',PALETTE[index%PALETTE.length]);s.style.setProperty('--glow',PALETTE[index%PALETTE.length]+'28');
+ s.setAttribute('aria-labelledby','title-'+n);
+ const title=esc(b.title||'An open space for your next idea');
+ const header=esc(b.category||'Open proposal slot');
+ const summary=esc(b.summary||'This position is intentionally empty. No draft has been submitted. What should the next community experiment explore?');
+ const employmentTarget=n===10&&b.employmentTarget?.jobs===300000000?'<aside class="jobs-target" aria-label="Proposed employment target"><span>PROPOSED TARGET</span><strong>300 million jobs</strong><p>'+esc(b.employmentTarget.description)+'</p></aside>':'';
+ const personalNote=b.personalNote?'<blockquote class="personal-note"><span>Personal note</span>'+esc(b.personalNote)+'</blockquote>':'';
+ const demoTarget=b.demo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.demo.slice(8),location.href).href:b.demo;
+ const demo=demoTarget?'<a class="action" href="'+esc(demoTarget)+'">'+(n===33?'Play the Great Unlock':n===34?'Explore Rainbow Brain':n===35?'Explore concerts and poi':n===36?'Enter the Braindance':n===37?'Explore legal latency':n===38?'Open Replay Analyzer':n===39?'Explore the fusion reactor':n===40?'Enter the shared dream study':n===41?'Explore Mushroom World':n===42?'Explore the systems board':n===43?'Explore the babysitting budget':n===44?'Explore the stellar forge':n===45?'Open the hologram reading room':n===32?'Make an idea for public review':n===31?'Explore the public cloud':n===27?'Explore Robot Nurse / Medic':n===28?'Open the private memory rooms':n===29?'Draft and track a proposal':n===30?'Explore conditions for support':n===26?'Explore the neighborhood map':n===25?'Explore a world with less punishment':n===99?'Open museum full screen':n===24?'Open Molecular Combiner':n===23?'Explore Hogsmeade':n===19?'Explore Global Consensus':n===21?'Play Lunar City full screen':n===46?'Try Movo':n===18?'▶ Open SimTube':'Explore related demo')+' ↗</a>':'';
+ const dailyPicksTarget=n===99&&b.dailyPicksDemo==='/public/museum-daily-picks.html'?(location.pathname.includes('/public/')?new URL('./museum-daily-picks.html',location.href).href:b.dailyPicksDemo):null;
+ const dailyPicksAction=dailyPicksTarget?'<a class="action secondary" data-museum-daily-picks href="'+esc(dailyPicksTarget)+'">📚 Book &amp; Game of the Day ↗</a>':'';
+ const connectomeTarget=b.connectomeDemo?.startsWith('/public/')&&location.pathname.includes('/public/')?new URL('./'+b.connectomeDemo.slice(8),location.href).href:b.connectomeDemo;
+ const connectomeAction=connectomeTarget?'<a class="action secondary" data-connectome-open href="'+esc(connectomeTarget)+'" aria-haspopup="dialog">🧠 Explore 3D connectome ↗</a>':'';
+ const museumTarget=n===2&&b.museumDemo==='https://digital-pensieve.fly.dev/'?b.museumDemo:null;
+ const museumAction=museumTarget?'<a class="action secondary" href="'+esc(museumTarget)+'" target="_blank" rel="noopener noreferrer">🏛️ Digital Pensieve Museum ↗</a>':'';
+ const dailyQuestTarget=n===2&&b.dailyQuestDemo==='/public/daily-quest.html'?(location.pathname.includes('/public/')?new URL('./daily-quest.html',location.href).href:b.dailyQuestDemo):null;
+ const chorusAction=n===2?'<a class="action secondary" href="/memory-chorus">Explore Memory Chorus</a>':'';
+ const eventTreeTarget=n===100&&b.eventTreeDemo==='/public/personal-event-tree.html'?(location.pathname.includes('/public/')?new URL('./personal-event-tree.html',location.href).href:b.eventTreeDemo):null;
+ const eventTreeAction=eventTreeTarget?'<a class="action secondary" href="'+esc(eventTreeTarget)+'">Explore event tree ↗</a>':'';
+ const issue='https://github.com/adnanwahab/HeliosHTML/issues/new?title='+encodeURIComponent('Proposal feedback for Helios #'+n+': '+(b.title||'Open slot'));
+ const memoryPanel=n===2&&museumTarget&&connectomeTarget&&demoTarget?'<div class="memory-suite"><div class="memory-suite-head"><span class="memory-suite-kicker">BILL 02 · '+(dailyQuestTarget?'FOUR':'THREE')+' CONNECTED COMPONENTS</span><strong>The Pensieve Toolkit</strong><p>Explore private journaling, daily quests, illustrative neural networks, and a museum of visual experiments.</p></div>'+
+ '<a class="memory-module" href="'+esc(demoTarget)+'"><span class="memory-module-icon" aria-hidden="true">🗃️</span><span class="memory-module-copy"><b>311 Pensieve Lab</b><small>Consent-first journaling and public issue logs</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ '<a class="memory-module" href="'+esc(connectomeTarget)+'" data-connectome-open aria-haspopup="dialog"><span class="memory-module-icon" aria-hidden="true">🧠</span><span class="memory-module-copy"><b>3D Connectome Explorer</b><small>Illustrative brain wiring and live signals</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ '<a class="memory-module featured" href="'+esc(museumTarget)+'" data-museum-open target="_blank" rel="noopener noreferrer" aria-haspopup="dialog"><span class="memory-module-icon" aria-hidden="true">🏛️</span><span class="memory-module-copy"><b>Digital Pensieve Museum</b><small>Visualizations, Braindance exhibits and experiments</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>'+
+ (dailyQuestTarget?'<a class="memory-module" href="'+esc(dailyQuestTarget)+'"><span class="memory-module-icon" aria-hidden="true">✦</span><span class="memory-module-copy"><b>Daily Quest Club · Slide 100</b><small>One playful task, a private journal entry, and free digital art</small></span><span class="memory-module-arrow" aria-hidden="true">↗</span></a>':'')+
+ '<p class="memory-suite-foot">Museum preview loads only when selected. Open its site directly for full browser features.</p></div>':'';
+ const clockArt='<div class="longevity-clock"><span class="clock-kicker">RESEARCH WINDOW</span><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="120" cy="120" r="94" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 13"/><path d="M120 27v13M120 200v13M27 120h13M200 120h13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M120 53v67l48 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="120" r="5" fill="currentColor"/></svg><strong>2027<span>—2036</span></strong><small>Planning horizon<br>not a clinical ETA</small></div>';
+ const consensusArt='<div class="consensus-emblem"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="110"/><ellipse cx="140" cy="140" rx="55" ry="110"/><ellipse cx="140" cy="140" rx="110" ry="40"/><path d="M30 140h220M140 30v220"/><circle class="consensus-dot" cx="85" cy="86" r="8"/><circle class="consensus-dot" cx="220" cy="164" r="8"/><circle class="consensus-dot" cx="112" cy="240" r="8"/></svg><strong>Global<br>Consensus</strong><small>Listen · revise · decide · learn</small></div>';
+ const art=n===45?'<span class="symbol" aria-hidden="true">📖</span>':n===44?'<span class="symbol" aria-hidden="true">☀️</span>':n===42?'<span class="symbol" aria-hidden="true">⚙️</span>':n===43?'<span class="symbol" aria-hidden="true">🧸</span>':n===40?'<span class="symbol" aria-hidden="true">🌙</span>':n===41?'<span class="symbol" aria-hidden="true">🍄</span>':n===33?'<span class="symbol" aria-hidden="true">🎮</span>':n===34?'<span class="symbol" aria-hidden="true">🌈</span>':n===35?'<span class="symbol" aria-hidden="true">🎪</span>':n===36?'<span class="symbol" aria-hidden="true">🧠</span>':n===37?'<span class="symbol" aria-hidden="true">⏱️</span>':n===38?'<span class="symbol" aria-hidden="true">⏪</span>':n===39?'<span class="symbol" aria-hidden="true">⚛️</span>':n===32?'<span class="symbol" aria-hidden="true">💡</span>':n===31?'<div class="cloud-emblem"><span>OPT-IN COMPUTE / SHARED POSSIBILITY</span><svg viewBox="0 0 280 180" aria-hidden="true"><path d="M58 101C28 101 29 53 64 54C70 18 127 14 143 46C178 19 219 43 216 76C256 84 247 122 215 122H66M84 121V160M141 122V168M202 122V159"/><rect x="58" y="145" width="50" height="30" rx="5"/><rect x="118" y="151" width="50" height="29" rx="5"/><rect x="179" y="144" width="50" height="30" rx="5"/></svg><strong>Public<br>Cloud</strong><small>WebGPU · browser tabs · fair access</small></div>':n===27?'<figure class="robot-reference"><img src="/public/media/nightingale-matsu-gravas.png" alt="Matsu-Gravas GV-4 Nightingale medical robot from Deus Ex" loading="lazy" decoding="async"><figcaption>NIGHTINGALE / FICTIONAL DESIGN REFERENCE</figcaption></figure>':n===28?'<span class="symbol" aria-hidden="true">📔</span>':n===29?'<span class="symbol" aria-hidden="true">🧭</span>':n===30?'<span class="symbol" aria-hidden="true">💬</span>':n===26?'<div class="hows-emblem"><span>NEIGHBORHOOD WELLBEING</span><strong>13</strong><b>How is life here?</b><svg viewBox="0 0 280 130" aria-hidden="true"><path d="M0 40 65 25 115 50 180 15 280 35M0 90 60 70 130 90 195 60 280 80M55 0 65 130M145 0 130 130M225 0 210 130"/><circle cx="62" cy="42" r="14"/><circle cx="140" cy="78" r="20"/><circle cx="218" cy="35" r="11"/></svg><small>Draft questions · synthetic map</small></div>':n===25?'<div class="care-emblem"><span>FICTIONAL FUTURE / A CARE PROPOSAL</span><svg viewBox="0 0 280 130" aria-hidden="true"><path d="M18 98C84 98 75 32 145 32S214 78 260 26M145 32C202 32 207 102 260 102"/><circle cx="18" cy="98" r="9"/><circle cx="145" cy="32" r="9"/><circle cx="260" cy="26" r="9"/></svg><strong>A chance<br>to help.</strong><small>Free therapy · voluntary care</small></div>':n===99?'<iframe class="pensieve-museum-frame" src="https://digital-pensieve.fly.dev/" title="Digital Pensieve Museum — interactive exhibits" loading="lazy" allow="fullscreen"></iframe>':n===24?'<div class="molecular-emblem"><span class="atom-tile"><small>1</small><b>H</b><em>HYDROGEN</em></span><span class="atom-plus">+</span><span class="atom-tile oxygen"><small>8</small><b>O</b><em>OXYGEN</em></span><strong>H₂O</strong><p>Two elements. A world of possibilities.</p></div>':n===23?'<figure class="wizard-portrait"><img src="/public/media/lauren-wizard-hat.png" alt="Lauren Whiting wearing a midnight-blue wizard hat" loading="lazy" decoding="async"><figcaption>This is your sexy bartender.<small>Lauren Whiting</small></figcaption></figure>':n===19?consensusArt:n===20?clockArt:n===100?'<iframe class="personal-event-frame" src="/public/personal-event-tree.html?embed" title="Personal event tree — recollections, projects, a dream, and imagined future scenes" loading="lazy"></iframe>':n===22?'<div class="biotech-emblem"><span aria-hidden="true">🧬</span><strong>10×</strong><b>BIOTECH + MEDICAL RESEARCH</b><small>Proposed funding multiplier</small></div>':n===2&&memoryPanel?memoryPanel:n===9?'<div class="terraces" aria-hidden="true"><i style="--w:50%"></i><i style="--w:67%"></i><i style="--w:83%"></i><i style="--w:100%"></i></div>':n===21?'<iframe class="simtube-frame lunar-game-frame" src="/lunar-city-design-challenge" title="StarCraft in Real Life — Lunar City Design Challenge playable prototype" loading="lazy" allow="fullscreen"></iframe>':n===18?'<iframe class="simtube-frame" src="/simtube" title="SimTube — playable simulation gallery" loading="lazy"></iframe>':'<span class="symbol" aria-hidden="true">'+(n===50?'🌱':SYMBOLS[index%SYMBOLS.length])+'</span>';
+ const note=open?'':'<div class="notes"><span>Private reading note — not a public vote</span><div class="note-buttons" role="group" aria-label="Your private response to law '+n+'"><button type="button" data-choice="support" aria-pressed="false">Interesting</button><button type="button" data-choice="amend" aria-pressed="false">Revise it</button><button type="button" data-choice="question" aria-pressed="false">Need evidence</button></div><p class="note-status" role="status">Saved locally on your device only.</p></div>';
+ s.innerHTML='<div class="copy"><div class="eyebrow">HELIOS AI · BILL '+two(n)+' · '+(index+1)+' / '+TOTAL+'</div><h2 class="law-title" id="title-'+n+'">'+title+'</h2><div class="meta-line"><span class="tag">'+header+'</span><span class="tag">'+(open?'Open for ideas':n===21?'Fan-inspired prototype · editorial draft':'Editorial concept · not enacted')+'</span></div><p class="summary">'+summary+'</p>'+employmentTarget+personalNote+'<div class="actions">'+demo+dailyPicksAction+chorusAction+connectomeAction+museumAction+eventTreeAction+(n===22?'<a class="action secondary" href="?bill=4">Compare Bill 4’s existing 3× proposal</a>':'')+'<a class="action secondary" href="'+issue+'" target="_blank" rel="noopener noreferrer">'+(open?'Suggest a proposal ↗':'Propose changes ↗')+'</a></div><details class="safeguards"><summary>'+(open?'How to propose':'Safeguards & open questions')+'</summary><p>'+esc(b.safeguards||'Ideas need voluntary participation, credible research, transparent costs, accessible design, and independently reviewed safeguards.')+'</p></details>'+note+(n<=18?'<div data-pensieve-bill="'+n+'"></div>':'')+'</div><div class="art" '+(n===99?'aria-label="Digital Pensieve Museum for Bill 99"':n===100?'aria-label="Interactive personal event tree for Bill 100"':n===21?'aria-label="Interactive lunar city prototype for Bill 21"':n===27?'aria-label="Nightingale fictional medical robot"':n===23?'aria-label="Lauren Whiting wearing a wizard hat"':n===2?'aria-label="Interactive components for Bill 2"':'role="img" aria-label="Illustrative visual for proposal '+n+'"')+'><div class="art-grid"></div><div class="orbit o3"></div><div class="orbit o2"></div><div class="orbit"></div><div class="art-core">'+art+'</div><span class="art-number">EXPERIMENT '+two(n)+'</span><span class="art-label">IMAGINE → TEST → IMPROVE</span></div><div class="screen-foot"><span>BILL '+two(n)+' · '+(index+1)+' / '+TOTAL+' · 1px dotted pink divider ↓</span>'+(index<TOTAL-1?'<a class="next" href="#law-'+BILL_NUMBERS[index+1]+'">NEXT IDEA ↓</a>':'<a class="next" href="#law-1">BACK TO FIRST ↑</a>')+'</div>';
+ const key=n===19?'helios.published.v3.reading.global-consensus':n===22?'helios.published.v3.reading.biotech-reactors':'helios.published.v2.reading.'+n,buttons=[...s.querySelectorAll('[data-choice]')];
+ let selected='';try{selected=localStorage.getItem(key)||(n===22?localStorage.getItem('helios.published.v2.reading.19'):'')||''}catch{}
+ for(const btn of buttons){btn.setAttribute('aria-pressed',String(btn.dataset.choice===selected));btn.addEventListener('click',()=>{
+ try{localStorage.setItem(key,btn.dataset.choice)}catch{}
+ for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===btn));
+ s.querySelector('.note-status').textContent='Private note saved on this device; no public vote was recorded.';
+ });}
+ if(n===40&&b.foldspaceDemo==='/public/foldspace/'){
+   const link=document.createElement('a');
+   link.className='action secondary';
+   link.href=location.pathname.includes('/public/')?'./foldspace/index.html':b.foldspaceDemo;
+   link.textContent='Open Foldspace';
+   s.querySelector('.actions .action').after(link);
+   const scene=document.createElement('iframe');
+   scene.title='Foldspace · An interactive three-dimensional dream city';
+   scene.loading='lazy';
+   scene.allowFullscreen=true;
+   scene.src=link.href+'?embed=1';
+   const panel=s.querySelector('.art');
+   panel.removeAttribute('role');
+   panel.removeAttribute('aria-label');
+   panel.classList.add('foldspace');
+   panel.replaceChildren(scene);
+ }
+ if(n===38&&b.ambientSensingDemo==='/public/ambient-sensing.html'){
+   const sensing=document.createElement('a');
+   sensing.className='action secondary';
+   sensing.href=location.pathname.includes('/public/')?'./ambient-sensing.html':b.ambientSensingDemo;
+   sensing.textContent='Ambient Sensing';
+   s.querySelector('.actions .action').after(sensing);
+   const frame=document.createElement('iframe');
+   frame.title='Ambient Sensing interactive sound reflections';
+   frame.loading='lazy';
+   frame.src=sensing.href+'?embed=1';
+   const panel=s.querySelector('.art');
+   panel.removeAttribute('role');
+   panel.removeAttribute('aria-label');
+   panel.classList.add('ambient-room');
+   panel.replaceChildren(frame);
+ }
+ if(n===14){
+   const movo=document.createElement('a');
+   movo.className='action secondary';
+   movo.href=location.pathname.includes('/public/')?'./movo/index.html':'/movo';
+   movo.textContent='Try Movo · Robotic moving';
+   s.querySelector('.actions .action').after(movo);
+ }
+ return s;
+}
+function nearest(){const nodes=[...document.querySelectorAll('.law-screen')];let choice=1,distance=Infinity;const middle=innerHeight*.50;for(const node of nodes){const r=node.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-middle);if(d<distance){distance=d;choice=Number(node.id.slice(4))}}return choice}
+let scrollPending=false;
+function onScroll(){if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;if(state.ready)setActive(nearest())})}
+function build(data){if(!data||!Array.isArray(data.slots)||data.slots.length!==TOTAL||data.slots.filter(x=>x.title).length!==TOTAL-1||data.slots.some((x,i)=>x.number!==BILL_NUMBERS[i]))throw Error('Unexpected published catalog');
+ state.slots=data.slots;const screens=$('screens'),picker=$('picker-grid');screens.replaceChildren();picker.replaceChildren();
+ for(const b of data.slots){screens.append(screen(b));const a=document.createElement('a');a.href='#law-'+b.number;a.className='pick';a.innerHTML='<span class="pick-n">'+two(b.number)+'</span><span class="pick-t">'+esc(b.title||'Open — propose your idea')+'</span>';a.addEventListener('click',()=>{$('bill-picker').close();setActive(b.number)});picker.append(a)}
+ const raw=new URL(location.href).searchParams.get('bill'),parsed=Number(raw),n=BILL_NUMBERS.includes(parsed)?parsed:(ALIASES[String(raw||'').toUpperCase()]||1);
+ setActive(n,false);requestAnimationFrame(()=>{const target=$('law-'+n);if(target)target.scrollIntoView({behavior:'instant',block:'start'})});
+ window.addEventListener('scroll',onScroll,{passive:true});
+ document.dispatchEvent(new Event('helios:bill-catalog-ready'));
+}
+// Open the standalone connectome as an on-demand in-page science exhibit.
+const connectomeDialog=$('connectome-dialog'),connectomeFrame=$('connectome-frame');
+$('screens').addEventListener('click',e=>{
+ const link=e.target.closest('[data-connectome-open]');
+ if(!link||!connectomeDialog.showModal||window.innerWidth<700)return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin)return;
+ e.preventDefault();
+ $('connectome-fullscreen').href=url.href;
+ connectomeFrame.src=url.href;
+ connectomeDialog.showModal();
+});
+$('close-connectome').addEventListener('click',()=>connectomeDialog.close());
+connectomeDialog.addEventListener('click',e=>{if(e.target===connectomeDialog)connectomeDialog.close()});
+connectomeDialog.addEventListener('close',()=>connectomeFrame.removeAttribute('src'));
+// Keep the external museum inert until a reader explicitly selects it.
+// If iframe previews are unavailable, the original link still opens the museum.
+const museumDialog=$('museum-dialog'),museumFrame=$('museum-frame');
+$('screens').addEventListener('click',e=>{
+ const link=e.target.closest('[data-museum-open]');
+ if(!link||!museumDialog.showModal||window.innerWidth<700)return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!=='https://digital-pensieve.fly.dev')return;
+ e.preventDefault();
+ museumFrame.src=url.href;
+ museumDialog.showModal();
+});
+$('close-museum').addEventListener('click',()=>museumDialog.close());
+museumDialog.addEventListener('click',e=>{if(e.target===museumDialog)museumDialog.close()});
+museumDialog.addEventListener('close',()=>museumFrame.removeAttribute('src'));
+$('open-picker').addEventListener('click',()=>$('bill-picker').showModal());
+$('close-picker').addEventListener('click',()=>$('bill-picker').close());
+$('bill-picker').addEventListener('click',e=>{if(e.target===$('bill-picker'))$('bill-picker').close()});
+window.addEventListener('popstate',()=>{const n=Number(new URL(location.href).searchParams.get('bill'));if(BILL_NUMBERS.includes(n))jump(n,'instant')});
+window.addEventListener('keydown',e=>{if(ALTERNATE_VIEW||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,button,dialog,[contenteditable]'))return;const down=['ArrowDown','PageDown'],up=['ArrowUp','PageUp'];if(down.includes(e.key)){e.preventDefault();jump(BILL_NUMBERS[Math.min(TOTAL-1,BILL_NUMBERS.indexOf(state.active)+1)])}else if(up.includes(e.key)){e.preventDefault();jump(BILL_NUMBERS[Math.max(0,BILL_NUMBERS.indexOf(state.active)-1)])}});
+const catalogUrl=location.pathname.includes('/public/')?new URL('./helios-published-bills.json',location.href):new URL('/public/helios-published-bills.json',location.origin);
+if(!ALTERNATE_VIEW)fetch(catalogUrl,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(build).catch(e=>{$('screens').innerHTML='<div class="loading" role="alert"><div><h2>Catalog temporarily unavailable</h2><p>Unable to load the public proposals: '+esc(e.message)+'</p><a class="action" href="'+esc(catalogUrl.href)+'">Read the JSON catalog ↗</a></div></div>'});
+</script>
+</body>
+</html>

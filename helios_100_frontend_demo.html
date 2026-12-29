@@ -4,22 +4,22 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#07130f" />
-<title>Helios.AI — 100 Shared Goals</title>
-  <meta name="description" content="Explore 100 editorial draft goals, save private demo positions, and propose public amendments for review. No official votes are collected here.">
-  <link rel="canonical" href="https://helioshtml.com/laws">
+<title>Helios.AI — Bills: 100 Core + 311</title>
+  <meta name="description" content="Explore 100 canonical editorial bills plus supplemental Bill 311. Save private demo positions, propose amendments for review; no official votes are collected here.">
+  <link rel="canonical" href="https://helioshtml.com/bills">
   <!-- Link previews: iMessage, SMS, Slack, Discord, Facebook, LinkedIn, X -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Helios.AI">
-  <meta property="og:title" content="Helios.AI — 100 Shared Goals">
-  <meta property="og:description" content="Explore 100 editorial draft goals, save private demo positions, and propose public amendments for review. No official votes are collected here.">
+  <meta property="og:title" content="Helios.AI — Bills: 100 Core + 311">
+  <meta property="og:description" content="Explore 100 canonical editorial bills plus supplemental Bill 311. Save private demo positions, propose amendments for review; no official votes are collected here.">
   <meta property="og:url" content="https://helioshtml.com/laws">
   <meta property="og:image" content="https://helioshtml.com/public/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A journal wish, &ldquo;Please build a bridge from New York to France,&rdquo; becomes the Transatlantic Connection Initiative.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Helios.AI — 100 Shared Goals">
-  <meta name="twitter:description" content="Explore 100 editorial draft goals, save private demo positions, and propose public amendments for review. No official votes are collected here.">
+  <meta name="twitter:title" content="Helios.AI — Bills: 100 Core + 311">
+  <meta name="twitter:description" content="Explore 100 canonical editorial bills plus supplemental Bill 311. Save private demo positions, propose amendments for review; no official votes are collected here.">
   <meta name="twitter:image" content="https://helioshtml.com/public/og.png">
 <style>
  :root{color-scheme:dark;--bg:#08120f;--base:#0d1d18;--panel:#11231c;--panel2:#152c23;--line:#2a4839;--ink:#ecf5e9;--secondary:#acc3b1;--mint:#caff8c;--lime:#b1fb81;--aqua:#85e5c5;--orange:#ffca8a;--rust:#e7a9a2;--header:70px;--aside:238px;--right:415px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -48,8 +48,8 @@
 <body>
 <header class="topbar">
   <div class="brand" aria-label="HELIOSAI Dear Congress"><div class="brand-mark" aria-hidden="true">✳</div><div><div class="brandname">HELIOSAI</div><div class="branddetail">DEAR CONGRESS · A LIVING CIVIC AGENDA</div></div></div>
-  <div class="topnav" role="group" aria-label="Collection"><button id="goalsTab" type="button" aria-pressed="true">100 Shared Goals</button><button id="moonTab" type="button" aria-pressed="false">10 Moonshots</button></div>
-  <div class="topright"><span class="signal"></span> EDITORIAL DEMO · NOT AN ELECTION</div>
+  <div class="topnav" role="group" aria-label="Collection"><button id="goalsTab" type="button" aria-pressed="true">Bills · 100 Core + #311</button><button id="moonTab" type="button" aria-pressed="false">10 Moonshots</button></div>
+  <div class="topright"><a href="./helios_100_frontend_demo.html?goal=BILL-311" style="font-weight:750;color:#b1fb81;text-decoration:none">Bill 311</a> · <a href="/public/global-regulatory-atlas.html" style="font-weight:750;color:#b1fb81;text-decoration:none;white-space:nowrap">🌐 Global Atlas</a> · <span class="signal"></span> EDITORIAL DEMO · NOT AN ELECTION</div>
 </header>
 <div class="layout">
 <aside aria-label="Policy categories">
@@ -62,15 +62,25 @@
     <div class="hero-copy"><div class="eyebrow">A world worth making together</div><h1 id="pageTitle">100 things we<br /><span class="light">might agree on.</span></h1><p class="lede">Start with what people need. Explore different ways to get there. Make dissent visible, consider consequences, and keep learning.</p></div>
     <div class="orb" aria-hidden="true"><div class="orbline"></div><div class="orbline"></div><div class="orbline"></div><div class="orbpoint a"></div><div class="orbpoint b"></div><div class="orbpoint c"></div></div>
   </section>
-  <div class="stats" aria-label="Collection overview"><div class="stat"><div class="statvalue" id="statCount">100</div><div class="statlabel">Discussion goals</div></div><div class="stat"><div class="statvalue" id="statTheme">10</div><div class="statlabel">Themes</div></div><div class="stat"><div class="statvalue">0</div><div class="statlabel">Official ballots here</div></div></div>
-  <section aria-labelledby="collectionHeading">
-    <div class="sectiontop"><div><h2 id="collectionHeading">All shared goals</h2><p id="countSummary">100 editorial drafts, organized by the original flourishing catalog.</p></div><div class="filters"><button id="newProposal" class="save" type="button" disabled>Propose a new goal</button><label class="searchwrap"><span class="glass" aria-hidden="true">⌕</span><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search proposals</span><input class="search" id="searchInput" type="search" aria-label="Search goals" placeholder="Search goals or source bills…" autocomplete="off" /></label><span class="pill" id="resultPill">100 proposals</span></div></div>
+  <div class="stats" aria-label="Collection overview"><div class="stat"><div class="statvalue" id="statCount">100</div><div class="statlabel">Editorial bills</div></div><div class="stat"><div class="statvalue" id="statTheme">10</div><div class="statlabel">Themes</div></div><div class="stat"><div class="statvalue">0</div><div class="statlabel">Official ballots here</div></div></div>
+  <section aria-label="Newly featured Helios Acts" style="margin:0 0 34px;padding:22px;border:1px solid #45634b;border-radius:15px;background:linear-gradient(135deg,#173125,#101d1c)">
+  <div class="eyebrow" style="margin-bottom:8px">FEATURED IN THE ACTS ORBIT · SEPARATE FROM THE ORIGINAL 100 GOALS</div>
+  <h2 style="font-size:25px;letter-spacing:-.03em;margin:0 0 9px">New editorial Acts #3 and #4</h2>
+  <p style="color:#bbd5c4;font-size:13px;line-height:1.65">Helios' ranked Acts now place the Dyson Swarm proposal at #3 and the 311 Pensieve publishing model at #4. The 100 original HGA goals below remain unchanged and retain their original identifiers, evidence status and draft history.</p>
+  <div class="cards" style="margin-top:14px">
+    <article class="card" style="min-height:170px"><div class="card-id">ACT #3 · DSN-003</div><h3>Dyson Swarm Open Science</h3><p>Explore 720 triangular solar collectors in a Sun-centered, iframe-free simulation. Research concept only.</p><a class="open" href="public/dyson-sphere.html">Open simulator and bill ↗</a></article>
+    <article class="card" style="min-height:170px"><div class="card-id">ACT #4 · PNS-311</div><h3>311 — Publish Model of Pensieve</h3><p>Design privacy-preserving 311 public records with restricted evidence and private-by-default journals.</p><a class="open" href="public/pensieve-311-bill.html">Open privacy lab and bill ↗</a></article>
+    <article class="card" style="min-height:170px"><div class="card-id">DISCOVERY STUDIO</div><h3>Friends, videos, learning</h3><p>Opt-in synthetic friend matches, YouTube recommendations and a source-linked learning journal.</p><a class="open" href="public/discovery-studio.html">Open discovery studio ↗</a></article>
+  </div>
+</section>
+<section aria-labelledby="collectionHeading">
+    <div class="sectiontop"><div><h2 id="collectionHeading">All shared bills</h2><p id="countSummary">100 canonical editorial bills plus supplemental Bill 311.</p></div><div class="filters"><button id="newProposal" class="save" type="button" disabled>Propose a new bill</button><label class="searchwrap"><span class="glass" aria-hidden="true">⌕</span><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Search proposals</span><input class="search" id="searchInput" type="search" aria-label="Search bills" placeholder="Search bills or source proposals…" autocomplete="off" /></label><span class="pill" id="resultPill">100 core bills + 311</span></div></div>
     <div id="cards" class="cards" aria-live="polite"></div>
     <p id="connectionStatus" role="status">Connecting to the shared proposal library…</p>
     <div id="emptyState" class="empty" hidden>No matching proposals. Try another query or category.</div>
   </section>
-  <div class="notice"><strong>Transparency:</strong> These are editorial drafts, not enacted laws. The goal statements do not prove universal support. Estimates, costs, and evidence reviews are pending. The buttons in this preview record demo notes only in your current browser; they do not contact any server or count as votes. <a href="https://civic-synthesis.fly.dev/votes" target="_blank" rel="noopener noreferrer">Explore the separate Civic Synthesis advisory discussion</a> (not an official election).</div>
-  <footer class="foot"><span>HELIOSAI × Dear Congress · Built around voluntary participation, visible trade-offs, and independent evidence.<br />Original HFL-001–HFL-100 draft IDs are preserved; this HGA collection is separate.</span><button id="clearNotes" type="button">Clear all local demo notes</button></footer>
+  <div class="notice"><strong>Transparency:</strong> These are editorial bills, not enacted laws. The proposal statements do not prove universal support. Estimates, costs, and evidence reviews are pending. The buttons in this preview record demo notes only in your current browser; they do not contact any server or count as votes. <a href="https://civic-synthesis.fly.dev/votes" target="_blank" rel="noopener noreferrer">Explore the separate Civic Synthesis advisory discussion</a> (not an official election).</div>
+  <footer class="foot"><span>HELIOSAI × Dear Congress · Built around voluntary participation, visible trade-offs, and independent evidence.<br />Original HFL-001–HFL-100 draft IDs are preserved; supplemental Bill 311 is separate from the 100 canonical HGA records.</span><button id="clearNotes" type="button">Clear all local demo notes</button></footer>
 </main>
 </div>
 <div id="dialogBackdrop" class="drawer-backdrop" aria-hidden="true"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-top"><div class="subtitle" id="drawerId">HGA-001 · EDITORIAL DRAFT</div><button class="close" type="button" id="closeDialog" aria-label="Close proposal details">✕ Close</button></div><h2 id="drawerTitle"></h2><p class="biggoal" id="drawerGoal"></p>

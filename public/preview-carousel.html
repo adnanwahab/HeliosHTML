@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07141e">
+<meta name="description" content="Scroll through live iframe previews from Helios AI, HappyBearLandia, Civic Synthesis, Digital Pensieve, SimTube, GitHub visualizer and verified Netlify PR deployments.">
+<link rel="canonical" href="https://helioshtml.com/previews">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Helios AI">
+<meta property="og:url" content="https://helioshtml.com/previews">
+<meta property="og:title" content="Helios Preview Reel · Scroll the universe">
+<meta property="og:description" content="Four projects, playable simulations, GitHub history and actual Netlify previews. Scroll through live iframe windows.">
+<meta property="og:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Helios Preview Reel · Scroll the universe">
+<meta name="twitter:image" content="https://helioshtml.com/public/media/helios-rainbow-town-hall.jpg">
+<title>Helios · Scrollable Preview Reel</title>
+<style>
+:root{color-scheme:dark;--bg:#06121d;--ink:#eaf5ff;--muted:#b0c6d7;--line:#314a60;--accent:#9ff3d4;--pink:#d6b4fa}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+a{color:var(--accent)}button,select{font:inherit}button{cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,.rail:focus-visible{outline:3px solid #f5d593;outline-offset:3px}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;gap:17px;padding:0 clamp(14px,3vw,32px);background:rgba(8,23,33,.94);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;gap:9px;align-items:center;white-space:nowrap;font-weight:860;letter-spacing:.12em;font-size:14px;text-decoration:none;color:#e9fcf4}.brand i{font-style:normal;font-size:21px;color:var(--accent)}
+.header-middle{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.header-middle span{color:var(--muted);font-size:12px}
+header nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header nav a{font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:#c6e7e8}
+.mode-buttons{display:inline-flex;gap:3px;background:#132a37;border:1px solid var(--line);padding:4px;border-radius:10px}
+.mode-buttons button{border:0;border-radius:7px;padding:7px 11px;color:#c0d6e1;background:transparent;font-size:12px;font-weight:730}
+.mode-buttons button[aria-pressed=true]{background:var(--accent);color:#0b2920}
+.rail{height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-color:#436277 #081b2a;scrollbar-width:thin;outline:none;position:relative}
+.slide{height:100%;min-height:400px;position:relative;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(12px,2vw,28px);background:radial-gradient(circle at 82% 4%,var(--glow,#102b39),transparent 42%),#071622}
+.frame-card{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #395465;border-radius:20px;background:#0c2130;position:relative;box-shadow:0 18px 45px rgba(0,0,0,.28)}
+.frame-head{position:relative;z-index:5;display:flex;align-items:center;gap:17px;justify-content:space-between;flex-wrap:wrap;min-height:77px;padding:13px 20px;border-bottom:1px solid #2b4759;background:#142b3a}
+.frame-copy{min-width:0}.eyebrow{font-size:10px;letter-spacing:.12em;color:#a0e5d3;font-weight:800;text-transform:uppercase}
+h1,h2,p{margin:0}
+.frame-copy h2{font-size:clamp(17px,2vw,25px);font-weight:760;letter-spacing:-.035em;line-height:1.2;margin:3px 0}
+.frame-copy p{font-size:12px;color:#b6ced8;max-width:670px;line-height:1.35}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.actions button,.actions a{border:1px solid #45667c;border-radius:9px;padding:9px 11px;background:#193447;color:#dff7ff;font-weight:690;font-size:12px;text-decoration:none;white-space:nowrap}
+.actions .primary{background:var(--accent);color:#0b271f;border-color:#a8ecd8}
+.actions button[aria-pressed=true]{background:#41517a;border-color:#c5b5f8;color:#fff}
+.viewport{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 60% 50%,#1b3a48,#07131d)}
+.viewport iframe{border:0;display:block;width:100%;height:100%;background:#0b1a2c;pointer-events:none}
+.viewport iframe.is-interactive{pointer-events:auto}
+.frame-cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 25%,rgba(105,217,204,.08),transparent 45%)}
+.cover-center{max-width:480px;padding:22px;text-align:center}
+.cover-mark{display:grid;place-items:center;font-size:54px;width:100px;height:100px;margin:auto auto 14px;border:1px solid #3a6f79;border-radius:24px;background:linear-gradient(140deg,#21535d,#152736)}
+.cover-center strong{display:block;font-size:22px;margin-bottom:8px}
+.cover-center p{font-size:13px;color:#afc6cf}
+.frame-overlay{position:absolute;inset:auto 16px 16px auto;padding:7px 11px;background:rgba(6,18,28,.85);border:1px solid #37576b;border-radius:10px;color:#c6d6e2;font-size:11px;pointer-events:none;max-width:calc(100% - 32px)}
+.slide-foot{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px;color:#a2bdc7}
+.slide-foot .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11px}
+.tag{display:inline-block;color:#9ff0d8;border:1px solid #30596a;background:#112a39;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:790;letter-spacing:.08em}
+.slide-foot a{font-size:11px;font-weight:720}
+.side-guide{position:fixed;z-index:10;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:7px}
+.side-guide button{border:1px solid #456476;background:#0a2235;color:#cee4ee;border-radius:50%;width:32px;height:32px;font-weight:790;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.side-guide button[aria-current=true]{border-color:#b8f9df;background:#a3f2d6;color:#143327}
+.side-guide .arrows{display:grid;gap:6px;margin:6px 0}
+.side-guide .arrows button{width:37px;height:37px;font-size:16px}
+.counter{font:750 11px ui-monospace,monospace;color:#c4d9e4;background:#0a2534;border:1px solid #35546b;border-radius:10px;padding:7px 9px}
+.help{position:absolute;z-index:7;bottom:20px;left:22px;background:rgba(5,20,32,.87);color:#d4e7ed;padding:9px 12px;font-size:11px;border-radius:8px;border:1px solid #335c6b;pointer-events:none}
+.empty{padding:30px;max-width:700px;margin:auto}
+@media(max-width:980px){.header-middle span{display:none}.side-guide{right:7px}.frame-head{padding-right:45px}.frame-overlay{right:12px;bottom:12px}}
+@media(max-width:650px){header{height:90px;align-items:flex-start;padding-top:10px;padding-bottom:8px}.brand{font-size:12px}.header-middle{gap:4px;justify-content:flex-end}.header-middle button{font-size:10px;padding:6px 7px}header nav{display:none}.rail{height:calc(100dvh - 90px)}.slide{padding:8px 10px}.frame-card{border-radius:11px}.frame-head{min-height:95px;gap:7px;padding:12px 42px 9px 11px}.frame-copy h2{font-size:19px}.frame-copy p{font-size:11px}.actions button,.actions a{padding:6px 8px;font-size:11px}.side-guide{right:3px}.side-guide>button[data-goto]{width:25px;height:25px;font-size:9px}.side-guide .arrows button{width:29px;height:29px}.side-guide .arrows{margin:0}.counter{font-size:9px}.slide-foot{padding:5px 1px}.slide-foot .meta{font-size:9px}.help{left:10px;bottom:12px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.rail{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="/ecosystem"><i aria-hidden="true">✳</i> HELIOS / REEL</a>
+<div class="header-middle"><div class="mode-buttons" role="group" aria-label="Which previews to show">
+<button data-mode="all" aria-pressed="true">All worlds</button>
+<button data-mode="projects" aria-pressed="false">4 projects</button>
+<button data-mode="previews" aria-pressed="false">Netlify previews</button>
+</div><span>Scroll · swipe · arrow keys</span></div>
+<nav aria-label="Other project tools"><a href="/simtube">SimTube</a><a href="/github">GitHub visualizer</a><a href="/ecosystem">Project directory</a></nav>
+</header>
+<main id="reel" class="rail" tabindex="0" aria-label="Vertically scrollable iframe preview carousel"></main>
+<aside id="guide" class="side-guide" aria-label="Carousel navigation">
+<div class="counter" id="counter">01 / 11</div>
+<div class="arrows"><button type="button" id="previous" aria-label="Previous preview">↑</button><button type="button" id="next" aria-label="Next preview">↓</button></div>
+<div id="dots" style="display:grid;gap:7px;justify-items:center"></div>
+</aside>
+<script>
+(()=>{
+'use strict';
+const ALL=[
+{id:'helios',kind:'project',label:'01 / FRONT DOOR',title:'Helios AI',subtitle:'Ideas, civic proposals, research and the public workshop',src:'/',open:'/',source:'https://github.com/adnanwahab/HeliosHTML',glow:'#244c58',icon:'✳'},
+{id:'civic',kind:'project',label:'02 / DECIDE',title:'Civic Synthesis',subtitle:'Deliberation, proposals, objections and advisory decisions',src:'https://civic-synthesis.fly.dev/embed',open:'https://civic-synthesis.fly.dev/',source:'https://github.com/adnanwahab/dear_congress',glow:'#3a2e62',icon:'⚖'},
+{id:'happybear',kind:'project',label:'03 / SIMULATE',title:'HappyBearLandia',subtitle:'3D city worlds, policy outcomes and reproducible futures',src:'https://happybearlandia.fly.dev/world',open:'https://happybearlandia.fly.dev/world',source:'https://github.com/adnanwahab/happybearlandia',glow:'#234a38',icon:'◈'},
+{id:'pensieve',kind:'project',label:'04 / DISCOVER',title:'Digital Pensieve',subtitle:'Museum of interactive visualizations and creative experiments',src:'https://digital-pensieve.fly.dev/',open:'https://digital-pensieve.fly.dev/',source:'https://github.com/adnanwahab/digital_pensieve',glow:'#2c395e',icon:'✦'},
+{id:'simtube',kind:'tool',label:'SIMULATOR DISCOVERY',title:'SimTube · YouTube for simulators',subtitle:'Nine playable worlds plus detail pages and Unity / Unreal export kits',src:'/public/simtube/index.html',open:'/simtube',source:'https://github.com/adnanwahab/happybearlandia/tree/main/tools/simtube',glow:'#4a2436',icon:'▶'},
+{id:'github',kind:'tool',label:'SOURCE / GIT HISTORY',title:'Helios GitHub Visualizer',subtitle:'Explore files, commits and pull requests on an interactive map',src:'/github',open:'/github',source:'https://github.com/adnanwahab/HeliosHTML',glow:'#25465c',icon:'⌘'},
+{id:'pr138',kind:'preview',label:'NETLIFY · PR #138',title:'Social-ready public redesign',subtitle:'Homepage, collaborator showcase and shareable entry points',src:'https://deploy-preview-138--heliosailol.netlify.app/',open:'https://deploy-preview-138--heliosailol.netlify.app/',source:'https://github.com/adnanwahab/HeliosHTML/pull/138',glow:'#28485e',icon:'✳'},
+{id:'pr137',kind:'preview',label:'NETLIFY · PR #137',title:'Streaming UBI payment lab',subtitle:'Interactive payment cadence prototype, accrual versus settlement',src:'https://deploy-preview-137--heliosailol.netlify.app/public/ubi-streaming-bill.html',open:'https://deploy-preview-137--heliosailol.netlify.app/public/ubi-streaming-bill.html',source:'https://github.com/adnanwahab/HeliosHTML/pull/137',glow:'#224b4d',icon:'＄'},
+{id:'pr136',kind:'preview',label:'NETLIFY · PR #136',title:'deck.gl policy atlas',subtitle:'Synthetic geospatial policy sites, clearly fictional preview data',src:'https://deploy-preview-136--heliosailol.netlify.app/public/civic-refill-atlas.html',open:'https://deploy-preview-136--heliosailol.netlify.app/public/civic-refill-atlas.html',source:'https://github.com/adnanwahab/HeliosHTML/pull/136',glow:'#253750',icon:'◎'},
+{id:'pr134',kind:'preview',label:'NETLIFY · PR #134',title:'Arcology ONE · vertical ecology',subtitle:'Plants, 3D architecture, energy and water design demo',src:'https://deploy-preview-134--heliosailol.netlify.app/public/arcology-bill.html',open:'https://deploy-preview-134--heliosailol.netlify.app/public/arcology-bill.html',source:'https://github.com/adnanwahab/HeliosHTML/pull/134',glow:'#2d4c35',icon:'🌱'},
+{id:'pr133',kind:'preview',label:'NETLIFY · PR #133',title:'Neural Rights · particle lab',subtitle:'Thought-archive research bill with interactive particles',src:'https://deploy-preview-133--heliosailol.netlify.app/public/law-particle-lab.html',open:'https://deploy-preview-133--heliosailol.netlify.app/public/law-particle-lab.html',source:'https://github.com/adnanwahab/HeliosHTML/pull/133',glow:'#3a2d55',icon:'✺'}
+];
+const rail=document.getElementById('reel'),dots=document.getElementById('dots'),counter=document.getElementById('counter');
+const params=new URLSearchParams(location.search);
+let mode=['all','projects','previews'].includes(params.get('mode'))?params.get('mode'):'all';
+let items=[],active=0,interacting=false,observer=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag,klass,txt){
+ const a=document.createElement(tag);if(klass)a.className=klass;if(txt!=null)a.textContent=txt;return a;
+}
+function url(path){return path;}
+function external(a,href,label){a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;return a;}
+function load(frame){if(frame&&!frame.hasAttribute('src'))frame.setAttribute('src',frame.dataset.src);}
+function unload(frame){if(frame&&frame.hasAttribute('src'))frame.removeAttribute('src');if(frame){const cover=frame.parentElement?.querySelector('.frame-cover');if(cover)cover.hidden=false;}}
+function mount(i){if(i<0||i>=items.length)return;load(rail.children[i]?.querySelector('iframe'));}
+function stopInactive(){
+ const frames=rail.querySelectorAll('iframe');
+ frames.forEach((frame,i)=>{if(i===active||i===active+1||i===active-1)load(frame);else unload(frame);});
+}
+function update(i,skipScroll){
+ if(!items.length)return;
+ active=Math.max(0,Math.min(items.length-1,i));
+ if(!skipScroll)rail.children[active]?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+ rail.querySelectorAll('.slide').forEach((s,index)=>{s.setAttribute('aria-current',index===active?'true':'false');s.querySelector('iframe').classList.toggle('is-interactive',index===active&&interacting);s.querySelector('.interact').setAttribute('aria-pressed',String(index===active&&interacting));s.querySelector('.interact').textContent=index===active&&interacting?'Exit interaction':'Interact with preview';});
+ dots.querySelectorAll('button').forEach((b,index)=>b.setAttribute('aria-current',String(index===active)));
+ counter.textContent=String(active+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+ stopInactive();
+ const q=new URLSearchParams(location.search);q.set('mode',mode);q.set('id',items[active].id);history.replaceState(null,'','?'+q.toString());
+}
+function go(n){interacting=false;update(n,false);}
+function build(){
+ if(observer)observer.disconnect();
+ items=mode==='all'?ALL:mode==='projects'?ALL.filter(x=>x.kind==='project'):ALL.filter(x=>x.kind==='preview');
+ const oldId=params.get('id')||new URLSearchParams(location.search).get('id');
+ rail.replaceChildren();dots.replaceChildren();
+ items.forEach((entry,index)=>{
+  const section=el('section','slide');section.id='slide-'+entry.id;section.style.setProperty('--glow',entry.glow);
+  const card=el('div','frame-card');
+  const head=el('div','frame-head');
+  const copy=el('div','frame-copy');copy.append(el('span','eyebrow',entry.label),el('h2','',entry.title),el('p','',entry.subtitle));
+  const actions=el('div','actions');
+  const interact=el('button','primary interact','Interact with preview');interact.type='button';interact.setAttribute('aria-pressed','false');
+  interact.addEventListener('click',()=>{
+   if(active!==index){go(index);return;}
+   interacting=!interacting;update(active,true);
+  });
+  const open=external(el('a'),entry.open,'Open page ↗');
+  actions.append(interact,open);
+  head.append(copy,actions);
+  const viewport=el('div','viewport');
+  const frame=el('iframe');
+  frame.title='Live iframe preview: '+entry.title;
+  frame.dataset.src=entry.src;
+  frame.loading='lazy';frame.referrerPolicy='no-referrer';
+  frame.setAttribute('allow','fullscreen');
+  const cover=el('div','frame-cover');
+  const center=el('div','cover-center');
+  center.append(el('div','cover-mark',entry.icon),el('strong','',entry.title),el('p','', 'The live iframe loads when this slide is nearby. If the site prevents embedding, open it directly.'));
+  cover.append(center);
+  frame.addEventListener('load',()=>{cover.hidden=!frame.hasAttribute('src');});
+  viewport.append(frame,cover,el('div','frame-overlay','Scroll moves between previews · select “Interact” to use this page.'));
+  card.append(head,viewport);
+  const foot=el('div','slide-foot'),meta=el('div','meta');
+  meta.append(el('span','tag',entry.kind==='preview'?'VERIFIED NETLIFY PREVIEW':entry.kind==='project'?'LIVE PROJECT':'INTERACTIVE TOOL'),el('span','',entry.kind==='preview'?'PR preview · not production':'Open in a new tab if framing is blocked'));
+  foot.append(meta,external(el('a'),entry.source,entry.kind==='preview'?'View pull request ↗':'View source ↗'));
+  section.append(card,foot);rail.append(section);
+  const dot=el('button','',String(index+1));dot.type='button';dot.setAttribute('aria-label','Go to '+entry.title);dot.title=entry.title;dot.dataset.goto=String(index);dot.addEventListener('click',()=>go(index));dots.append(dot);
+ });
+ observer=new IntersectionObserver(entries=>{
+  if(interacting)return;
+  const winner=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+  if(!winner)return;
+  const i=Array.prototype.indexOf.call(rail.children,winner.target);
+  if(i>=0&&i!==active)update(i,true);
+ },{root:rail,threshold:[.52,.75]});
+ Array.from(rail.children).forEach(s=>observer.observe(s));
+ const start=Math.max(0,items.findIndex(x=>x.id===oldId));
+ active=start;interacting=false;
+ Array.from(document.querySelectorAll('[data-mode]')).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ update(start,true);
+ requestAnimationFrame(()=>{if(start)rail.children[start].scrollIntoView({behavior:'auto',block:'start'});});
+}
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+ if(mode===button.dataset.mode)return;
+ mode=button.dataset.mode;interacting=false;
+ const query=new URLSearchParams(location.search);query.set('mode',mode);query.delete('id');history.replaceState(null,'','?'+query.toString());
+ params.delete('id');build();rail.scrollTop=0;go(0);
+}));
+document.getElementById('previous').addEventListener('click',()=>go(active-1));
+document.getElementById('next').addEventListener('click',()=>go(active+1));
+document.addEventListener('keydown',e=>{
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
+ if(e.key==='Escape'&&interacting){interacting=false;update(active,true);return;}
+ if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(active+1);}
+ if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(active-1);}
+});
+build();
+})();
+</script>
+</body>
+</html>

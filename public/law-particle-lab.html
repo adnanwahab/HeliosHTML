@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helios · Particle Bill Lab</title>
+<meta name="description" content="Interactive, synthetic GPU particle fields for Helios bills. Visual metaphor only: not brain activity, votes or evidence.">
+<style>
+:root{color-scheme:dark;--bg:#030b14;--panel:#0d1926;--line:#244153;--ink:#e9faff;--muted:#a3b9c7;--accent:#6de7ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 35% 15%,#102c41 0%,#030b14 64%);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input{font:inherit} button{cursor:pointer}
+a{color:var(--accent)}
+header{max-width:1440px;margin:auto;padding:24px clamp(16px,3vw,44px) 12px}
+h1{font-size:clamp(27px,4vw,46px);line-height:1.05;letter-spacing:-.035em;margin:8px 0}
+.kicker{font-size:11px;letter-spacing:.18em;color:#84cde1;font-weight:800}
+.lede{max-width:790px;color:var(--muted);margin:5px 0}
+.layout{max-width:1440px;padding:12px clamp(16px,3vw,44px) 36px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:14px;align-items:stretch}
+.visual{position:relative;height:min(73vh,780px);min-height:410px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at center,#0c2540 0%,#040e19 65%,#01050b 100%);isolation:isolate}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.viztop{position:absolute;inset:15px 16px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;letter-spacing:.03em}
+.status{background:rgba(3,12,20,.72);border:1px solid #204459;border-radius:10px;padding:8px 10px;color:#cce4ed}
+.status strong{display:block;color:#aaf0ff;font-size:13px}
+.navlinks{pointer-events:auto;display:flex;gap:8px}
+.navlinks a{display:inline-block;padding:6px 9px;text-decoration:none;font-size:12px;background:rgba(5,20,30,.8);border:1px solid #285367;border-radius:7px}
+.legend{position:absolute;left:16px;bottom:15px;right:16px;color:#bdd0da;background:rgba(3,12,20,.72);border-radius:10px;padding:8px 11px;pointer-events:none;max-width:580px}
+.legend strong{display:block;color:#f3faff;margin-bottom:2px}
+.control{border:1px solid var(--line);background:rgba(7,20,33,.82);border-radius:20px;padding:20px}
+.control h2{font-size:18px;margin:0 0 10px}
+.control label{display:block;font-weight:650;font-size:13px;margin:14px 0 6px}
+.control small{display:block;color:var(--muted);line-height:1.45}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.modes button{background:#0d2637;border:1px solid #275065;color:#d5f4ff;border-radius:10px;padding:10px 7px;font-size:12px;min-height:45px}
+.modes button[aria-pressed=true]{background:#205d71;border-color:#8cefff;color:white}
+.control input[type=range]{width:100%;accent-color:#6de7ff}
+.control select{width:100%;color:#effaff;background:#102b3e;border:1px solid #275065;border-radius:9px;padding:9px}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+.flex button{background:#123248;color:#e8fbff;border:1px solid #35718a;border-radius:9px;padding:9px 12px}
+.flex button:first-child{background:#2d7d92;border-color:#62dce8;color:#fff}
+.note{font-size:12px;line-height:1.5;color:#b7cbdb;border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+#notice{display:inline-block;margin-top:9px;font-size:12px;color:#9bd1e7;min-height:1em}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e5b963;outline-offset:3px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.visual{height:65vh;min-height:400px}}
+body.embed{overflow:hidden;background:#030b14}
+.embed header,.embed .control{display:none}
+.embed .layout{display:block;padding:0;height:100vh}
+.embed .visual{height:100vh;min-height:0;border-radius:0;border:0}
+.embed .navlinks{display:none}
+.embed .legend{font-size:12px;padding:6px 9px;bottom:10px;max-width:90%}
+.embed .viztop{top:9px;left:10px}
+.embed .status{font-size:10px;padding:5px 8px}
+.embed .status strong{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">HELIOS / INTERACTIVE PARTICLE ATLAS</div>
+  <h1>Ideas in motion</h1>
+  <p class="lede">Inspired by Digital Pensieve's EMERGE particle-compute atlas. Explore four shader-animated particle worlds, from planet formation to neural signals and evidence. Drag to orbit, scroll to zoom, change the forces, and choose a bill.</p>
+</header>
+<main class="layout">
+  <div class="visual" aria-label="Interactive 3D synthetic particle simulation">
+    <canvas id="stage" aria-label="Animated particles representing the selected scenario" role="img"></canvas>
+    <div class="viztop">
+      <div class="status"><strong id="focus-title">The Thought Archive & Neural Rights Bill</strong><span class="mono" id="stats">16,384 synthetic particles · planet formation</span></div>
+      <div class="navlinks"><a href="../heliosai_acts_orbit.html">Explore bills</a><a href="https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html?demo=planet-formation&amp;count=16384&amp;seed=2631268688&amp;controls=%5B0.13%2C0.45%2C0.025%2C1%5D&amp;phrase=EMERGE&amp;speed=1&amp;camera=%5B0.5502890796619991%2C1%2C0.12%2C0.12%5D" target="_blank" rel="noopener noreferrer">Original atlas</a></div>
+    </div>
+    <div class="legend"><strong id="mode-title">Planet formation · accretion field</strong><span id="mode-explain">Colored particles swirl through a gravitationally inspired disk. This is procedural motion, not a validated physical model.</span></div>
+  </div>
+  <aside class="control" aria-label="Particle simulation controls">
+    <h2>Particle controls</h2>
+    <small>Four different visual metaphors with shared adjustable motion. No neural data or real vote results are used.</small>
+    <label>Behavior</label>
+    <div class="modes" role="group" aria-label="Particle behavior">
+      <button data-mode="planet" aria-pressed="true">🪐 Planet formation</button>
+      <button data-mode="neural" aria-pressed="false">🧠 Thought signals</button>
+      <button data-mode="consensus" aria-pressed="false">✳ Consensus clusters</button>
+      <button data-mode="evidence" aria-pressed="false">◈ Evidence states</button>
+    </div>
+    <label for="count">Particle count</label>
+    <select id="count"><option value="8192">8,192 · light</option><option value="16384" selected>16,384 · balanced</option><option value="32768">32,768 · dense</option><option value="65536">65,536 · ultra</option></select>
+    <label for="strength">Attraction / coherence <output id="strength-value">0.62</output></label>
+    <input id="strength" type="range" min="0" max="2" step=".01" value=".62">
+    <label for="turbulence">Turbulence <output id="turbulence-value">0.45</output></label>
+    <input id="turbulence" type="range" min="0" max="2" step=".01" value=".45">
+    <label for="speed">Time speed <output id="speed-value">1.00×</output></label>
+    <input id="speed" type="range" min="0" max="3" step=".05" value="1">
+    <div class="flex"><button id="pause">Pause</button><button id="reset">New seed</button><button id="capture">Capture PNG</button></div>
+    <span id="notice" role="status" aria-live="polite"></span>
+    <p class="note">Educational visualization only. Neither actual thoughts, measured truth, human votes, nor policy outcomes are represented. The evidence clusters are illustrative categories, not real fact-check results. Neuralink cannot presently archive arbitrary thoughts or verify remembered events.</p>
+  </aside>
+</main>
+
+<!-- Shader animation runs on WebGL GPU; it is NOT a WebGPU compute shader or an N-body solver. -->
+<script id="vertex" type="x-shader/x-vertex">
+precision highp float;
+attribute vec4 aSeed;
+uniform float uTime;
+uniform float uMode;
+uniform float uStrength;
+uniform float uTurbulence;
+varying vec3 vColor;
+varying float vAlpha;
+const float TAU=6.28318530718;
+vec3 hsv2rgb(vec3 c){
+ vec3 p=abs(fract(c.xxx+vec3(0.,2./3.,1./3.))*6.-3.);
+ return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);
+}
+void main(){
+ float a=aSeed.y*TAU;
+ float r=1.0+11.8*pow(aSeed.x,.7);
+ float time=uTime;
+ vec3 pos;
+ float hue;
+ float vivid=.72;
+ if(uMode<.5){
+   float theta=a+time*(.24+1.7/(r+2.5))*(.45+uStrength*.55);
+   float arm=sin(4.*theta-r*.93-time*.52);
+   float radial=r+arm*(.2+uTurbulence*.74);
+   float core=1.-smoothstep(0.,2.4,r);
+   pos=vec3(cos(theta)*radial,(aSeed.z-.5)*(2.5+uTurbulence*1.4)*(1.-core*.55)+sin(theta*3.+r)*uTurbulence*.3,sin(theta)*radial);
+   hue=mix(.56,.095,smoothstep(1.,12.,r)) + .018*arm;
+   vivid=.7;
+ } else if(uMode<1.5){
+   float side=step(.5,aSeed.z)*2.-1.;
+   float radial=pow(aSeed.x,.75)*9.3;
+   float theta=a+time*(.1+.07*uStrength);
+   pos=vec3(side*(4.0+radial*.48*cos(theta)),radial*.86*sin(theta),radial*.74*cos(theta*1.5+side*.8));
+   float pulse=sin(radial*1.4-time*4.0+aSeed.w*2.0);
+   pos+=normalize(pos+vec3(.02))*(pulse*uTurbulence*.66);
+   hue=mix(.52,.86,aSeed.z)+.06*pulse;
+ } else if(uMode<2.5){
+   float cluster=floor(aSeed.z*9.);
+   float theta=cluster*TAU/9.;
+   float within=a+time*(.38+.3*uStrength);
+   float cr=pow(aSeed.x,.64)*3.1;
+   pos=vec3(cos(theta)*8.5+cos(within)*cr, sin(within*1.7+aSeed.w*4.)*cr*.8, sin(theta)*8.5+sin(within)*cr);
+   float inward=clamp(uStrength*.35,0.,.75);
+   pos.xz*=1.-inward;
+   pos.y+=sin(time*1.4+cluster)*uTurbulence;
+   hue=fract(cluster/9.+.48);
+ } else {
+   float group=floor(aSeed.z*3.);
+   float theta=a+time*(.3+uStrength*.3)*(group<1.?.9:1.1);
+   float cr=pow(aSeed.x,.6)*4.7;
+   pos=vec3((group-1.)*8.8+cos(theta)*cr,sin(theta*.68+group)*cr*.58+sin(time+a)*uTurbulence*.5,sin(theta)*cr);
+   hue=group<.5?.34:(group<1.5?.12:.59);
+   vivid=group<.5?.75:.66;
+ }
+ float lum=mix(.43,1.,pow(aSeed.w,.42));
+ vColor=hsv2rgb(vec3(fract(hue),vivid,lum));
+ vAlpha=.58+.42*aSeed.w;
+ vec4 mvPosition=modelViewMatrix*vec4(pos,1.);
+ gl_Position=projectionMatrix*mvPosition;
+ gl_PointSize=clamp((4.5+aSeed.w*3.5)*(42./max(8.,-mvPosition.z)),1.25,10.);
+}
+</script>
+<script id="fragment" type="x-shader/x-fragment">
+precision highp float;
+varying vec3 vColor;
+varying float vAlpha;
+void main(){
+ float d=length(gl_PointCoord-.5)*2.;
+ if(d>=1.) discard;
+ float glow=pow(max(0.,1.-d),1.75);
+ gl_FragColor=vec4(vColor*(.8+glow*1.9),vAlpha*(.2+glow*.8));
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const search=new URLSearchParams(location.search);
+if(search.get('embed')==='1')document.body.classList.add('embed');
+const MODES=['planet','neural','consensus','evidence'];
+const INFO={
+ planet:['Planet formation · accretion field','A seeded, gravitationally inspired accretion disk. The particles do not solve physical N-body gravity.'],
+ neural:['Thought signals · two hemispheres','Two animated neural-like fields pulse in parallel. These are generated shapes, not decoded thoughts or real brain recordings.'],
+ consensus:['Consensus · clustering ideas','Nine illustrated groups orbit and converge as coherence increases. Colors are not real votes or voter demographics.'],
+ evidence:['Evidence · three claim states','Green, amber and blue groupings symbolize supported, contradicted and unresolved claims. No actual claims are being evaluated.']
+};
+let mode=MODES.includes(search.get('mode'))?search.get('mode'):'planet';
+let count=Number(search.get('count'))||16384;
+if(![8192,16384,32768,65536].includes(count))count=16384;
+let seed=Number(search.get('seed'))||2631268688;
+let t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer=null,scene=null,camera=null,controls=null,particles=null,geometry=null,material=null,fallback=false;
+const canvas=$('stage');
+function pickMode(next){
+ if(!MODES.includes(next))return;
+ mode=next;
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ $('mode-title').textContent=INFO[mode][0];
+ $('mode-explain').textContent=INFO[mode][1];
+ if(material)material.uniforms.uMode.value=MODES.indexOf(mode);
+ $('stats').textContent=count.toLocaleString()+' synthetic particles · '+mode;
+}
+function randFn(n){
+ let state=n>>>0;return function(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+}
+function generate(){
+ if(!scene||!window.THREE)return;
+ const random=randFn(seed),positions=new Float32Array(count*3),seeds=new Float32Array(count*4);
+ for(let i=0;i<count;i++){
+   const j=i*4;seeds[j]=random();seeds[j+1]=random();seeds[j+2]=random();seeds[j+3]=random();
+ }
+ if(particles){scene.remove(particles);geometry.dispose();}
+ geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geometry.setAttribute('aSeed',new THREE.BufferAttribute(seeds,4));
+ particles=new THREE.Points(geometry,material);
+ particles.frustumCulled=false;
+ scene.add(particles);
+ $('stats').textContent=count.toLocaleString()+' synthetic particles · '+mode;
+}
+function init3D(){
+ if(!window.THREE)throw Error('Three.js unavailable');
+ renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:false,antialias:false,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.setClearColor(0x020811,1);
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(54,1,.2,150);
+ camera.position.set(0,13,32);
+ if(THREE.OrbitControls){
+   controls=new THREE.OrbitControls(camera,canvas);
+   controls.enableDamping=true;controls.dampingFactor=.065;
+   controls.enablePan=false;controls.minDistance=12;controls.maxDistance=75;
+ }
+ material=new THREE.ShaderMaterial({
+   uniforms:{uTime:{value:0},uMode:{value:0},uStrength:{value:.62},uTurbulence:{value:.45}},
+   vertexShader:$('vertex').textContent,fragmentShader:$('fragment').textContent,
+   transparent:true,blending:THREE.AdditiveBlending,depthWrite:false
+ });
+ generate();
+ const stars=new Float32Array(1800);
+ const random=randFn(seed^0x92b356a1);
+ for(let i=0;i<600;i++){
+   let x=random()*2-1,y=random()*2-1,z=random()*2-1;
+   const len=Math.max(.01,Math.hypot(x,y,z)),d=32+random()*38;
+   stars[3*i]=x/len*d;stars[3*i+1]=y/len*d;stars[3*i+2]=z/len*d;
+ }
+ const starGeo=new THREE.BufferGeometry();
+ starGeo.setAttribute('position',new THREE.BufferAttribute(stars,3));
+ scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x385a79,size:.06,transparent:true,opacity:.65})));
+ pickMode(mode);
+ function resize(){
+   const r=canvas.getBoundingClientRect();
+   const w=Math.max(1,Math.floor(r.width)),h=Math.max(1,Math.floor(r.height));
+   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ }
+ new ResizeObserver(resize).observe(canvas);resize();
+}
+function initFallback(){
+ fallback=true;
+ $('notice').textContent='WebGL unavailable; displaying the 2D fallback.';
+ const ctx=canvas.getContext('2d');if(!ctx){$('notice').textContent='Canvas rendering is unavailable.';return;}
+ function draw(){
+  const rc=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(rc.width*d)||canvas.height!==Math.round(rc.height*d)){canvas.width=Math.max(1,Math.round(rc.width*d));canvas.height=Math.max(1,Math.round(rc.height*d));}
+  ctx.fillStyle='#030b14';ctx.fillRect(0,0,canvas.width,canvas.height);
+  const centerX=canvas.width/2,centerY=canvas.height/2;
+  const random=randFn(seed);let n=Math.min(4000,count);
+  for(let i=0;i<n;i++){
+   const r=Math.sqrt(random())*Math.min(canvas.width*.4,canvas.height*.55);
+   const a=random()*Math.PI*2+t*(.2+.8/(r/80+1));
+   const jitter=random()-.5,color=(i%360);
+   let x=centerX+Math.cos(a)*r,y=centerY+Math.sin(a)*r*.5;
+   if(mode==='neural'){x=centerX+((i&1)?-1:1)*(canvas.width*.17+Math.cos(a)*r*.4);y=centerY+Math.sin(a)*r*.7;}
+   if(mode==='evidence'){x=centerX+((i%3)-1)*canvas.width*.2+Math.cos(a)*r*.37;y=centerY+Math.sin(a)*r*.38;}
+   if(mode==='consensus'){const c=i%9,ang=c*Math.PI*2/9;x=centerX+Math.cos(ang)*canvas.width*.23+Math.cos(a)*r*.25;y=centerY+Math.sin(ang)*canvas.height*.26+Math.sin(a)*r*.25;}
+   ctx.fillStyle='hsla('+((color+jitter*45+200)%360)+',96%,73%,.75)';
+   ctx.fillRect(x,y,Math.max(1,d),Math.max(1,d));
+  }
+ }
+ window.__fallbackDraw=draw;
+ pickMode(mode);
+}
+const sliders=[['strength','uStrength'],['turbulence','uTurbulence'],['speed',null]];
+for(const [id,uniform] of sliders){
+ const input=$(id);
+ input.addEventListener('input',()=>{
+   $(id+'-value').textContent=Number(input.value).toFixed(2)+(id==='speed'?'×':'');
+   if(material&&uniform)material.uniforms[uniform].value=Number(input.value);
+ });
+}
+$('count').value=String(count);
+$('count').addEventListener('change',()=>{count=Number($('count').value);generate();});
+for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>pickMode(button.dataset.mode));
+$('pause').textContent=playing?'Pause':'Play';
+$('pause').addEventListener('click',()=>{playing=!playing;$('pause').textContent=playing?'Pause':'Play';});
+$('reset').addEventListener('click',()=>{seed=(seed+2654435761)>>>0;generate();$('notice').textContent='New deterministic seed '+seed;});
+$('capture').addEventListener('click',()=>{
+ try{const link=document.createElement('a');link.download='helios-particles-'+mode+'.png';link.href=canvas.toDataURL('image/png');link.click();$('notice').textContent='Image captured.';}
+ catch(e){$('notice').textContent='Image export not available in this browser.';}
+});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||!e.data||e.data.type!=='helios:bill-select')return;
+ const title=typeof e.data.title==='string'?e.data.title.slice(0,150):'Helios bill';
+ $('focus-title').textContent=title;
+ if(MODES.includes(e.data.mode))pickMode(e.data.mode);
+});
+const fromUrl=search.get('bill');
+if(fromUrl)$('focus-title').textContent=fromUrl.slice(0,150);
+try{init3D();}catch(e){initFallback();}
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ if(playing)t+=dt*Number($('speed').value);
+ if(renderer&&scene&&camera){
+   material.uniforms.uTime.value=t;
+   if(controls)controls.update();else camera.position.x=Math.sin(t*.07)*29;
+   renderer.render(scene,camera);
+ }else if(window.__fallbackDraw)window.__fallbackDraw();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

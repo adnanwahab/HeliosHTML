@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "schema": "helios-supplemental-bills/v1",
+    "title": "Supplemental Editorial Bills",
+    "status": "drafts_not_enacted",
+    "notOfficialVotes": true,
+    "note": "Separate from canonical HGA-001..HGA-100. These drafts are not asserted as enacted laws, official 311 standards, or evidence of voter approval."
+  },
+  "bills": [
+    {
+      "id": "BILL-311",
+      "billNumber": "311",
+      "title": "311 Service Requests: Access, Transparency & Privacy",
+      "category": "Democracy, wisdom, and government",
+      "sharedGoal": "Every resident can report a non-emergency local problem, follow the response, and understand service performance without exposing the private details of the people who ask for help.",
+      "illustrativeLocalOption": "Offer an accessible 311 reporting service and case-status tracking. Publish only reviewed, aggregated or adequately anonymized request data. Classify sensitive records into public anonymized (green), restricted onsite analysis (yellow), or highly restricted onsite, gloved analysis (red), with documented access decisions, retention limits, and human review.",
+      "risksAndSafeguards": "Protect home addresses, health information, complainants, workers, and vulnerable residents; assess re-identification risks; prohibit retaliatory use; publish plain-language retention and appeal rules; audit privileged access. Review accessibility, local legal authority, cybersecurity, costs, and independent privacy impact assessments before deployment.",
+      "suggestedMeasures": [
+        "Share of residents able to submit a 311 request",
+        "Median time to first response and resolution",
+        "Unresolved requests by neighborhood and category",
+        "Accessibility and language coverage",
+        "Number of inappropriate disclosures and audit findings"
+      ],
+      "jurisdiction": "Illustrative local or municipal policy only; adaptation requires local authority, consultation, and review",
+      "legalStatus": "editorial_draft_not_law",
+      "reviewStatus": "unreviewed",
+      "publicVoteStatus": "not_open",
+      "impactEvidence": "not_evaluated",
+      "sourceVisualization": "311 Security Level Triangle",
+      "sourceVisualizationFile": "security-level-triangle.html",
+      "sourceNote": "Inspired by the existing Helios 311 Service Requests security-level visualization; draft mechanism authored for discussion, not an approved regulation.",
+      "supplemental": true,
+      "version": 1
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensieve Studio</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0d1b22}
+html{scroll-behavior:smooth}
+a{color:#eaf1f3}a:hover{color:#ffb59c;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #eaf1f3;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #0d1b22; color: #eaf1f3; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Pensieve Studio home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #eaf1f3; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 13h22c-1 6-5.5 10-11 10S4 19 3 13z" fill="none" stroke="#eaf1f3" stroke-width="2.2" stroke-linejoin="round"></path><path d="M8 13c2-3 5-4 8-2.5S21 12 22 9" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round"></path><path d="M14 9V3" stroke="#eaf1f3" stroke-width="2" stroke-linecap="round"></path></svg>
+<span>Pensieve Studio</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #eaf1f3; text-decoration: none; padding: 10px 0">The basin</a>
+<a href="#loop" style="color: #eaf1f3; text-decoration: none; padding: 10px 0">Three apps</a>
+<a href="https://digital-pensieve.fly.dev" style="color: #eaf1f3; text-decoration: none; padding: 10px 0">Museum Mode</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #eaf1f3; color: #0d1b22">Open the basin</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 72px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Edit a shared dream like a film</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #a7bcc3; max-width: 33em">Pensieve Studio puts every co-op dream session on a timeline. Pull a moment out of the basin, trim it, lay it beside your partner’s version of the same moment, and replay the cut together before it goes up for a vote.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #1a0f0b">Open the basin</a>
+<a href="#how" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #eaf1f3; box-shadow: inset 0 0 0 1.5px #eaf1f3">See a two-player cut</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #a7bcc3">Built for the twelve Pensieve dream minigames.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #1d3a45 0%, #0f222a 55%, #091419 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="basin" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eaf1f3; color: #0d1b22; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">the basin</span>
+<span data-lab="you" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eaf1f3; color: #0d1b22; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">your track</span>
+<span data-lab="partner" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eaf1f3; color: #0d1b22; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">partner’s track</span>
+<span data-lab="playhead" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eaf1f3; color: #0d1b22; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">playhead</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #a7bcc3">Memories rise from the basin onto two tracks, one per player. Where the clips don’t line up, your versions differ.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #0d1b22">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">From the basin to the vote</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eaf1f3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Pull a strand</h3>
+<p style="margin: 0; color: #a7bcc3">Any moment from a session becomes a clip, with both players’ inputs and the world state attached.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eaf1f3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Splice two versions</h3>
+<p style="margin: 0; color: #a7bcc3">Your memory and your partner’s sit on parallel tracks. Where they disagree, the clips don’t line up.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eaf1f3; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Replay the cut</h3>
+<p style="margin: 0; color: #a7bcc3">Play the edit back inside the basin, hang it in Museum Mode, or send it to Civic Synthesis as the dream behind a proposal.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="loop" style="background: #12262f">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 16px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; max-width: 20em">One loop across three apps</h2>
+<p style="margin: 0 0 32px; color: #a7bcc3; max-width: 40em">Pensieve is where people dream something up together. Civic Synthesis is where it gets voted on and planned. HappyBearLandia is where you watch it happen, diffed against the real world.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<a href="https://digital-pensieve.fly.dev" style="flex: 1 1 260px; min-width: 0; display: block; text-decoration: none; color: #eaf1f3; background: #173540; border: 1px solid #2b4c57; border-radius: 16px; padding: 24px">
+<span style="display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.1">Pensieve</span>
+<span style="display: block; margin-top: 6px; color: #a7bcc3">Dream it together</span>
+<span style="display: block; margin-top: 18px; font-size: 14px; color: #a7bcc3">digital-pensieve.fly.dev</span>
+</a>
+<a href="https://civic-synthesis.fly.dev" style="flex: 1 1 260px; min-width: 0; display: block; text-decoration: none; color: #eaf1f3; background: #173540; border: 1px solid #2b4c57; border-radius: 16px; padding: 24px">
+<span style="display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.1">Civic Synthesis</span>
+<span style="display: block; margin-top: 6px; color: #a7bcc3">Vote and plan</span>
+<span style="display: block; margin-top: 18px; font-size: 14px; color: #a7bcc3">civic-synthesis.fly.dev</span>
+</a>
+<a href="https://happybearlandia.fly.dev" style="flex: 1 1 260px; min-width: 0; display: block; text-decoration: none; color: #eaf1f3; background: #173540; border: 1px solid #2b4c57; border-radius: 16px; padding: 24px">
+<span style="display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.1">HappyBearLandia</span>
+<span style="display: block; margin-top: 6px; color: #a7bcc3">Watch it happen</span>
+<span style="display: block; margin-top: 18px; font-size: 14px; color: #a7bcc3">happybearlandia.fly.dev</span>
+</a>
+</div>
+</div>
+</section>
+<section id="start" style="background: #eaf1f3; color: #0d1b22">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Bring a partner and a memory</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #3b5560">Sessions are two-player. Invite someone, play a dream, and cut it together afterwards.</p>
+</div>
+<a href="https://digital-pensieve.fly.dev" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #0d1b22; color: #eaf1f3">Open the basin</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #a7bcc3">
+<p style="margin: 0">Pensieve Studio. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://digital-pensieve.fly.dev" style="color: #a7bcc3">digital-pensieve.fly.dev</a>
+<a href="https://adnanwahab.com" style="color: #a7bcc3">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#ff8a65","options":["#ff8a65","#ffd166","#9be7d8"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#ff8a65';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#ff8a65', pa = prev.accent ?? '#ff8a65';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ink":"#eaf1f3","stone":"#857e75","silver":"#cfe2e8","deep":"#16313a","partner":"#9cc3d0"},
+      accent: this.props.accent ?? '#ff8a65',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE, TSL } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+    api.lights(scene, { sky: '#d6eef4', ground: '#0b1519', hemi: 1.2, dir: 2.0, pos: [-4, 9, 7] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const rand = api.rand;
+  
+    // stone basin on a pedestal
+    const prof = [[0, -0.55], [0.95, -0.55], [1.2, -0.42], [2.15, 0.08], [2.6, 0.44], [2.74, 0.58], [2.7, 0.67], [2.52, 0.65], [2.34, 0.5]].map(([r, y]) => new THREE.Vector2(r, y));
+    const stoneM = api.std(P.stone, { roughness: 0.95, flatShading: true });
+    scene.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), stoneM));
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.7, 1.7, 24), stoneM);
+    ped.position.y = -1.4;
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.4, 0.28, 32), stoneM);
+    foot.position.y = -2.38;
+    scene.add(ped, foot);
+  
+    // silver liquid, swirling (TSL)
+    const { uv, length, atan, sin, mix, color, smoothstep, float, uniform } = TSL;
+    const uT = uniform(0);
+    const q = uv().sub(0.5).mul(2);
+    const r = length(q);
+    const ang = atan(q.y, q.x);
+    const swirl = sin(ang.mul(3).add(r.mul(13)).sub(uT.mul(1.3))).mul(0.5).add(0.5);
+    const bandN = smoothstep(0.5, 0.98, swirl).mul(float(1).sub(r.mul(0.45)));
+    const liqM = new THREE.MeshBasicNodeMaterial();
+    liqM.colorNode = mix(color(P.deep), color(P.silver), bandN);
+    const liquid = new THREE.Mesh(new THREE.CircleGeometry(2.36, 96), liqM);
+    liquid.rotation.x = -Math.PI / 2;
+    liquid.position.y = 0.46;
+    scene.add(liquid);
+    const haze = api.glow(P.silver, 5.5, 0.28);
+    haze.position.set(0, 0.75, 0);
+    scene.add(haze);
+  
+    // memory motes circling in the basin
+    const N = 240;
+    const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 6), api.basic(P.silver), N);
+    const mo = [];
+    for (let i = 0; i < N; i++) mo.push({ r: 0.25 + Math.sqrt(rand()) * 2.0, a: rand() * Math.PI * 2, h: rand() * 0.14, sp: 0.5 + rand() * 0.6 });
+    scene.add(motes);
+  
+    // two timeline tracks floating behind the basin
+    const TY = [3.9, 3.05], Z = -0.9;
+    const trackM = api.std('#2a4954', { roughness: 0.85 });
+    TY.forEach((y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.05, 0.34), trackM); b.position.set(0, y - 0.19, Z); scene.add(b); });
+    const clipSpec = [
+      { y: TY[0], col: A, xs: [[-3.5, -2.05], [-1.75, -0.3], [0.1, 1.4], [1.7, 3.5]] },
+      { y: TY[1], col: P.partner, xs: [[-3.5, -2.65], [-2.35, -0.6], [-0.2, 1.0], [1.25, 2.3], [2.55, 3.5]] }
+    ];
+    const clips = [];
+    clipSpec.forEach((tr) => tr.xs.forEach(([x0, x1]) => {
+      const m = new THREE.MeshStandardMaterial({ color: tr.col, emissive: tr.col, emissiveIntensity: 0.18, roughness: 0.45 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 0.06, 0.3, 0.38), m);
+      box.position.set((x0 + x1) / 2, tr.y, Z);
+      scene.add(box);
+      clips.push({ x0, x1, m, k: 0.18 });
+    }));
+  
+    // playhead
+    const phM = api.basic('#ffffff');
+    const ph = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.6, 0.035), phM);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), phM);
+    const knobGlow = api.glow('#ffffff', 0.9, 0.7);
+    scene.add(ph, knob, knobGlow);
+  
+    // strand of memory rising from the basin to the playhead
+    const SN = 46;
+    const strand = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), api.basic(P.silver), SN);
+    scene.add(strand);
+    const c0 = V(0, 0.55, 0), c1 = V(0, 2.2, -0.3), c2 = V(0, TY[0] - 0.17, Z);
+    const curve = new THREE.QuadraticBezierCurve3(c0, c1, c2);
+  
+    const m4 = new THREE.Matrix4(), qI = new THREE.Quaternion(), sv = V(1, 1, 1), pv = V(0, 0, 0);
+    let phx = -3.6;
+    const tB = V(2.78, 0.62, 0.35), tY = V(-3.05, TY[0] + 0.3, Z), tP = V(-3.05, TY[1] + 0.3, Z), tH = V(0, 0, 0);
+    api.lab('basin', () => tB, 'right');
+    api.lab('you', () => tY, 'top');
+    api.lab('partner', () => tP, 'top');
+    api.lab('playhead', () => tH.set(phx, 4.4, Z + 0.25), 'top');
+  
+    const target = V(0, 1.5, 0), dir = V(0, 0.3, 1).normalize();
+    return {
+      scene, camera, still: 9.5,
+      fit() { api.frameBox(camera, target, dir, 8.2, 7.2, 2); },
+      update(t, dt) {
+        uT.value = t;
+        mo.forEach((m, i) => {
+          m.a += (dt || 0) * m.sp / (0.35 + m.r);
+          const a = m.a + (dt ? 0 : t * m.sp / (0.35 + m.r));
+          pv.set(Math.cos(a) * m.r, 0.5 + m.h + 0.03 * Math.sin(t * 2 + i), Math.sin(a) * m.r);
+          m4.compose(pv, qI, sv);
+          motes.setMatrixAt(i, m4);
+        });
+        motes.instanceMatrix.needsUpdate = true;
+        phx = -3.6 + 7.2 * ((t * 0.1) % 1);
+        ph.position.set(phx, 3.47, Z + 0.25);
+        knob.position.set(phx, 4.28, Z + 0.25);
+        knobGlow.position.copy(knob.position);
+        clips.forEach((c) => {
+          const on = phx >= c.x0 && phx <= c.x1 ? 1.0 : 0.18;
+          c.k = dt ? api.damp(c.k, on, 8, dt) : on;
+          c.m.emissiveIntensity = c.k;
+        });
+        c1.set(phx * 0.45, 2.2, -0.3);
+        c2.set(phx, TY[0] - 0.17, Z);
+        for (let i = 0; i < SN; i++) {
+          const u = (i / SN + t * 0.18) % 1;
+          curve.getPoint(u, pv);
+          const s = 0.6 + 0.6 * Math.sin(u * Math.PI);
+          sv.set(s, s, s);
+          m4.compose(pv, qI, sv);
+          strand.setMatrixAt(i, m4);
+        }
+        sv.set(1, 1, 1);
+        strand.instanceMatrix.needsUpdate = true;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holdfast</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#06303a}
+html{scroll-behavior:smooth}
+a{color:#e7f5f2}a:hover{color:#f0c76b;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #e7f5f2;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #06303a; color: #e7f5f2; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Holdfast home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #e7f5f2; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25V5" stroke="{{accent}}" stroke-width="2" stroke-linecap="round"></path><path d="M14 9c3-1 5-3 6-6M14 14c-3-1-5-3-6-6M14 19c3-1 5-3 6-6" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round"></path><path d="M6 26c2-3 5-3 8-1 3-2 6-2 8 1" fill="none" stroke="#e7f5f2" stroke-width="2" stroke-linecap="round"></path></svg>
+<span>Holdfast</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #e7f5f2; text-decoration: none; padding: 10px 0">The idea</a>
+<a href="#phrasings" style="color: #e7f5f2; text-decoration: none; padding: 10px 0">Other phrasings</a>
+<a href="#start" style="color: #e7f5f2; text-decoration: none; padding: 10px 0">Check in</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #e7f5f2; color: #06303a">Start today</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 62px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Hold on to the why. Let go of the how.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #a8cbc6; max-width: 33em">A kelp holdfast grips the rock while the fronds above it, buoyed by small gas bladders, go wherever the water goes. Holdfast is a two-minute daily check-in built on that idea: name the one thing you won’t give up on, then loosen your grip on the plan for getting there.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #06303a">Start today’s check-in</a>
+<a href="#phrasings" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #e7f5f2; box-shadow: inset 0 0 0 1.5px #e7f5f2">Other ways to say it</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #a8cbc6">A rephrasing of “never giving up or letting go.”</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #13707a 0%, #0b4d5c 38%, #073445 70%, #04202c 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="why" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #e7f5f2; color: #06303a; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">holdfast: the why</span>
+<span data-lab="how" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #e7f5f2; color: #06303a; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">fronds: the how</span>
+<span data-lab="current" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #e7f5f2; color: #06303a; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">current →</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #a8cbc6">The holdfast never moves. Everything above it bends with the current and stays attached.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #06303a">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">Two minutes a day</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #e7f5f2; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Name the why</h3>
+<p style="margin: 0; color: #a8cbc6">One line you won’t give up on. It stays pinned above every entry.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #e7f5f2; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Loosen the how</h3>
+<p style="margin: 0; color: #a8cbc6">Write down one plan, expectation or grudge you’re willing to let drift today.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #e7f5f2; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Grow the forest</h3>
+<p style="margin: 0; color: #a8cbc6">Each check-in adds a frond. Miss a day and the forest grows slower; nothing resets.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="phrasings" style="background: #0a3d48">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">Other ways to say “never giving up or letting go”</h2>
+<p style="margin: 0; color: #a8cbc6">The original holds two opposite urges in one line. Each of these keeps both.</p>
+</div>
+<ul style="flex: 1.4 1 440px; min-width: 0; margin: 0; padding: 0; list-style: none">
+<li style="padding: 16px 0; border-top: 1.5px solid #e7f5f2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px"><span style="font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">Hold on to the why. Let go of the how.</span><span style="font-size: 14px; color: #a8cbc6">Used on this page</span></li>
+<li style="padding: 16px 0; border-top: 1px solid #24606b; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">Anchored, not stuck.</li>
+<li style="padding: 16px 0; border-top: 1px solid #24606b; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">Keep the aim, loosen the grip.</li>
+<li style="padding: 16px 0; border-top: 1px solid #24606b; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">Persist without clinging.</li>
+<li style="padding: 16px 0; border-top: 1px solid #24606b; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">Hold fast, move freely.</li>
+</ul>
+</div>
+</section>
+<section id="start" style="background: #e7f5f2; color: #06303a">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">What won’t you give up on?</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #3d6168">Write it in one line. Tomorrow, write down one thing you’re willing to let drift.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #06303a; color: #e7f5f2">Start today’s check-in</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #a8cbc6">
+<p style="margin: 0">Holdfast. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #a8cbc6">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#d9a63a","options":["#d9a63a","#e07a5f","#9be3c7"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#d9a63a';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#d9a63a', pa = prev.accent ?? '#d9a63a';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"rock":"#1f3c43","rock2":"#2b4c52","hold":"#6e5118","stipe":"#9c7a26","bladder":"#e0bc5a","ray":"#a6efe4","snow":"#d7f3ee"},
+      accent: this.props.accent ?? '#d9a63a',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE, TSL } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog('#0b4d5c', 16, 34);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#a6efe4', ground: '#03161d', hemi: 1.35, dir: 2.1, pos: [1, 10, 4] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    // the rock
+    const rg = new THREE.IcosahedronGeometry(1.8, 3);
+    const pa = rg.attributes.position, v = V(0, 0, 0);
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i);
+      const n = 1 + 0.13 * Math.sin(v.x * 2.1 + 1.3) * Math.sin(v.y * 2.7 + 0.4) * Math.sin(v.z * 1.9 + 2.2) + 0.06 * Math.sin(v.x * 5.3 + v.z * 4.1);
+      v.multiplyScalar(n);
+      pa.setXYZ(i, v.x * 1.5, v.y * 0.55 - 3.45, v.z * 1.15);
+    }
+    rg.computeVertexNormals();
+    const rockM = api.std(P.rock, { roughness: 1, flatShading: true });
+    scene.add(new THREE.Mesh(rg, rockM));
+    const small = new THREE.Mesh(rg.clone(), api.std(P.rock2, { roughness: 1, flatShading: true }));
+    small.scale.set(0.45, 0.6, 0.45);
+    small.position.set(2.6, -1.7, -1.2);
+    scene.add(small);
+  
+    // the holdfast: root-like tendrils gripping the rock
+    const B = V(0, -2.6, 0);
+    const tend = [];
+    for (let i = 0; i < 16; i++) {
+      const th = (i / 16) * Math.PI * 2 + rand() * 0.3, re = 0.75 + rand() * 0.95;
+      const pts = [B.clone().add(V(0, 0.05, 0)), V(Math.cos(th) * 0.3, -2.62, Math.sin(th) * 0.3), V(Math.cos(th) * re * 0.65, -2.7 + 0.05 * rand(), Math.sin(th) * re * 0.65), V(Math.cos(th) * re, -2.82 - re * re * 0.06, Math.sin(th) * re)];
+      tend.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.046 - i * 0.0008, 6));
+    }
+    const holdM = api.std(P.hold, { roughness: 0.85 });
+    scene.add(new THREE.Mesh(api.merge(tend), holdM));
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), holdM);
+    knot.position.copy(B);
+    knot.scale.set(1, 0.6, 1);
+    scene.add(knot);
+  
+    // stipes, blades and gas bladders
+    const stipeG = [], bladeG = [], bladderG = [];
+    const curves = [];
+    const e = new THREE.Euler(), qq = new THREE.Quaternion(), m4 = new THREE.Matrix4();
+    for (let k = 0; k < 8; k++) {
+      const ph = (k / 8) * Math.PI * 2 + 0.2, top = 2.9 + rand() * 1.9;
+      const pts = [];
+      for (let s = 0; s <= 8; s++) {
+        const f = s / 8, y = -2.55 + (top + 2.55) * f;
+        pts.push(V(Math.cos(ph) * 0.09 + Math.cos(ph) * f * 0.38 + 0.18 * Math.sin(k * 1.7 + y * 0.7) * f, y, Math.sin(ph) * 0.09 + Math.sin(ph) * f * 0.38 + 0.12 * Math.cos(k + y * 0.5) * f));
+      }
+      const cv = new THREE.CatmullRomCurve3(pts);
+      curves.push(cv);
+      stipeG.push(new THREE.TubeGeometry(cv, 48, 0.034, 6));
+      let i = 0;
+      for (let u = 0.17; u < 0.99; u += 0.072, i++) {
+        const p = cv.getPointAt(u);
+        const bl = new THREE.PlaneGeometry(0.26, 1.0, 1, 8);
+        bl.translate(0, 0.5, 0);
+        const bp = bl.attributes.position;
+        for (let j = 0; j < bp.count; j++) { const y = bp.getY(j), f = y / 1.0; bp.setX(j, bp.getX(j) * (0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, f * 1.05)))); bp.setZ(j, 0.16 * f * f); }
+        const side = i % 2 ? 1 : -1;
+        e.set(0, k * 1.1 + i * 2.39, side * 0.85, 'YXZ');
+        qq.setFromEuler(e);
+        const sl = 0.8 + 0.4 * rand();
+        m4.compose(p, qq, V(1, sl, 1));
+        bl.applyMatrix4(m4);
+        bladeG.push(bl);
+        const bd = new THREE.SphereGeometry(0.055, 8, 6);
+        bd.translate(p.x, p.y + 0.03, p.z);
+        bladderG.push(bd);
+      }
+    }
+  
+    // sway: anchored at the base, free above (TSL, in the vertex stage)
+    const { positionLocal, sin, cos, vec3, smoothstep, float, uniform } = TSL;
+    const uT = uniform(0);
+    const yN = positionLocal.y;
+    const kN = smoothstep(float(-2.5), float(4.6), yN);
+    const k2 = kN.mul(kN);
+    const sx = sin(uT.mul(0.9).add(yN.mul(0.55)).add(positionLocal.z.mul(1.3))).mul(0.5).add(0.5);
+    const sz = cos(uT.mul(0.6).add(yN.mul(0.4)).add(positionLocal.x.mul(1.1))).mul(0.32);
+    const swayN = positionLocal.add(vec3(sx.mul(0.9).add(0.25), float(0), sz).mul(k2));
+    const swayMat = (color, extra) => { const m = new THREE.MeshStandardNodeMaterial({ color, roughness: 0.6, ...extra }); m.positionNode = swayN; return m; };
+    scene.add(new THREE.Mesh(api.merge(stipeG), swayMat(P.stipe, {})));
+    scene.add(new THREE.Mesh(api.merge(bladeG), swayMat(A, { side: THREE.DoubleSide, roughness: 0.55 })));
+    scene.add(new THREE.Mesh(api.merge(bladderG), swayMat(P.bladder, { roughness: 0.35 })));
+    const swayAt = (p, t, out) => {
+      const k = api.smooth(-2.5, 4.6, p.y), kk = k * k;
+      const a = Math.sin(t * 0.9 + p.y * 0.55 + p.z * 1.3) * 0.5 + 0.5, b = Math.cos(t * 0.6 + p.y * 0.4 + p.x * 1.1) * 0.32;
+      return out.set(p.x + (a * 0.9 + 0.25) * kk, p.y, p.z + b * kk);
+    };
+  
+    // light from above, and drifting marine snow
+    const rayM = new THREE.MeshBasicMaterial({ color: P.ray, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const rays = [];
+    for (let i = 0; i < 4; i++) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(1.1 + i * 0.25, 11, 24, 1, true), rayM);
+      c.position.set(-2.4 + i * 1.6, 1.8, -1.6 + (i % 2) * 0.8);
+      c.rotation.z = 0.12 * (i - 1.5);
+      scene.add(c);
+      rays.push(c);
+    }
+    const SN = 260;
+    const snow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.016, 6, 4), new THREE.MeshBasicMaterial({ color: P.snow, transparent: true, opacity: 0.75 }), SN);
+    const flakes = [];
+    for (let i = 0; i < SN; i++) flakes.push(V((rand() - 0.5) * 10, -3 + rand() * 8.5, -3 + rand() * 5));
+    scene.add(snow);
+  
+    let tNow = 0;
+    const tipBase = curves[1].getPointAt(0.93), lH = V(0, 0, 0), lW = V(0.35, -2.62, 0.45), lC = V(2.75, 0.9, 0.4);
+    api.lab('why', () => lW, 'right');
+    api.lab('how', () => swayAt(tipBase, tNow, lH), 'right');
+    api.lab('current', () => lC, 'right');
+  
+    const target = V(0.25, 0.5, 0), dir = V(0.12, 0.08, 1).normalize();
+    const pv = V(0, 0, 0), qI = new THREE.Quaternion(), s1 = V(1, 1, 1), mm = new THREE.Matrix4();
+    return {
+      scene, camera, still: 2.2,
+      fit() { api.frameBox(camera, target, dir, 6.4, 9.0, 3); },
+      update(t, dt) {
+        tNow = t;
+        uT.value = t;
+        rays.forEach((r, i) => { r.rotation.z = 0.12 * (i - 1.5) + 0.04 * Math.sin(t * 0.3 + i); });
+        flakes.forEach((f, i) => {
+          if (dt) { f.y -= 0.08 * dt; f.x += 0.06 * Math.sin(t * 0.5 + i) * dt + 0.02 * dt; if (f.y < -3.1) f.y = 5.5; if (f.x > 5) f.x = -5; }
+          pv.copy(f);
+          mm.compose(pv, qI, s1);
+          snow.setMatrixAt(i, mm);
+        });
+        snow.instanceMatrix.needsUpdate = true;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

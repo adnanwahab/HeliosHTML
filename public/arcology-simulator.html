@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ARCOLOGY // Vertical City Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#071018;--panel:#101e2add;--edge:#274252;--text:#dfedf2;--muted:#8ba9b8;--cyan:#57e9f2;--lime:#a8ee9a;--amber:#ffce7a;--red:#ff8383}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}#scene{position:fixed;inset:0}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column}header{display:flex;align-items:center;gap:15px;padding:15px 18px;background:linear-gradient(#091620ed,#09162065);border-bottom:1px solid #284451;pointer-events:auto}h1{font-size:16px;letter-spacing:.20em;margin:0;font-weight:800}header small{color:var(--muted);font-size:11px}#tag{border:1px solid #377381;color:var(--cyan);padding:4px 7px;border-radius:4px;font-size:10px;letter-spacing:.1em}#main{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px;gap:12px}aside{pointer-events:auto;width:294px;max-height:calc(100vh - 150px);overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;backdrop-filter:blur(15px);box-shadow:0 15px 45px #0005}aside .inner{padding:15px}#right{width:275px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.18em;font-weight:700;margin:0 0 13px}h2{font-size:13px;margin:16px 0 11px;color:#d8ebef;letter-spacing:.07em}label{display:flex;justify-content:space-between;margin:12px 0 5px;color:#c6d9e1;font-size:12px}label output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#65dcdd;cursor:pointer}button,select{background:#17313e;color:#e0f9ff;border:1px solid #33606c;padding:9px 10px;border-radius:6px;cursor:pointer;font:inherit}button:hover{background:#285063}select{width:100%}.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.btnrow button{font-size:11px}.btnrow .active{border-color:var(--cyan);color:var(--cyan)}.stat{display:flex;justify-content:space-between;align-items:center;margin:11px 0;font-variant-numeric:tabular-nums}.stat span{color:var(--muted)}.stat strong{font-size:14px}.meter{height:5px;border-radius:3px;background:#27404e;overflow:hidden;margin:5px 0 12px}.meter div{height:100%;border-radius:3px;transition:width .3s}.tip{font-size:11px;color:var(--muted);line-height:1.55}.plant-features{border:1px solid #4c836f;background:linear-gradient(145deg,#123229d9,#0d232cdb);border-radius:9px;padding:12px 12px 10px;margin:4px 0 17px;box-shadow:inset 0 1px #b8ffd519}.plant-features-title{margin:0 0 10px;color:#c3ffdb;font-size:12px;font-weight:800;letter-spacing:.025em}.plant-features ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.plant-features li{font-size:11px;line-height:1.5;color:#c7e3db}.plant-features li strong{color:#e8fff2}.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#a9c6d0}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}.chart{width:100%;height:100px;background:#07131b;border:1px solid #28404e;border-radius:6px}#bottom{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#081824e8;border-top:1px solid #294250}.hud{display:flex;gap:22px;align-items:center}.hud b{font-size:17px;color:var(--cyan);font-variant-numeric:tabular-nums}.hud small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em}#status{color:var(--lime);font-size:11px;text-align:right}.fade{color:var(--muted)}#tooltip{position:fixed;pointer-events:none;display:none;background:#0b1c27f5;border:1px solid #4d8c99;padding:9px 12px;border-radius:6px;font-size:12px;z-index:20;max-width:210px}#intro{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;color:#bbd6e2;text-shadow:0 2px 9px #000;font-size:11px;opacity:.85}#warning{font-size:11px;color:#ffbf82;display:none;margin-top:8px}#event{color:var(--amber);font-size:11px;min-height:20px;margin-top:9px}#mobileToggle{display:none}@media(max-width:900px){#main{padding:8px}aside{width:225px}#right{width:220px}.hud{gap:10px}.hud b{font-size:13px}}@media(max-width:690px){#right{display:none}#left{width:235px;max-height:65vh}#bottom{flex-wrap:wrap}#intro{display:none}header small{display:none}#status{max-width:140px}h1{font-size:13px}}
+</style></head><body><div id="scene"></div><div id="ui"><header><h1>ARCOLOGY <span style="color:#52dce6">//</span> ONE</h1><small>THE VERTICAL CITY EXPERIMENT</small><span id="tag">LIVE SYSTEM</span><div style="flex:1"></div><small id="clock">YEAR 1 · DAY 001</small></header><div id="main"><aside id="left"><div class="inner"><div class="eyebrow">01 / CITY DESIGN</div><section class="plant-features" aria-labelledby="plant-features-title"><p id="plant-features-title" class="plant-features-title">The new version includes:</p><ul><li>🌳 <strong>Trees and forests</strong> surrounding the arcology</li><li>🌱 <strong>Planted terraces</strong> on multiple floors</li><li>🌿 <strong>Hanging vines</strong> and vertical green walls</li><li>🥬 <strong>Hydroponic crops</strong> growing inside farming floors</li><li>🌸 <strong>Flowering gardens</strong> and rooftop planters</li><li>🍁 <strong>Four plant palettes:</strong> temperate, tropical, flowering, and autumn</li></ul></section><label for="pop">Population target <output id="popval">12,000</output></label><input id="pop" type="range" min="2000" max="60000" step="1000" value="12000"><label for="floors">Tower floors <output id="floorsval">32</output></label><input id="floors" type="range" min="12" max="80" step="2" value="32"><label for="green">Green space allocation <output id="greenval">25%</output></label><input id="green" type="range" min="5" max="60" value="25"><h2>GARDEN ECOSYSTEM</h2><label for="plantStyle">Plant palette</label><select id="plantStyle" aria-label="Plant palette"><option value="temperate">Temperate forest</option><option value="tropical">Tropical rainforest</option><option value="flowers">Flowering garden</option><option value="autumn">Autumn canopy</option></select><div class="btnrow"><button id="plantMore">🌳 Grow more</button><button id="gardenView">🌿 Garden view</button></div><p class="tip">Living trees, rooftop gardens, hanging vines and food crops. Green space and farming controls change the actual plants in the 3D world.</p><label for="solar">Solar + renewables <output id="solarval">65%</output></label><input id="solar" type="range" min="0" max="100" value="65"><label for="recycle">Water recovery <output id="recycleval">72%</output></label><input id="recycle" type="range" min="10" max="98" value="72"><label for="farms">Vertical farming <output id="farmsval">35%</output></label><input id="farms" type="range" min="0" max="80" value="35"><label for="transit">Transit investment <output id="transitval">60%</output></label><input id="transit" type="range" min="0" max="100" value="60"><h2>SIMULATION</h2><div class="btnrow"><button id="pause">⏸ Pause</button><button id="reset">↺ Reset</button><button id="addFloor">＋ 4 floors</button><button id="shock">⚡ Energy shock</button></div><label for="speed">Time acceleration <output id="speedval">1×</output></label><input id="speed" type="range" min="1" max="12" value="1"><div id="event">● City systems operating</div><div class="tip">Drag to orbit · Scroll to zoom · Click a floor for its function. All resource balances are simplified illustrative models, not engineering predictions.</div><div id="warning"></div></div></aside><aside id="right"><div class="inner"><div class="eyebrow">02 / SYSTEM TELEMETRY</div><div class="stat"><span>Residents housed</span><strong id="residentStat">12,000</strong></div><div class="stat"><span>Housing capacity</span><strong id="capacityStat">16,000</strong></div><div class="stat"><span>Living trees</span><strong id="treeStat">—</strong></div><div class="stat"><span>Greenery + crops</span><strong id="plantStat">—</strong></div><div class="stat"><span>Energy coverage</span><strong id="energyStat">100%</strong></div><div class="meter"><div id="energybar" style="background:var(--amber);width:100%"></div></div><div class="stat"><span>Water security</span><strong id="waterStat">100%</strong></div><div class="meter"><div id="waterbar" style="background:var(--cyan);width:100%"></div></div><div class="stat"><span>Food produced locally</span><strong id="foodStat">35%</strong></div><div class="meter"><div id="foodbar" style="background:var(--lime);width:35%"></div></div><div class="stat"><span>Wellbeing index</span><strong id="wellStat">82 / 100</strong></div><div class="meter"><div id="wellbar" style="background:#c7a1f5;width:82%"></div></div><div class="stat"><span>Commute time</span><strong id="commuteStat">12 min</strong></div><div class="stat"><span>Annual CO₂ / resident</span><strong id="carbonStat">1.8 t</strong></div><h2>WELLBEING / 100 DAYS</h2><canvas id="chart" class="chart"></canvas><h2>FLOOR TYPES</h2><div class="legend"><span><i style="background:#62c4e5"></i>Residential</span><span><i style="background:#f7b56d"></i>Commerce</span><span><i style="background:#7add95"></i>Farming</span><span><i style="background:#cd9af8"></i>Civic / culture</span><span><i style="background:#83e6e2"></i>Transit / utilities</span><span><i style="background:#e4d675"></i>Roof solar</span></div><h2>DESIGN PRINCIPLE</h2><p class="tip">An arcology (architecture + ecology) combines homes, work, food, infrastructure, and public life in a dense, integrated habitat. Optimize for resilience, equity, and quality of life—not just tower height.</p></div></aside></div><div id="intro">EXPLORE THE VERTICAL FOREST · CHANGE THE GARDEN ECOSYSTEM · CLICK FLOORS</div><div id="bottom"><div class="hud"><div><small>SIMULATION DAY</small><b id="day">001</b></div><div><small>OPERATING RESIDENTS</small><b id="residentsBottom">12,000</b></div><div><small>NET SELF-SUFFICIENCY</small><b id="sustain">67%</b></div></div><div id="status">● BALANCED<br><span class="fade">All systems within nominal range</span></div></div></div><div id="tooltip"></div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color('#07121d');scene.fog=new THREE.FogExp2('#07121d',0.0048);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,0.1,2000);camera.position.set(135,112,160);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.5;document.getElementById('scene').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,62,0);controls.enableDamping=true;controls.minDistance=55;controls.maxDistance=380;controls.maxPolarAngle=Math.PI/2.03;
+scene.add(new THREE.HemisphereLight('#9cdbff','#0c1a18',2.0));const sun=new THREE.DirectionalLight('#d1edff',3.0);sun.position.set(80,160,80);scene.add(sun);const accent=new THREE.PointLight('#53eff3',140,150);accent.position.set(-48,75,-25);scene.add(accent);
+const grid=new THREE.GridHelper(600,60,'#1e596a','#143341');grid.position.y=-0.08;scene.add(grid);
+const ground=new THREE.Mesh(new THREE.CylinderGeometry(82,89,2,72),new THREE.MeshStandardMaterial({color:'#122c35',metalness:.3,roughness:.6}));ground.position.y=-1.2;scene.add(ground);
+let tower=new THREE.Group();scene.add(tower);const floorMeshes=[];const color={res:'#62c4e5',commercial:'#f7b56d',farm:'#7add95',civic:'#cd9af8',service:'#83e6e2'};
+function mat(hex,opacity=1){return new THREE.MeshStandardMaterial({color:hex,transparent:opacity<1,opacity,metalness:.28,roughness:.3,emissive:hex,emissiveIntensity:.12,side:THREE.DoubleSide})}
+function addBox(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
+function ring(radius,y,c,opacity=.5){const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.11,5,100),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity}));mesh.rotation.x=Math.PI/2;mesh.position.y=y;tower.add(mesh);return mesh}
+let chosen=null,halo=null;const floorLabels=['Housing','Housing','Commerce','Housing','Civic plaza','Hydroponics','Housing','Housing','Commerce','Water + transit'];
+function createTower(){
+  scene.remove(tower);tower=new THREE.Group();scene.add(tower);floorMeshes.length=0;
+  const n=+input.floors.value,ht=4.15;
+  const core=addBox(tower,8,n*ht+7,8,0,n*ht/2,0,mat('#5bddf0',.36));core.name='Central lift spine';
+  for(let f=0;f<n;f++){
+    const y=f*ht+2,idx=f%10;
+    const type=idx===5?'farm':idx===4?'civic':idx===2||idx===8?'commercial':idx===9?'service':'res';
+    const width=type==='civic'?52:type==='farm'?44:40,depth=type==='civic'?52:40;
+    const slab=addBox(tower,width,.55,depth,0,y,0,mat('#3e6a7b'));
+    slab.userData={floor:f+1,type};floorMeshes.push(slab);
+    const glass=addBox(tower,width-2,3.2,depth-2,0,y+1.9,0,mat(color[type],type==='farm'?.37:.19));
+    glass.userData={floor:f+1,type};floorMeshes.push(glass);
+    const edgemat=new THREE.LineBasicMaterial({color:color[type],transparent:true,opacity:type==='farm'?.95:.5});
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width-2,3.2,depth-2)),edgemat);
+    edges.position.y=y+1.9;tower.add(edges);
+    for(let j=0;j<4;j++){
+      const a=j*Math.PI/2,x=Math.cos(a)*(width/2-1),z=Math.sin(a)*(depth/2-1);
+      const strut=addBox(tower,1.0,3.5,1.0,x,y+1.8,z,mat('#a3c8d2'));
+      strut.userData={floor:f+1,type};floorMeshes.push(strut);
+    }
+    if(type==='farm')for(let k=-2;k<=2;k++){
+      const bed=addBox(tower,25,.4,1.5,0,y+1.1,k*5,mat('#326a44'));
+      bed.userData={floor:f+1,type};floorMeshes.push(bed);
+    }
+    if(type==='civic')ring(31,y+2,'#bb83f4',.38);
+    if(f%6===0)for(const sx of [-1,1])for(const sz of [-1,1]){
+      const balcony=addBox(tower,7,.45,7,sx*24,y,sz*24,mat('#4fa6a2'));
+      balcony.userData={floor:f+1,type};floorMeshes.push(balcony);
+    }
+  }
+  const top=n*ht+4;addBox(tower,47,1,47,0,top,0,mat('#b0bbc3'));
+  for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){
+    const solar=addBox(tower,7,.15,6,x*8.2,top+1,z*8.2,mat('#3b9eaf'));solar.rotation.x=-.14;
+  }
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,p=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,6,10),mat('#66d9e1',.8));
+    p.position.set(Math.cos(a)*56,3,Math.sin(a)*56);tower.add(p);
+  }
+  ring(66,.12,'#398899',.35);
+  controls.target.y=n*ht*.47;chosen=null;
+  buildVegetation();
+}
+
+// Vegetation is generated using GPU instancing, not thousands of individual meshes.
+// All positions are 3D world-space, so plants stay aligned with terraces and crop beds.
+const foliagePalettes={
+  temperate:{leaves:['#2f914e','#58b768','#84cd69','#377b4e','#bad977'],blossoms:['#ffd37e','#fb8cb3','#e1e8ba']},
+  tropical:{leaves:['#078a63','#18bd72','#51d596','#169a91','#a0df64'],blossoms:['#ff8b55','#fa6b91','#ffc657']},
+  flowers:{leaves:['#4c9d53','#70bc60','#9bd47b','#3a875b','#bfd575'],blossoms:['#ff8fc6','#f7c5f2','#fee37d']},
+  autumn:{leaves:['#df8345','#eca94d','#b65135','#c8a34d','#d96d68'],blossoms:['#f7cf80','#dca887','#ffde9d']}
+};
+const vegGeometries={
+  wood:new THREE.CylinderGeometry(.16,.24,1,7),
+  leaf:new THREE.IcosahedronGeometry(1,1),
+  shrub:new THREE.IcosahedronGeometry(1,0),
+  planter:new THREE.BoxGeometry(1,1,1),
+  stalk:new THREE.CylinderGeometry(.065,.10,1,5),
+  petal:new THREE.IcosahedronGeometry(.35,0),
+  grass:new THREE.ConeGeometry(.3,1,4)
+};
+const vegMaterials={
+  wood:new THREE.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0}),
+  leaf:new THREE.MeshStandardMaterial({color:'#fff',roughness:.94,metalness:0,side:THREE.DoubleSide}),
+  shrub:new THREE.MeshStandardMaterial({color:'#fff',roughness:.95,metalness:0}),
+  planter:new THREE.MeshStandardMaterial({color:'#fff',roughness:.95,metalness:0}),
+  stalk:new THREE.MeshStandardMaterial({color:'#fff',roughness:.85,metalness:0}),
+  petal:new THREE.MeshStandardMaterial({color:'#fff',roughness:.83,metalness:0,emissive:'#382017',emissiveIntensity:.09}),
+  grass:new THREE.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0,side:THREE.DoubleSide})
+};
+let vegetation=null,plantStats={trees:0,shrubs:0,crops:0,flowers:0};
+const seedRng=(seed)=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function buildVegetation(){
+  if(vegetation){scene.remove(vegetation);vegetation.traverse(obj=>{if(obj.isInstancedMesh){obj.dispose();}})}
+  vegetation=new THREE.Group();vegetation.name='Living landscape and vertical gardens';scene.add(vegetation);
+  const rand=seedRng(99483),green=val('green'),farm=val('farms'),n=val('floors');
+  const palette=foliagePalettes[document.getElementById('plantStyle').value]||foliagePalettes.temperate;
+  const bucket={wood:[],leaf:[],shrub:[],planter:[],stalk:[],petal:[],grass:[]};
+  plantStats={trees:0,shrubs:0,crops:0,flowers:0};
+  function put(type,x,y,z,sx,sy,sz,color,ry=0){bucket[type].push({x,y,z,sx,sy,sz,color,ry})}
+  function leafColor(){return palette.leaves[Math.floor(rand()*palette.leaves.length)]}
+  function addFlower(x,y,z,size){put('petal',x,y,z,size,size,size,palette.blossoms[Math.floor(rand()*palette.blossoms.length)]);plantStats.flowers++}
+  function tree(x,y,z,size=1){
+    const height=(2.3+rand()*1.0)*size;
+    put('wood',x,y+height*.48,z,.88*size,height,.88*size,'#70543a');
+    const crowns=[[0,0,0,1.35],[-.68,.13,.17,.9],[.60,-.08,-.24,1.0],[.06,.55,.3,.8]];
+    for(const [ox,oy,oz,r] of crowns){const rr=(.9+rand()*.32)*r*size;put('leaf',x+ox*size,y+height+oy*size,z+oz*size,rr,rr*.79,rr,leafColor(),rand()*Math.PI)}
+    if(rand()<(.16+(document.getElementById('plantStyle').value==='flowers'?.5:0)))for(let k=0;k<3;k++){
+      addFlower(x+(rand()-.5)*1.9*size,y+height+(rand()-.5)*1.1*size,z+(rand()-.5)*1.7*size,.45*size);
+    }
+    plantStats.trees++;
+  }
+  function bush(x,y,z,s=1){
+    const size=(.45+rand()*.35)*s;
+    put('shrub',x,y+size*.6,z,size*1.4,size*.9,size*1.2,leafColor(),rand()*Math.PI);
+    if(rand()<.32)addFlower(x,y+size*1.36,z,size*.55);
+    plantStats.shrubs++;
+  }
+  function vines(x,y,z,scale=1){
+    const length=(1.2+rand()*1.0)*scale;
+    for(let k=0;k<7;k++){
+      const t=k/6;
+      put('leaf',x+Math.sin(k*1.1)*.24*scale,y-t*length,z+Math.cos(k)*.14*scale,.16*scale,.25*scale,.15*scale,leafColor());
+    }
+  }
+  function windowBox(x,y,z,face){
+    put('planter',x,y,z,face<2?.62:2.1,.40,face<2?2.1:.62,'#6d7d6d');
+    for(let j=-1;j<=1;j++){
+      const px=x+(face>=2?j*.60:0),pz=z+(face<2?j*.60:0);
+      bush(px,y+.25,pz,.58);
+    }
+    if(rand()<.62)vines(x,y-.23,z,.85);
+  }
+  // Verdant neighborhood around the arcology: paths remain between forest pockets.
+  const gardenGround=new THREE.Mesh(new THREE.RingGeometry(29.5,79,84),new THREE.MeshStandardMaterial({color:'#244d38',metalness:0,roughness:1,side:THREE.DoubleSide,transparent:true,opacity:.86}));
+  gardenGround.rotation.x=-Math.PI/2;gardenGround.position.y=-.15;vegetation.add(gardenGround);
+  for(let i=0;i<Math.round(green*2.65);i++){
+    const a=rand()*Math.PI*2,r=31+Math.sqrt(rand())*45;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(Math.abs(x)<4.2||Math.abs(z)<4.2){if(rand()<.72)continue;}
+    tree(x,-.08,z,1+rand()*.55);
+    if(rand()<.62){bush(x+2.6,-.06,z,1.2);bush(x-1.9,-.06,z-1.5,1)}
+  }
+  for(let i=0;i<Math.round(green*8);i++){
+    const a=rand()*Math.PI*2,r=29+rand()*48;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(rand()<.48)bush(x,-.07,z,.65+rand()*.6);
+    else put('grass',x,.22,z,.7,.9+rand(),.7,leafColor(),rand()*Math.PI);
+  }
+  // Four-sided exterior green walls and balcony mini-forests.
+  for(let f=0;f<n;f++){
+    const y=f*4.15+2,typeIndex=f%10,type=typeIndex===5?'farm':typeIndex===4?'civic':typeIndex===2||typeIndex===8?'commercial':typeIndex===9?'service':'res';
+    const width=type==='civic'?52:type==='farm'?44:40,depth=type==='civic'?52:40;
+    if(f%2===0||type==='civic')for(let face=0;face<4;face++)for(let i=-2;i<=2;i++){
+      if(rand()>green/75)continue;
+      const d=i*6.1;
+      if(face===0)windowBox(-width/2-1.1,y+1.06,d,face);
+      else if(face===1)windowBox(width/2+1.1,y+1.06,d,face);
+      else if(face===2)windowBox(d,y+1.06,-depth/2-1.1,face);
+      else windowBox(d,y+1.06,depth/2+1.1,face);
+    }
+    if(f%6===0)for(const sx of [-1,1])for(const sz of [-1,1]){
+      if(rand()>Math.min(1,.20+green/64))continue;
+      const x=sx*24,z=sz*24;
+      put('planter',x,y+.35,z,5.6,.26,5.6,'#384c40');
+      tree(x,y+.5,z,.75+rand()*.14);
+      for(let j=0;j<5;j++)bush(x+(rand()-.5)*5,y+.49,z+(rand()-.5)*5,.72);
+      vines(x+sx*2.5,y,z+sz*2.6,.95);
+    }
+    if(type==='civic')for(const sx of [-1,1])for(const sz of [-1,1]){
+      if(rand()<green/70){const x=sx*27.5,z=sz*20;
+        put('planter',x,y+.45,z,3.1,.35,3.1,'#69815d');tree(x,y+.7,z,.67);
+      }
+    }
+    // Actual leafy crop clusters sit above the 3D hydroponic trays.
+    if(type==='farm'&&farm>0)for(let row=-2;row<=2;row++)for(let k=0;k<12;k++){
+      if(rand()>farm/90)continue;
+      const x=-11+k*2.0+(rand()-.5)*.3,z=row*5+(rand()-.5)*.25,y0=y+1.36;
+      const height=.42+rand()*.24;
+      put('stalk',x,y0+height*.50,z,.75,height,.75,'#8fb65a');
+      for(let j=0;j<3;j++){
+        const angle=j*Math.PI*2/3+rand()*.2;
+        put('leaf',x+Math.cos(angle)*.25,y0+height*.7,z+Math.sin(angle)*.25,.22,.14,.38,leafColor(),angle);
+      }
+      if(rand()<.16)addFlower(x,y0+height+.1,z,.26);
+      plantStats.crops++;
+    }
+  }
+  // Rooftop planters wrap the solar field without covering the panels.
+  const roof=n*4.15+4.62;
+  for(let k=-4;k<=4;k++){
+    const d=k*4.3;
+    for(const side of [-1,1]){
+      put('planter',side*23.7,roof,d,1.05,.46,3.65,'#60785e');
+      bush(side*23.7,roof+.27,d,1.2);
+      put('planter',d,roof,side*23.7,3.65,.46,1.05,'#60785e');
+      bush(d,roof+.27,side*23.7,1.2);
+    }
+  }
+  const transform=new THREE.Object3D(),c=new THREE.Color();
+  for(const [type,entries] of Object.entries(bucket)){
+    if(!entries.length)continue;
+    const mesh=new THREE.InstancedMesh(vegGeometries[type],vegMaterials[type],entries.length);
+    mesh.name='Living plants · '+type;mesh.frustumCulled=false;
+    entries.forEach((e,i)=>{
+      transform.position.set(e.x,e.y,e.z);transform.rotation.set(0,e.ry,0);transform.scale.set(e.sx,e.sy,e.sz);transform.updateMatrix();
+      mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,c.set(e.color));
+    });
+    mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+    vegetation.add(mesh);
+  }
+  const treeOutput=document.getElementById('treeStat'),plantOutput=document.getElementById('plantStat');
+  if(treeOutput)treeOutput.textContent=fmt(plantStats.trees);
+  if(plantOutput)plantOutput.textContent=fmt(plantStats.trees+plantStats.shrubs+plantStats.crops);
+}
+
+// Transit pods run along four separate external elevator shafts.
+const pods=[];for(let j=0;j<4;j++){const p=addBox(tower,3.0,4,3.0,0,0,0,mat('#f7d58c'));pods.push({mesh:p,phase:j*.25});}
+let podGroup=new THREE.Group();scene.add(podGroup);pods.forEach(p=>podGroup.add(p.mesh));
+const particles=[];const particleGeo=new THREE.SphereGeometry(.26,5,4);const pmat=new THREE.MeshBasicMaterial({color:'#67f5d8'});for(let i=0;i<125;i++){const m=new THREE.Mesh(particleGeo,pmat);scene.add(m);particles.push({m,offset:Math.random()*Math.PI*2,r:35+Math.random()*31,h:Math.random(),v:.15+Math.random()*.6})}
+const input={pop:document.getElementById('pop'),floors:document.getElementById('floors'),green:document.getElementById('green'),solar:document.getElementById('solar'),recycle:document.getElementById('recycle'),farms:document.getElementById('farms'),transit:document.getElementById('transit'),speed:document.getElementById('speed')};
+const val=(name)=>+input[name].value;let day=1,paused=false,shock=0,history=[],lastTime=performance.now(),elapsed=0,current=null;
+const fmt=x=>Math.round(x).toLocaleString();const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function recalc(){const floors=val('floors'),pop=val('pop');const residentialShare=.58-val('green')*.0016;const capacity=Math.round(floors*920*residentialShare);const housed=Math.min(pop,capacity);const density=pop/Math.max(1,capacity);const eNeed=housed*(1.7+Math.max(0,density-.75)*.8);const eSupply=floors*900*(.48+val('solar')/100*.95)*(1-shock*.55);const energy=clamp(eSupply/eNeed*100,0,150);const water=clamp(52+val('recycle')*.64- Math.max(0,density-1)*48,0,100);const food=clamp(val('farms')*(.65+floors/92)* (1-val('green')*.002),0,100);const commute=clamp(22-val('transit')*.15+Math.max(0,density-1)*20+floors*.022,5,55);const greenBonus=val('green')*.29;const well=clamp(58+greenBonus+Math.min(energy,100)*.11+water*.09+food*.07-commute*.33-Math.max(0,density-1)*31,0,100);const carbon=clamp(4.2-val('solar')*.028-val('transit')*.006+Math.max(0,100-energy)*.012,.2,7);const sustain=clamp(.33*Math.min(100,energy)+.33*water+.34*food,0,100);return {pop,housed,capacity,energy,water,food,commute,well,carbon,sustain,density}}
+function setBar(id,v){document.getElementById(id).style.width=clamp(v,0,100)+'%'}function update(){current=recalc();const x=current;document.getElementById('residentStat').textContent=fmt(x.housed);document.getElementById('capacityStat').textContent=fmt(x.capacity);document.getElementById('energyStat').textContent=Math.round(x.energy)+'%';document.getElementById('waterStat').textContent=Math.round(x.water)+'%';document.getElementById('foodStat').textContent=Math.round(x.food)+'%';document.getElementById('wellStat').textContent=Math.round(x.well)+' / 100';document.getElementById('commuteStat').textContent=x.commute.toFixed(1)+' min';document.getElementById('carbonStat').textContent=x.carbon.toFixed(1)+' t';document.getElementById('residentsBottom').textContent=fmt(x.housed);document.getElementById('sustain').textContent=Math.round(x.sustain)+'%';document.getElementById('day').textContent=String(Math.floor(day)).padStart(3,'0');document.getElementById('clock').textContent=`YEAR ${Math.floor(day/365)+1} · DAY ${String(Math.floor(day%365)+1).padStart(3,'0')}`;setBar('energybar',x.energy);setBar('waterbar',x.water);setBar('foodbar',x.food);setBar('wellbar',x.well);const warns=[];if(x.housed<x.pop)warns.push('Housing shortage');if(x.energy<95)warns.push('Energy deficit');if(x.water<85)warns.push('Water stress');if(x.well<60)warns.push('Low wellbeing');if(warns.length){document.getElementById('status').innerHTML='<span style="color:#ffbd83">▲ '+warns[0].toUpperCase()+'</span><br><span class="fade">'+warns.join(' · ')+'</span>'}else{document.getElementById('status').innerHTML='● BALANCED<br><span class="fade">All systems within nominal range</span>'}history.push(x.well);if(history.length>100)history.shift();drawChart()}
+function drawChart(){const c=document.getElementById('chart'),rect=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(c.width!==Math.floor(rect.width*dpr)||c.height!==Math.floor(rect.height*dpr)){c.width=Math.floor(rect.width*dpr);c.height=Math.floor(rect.height*dpr)}const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);let w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#20394b';ctx.lineWidth=1;for(let y=1;y<4;y++){ctx.beginPath();ctx.moveTo(0,h*y/4);ctx.lineTo(w,h*y/4);ctx.stroke()}ctx.beginPath();history.forEach((v,i)=>{const x=i/99*w,y=h-v/100*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.lineWidth=2;ctx.strokeStyle='#82eed6';ctx.stroke();ctx.lineTo((history.length-1)/99*w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle='#58d8c51e';ctx.fill()}
+function labels(){for(const key in input){input[key].addEventListener('input',()=>{document.getElementById(key+'val').textContent=key==='pop'?fmt(val(key)):key==='floors'?val(key):key==='speed'?val(key)+'×':val(key)+'%';if(key==='floors')createTower();else if(key==='green'||key==='farms')buildVegetation();update()})}}labels();
+document.getElementById('plantStyle').addEventListener('change',()=>{buildVegetation();document.getElementById('event').textContent='🌿 Garden ecology updated'});
+document.getElementById('plantMore').addEventListener('click',()=>{input.green.value=clamp(val('green')+10,5,60);input.green.dispatchEvent(new Event('input'));document.getElementById('event').textContent='🌳 New vegetation planted throughout the arcology'});
+document.getElementById('gardenView').addEventListener('click',()=>{const y=val('floors')*4.15*.53;controls.target.set(0,y,0);camera.position.set(69,y+33,83);controls.update();document.getElementById('event').textContent='🌿 Exploring rooftop gardens and planted terraces'});
+function reset(){day=1;shock=0;history=[];elapsed=0;update()}document.getElementById('reset').onclick=reset;document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'▶ Resume':'⏸ Pause'};document.getElementById('addFloor').onclick=()=>{input.floors.value=clamp(val('floors')+4,12,80);input.floors.dispatchEvent(new Event('input'));document.getElementById('event').textContent='＋ 4 new floors commissioned'};document.getElementById('shock').onclick=()=>{shock=1;document.getElementById('event').textContent='⚡ Grid shock! Renewable capacity temporarily reduced.';update()};
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2(),tooltip=document.getElementById('tooltip');let downPos=null;renderer.domElement.addEventListener('pointerdown',e=>{downPos=[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointerup',e=>{if(!downPos||Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>7)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-rect.left)/rect.width*2-1;mouse.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(floorMeshes,false);if(hits.length){const data=hits[0].object.userData;chosen=data;const type={res:'Residential homes',farm:'Hydroponic farming',commercial:'Commerce + employment',civic:'Culture + social space',service:'Transit + utilities'};tooltip.style.display='block';tooltip.style.left=Math.min(e.clientX+15,innerWidth-225)+'px';tooltip.style.top=Math.max(10,e.clientY-15)+'px';tooltip.innerHTML=`<b style="color:${color[data.type]}">LEVEL ${data.floor}</b><br>${type[data.type]}<br><span style="color:#9cb4be">Integrated vertical neighborhood</span>`}else{tooltip.style.display='none'}});
+createTower();update();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);drawChart()});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime,n=val('floors'),height=n*4.15;if(!paused){elapsed+=dt*val('speed');if(elapsed>=.5){const steps=Math.floor(elapsed/.5);day+=steps;elapsed-=steps*.5;shock=Math.max(0,shock-steps*.005);update();if(shock===0&&document.getElementById('event').textContent.includes('shock'))document.getElementById('event').textContent='✓ Energy grid recovered'}for(let i=0;i<pods.length;i++){const pod=pods[i];const theta=(i+.5)*Math.PI/2;pod.mesh.position.set(Math.cos(theta)*25,2+((t*.13+pod.phase)%1)*height,Math.sin(theta)*25)}for(const p of particles){const a=t*p.v*.14+p.offset;p.m.position.set(Math.cos(a)*p.r,1+((p.h+t*p.v*.04)%1)*height,Math.sin(a)*p.r);p.m.material=pmat}}controls.update();renderer.render(scene,camera)}animate();
+</script></body></html>

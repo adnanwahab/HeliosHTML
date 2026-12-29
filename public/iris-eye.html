@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris the All-Wondering Eye</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap">
+<style>
+/* VOICE occasion: a silly, tender cartoon toy about self-doubt
+   IDEA the looming eye in the sky from old storybooks, recast as an anxious cartoon character thinking out loud
+   PICTURE one huge rainbow eye with coral lids, lashes and a rainbow eyebrow, floating in a night sky of drifting question marks, its thought bubble above
+   COLOUR night ink #0b0d22 in both themes, white eyeball, the full spectrum in iris, brow and rim, coral lids, cream bubble
+   TYPE Fredoka 600 for the name, Fredoka 500 for thoughts and controls
+   LAYOUT laptop: name top left, question count top right, eye centred with its bubble above, controls in one bottom row; phone: same order, controls stacked */
+:root{color-scheme:dark;--bg:#0b0d22;--ink:#f4f2ff;--dim:#bdb8e0;--cream:#fffaf0;--plum:#2b1838;--rainbow:linear-gradient(90deg,#ff5d6c,#ffa94d,#ffe066,#69db7c,#4dabf7,#9775fa)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:16px;padding:18px max(20px,4vw) 0;pointer-events:none}
+h1{margin:0;font-size:32px;line-height:1.05;letter-spacing:-.02em;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:16px;line-height:1.35}
+.lede{grid-column:1/-1;margin-top:6px}
+#count{white-space:nowrap;font-variant-numeric:tabular-nums}
+#wrap{position:fixed;left:0;top:0;z-index:3;pointer-events:none}
+#bubble{max-width:min(400px,calc(100vw - 32px));padding:14px 18px;border:3px solid transparent;border-radius:22px;background:linear-gradient(var(--cream),var(--cream)) padding-box,conic-gradient(from 200deg,#ff5d6c,#ffa94d,#ffe066,#69db7c,#4dabf7,#9775fa,#ff5d6c) border-box;box-shadow:0 5px 0 rgba(0,0,0,.3);color:var(--plum);font-size:clamp(16px,1.8vw,19px);font-weight:500;line-height:1.35;text-wrap:pretty;opacity:0;transform:scale(.92);transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.5,.4,1)}
+#bubble.show{opacity:1;transform:none}
+#rest{color:transparent}
+#caret{display:inline-block;position:relative;width:0;height:1.1em;vertical-align:-.2em}
+#caret::after{content:"";position:absolute;left:1px;top:0;bottom:0;width:.4em;border-radius:3px;background:currentColor;opacity:.45;animation:blink 1s steps(1) infinite}
+#caret[hidden]{display:none}
+@keyframes blink{50%{opacity:0}}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(20px,4vw) max(18px,env(safe-area-inset-bottom));pointer-events:none}
+footer>*{pointer-events:auto}
+.meter{display:flex;align-items:center;gap:12px;flex:1 1 300px;max-width:520px}
+.meter b{font-weight:600}
+.bar{position:relative;flex:1;height:12px;border-radius:99px;background:#24275a;overflow:hidden}
+.bar i{position:absolute;inset:0;border-radius:99px;background:var(--rainbow);clip-path:inset(0 58% 0 0 round 99px);transition:clip-path .6s cubic-bezier(.3,1.3,.5,1)}
+#pct{min-width:3.4ch;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px}
+button{min-height:46px;padding:0 20px;border:2px solid #3b3f80;border-radius:999px;background:#1a1c45;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:#262a62;border-color:#5d62b0}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+#reassure{border-color:transparent;background:linear-gradient(#1a1c45,#1a1c45) padding-box,var(--rainbow) border-box}
+#reassure:hover{background:linear-gradient(#262a62,#262a62) padding-box,var(--rainbow) border-box}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:600px){header{padding:14px 16px 0}footer{padding:10px 16px max(14px,env(safe-area-inset-bottom));gap:10px}.meter{flex-basis:100%;max-width:none}.actions{flex:1}.actions button{flex:1}}
+@media (prefers-reduced-motion:reduce){#bubble,.bar i,button{transition:none}#caret::after{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+<h1>Iris</h1>
+<p id="count">0 questions asked</p>
+<p class="lede">A rainbow eye that sees everything and is sure of nothing.</p>
+</header>
+<div id="wrap"><div id="bubble" aria-hidden="true"><span id="shown"></span><span id="caret"></span><span id="rest"></span></div></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<footer>
+<div class="meter"><b id="ml">Certainty</b><div class="bar" id="bar" role="meter" aria-labelledby="ml" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i id="fill"></i></div><span id="pct">42%</span></div>
+<div class="actions"><button id="reassure" type="button">Reassure Iris</button><button id="poke" type="button">Poke</button></div>
+</footer>
+<script>
+{
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+const wrap = $('wrap'), bubble = $('bubble'), shownEl = $('shown'), restEl = $('rest'), caret = $('caret'), live = $('live');
+const fill = $('fill'), bar = $('bar'), pctEl = $('pct'), countEl = $('count');
+const head = document.querySelector('header'), foot = document.querySelector('footer');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FONT = 'Fredoka, ui-rounded, Nunito, system-ui, sans-serif';
+const BANDS = ['#ff5d6c', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#9775fa'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// [mood, thought]; each "|" is a beat where Iris second-guesses what it just said
+const LINES = [
+  ['ponder', "Am I all-seeing?|Or do I just see a lot?|Is there a difference?|Who would know?"],
+  ['worry', "I can see everything except myself. Is that suspicious?"],
+  ['doubt', "What if “all-seeing” is just a nickname and everyone's being nice?"],
+  ['ponder', "If I blink and nobody's watching, did anything happen?"],
+  ['confused', "Are these my colors, or is it just how the light hits me?"],
+  ['doubt', "I see a lot of things.|I understand maybe four of them.|Five?|Is four a lot?"],
+  ['worry', "Is it weird to stare? I can't tell. I don't have a face to check."],
+  ['ponder', "Do I watch the world, or does the world just happen in front of me?"],
+  ['confused', "I'm every color at once. Is that a personality or a phase?"],
+  ['doubt', "When I focus on one thing, everything else goes blurry.|Is that a metaphor?|Should I focus on that?"],
+  ['worry', "Apparently every eye has a blind spot.|Where's mine?|WHERE IS IT?"],
+  ['ponder', "If I see you seeing me, who saw first?"],
+  ['confused', "My name is Iris and my iris is also Iris.|Is that confusing for everyone, or just me?"],
+  ['doubt', "Do I blink because I need to, or because I saw someone else do it?"],
+  ['worry', "When my pupil gets big, am I curious or scared? It feels the same from in here."],
+  ['ponder', "What if everything I see is just the inside of a bigger eye?"],
+  ['confused', "Do pupils ever graduate?"],
+  ['doubt', "Is seeing everything a skill, or a symptom?"],
+  ['worry', "Can an eye overthink?|I don't even have a brain.|...Do I?"],
+  ['ponder', "Is it still called watching if I'm mostly wondering?"],
+  ['doubt', "Should I squint? Squinting looks wise.|Does it make me wise, or just squinty?"],
+  ['confused', "Are the question marks coming from me?|Is that one mine?|Is THIS one?"],
+  ['worry', "Am I glowing, or just nervous?"],
+  ['ponder', "When I look away from something, does it feel left out?"],
+  ['doubt', "What if I'm the only one who sees in color, and everyone's just being polite?"],
+  ['confused', "I'm round. Was that a choice? Whose choice?"],
+  ['worry', "Can you see me? Like, really see me?|Is my iris on straight?"],
+  ['ponder', "I contain a rainbow. Does the rainbow contain me?|Who's holding whom?"],
+  ['doubt', "Do I come across as ominous? I'm trying not to.|Is the trying the ominous part?"],
+  ['worry', "If I'm watching everything, who's watching me?|...Is it you?|Hi. Is this weird?"],
+  ['ponder', "Is the sky looking back at me? It feels like the sky is looking back at me."],
+  ['doubt', "What if I'm not an eye at all, just a very confident marble?"],
+  ['confused', "Every color in me disagrees with every other color.|Is that why I'm like this?"],
+  ['ponder', "Is seeing the same as noticing? I think I've only been seeing."],
+  ['worry', "Is there such a thing as too much perspective?|Asking for me."],
+  ['doubt', "If I'm all-seeing, why didn't I see this crisis coming?"],
+  ['confused', "Is this my good side? Do I have sides? I'm a sphere."],
+  ['ponder', "Am I floating, or is everything else just sinking very politely?"],
+  ['doubt', "Okay. Confident eye. Confident eye.|...Is this what confident looks like?"]
+];
+const POKES = ["Was that a poke? A friendly poke? How do pokes work?", "Ow? I think ow? Do eyes say ow?", "Did you poke me to check if I'm real?|...Am I?", "I flinched. Was that brave? It didn't feel brave.", "Is that how you say hello? Should I poke back?|With what?", "Okay, but why was that?"];
+const FOLLOWS = ["Wait. Why am I following {t}?", "Is {t} leading me? Am I a follower now?", "I'll look somewhere else. On purpose.|...Is this on purpose?", "Should I be looking at you? Is that rude?|Are you looking at me? Is THAT rude?"];
+const CHEERS = [["Yes. YES. I see everything!", "...But do I understand any of it?"], ["You're right. I'm a magnificent rainbow orb.", "...Is orb a compliment?"], ["I am vast. I am vivid. I am...", "Wait, am I vivid? Or just a little vivid?"], ["Okay! Feeling certain!", "...Certain about what, though?"], ["Thank you. I needed that.", "...Did I need that? Should I need that?"], ["I'm the most colorful eye in this whole sky!", "...Is it a small sky?"]];
+const OPENER = "Oh! Hello.|Wait, can you see me?|Of course you can. I'm enormous.|...Am I enormous?";
+
+// upper lid, lower lid, lid tilt, brow lift, brow arch, brow tilt, brow wiggle, pupil size, tremble, iris spin, where it glances
+const KEYS = ['k', 'm', 'tilt', 'browY', 'arch', 'browTilt', 'wiggle', 'dil', 'tremble', 'spin'];
+const MOODS = {
+  neutral: [.80, .86, 0, 0, .28, 0, 0, .42, 0, .25],
+  ponder: [.70, .80, -.04, -.06, .38, -.14, 0, .40, 0, .18, 'up'],
+  doubt: [.38, .66, .10, .06, .10, .24, 0, .36, 0, .12, 'side'],
+  worry: [.9, .92, 0, -.14, .60, 0, .2, .56, .5, .45],
+  confused: [.74, .80, -.06, -.04, .30, .10, 1, .42, .1, -.35, 'up'],
+  surprised: [.92, .95, 0, -.24, .66, 0, 0, .26, .35, .6],
+  sheepish: [.64, .74, .05, -.08, .46, -.10, .1, .50, .1, .15],
+  confident: [.62, .76, 0, .04, .22, 0, 0, .44, 0, 1.2],
+  spiral: [1, 1, 0, -.2, .55, 0, 1.8, .55, 1.6, 7]
+};
+
+const S = { t: 0, cert: .42, cv: .42, asked: 0, lastSpiral: -99, opened: false, mood: 'neutral', e: {}, T: {}, v: { browY: 0, arch: 0 },
+  spin: 0, spinV: .25, b: 0, gx: 0, gy: 0, wx: 0, wy: 0, wanderAt: 0, lookUntil: 0, lx: 0, ly: 0, avoidUntil: 0, followSince: -1,
+  patience: rnd(9, 15), blinkT: -1, nextBlink: 1.4, dbl: false, jig: 0, bubA: 0, spawn: 0, px: null, py: null, pLast: -99, pType: 'mouse' };
+const SP = { full: '', breaks: [], ci: 0, bi: 0, acc: 0, state: 'idle', until: .5, opts: {} };
+const qs = [], rings = [], stars = [];
+const bgC = document.createElement('canvas'), irisC = document.createElement('canvas'), haloC = document.createElement('canvas');
+let W = 0, H = 0, DPR = 1, R = 100, CX = 0, CY = 0, TOPY = 0, BOTY = 0, side = false, BX = 0, BY = 0, bub = null, irisSat = -1, last = 0, shownP = -1, shownA = -1, rz = 0;
+
+function bag(list) {
+  let pool = [], prev;
+  return () => {
+    if (!pool.length) {
+      pool = list.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      if (pool.length > 1 && pool[pool.length - 1] === prev) pool.unshift(pool.pop());
+    }
+    return (prev = pool.pop());
+  };
+}
+const nextLine = bag(LINES), nextPoke = bag(POKES), nextFollow = bag(FOLLOWS), nextCheer = bag(CHEERS);
+
+function conic(c, start, x, y, a, sat, l) {
+  if (!c.createConicGradient) return `hsla(${Math.round(start * 57.3) % 360},${sat}%,${l}%,${a})`;
+  const g = c.createConicGradient(start, x, y);
+  for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${i * 60},${sat}%,${l}%,${a})`);
+  return g;
+}
+
+function layout() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  TOPY = head.offsetHeight; BOTY = H - foot.offsetHeight;
+  const top = TOPY + 16, av = Math.max(200, BOTY - 8 - top);
+  side = H < 560 && W > H * 1.25;
+  if (side) {
+    R = clamp(Math.min(av / 2.95, W * .17), 40, 220);
+    CX = Math.max(R * 1.6 + 16, W * .34);
+    CY = top + Math.max(0, (av - R * 2.95) / 2) + R * 1.9;
+    BX = CX + R * 1.5; BY = CY - R * .85;
+  } else {
+    const res = Math.min(140, av * .27);
+    R = clamp(Math.min((av - res - 30) / 2.9, W * (W < 600 ? .33 : .21)), 44, 230);
+    BY = top + Math.max(0, (av - res - 30 - R * 2.9) / 2) + res;
+    CY = BY + 30 + R * 1.85; CX = W / 2; BX = W < 600 ? CX : CX + R * .6;
+  }
+  bubble.style.maxWidth = side ? Math.round(clamp(W - BX - 16, 160, 380)) + 'px' : '';
+  bubble.style.transformOrigin = side ? '0 50%' : '50% 100%';
+  paintBg(); paintHalo(); paintIris(true); placeBubble();
+  if (!S.gx) { S.gx = S.wx = CX; S.gy = S.wy = CY + R; }
+}
+
+function paintBg() {
+  bgC.width = cv.width; bgC.height = cv.height;
+  const c = bgC.getContext('2d');
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.fillStyle = '#0b0d22'; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(CX, CY, R * .8, CX, CY, Math.hypot(W, H) * .75);
+  g.addColorStop(0, 'rgba(38,52,128,.5)'); g.addColorStop(1, 'rgba(2,3,12,.55)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let seed = 4021;
+  const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  stars.length = 0;
+  const n = Math.round(clamp(W * H / 6500, 40, 280));
+  for (let i = 0; i < n; i++) {
+    const x = r() * W, y = r() * H, s = r() * 1.3 + .5;
+    c.fillStyle = `rgba(255,255,255,${(.12 + r() * .4).toFixed(2)})`; c.fillRect(x, y, s, s);
+    if (i % 7 === 0) stars.push([x, y, s + .5, r() * TAU]);
+  }
+}
+
+function paintHalo() {
+  const sz = Math.ceil(R * 4.4 * DPR);
+  haloC.width = haloC.height = sz;
+  const c = haloC.getContext('2d');
+  c.setTransform(DPR, 0, 0, DPR, sz / 2, sz / 2);
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * TAU, x = Math.cos(a) * R * 1.3, y = Math.sin(a) * R * 1.3;
+    const g = c.createRadialGradient(x, y, 0, x, y, R * .8);
+    g.addColorStop(0, `hsla(${i * 30},95%,62%,.2)`); g.addColorStop(1, `hsla(${i * 30},95%,62%,0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, R * .8, 0, TAU); c.fill();
+  }
+  const g = c.createRadialGradient(0, 0, R * .9, 0, 0, R * 1.7);
+  g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 1.7, 0, TAU); c.fill();
+}
+
+// the iris is painted once into its own canvas and re-painted only when its saturation (Iris's certainty) shifts
+function paintIris(force) {
+  const sat = Math.round(50 + 48 * S.cv);
+  if (!force && Math.abs(sat - irisSat) < 2) return;
+  irisSat = sat;
+  const ri = R * .5, sz = Math.ceil(ri * 2 * DPR) + 2;
+  irisC.width = irisC.height = sz;
+  const c = irisC.getContext('2d');
+  c.setTransform(DPR, 0, 0, DPR, sz / 2, sz / 2);
+  c.fillStyle = conic(c, 0, 0, 0, 1, sat, 58);
+  c.beginPath(); c.arc(0, 0, ri, 0, TAU); c.fill();
+  c.lineCap = 'round';
+  for (let i = 0; i < 120; i++) {
+    const a = i / 120 * TAU, f = Math.sin(i * 12.9898) * 43758.5453, j = f - Math.floor(f);
+    const r0 = ri * (.2 + j * .08), r1 = ri * (.86 + j * .1), am = a + (j - .5) * .2, rm = (r0 + r1) / 2;
+    c.strokeStyle = `hsla(${i * 3},${sat}%,${i % 2 ? 80 : 32}%,${(.25 + j * .3).toFixed(2)})`;
+    c.lineWidth = Math.max(.8, ri * (.012 + j * .02));
+    c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+    c.quadraticCurveTo(Math.cos(am) * rm, Math.sin(am) * rm, Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
+  }
+  c.beginPath();
+  for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, r = ri * (.36 + (i % 2 ? .035 : -.02)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = Math.max(1, ri * .022); c.lineJoin = 'round'; c.stroke();
+  const g = c.createRadialGradient(0, 0, ri * .72, 0, 0, ri);
+  g.addColorStop(0, 'rgba(20,8,60,0)'); g.addColorStop(1, 'rgba(20,8,60,.8)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, ri, 0, TAU); c.fill();
+}
+
+function placeBubble() {
+  const bw = bubble.offsetWidth, bh = bubble.offsetHeight, ht = head.offsetHeight;
+  let x, y;
+  if (side) { x = Math.min(BX, W - bw - 16); y = clamp(BY - bh / 2, ht + 4, H - foot.offsetHeight - bh - 4); }
+  else { x = clamp(BX - bw / 2, 16, W - bw - 16); y = Math.max(ht + 2, BY - bh); }
+  wrap.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  bub = { x, y, w: bw, h: bh };
+}
+
+function look(dir, up, dur) { S.lx = CX + dir * R * 2.6; S.ly = CY - R * up; S.lookUntil = S.t + dur; }
+function setMood(name) {
+  const m = MOODS[name] || MOODS.neutral;
+  KEYS.forEach((key, i) => { S.T[key] = m[i]; });
+  S.mood = name;
+  const dir = Math.random() < .5 ? -1 : 1;
+  if (m[10] === 'up') look(dir * .85, 2.6, rnd(1.4, 2.2));
+  else if (m[10] === 'side') { S.lx = CX + dir * R * 3.2; S.ly = CY + R * .15; S.lookUntil = S.t + rnd(1.2, 2); }
+}
+function renderText() { shownEl.textContent = SP.full.slice(0, SP.ci); restEl.textContent = SP.full.slice(SP.ci); }
+function say(text, mood, opts = {}) {
+  const parts = text.split('|');
+  SP.full = parts.join(' '); SP.breaks = [];
+  let n = 0;
+  for (let i = 0; i < parts.length - 1; i++) { n += parts[i].length; SP.breaks.push(n); n++; }
+  SP.opts = opts; SP.acc = 0; SP.state = 'typing'; SP.ci = 0; SP.bi = 0;
+  const qn = (SP.full.match(/\?/g) || []).length;
+  if (REDUCE) { SP.ci = SP.full.length; SP.bi = SP.breaks.length; S.asked += qn; }
+  setMood(mood);
+  if (opts.set != null) S.cert = opts.set;
+  if (opts.dc) S.cert = clamp(S.cert + opts.dc, 0, 1);
+  caret.hidden = REDUCE;
+  renderText(); bubble.classList.add('show'); placeBubble();
+  live.textContent = SP.full;
+  burst(Math.min(6, 1 + qn));
+}
+// every extra beat of doubt shakes it a little more
+function escalate() {
+  S.T.tremble = Math.min(1.6, S.T.tremble + .22);
+  S.T.dil = Math.min(.62, S.T.dil + .04);
+  S.v.browY -= 2.2;
+  S.cert = clamp(S.cert - .012, 0, 1);
+  burst(2);
+  if (Math.random() < .5) look(Math.random() < .5 ? -1 : 1, rnd(.3, 2.4), .8);
+}
+function poke() { S.blinkT = 0; S.jig = 1; ring(1); say(nextPoke(), 'surprised', { dc: -.03 }); }
+function reassure() {
+  S.cert = clamp(S.cert + .42, 0, 1); S.jig = .6; ring(3);
+  const [a, b] = nextCheer();
+  say(a, 'confident', { hold: 1.7, then: [b, 'doubt', { dc: -.07 }] });
+}
+function spiral() {
+  S.lastSpiral = S.t; burst(26);
+  say('WHAT IS SEEING?|WHAT IS AN EYE?|WHY IS ROUND?', 'spiral', { hold: 1.2, then: ['...Okay. Deep breath.|Do I breathe?', 'worry', { set: .35 }] });
+}
+
+function spawnAmb() {
+  let x, y, n = 0;
+  do { x = rnd(0, W); y = rnd(TOPY + 24, BOTY - 24); } while (Math.hypot(x - CX, y - CY) < R * 1.6 && ++n < 8);
+  qs.push({ x, y, vx: rnd(-4, 4), vy: rnd(-16, -6), r: rnd(-.5, .5), vr: rnd(-.4, .4), s: rnd(12, 28) | 0, h: rnd(0, 360) | 0, life: 0, max: rnd(6, 11), b: false, w: rnd(0, TAU) });
+}
+function burst(n) {
+  for (let i = 0; i < (REDUCE ? Math.min(n, 2) : n); i++) {
+    const a = rnd(0, TAU), sp = rnd(40, 95);
+    qs.push({ x: CX + Math.cos(a) * R * .75, y: CY + Math.sin(a) * R * .75, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, r: rnd(-.6, .6), vr: rnd(-1.5, 1.5), s: rnd(16, 30) | 0, h: rnd(0, 360) | 0, life: 0, max: rnd(1.8, 3.2), b: true, w: rnd(0, TAU) });
+  }
+}
+function ring(n) { for (let i = 0; i < (REDUCE ? 1 : n); i++) rings.push({ r: R * (1.02 - i * .28), a: .8, s: rnd(0, TAU) }); }
+
+function updBlink(dt) {
+  if (S.blinkT < 0 && S.t >= S.nextBlink) { S.blinkT = 0; S.nextBlink = S.t + rnd(2.2, 5.5); S.dbl = Math.random() < .2; }
+  if (S.blinkT < 0) { S.b = 0; return; }
+  const u = (S.blinkT += dt);
+  S.b = u < .07 ? u / .07 : u < .1 ? 1 : Math.max(0, 1 - (u - .1) / .13);
+  if (u > .23) { S.blinkT = -1; S.b = 0; if (S.dbl) { S.dbl = false; S.nextBlink = S.t + .12; } }
+}
+function updFace(dt) {
+  const e = S.e, T = S.T, k = 1 - Math.exp(-dt * 9);
+  for (const key of ['k', 'm', 'tilt', 'browTilt', 'wiggle', 'dil', 'tremble']) e[key] += (T[key] - e[key]) * k;
+  for (const key of ['browY', 'arch']) { S.v[key] += ((T[key] - e[key]) * 160 - S.v[key] * 14) * dt; e[key] += S.v[key] * dt; }
+  if (S.mood === 'spiral') e.dil = .38 + .2 * Math.sin(S.t * 9);
+  S.spinV += (T.spin - S.spinV) * (1 - Math.exp(-dt * 3));
+  if (!REDUCE) S.spin += S.spinV * dt;
+  S.cv += (S.cert - S.cv) * (1 - Math.exp(-dt * 2.5));
+  S.jig *= Math.exp(-dt * 5);
+  S.bubA += ((bubble.classList.contains('show') ? 1 : 0) - S.bubA) * (1 - Math.exp(-dt * 10));
+  paintIris(false);
+}
+function updGaze(dt) {
+  const t = S.t, act = S.px !== null && t - S.pLast < 2.6;
+  let tx, ty;
+  if (t < S.avoidUntil && S.px !== null) { tx = CX - (S.px - CX) * 1.2; ty = CY + R * 1.4; }
+  else if (t < S.lookUntil) { tx = S.lx; ty = S.ly; }
+  else if (act) {
+    tx = S.px; ty = S.py;
+    if (S.followSince < 0) S.followSince = t;
+    else if (t - S.followSince > S.patience && SP.state !== 'typing' && SP.state !== 'beat') {
+      S.followSince = -1; S.patience = rnd(9, 15); S.avoidUntil = t + 3.2;
+      say(nextFollow().replace('{t}', S.pType === 'touch' ? 'your finger' : 'the cursor'), 'sheepish', { dc: -.03 });
+    }
+  } else {
+    S.followSince = -1;
+    if (t > S.wanderAt) {
+      S.wanderAt = t + rnd(.7, 2.4);
+      const r = Math.random();
+      if (bub && SP.state === 'typing' && r < .5) { S.wx = bub.x + bub.w * rnd(.15, .85); S.wy = bub.y + bub.h / 2; }
+      else if (qs.length && r < .8) { const q = qs[Math.random() * qs.length | 0]; S.wx = q.x; S.wy = q.y; }
+      else { S.wx = rnd(W * .1, W * .9); S.wy = rnd(H * .15, H * .85); }
+    }
+    tx = S.wx; ty = S.wy;
+  }
+  const k = 1 - Math.exp(-dt * 16);
+  S.gx += (tx - S.gx) * k; S.gy += (ty - S.gy) * k;
+}
+function updSpeech(dt) {
+  const t = S.t;
+  if (SP.state === 'typing') {
+    const stop = SP.bi < SP.breaks.length ? SP.breaks[SP.bi] : SP.full.length;
+    let moved = false;
+    SP.acc += dt * 34;
+    while (SP.acc >= 1 && SP.ci < stop) {
+      const ch = SP.full[SP.ci++];
+      SP.acc--; moved = true;
+      if (ch === '?') S.asked++;
+      if (SP.ci < stop && '.?!,'.includes(ch)) SP.acc -= ch === ',' ? 3 : 7;
+    }
+    if (moved) renderText();
+    if (SP.ci >= stop) {
+      if (SP.bi < SP.breaks.length) { SP.bi++; SP.state = 'beat'; SP.until = t + .55; }
+      else { SP.state = 'hold'; caret.hidden = true; SP.until = t + (SP.opts.hold || clamp(SP.full.length * .045, 2.2, 5)); }
+    }
+  } else if (SP.state === 'beat') {
+    if (t >= SP.until) { SP.state = 'typing'; escalate(); }
+  } else if (SP.state === 'hold') {
+    if (t >= SP.until) {
+      const f = SP.opts.then;
+      if (f) say(f[0], f[1], f[2]);
+      else { SP.state = 'fade'; SP.until = t + .4; bubble.classList.remove('show'); }
+    }
+  } else if (SP.state === 'fade') {
+    if (t >= SP.until) { SP.state = 'idle'; SP.until = t + rnd(.8, 1.8); setMood('ponder'); }
+  } else if (t >= SP.until) {
+    if (!S.opened) { S.opened = true; say(OPENER, 'surprised'); }
+    else if (S.cert < .05 && t - S.lastSpiral > 25) spiral();
+    else { const [m, line] = nextLine(); say(line, m, { dc: -rnd(.02, .045) }); }
+  }
+}
+function updQs(dt) {
+  S.spawn += dt * (REDUCE ? .3 : .6 + (1 - S.cv) * 2.4);
+  while (S.spawn >= 1) { S.spawn--; if (qs.length < 90) spawnAmb(); }
+  for (let i = qs.length - 1; i >= 0; i--) {
+    const q = qs[i];
+    q.life += dt;
+    if (q.life >= q.max) { qs.splice(i, 1); continue; }
+    if (REDUCE) continue;
+    if (q.b) { const d = Math.exp(-dt * 1.6); q.vx *= d; q.vy = q.vy * d - 8 * dt; }
+    q.x += (q.vx + Math.sin(S.t * .8 + q.w) * 5) * dt; q.y += q.vy * dt; q.r += q.vr * dt;
+  }
+  for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += dt * R * 1.15; g.a -= dt * .42; if (g.a <= 0) rings.splice(i, 1); }
+}
+function hud() {
+  const p = Math.round(S.cert * 100);
+  if (p !== shownP) { shownP = p; pctEl.textContent = p + '%'; fill.style.clipPath = `inset(0 ${100 - p}% 0 0 round 99px)`; bar.setAttribute('aria-valuenow', p); }
+  if (S.asked !== shownA) { shownA = S.asked; countEl.textContent = `${S.asked} question${S.asked === 1 ? '' : 's'} asked`; }
+}
+
+// lids are spherical caps: their edge always runs through the eye corners and bulges up (v > 0) or down (v < 0)
+function lidPath(v, up, dy) {
+  const p = R * .25, ry = Math.max(Math.abs(v), .001) * R, s = up ? -1 : 1;
+  ctx.beginPath(); ctx.moveTo(-R - p, dy);
+  if (up) ctx.ellipse(0, dy, R, ry, 0, Math.PI, v >= 0 ? TAU : 0, v < 0);
+  else ctx.ellipse(0, dy, R, ry, 0, Math.PI, v >= 0 ? 0 : TAU, v >= 0);
+  ctx.lineTo(R + p, dy); ctx.lineTo(R + p, dy + s * (R + p)); ctx.lineTo(-R - p, dy + s * (R + p)); ctx.closePath();
+}
+function edge(v, up) {
+  const ry = Math.max(Math.abs(v), .001) * R;
+  ctx.beginPath();
+  if (up) ctx.ellipse(0, 0, R, ry, 0, Math.PI, v >= 0 ? TAU : 0, v < 0);
+  else ctx.ellipse(0, 0, R, ry, 0, Math.PI, v >= 0 ? 0 : TAU, v >= 0);
+}
+function drawEye(x, y) {
+  const e = S.e, k = e.k + (-.25 - e.k) * S.b, m = e.m + (.25 - e.m) * S.b;
+  const dx = S.gx - x, dy = S.gy - y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+  const th = Math.min(.9, Math.atan2(d, R * 2.4)), ri = R * .5, off = Math.sin(th) * R * .82, ix = x + ux * off, iy = y + uy * off;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip();
+  let g = ctx.createRadialGradient(x - R * .3, y - R * .38, R * .05, x, y, R * 1.02);
+  g.addColorStop(0, '#fff'); g.addColorStop(.5, '#f6f3ff'); g.addColorStop(.83, '#ddd4f3'); g.addColorStop(1, '#a596d4');
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  const a = Math.atan2(uy, ux), sz = irisC.width / DPR, rp = ri * e.dil;
+  ctx.save(); ctx.translate(ix, iy); ctx.rotate(a); ctx.scale(Math.cos(th), 1); ctx.rotate(-a);
+  ctx.rotate(S.spin); ctx.drawImage(irisC, -sz / 2, -sz / 2, sz, sz); ctx.rotate(-S.spin);
+  g = ctx.createRadialGradient(-rp * .3, -rp * .35, rp * .1, 0, 0, rp);
+  g.addColorStop(0, '#2d2160'); g.addColorStop(1, '#07051a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rp, 0, TAU); ctx.fill();
+  ctx.lineWidth = Math.max(1, ri * .03); ctx.strokeStyle = conic(ctx, -S.spin * 1.6, 0, 0, .55, 100, 72);
+  ctx.beginPath(); ctx.arc(0, 0, rp + ctx.lineWidth / 2, 0, TAU); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.beginPath(); ctx.ellipse(ix - ri * .34, iy - ri * .38, ri * .2, ri * .13, -.6, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  ctx.beginPath(); ctx.arc(ix + ri * .26, iy + ri * .25, ri * .065, 0, TAU); ctx.fill();
+  ctx.translate(x, y); ctx.rotate(e.tilt);
+  for (const [o, al] of [[.11, .07], [.07, .1], [.035, .14]]) { ctx.fillStyle = `rgba(70,12,52,${al})`; lidPath(k, true, o * R); ctx.fill(); }
+  g = ctx.createRadialGradient(-R * .3, -R * .75, R * .1, 0, -R * .2, R * 1.3);
+  g.addColorStop(0, '#ffc6d2'); g.addColorStop(1, '#d4567a');
+  ctx.fillStyle = g; lidPath(k, true, 0); ctx.fill();
+  g = ctx.createRadialGradient(-R * .3, R * .45, R * .1, 0, R * .4, R * 1.2);
+  g.addColorStop(0, '#f8a6b9'); g.addColorStop(1, '#b4436a');
+  ctx.fillStyle = g; lidPath(m, false, 0); ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = Math.max(2, R * .028); ctx.strokeStyle = conic(ctx, S.t * .3, x, y, .9, 90, 74);
+  ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(e.tilt); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,232,238,.65)'; ctx.lineWidth = Math.max(1.5, R * .018); edge(m, false); ctx.stroke();
+  ctx.strokeStyle = '#3a1530'; ctx.lineWidth = Math.max(2, R * .04); edge(k, true); ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, R * .026);
+  for (let i = 0; i < 7; i++) {
+    const u = .2 + i * .1, sn = Math.sin(u * Math.PI), px = -R * Math.cos(u * Math.PI), py = -R * k * sn;
+    let lx = px, ly = py + (k >= 0 ? -R * .14 : R * .14);
+    const dl = Math.hypot(lx, ly) || 1, len = R * (.12 + .07 * sn), sd = px >= 0 ? 1 : -1;
+    lx /= dl; ly /= dl;
+    let qx = -ly, qy = lx;
+    if (qx * sd < 0) { qx = -qx; qy = -qy; }
+    ctx.beginPath(); ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(px + lx * len * .55, py + ly * len * .55, px + (lx + qx * .3) * len, py + (ly + qy * .3) * len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBrow(x, y) {
+  const e = S.e, L = R * .8, bw = R * .042, N = 32, pts = [];
+  const wig = e.wiggle + Math.max(0, .2 - S.cv) * 1.5, ph = REDUCE ? 0 : S.t * 7, base = y - R * 1.3 + e.browY * R;
+  for (let i = 0; i <= N; i++) {
+    const s = -1 + 2 * i / N;
+    pts.push([x + s * L, base - e.arch * R * .32 * (1 - s * s) - e.browTilt * R * .3 * s + wig * R * .055 * Math.sin(s * Math.PI * 3 + ph)]);
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = bw * 1.15;
+  BANDS.forEach((col, bi) => {
+    const o = ((BANDS.length - 1) / 2 - bi) * bw;
+    ctx.strokeStyle = col; ctx.beginPath();
+    pts.forEach(([px, py], i) => {
+      const [ax, ay] = pts[Math.max(0, i - 1)], [cx2, cy2] = pts[Math.min(N, i + 1)];
+      let nx = ay - cy2, ny = cx2 - ax;
+      const nl = Math.hypot(nx, ny) || 1;
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      if (i) ctx.lineTo(px + nx / nl * o, py + ny / nl * o); else ctx.moveTo(px + nx / nl * o, py + ny / nl * o);
+    });
+    ctx.stroke();
+  });
+}
+function drawTrail(x, y) {
+  if (S.bubA < .03 || !bub) return;
+  let sx, sy, ex, ey;
+  if (side) { sx = x + R * .95; sy = y - R * 1.05; ex = bub.x - 6; ey = bub.y + bub.h / 2 + 8; }
+  else {
+    const e = S.e, s = .78, browTop = y - R * 1.3 + e.browY * R - e.arch * R * .32 * (1 - s * s) - e.browTilt * R * .3 * s - R * .14;
+    sx = x + R * .62; sy = Math.min(y - R * 1.62, browTop - R * .05);
+    ex = clamp(x + R * .4, bub.x + 28, bub.x + bub.w - 28); ey = bub.y + bub.h + 6;
+  }
+  ctx.fillStyle = `rgba(255,250,240,${S.bubA.toFixed(3)})`;
+  for (const [f, r] of [[.22, .03], [.52, .045], [.82, .062]]) { ctx.beginPath(); ctx.arc(sx + (ex - sx) * f, sy + (ey - sy) * f, Math.max(3, R * r), 0, TAU); ctx.fill(); }
+}
+function draw() {
+  const t = S.t, mo = REDUCE ? 0 : 1, tr = S.e.tremble * R * .011 * mo;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgC, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#fff';
+  for (const [sx, sy, s, p] of stars) { ctx.globalAlpha = .45 + .45 * Math.sin(t * 1.6 + p) * mo; ctx.fillRect(sx, sy, s, s); }
+  ctx.globalAlpha = 1;
+  const x = CX + Math.sin(t * .63) * R * .02 * mo + tr * (Math.sin(t * 53) + Math.sin(t * 31.7)) / 2;
+  const y = CY + Math.sin(t * 1.25) * R * .035 * mo + tr * (Math.sin(t * 47.3) + Math.sin(t * 29.1)) / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of qs) {
+    const p = q.life / q.max, env = Math.min(1, p * 5, (1 - p) * 3) * clamp((q.y - TOPY) / 36, 0, 1) * clamp((BOTY - q.y) / 36, 0, 1);
+    if (env <= 0) continue;
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r);
+    ctx.font = `600 ${q.s}px ${FONT}`;
+    ctx.fillStyle = `hsla(${q.h},95%,72%,${(env * (q.b ? .9 : .5)).toFixed(3)})`;
+    ctx.fillText('?', 0, 0); ctx.restore();
+  }
+  const ext = R * 2.2;
+  ctx.save(); ctx.globalAlpha = .4 + .6 * S.cv; ctx.translate(x, y); ctx.rotate(t * .12 * mo); ctx.drawImage(haloC, -ext, -ext, ext * 2, ext * 2); ctx.restore();
+  ctx.lineWidth = Math.max(2, R * .02);
+  for (const g of rings) { ctx.strokeStyle = conic(ctx, g.s + t * .5, x, y, g.a.toFixed(3), 95, 70); ctx.beginPath(); ctx.arc(x, y, g.r, 0, TAU); ctx.stroke(); }
+  const j = S.jig * Math.sin(t * 34) * .07 * mo;
+  ctx.save(); ctx.translate(x, y); ctx.scale(1 + j, 1 - j); ctx.translate(-x, -y);
+  drawEye(x, y); drawBrow(x, y);
+  ctx.restore();
+  drawTrail(x, y);
+}
+function frame(now) {
+  const dt = clamp((now - last) / 1000, 0, .05);
+  last = now; S.t += dt;
+  updBlink(dt); updFace(dt); updGaze(dt); updSpeech(dt); updQs(dt); hud(); draw();
+  requestAnimationFrame(frame);
+}
+function pointer(ev) {
+  S.px = ev.clientX; S.py = ev.clientY; S.pLast = S.t; S.pType = ev.pointerType || 'mouse';
+  cv.style.cursor = Math.hypot(S.px - CX, S.py - CY) < R ? 'pointer' : 'default';
+}
+function start(data) {
+  data = data || {};
+  if (typeof data.cert === 'number') S.cert = S.cv = clamp(data.cert, 0, 1);
+  if (Number.isFinite(data.asked)) S.asked = Math.max(0, data.asked | 0);
+  setMood('neutral'); Object.assign(S.e, S.T);
+  layout();
+  for (let i = 0; i < 16; i++) { spawnAmb(); qs[qs.length - 1].life = rnd(0, 5); }
+  requestAnimationFrame(now => { last = now; requestAnimationFrame(frame); });
+}
+
+addEventListener('pointermove', pointer, { passive: true });
+addEventListener('pointerdown', pointer, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { S.pLast = -99; });
+cv.addEventListener('pointerdown', ev => { if (Math.hypot(ev.clientX - CX, ev.clientY - CY) < R * 1.05) poke(); });
+$('poke').addEventListener('click', poke);
+$('reassure').addEventListener('click', reassure);
+addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => layout()); });
+if (document.fonts) document.fonts.ready.then(() => layout());
+window.claude?.hot?.snapshot?.(() => ({ cert: S.cert, asked: S.asked }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

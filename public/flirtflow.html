@@ -1,0 +1,932 @@
+<!doctype html>
+<!--
+  FlirtFlow for President 2030: a concept landing page for a dating app whose whole pitch is
+  transparency in moderation, run as a tongue-in-cheek presidential campaign.
+  Standalone: inline CSS and JS, Google Fonts only. The page makes no network calls of its own;
+  the Vote button only keeps a counter in localStorage. Sized for the homepage carousel's
+  iframe (about 900×560, scrolls inside the frame) and for full screen.
+  Everything on the page is fictional: no real companies, people or notices.
+-->
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlirtFlow — more transparency from walled gardens</title>
+<meta name="description" content="FlirtFlow for President 2030: a concept dating app that tells you what actually happened when you get reported or banned. A parody campaign for transparency in moderation.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12163D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF4F8B'/%3E%3Cpath d='M32 47s-14-8.6-14-18.2C18 23.9 21.6 21 25.3 21c3 0 5.1 1.7 6.7 4.1 1.6-2.4 3.7-4.1 6.7-4.1 3.7 0 7.3 2.9 7.3 7.8C46 38.4 32 47 32 47z' fill='%2312163D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wdth,wght@75..112.5,400..700&family=Public+Sans:wght@400..800&display=swap">
+<script>document.documentElement.className = 'js';</script>
+<style>
+/* Palette: rally navy wall, flirt pink for the campaign, ballot gold for stars and focus,
+   poster cream for type, receipt paper and redaction ink for the documents. */
+:root {
+  --navy: #12163D;
+  --navy-2: #1C2259;
+  --line: #343C84;
+  --pink: #FF4F8B;
+  --pink-hi: #FF78A6;
+  --pink-ink: #C81E63;
+  --gold: #FFC93D;
+  --cream: #FBF6EE;
+  --soft: #DCDDF2;
+  --lilac: #B7BBE6;
+  --paper: #FCFBF7;
+  --ink: #0C0D18;
+  --grey: #ECEEF2;
+  --grey-ink: #23262E;
+  --grey-soft: #555B68;
+  --blue: #3D6BE0;
+  --display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --corp: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.76, 0, .24, 1);
+  --pad: clamp(18px, 4.5vw, 44px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--navy); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--cream);
+  font: 400 1rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: .92;
+  letter-spacing: .005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+h2 { font-size: clamp(2.2rem, 3.2vw + 1.1rem, 3.7rem); }
+h3, p, ol, ul, dl, dd { margin: 0; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+::selection { background: var(--pink); color: var(--navy); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.mail :focus-visible, .receipt :focus-visible { outline-color: var(--navy); }
+section:focus { outline: none; }
+
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--pad); }
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.eyebrow, .kicker {
+  font-family: var(--mono);
+  font-stretch: 87.5%;
+  font-weight: 600;
+  font-size: .72rem;
+  line-height: 1.45;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.eyebrow { margin-bottom: 14px; }
+
+/* ---------- Campaign strip ---------- */
+.strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 2px 16px;
+  padding: 7px var(--pad);
+  background: var(--pink);
+  color: var(--navy);
+}
+.strip-title { font: 900 1.02rem/1.25 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.strip-note {
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; font-size: .66rem;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - 36px);
+  min-height: min(calc(100svh - 36px), 840px);
+  padding: clamp(26px, 5vh, 60px) 0;
+  background: radial-gradient(circle at 84% 50%, rgba(255, 79, 139, .16), rgba(255, 79, 139, 0) 30%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "kicker pin" "title pin" "lede pin" "cta pin";
+  column-gap: clamp(20px, 4vw, 60px);
+  align-items: center;
+}
+.kicker { grid-area: kicker; align-self: end; margin-bottom: 14px; }
+.hero-title { grid-area: title; font-size: clamp(2.55rem, 5vw + .8rem, 5.6rem); line-height: .9; }
+.lede {
+  grid-area: lede;
+  max-width: 37em;
+  margin-top: clamp(14px, 2.6vh, 24px);
+  font-size: clamp(1rem, .45vw + .9rem, 1.2rem);
+  line-height: 1.55;
+  color: var(--soft);
+}
+.cta-row { grid-area: cta; display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: clamp(18px, 3.2vh, 30px); }
+.pin {
+  grid-area: pin;
+  display: block;
+  width: clamp(112px, 21vw, 250px);
+  height: auto;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 14px 18px rgba(4, 6, 24, .45));
+}
+.pin text { font-family: var(--display); font-weight: 900; fill: var(--navy); }
+.pin .pin-arc { font-size: 17px; letter-spacing: 1.3px; }
+.pin .pin-year { font-size: 19px; letter-spacing: 2px; }
+.pin .pin-word { font-size: 28px; letter-spacing: .4px; }
+.pin .pin-not { font-family: var(--mono); font-weight: 700; font-size: 10.5px; letter-spacing: 3px; fill: var(--pink-ink); }
+
+/* The signature: a word under a bar of the sentence's own ink, lifted on load. */
+.unredact { position: relative; display: inline-block; color: var(--pink); }
+.unredact::after {
+  content: "";
+  position: absolute;
+  inset: -.03em -.05em .02em; /* caps sit at .025em–.835em of the .9em line box */
+  background: var(--cream);
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+  animation: lift 1.5s var(--ease) .45s both;
+}
+@keyframes lift { 0%, 36% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+.btn {
+  display: inline-flex; align-items: center; gap: .45em;
+  min-height: 48px;
+  padding: .62em 1.05em .55em;
+  border-radius: 6px;
+  font: 800 1.14rem/1 var(--display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color .2s, box-shadow .2s;
+}
+.btn-arrow { font: 700 1em/1 var(--body); }
+.btn-pink { background: var(--pink); color: var(--navy); }
+.btn-pink:hover { background: var(--pink-hi); }
+.btn-line { color: var(--cream); box-shadow: inset 0 0 0 2px rgba(251, 246, 238, .42); }
+.btn-line:hover { box-shadow: inset 0 0 0 2px var(--cream); }
+
+/* ---------- Sections ---------- */
+.section { padding: clamp(52px, 7vw, 96px) 0; }
+.section-lead { margin-top: 16px; max-width: 34em; color: var(--lilac); }
+
+/* Why we're running: the timestamps are the argument. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+.split-intro { position: sticky; top: 24px; }
+.timeline { --tcol: 7.2rem; --tgap: 30px; position: relative; list-style: none; padding: 0; }
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 12px; bottom: 12px;
+  left: calc(var(--tcol) + var(--tgap) / 2 - 1px);
+  width: 2px;
+  background: var(--line);
+}
+.t-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tcol) minmax(0, 1fr);
+  column-gap: var(--tgap);
+  padding-bottom: 28px;
+}
+.t-item:last-child { padding-bottom: 0; }
+.t-item::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(var(--tcol) + var(--tgap) / 2 - 7px);
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--navy);
+  box-shadow: inset 0 0 0 3px var(--pink);
+}
+.t-time {
+  grid-column: 1; grid-row: 1 / span 2;
+  padding-top: 2px;
+  text-align: right;
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; font-size: .74rem; line-height: 1.5;
+  color: var(--pink);
+}
+.t-time time { display: block; white-space: nowrap; }
+.t-plus {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+.t-title {
+  grid-column: 2;
+  margin-bottom: 6px;
+  font: 800 1.55rem/1 var(--display);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.t-text { grid-column: 2; color: var(--lilac); }
+
+/* In fairness: the sincere part. */
+.section.fair { padding: clamp(44px, 7vw, 76px) 0; background: var(--navy-2); border-block: 1px solid var(--line); }
+.fair-inner { max-width: 820px; padding-left: clamp(16px, 3vw, 28px); border-left: 4px solid var(--gold); }
+.fair-title { margin-bottom: 12px; font-size: clamp(1.7rem, 2.2vw + 1rem, 2.5rem); color: var(--gold); }
+.fair-text { font-size: clamp(1.06rem, .7vw + .9rem, 1.3rem); line-height: 1.55; color: var(--cream); }
+
+/* ---------- Same report, two notices ---------- */
+.setup { margin-top: 16px; color: var(--lilac); }
+.switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 20px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--navy-2);
+}
+.no-js .switch { display: none; }
+.tab {
+  min-height: 48px;
+  padding: 12px 10px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cream);
+  font: 800 1.16rem/1 var(--display);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.tab:hover { background: rgba(251, 246, 238, .1); }
+.tab-big[aria-selected="true"] { background: var(--grey); color: var(--grey-ink); }
+.tab-ff[aria-selected="true"] { background: var(--pink); color: var(--navy); }
+.fine {
+  margin-top: 14px;
+  font-family: var(--mono); font-stretch: 87.5%; font-size: .66rem; line-height: 1.6;
+  letter-spacing: .03em;
+  color: var(--lilac);
+}
+
+.stage { display: grid; container-type: inline-size; filter: drop-shadow(0 18px 26px rgba(4, 6, 24, .5)); }
+.no-js .stage { gap: 28px; }
+.no-js .panel[hidden] { display: block; }
+.js .stage > .panel { grid-area: 1 / 1; }
+.js .stage > .panel[hidden] { display: block; visibility: hidden; }
+.panel:focus-visible { outline-offset: 5px; border-radius: 14px; }
+
+.facts { display: grid; gap: 9px; }
+.fact {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: baseline;
+}
+.fact dt {
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; font-size: .63rem; line-height: 1.5;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@container (max-width: 420px) {
+  .fact { grid-template-columns: minmax(0, 1fr); row-gap: 1px; }
+}
+
+/* The big apps: a sterile inbox. */
+.mail {
+  position: relative;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--grey);
+  color: var(--grey-ink);
+  font: 400 .92rem/1.5 var(--corp);
+}
+.mail::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.mail.is-looping::before { animation: loading .8s ease-out both; }
+.mail.is-looping .letter { animation: reload .8s ease both; }
+@keyframes loading { 0% { transform: scaleX(0); opacity: 1; } 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes reload { 0% { opacity: 1; } 30% { opacity: .15; } 100% { opacity: 1; } }
+.mail-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 10px; }
+.mail-folder { font-size: 1rem; font-weight: 700; }
+.mail-new { padding: 2px 9px; border-radius: 999px; background: var(--blue); color: #fff; font-size: .72rem; font-weight: 700; }
+.inbox { list-style: none; padding: 0; overflow: hidden; border-radius: 10px; background: #fff; }
+.inbox li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 1px;
+  padding: 9px 12px;
+}
+.inbox li + li { border-top: 1px solid #E2E5EB; }
+.inbox .is-open { background: #EEF3FF; }
+.dot { grid-row: 1 / span 2; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.sender { font-size: .84rem; font-weight: 700; }
+.stamp {
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 700; font-size: .72rem; line-height: 1.3;
+  white-space: nowrap;
+}
+.subject { grid-column: 2 / -1; overflow: hidden; font-size: .88rem; color: #3A3F4B; white-space: nowrap; text-overflow: ellipsis; }
+.gap-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 6px 10px;
+  margin: 9px 4px 11px;
+  font-size: .8rem;
+  color: var(--grey-soft);
+}
+.gap-badge {
+  padding: 5px 8px 4px;
+  border-radius: 4px;
+  background: var(--pink);
+  color: var(--navy);
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 700; font-size: .66rem; line-height: 1;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.letter { padding: 14px 16px; border-radius: 10px; background: #fff; }
+.letter-subject { margin-bottom: 8px; font-size: 1.02rem; font-weight: 700; line-height: 1.3; }
+.letter p { color: #3A3F4B; }
+.letter p + p { margin-top: 7px; }
+.mail-label {
+  margin: 14px 6px 8px;
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 700; font-size: .64rem; line-height: 1.4;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--grey-soft);
+}
+.mail .facts { padding: 14px 16px; border-radius: 10px; background: #fff; }
+.mail .fact dt { color: var(--grey-soft); }
+.bar {
+  position: relative;
+  display: inline-block;
+  width: var(--w, 10ch);
+  max-width: 100%;
+  height: 1.05em;
+  vertical-align: -.16em;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.appeal {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #fff;
+  font: 600 .88rem/1.2 var(--corp);
+  cursor: pointer;
+}
+.appeal:hover { background: #2F59C4; }
+.appeal-status { display: block; font-size: .8rem; line-height: 1.45; color: var(--grey-soft); }
+.appeal-status:not(:empty) { margin-top: 8px; }
+
+/* FlirtFlow: a receipt, printed by a person. */
+.receipt {
+  --zz: 8px;
+  --rule: 2px dashed rgba(12, 13, 24, .28);
+  padding: 20px clamp(16px, 5cqi, 28px) calc(22px + var(--zz));
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono); font-stretch: 87.5%; font-size: .78rem; line-height: 1.6;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+}
+.rc-head { padding-bottom: 12px; border-bottom: var(--rule); text-align: center; }
+.rc-logo { font: 900 2.1rem/1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.rc-heart { color: var(--pink-ink); }
+.rc-kind { margin-top: 6px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.rc-times { margin-top: 12px; padding: 0; list-style: none; }
+.rc-times li { display: flex; gap: 12px; }
+.rc-times time { flex: none; font-weight: 700; }
+.rc-gap { margin-top: 6px; font-weight: 700; color: var(--pink-ink); }
+.rc-note { margin: 12px 0 14px; padding-top: 12px; border-top: var(--rule); font: 400 .95rem/1.5 var(--body); }
+.receipt .fact dt { color: #50556A; }
+.fact-decision dd { font-weight: 700; }
+.rc-thanks {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: var(--rule);
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.barcode {
+  width: min(230px, 75%);
+  height: 34px;
+  margin: 10px auto 0;
+  background: repeating-linear-gradient(90deg,
+    var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px,
+    var(--ink) 8px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px,
+    var(--ink) 16px 18px, transparent 18px 21px);
+}
+/* The same bar, in the text's own ink, lifts off each value when FlirtFlow is chosen. */
+.ink {
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 0 / 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.is-revealing .ink { animation: lift-ink .95s var(--ease) both; animation-delay: calc(var(--i, 0) * 85ms + 100ms); }
+@keyframes lift-ink { 0%, 32% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+
+/* ---------- The platform ---------- */
+.planks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 34px;
+  padding: 0;
+  list-style: none;
+}
+.plank {
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--pink);
+  border-radius: 6px 6px 12px 12px;
+  background: var(--navy-2);
+}
+.replaces {
+  margin-bottom: 12px;
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 500; font-size: .66rem; line-height: 1.5;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--lilac);
+}
+.replaces s { text-decoration-color: var(--pink); text-decoration-thickness: 2px; }
+.plank-title {
+  margin-bottom: 8px;
+  font: 800 1.75rem/1 var(--display);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.plank-text { color: var(--lilac); }
+.plank-pipe {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--mono); font-stretch: 87.5%; font-size: .68rem; line-height: 1.6;
+  color: var(--soft);
+}
+
+/* ---------- The ballot ---------- */
+.ballot {
+  text-align: center;
+  background: radial-gradient(ellipse 46% 38% at 50% 56%, rgba(255, 79, 139, .2), rgba(255, 79, 139, 0));
+}
+.ballot-stars { margin-bottom: 14px; font-size: 1.1rem; letter-spacing: .6em; color: var(--gold); }
+.ballot-title { font-size: clamp(2.6rem, 6vw + .6rem, 5.6rem); }
+.ballot-title span { color: var(--pink); }
+.ballot-sub { max-width: 32em; margin: 18px auto 0; color: var(--lilac); }
+.vote {
+  margin-top: 32px;
+  padding: .5em 1.3em .44em;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pink);
+  color: var(--navy);
+  font: 900 clamp(1.7rem, 2.6vw + 1rem, 2.6rem)/1 var(--display);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  box-shadow: 0 7px 0 #A3184F, 0 16px 30px rgba(4, 6, 24, .45);
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s, background-color .2s;
+}
+.vote:hover { background: var(--pink-hi); }
+.vote:active { transform: translateY(5px); box-shadow: 0 2px 0 #A3184F, 0 8px 18px rgba(4, 6, 24, .45); }
+.vote-result {
+  max-width: 30em;
+  margin: 0 auto;
+  font-size: clamp(1.08rem, .6vw + .95rem, 1.3rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--cream);
+}
+.vote-result:not(:empty) { margin-top: 30px; }
+.vote-result.is-new { animation: pop .5s var(--ease) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.vote-tally {
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.vote-tally:not(:empty) { margin-top: 10px; }
+.pipeline {
+  max-width: 36em;
+  margin: 22px auto 0;
+  font-family: var(--mono); font-stretch: 87.5%; font-size: .68rem; line-height: 1.6;
+  color: var(--lilac);
+}
+
+/* ---------- Paid for by ---------- */
+.foot { padding: 0 0 48px; }
+.paid {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border: 2px solid rgba(183, 187, 230, .6);
+  font-family: var(--mono); font-stretch: 87.5%; font-weight: 500; font-size: .7rem; line-height: 1.65;
+  text-align: center;
+  color: var(--lilac);
+}
+.paid p + p { margin-top: 6px; }
+.paid strong { color: var(--cream); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .split-intro { position: static; }
+}
+@media (max-width: 640px) {
+  .hero {
+    min-height: 0;
+    padding: 30px 0 56px;
+    background: radial-gradient(circle at 88% 12%, rgba(255, 79, 139, .18), rgba(255, 79, 139, 0) 36%);
+  }
+  .hero-grid { grid-template-areas: "kicker pin" "title title" "lede lede" "cta cta"; }
+  .kicker { align-self: center; margin-bottom: 10px; }
+  .pin { width: 104px; margin: 0 -4px 12px 0; }
+}
+@media (max-width: 560px) {
+  .timeline { --tcol: 0px; --tgap: 0px; padding-left: 30px; }
+  .timeline::before { left: 6px; }
+  .t-item { grid-template-columns: minmax(0, 1fr); }
+  .t-item::before { left: -30px; top: 2px; }
+  .t-time { grid-column: 1; grid-row: auto; padding: 0 0 6px; text-align: left; }
+  .t-time time { display: inline; }
+  .t-plus { margin: 0 6px; }
+  .t-title, .t-text { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="strip">
+  <p class="strip-title"><span aria-hidden="true">★ </span>FlirtFlow for President 2030<span aria-hidden="true"> ★</span></p>
+  <p class="strip-note">A concept · a parody</p>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <p class="kicker">The FlirtFlow 2030 platform, in one sentence</p>
+      <h1 class="hero-title" id="hero-title">More <span class="unredact">transparency</span> from walled gardens and data pipelines.</h1>
+      <p class="lede">Right now you could be talking to your future wife on one of the big apps and get banned for no reason, because someone else said something that may or may not have had any truth in it. So here is FlirtFlow: a dating app that tells you what actually happened.</p>
+      <p class="cta-row">
+        <a class="btn btn-pink" href="#notices">Compare the ban notices <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="btn btn-line" href="#ballot">Go to the ballot <span class="btn-arrow" aria-hidden="true">↓</span></a>
+      </p>
+      <svg class="pin" viewBox="0 0 200 200" role="img" aria-labelledby="pin-title">
+        <title id="pin-title">Campaign button: FlirtFlow for President, 2030. People, not buttons.</title>
+        <defs>
+          <path id="pin-arc-top" d="M 23 100 A 77 77 0 0 1 177 100"/>
+          <path id="pin-arc-bottom" d="M 12 100 A 88 88 0 0 0 188 100"/>
+          <radialGradient id="pin-shine" cx="32%" cy="24%" r="80%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="99" fill="#FF4F8B"/>
+        <circle cx="100" cy="100" r="97" fill="none" stroke="#12163D" stroke-opacity=".22" stroke-width="3"/>
+        <circle cx="100" cy="100" r="66" fill="#FBF6EE"/>
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#12163D" stroke-opacity=".18" stroke-width="2"/>
+        <text class="pin-arc"><textPath href="#pin-arc-top" startOffset="50%" text-anchor="middle">FLIRTFLOW FOR PRESIDENT</textPath></text>
+        <text class="pin-year"><textPath href="#pin-arc-bottom" startOffset="50%" text-anchor="middle">★ 2030 ★</textPath></text>
+        <text class="pin-word" x="100" y="88" text-anchor="middle">PEOPLE,</text>
+        <line x1="60" y1="101.5" x2="80" y2="101.5" stroke="#C81E63" stroke-width="2"/>
+        <line x1="120" y1="101.5" x2="140" y2="101.5" stroke="#C81E63" stroke-width="2"/>
+        <text class="pin-not" x="101.5" y="105.5" text-anchor="middle">NOT</text>
+        <text class="pin-word" x="100" y="133" text-anchor="middle">BUTTONS</text>
+        <circle cx="100" cy="100" r="99" fill="url(#pin-shine)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section" id="record" aria-labelledby="record-title">
+    <div class="wrap split">
+      <div class="split-intro">
+        <p class="eyebrow">Why we’re running</p>
+        <h2 id="record-title">One report. Three seconds. No human.</h2>
+        <p class="section-lead">How a ban plays out on the big apps right now, going by the timestamps on the emails.</p>
+      </div>
+      <ol class="timeline">
+        <li class="t-item">
+          <p class="t-time"><time datetime="23:42:04">11:42:04 PM</time></p>
+          <h3 class="t-title">One unverified report</h3>
+          <p class="t-text">You’re three days into the best conversation of your year, maybe with your future wife, when someone else reports you. It may or may not have had any truth in it. Nobody checks.</p>
+        </li>
+        <li class="t-item">
+          <p class="t-time"><time datetime="23:42:07">11:42:07 PM</time><span class="t-plus"><span aria-hidden="true">+3 s</span><span class="sr">three seconds later:</span></span><time datetime="23:42:10">11:42:10 PM</time></p>
+          <h3 class="t-title">Banned in three seconds</h3>
+          <p class="t-text">Two emails: “We’re reviewing your account,” then “Your account has been banned.” Going by the timestamps, there was clearly no human review. Your conversation ends mid-sentence.</p>
+        </li>
+        <li class="t-item">
+          <p class="t-time">Next morning</p>
+          <h3 class="t-title">A boilerplate log</h3>
+          <p class="t-text">The notice says you “violated our Community Guidelines.” Which rule? Which message? When? Not a word about what actually happened.</p>
+        </li>
+        <li class="t-item">
+          <p class="t-time">Days 2 to 30</p>
+          <h3 class="t-title">An appeal that goes nowhere</h3>
+          <p class="t-text">The appeal process is completely nonfunctional. The form sends you to the help center, and the help center sends you back to the form.</p>
+        </li>
+        <li class="t-item">
+          <p class="t-time">Every day</p>
+          <h3 class="t-title">Buttons, not people</h3>
+          <p class="t-text">Instead of treating you like a person, they just want you to click buttons. And they don’t care.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section fair" aria-labelledby="fair-title">
+    <div class="wrap">
+      <div class="fair-inner">
+        <h2 class="fair-title" id="fair-title">In fairness</h2>
+        <p class="fair-text">Dating apps help solve a genuinely difficult problem, and people love them. We do too. The people who run them are probably doing their best with an impossible pile of reports. We’re not asking anyone to burn anything down. We’re asking for more user feedback and more representation: a say for the people on the other side of the ban button.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notices" aria-labelledby="notices-title">
+    <div class="wrap split">
+      <div class="split-intro">
+        <p class="eyebrow">Same report, two notices</p>
+        <h2 id="notices-title">What actually happened?</h2>
+        <p class="setup">Someone you stopped talking to last week reports a message you sent them. Meanwhile, you’re three days into a great conversation with Sam. Choose who handles the report:</p>
+        <div class="switch" role="tablist" aria-label="Who handles the report">
+          <button type="button" class="tab tab-big" role="tab" id="tab-big" aria-controls="panel-big" aria-selected="true">The big apps</button>
+          <button type="button" class="tab tab-ff" role="tab" id="tab-ff" aria-controls="panel-ff" aria-selected="false" tabindex="-1">FlirtFlow <span aria-hidden="true">♥</span></button>
+        </div>
+        <p class="fine">Illustrative. The names, messages and times are made up.</p>
+      </div>
+
+      <div class="stage">
+        <div class="panel" id="panel-big" role="tabpanel" aria-labelledby="tab-big" tabindex="0">
+          <div class="mail">
+            <div class="mail-top"><span class="mail-folder">Inbox</span><span class="mail-new">2 new</span></div>
+            <ul class="inbox">
+              <li>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="sender">Trust &amp; Safety</span>
+                <time class="stamp" datetime="23:42:07">11:42:07 PM</time>
+                <span class="subject">We’re reviewing your account</span>
+              </li>
+              <li class="is-open">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="sender">Trust &amp; Safety</span>
+                <time class="stamp" datetime="23:42:10">11:42:10 PM</time>
+                <span class="subject">Your account has been banned</span>
+              </li>
+            </ul>
+            <p class="gap-note"><span class="gap-badge">3 seconds apart</span> That was the whole review.</p>
+            <div class="letter">
+              <h3 class="letter-subject">Your account has been banned</h3>
+              <p>Hi there,</p>
+              <p>After a careful review, we’ve determined that your account violated our Community Guidelines. As a result, your account has been permanently banned. This decision is final.</p>
+              <p>For more information, please visit our Help Center.</p>
+              <p>The Team</p>
+            </div>
+            <p class="mail-label">What the notice doesn’t say</p>
+            <dl class="facts">
+              <div class="fact"><dt>Report category</dt><dd><span class="bar" style="--w:10ch"><span class="sr">Not disclosed</span></span></dd></div>
+              <div class="fact"><dt>The message</dt><dd><span class="bar" style="--w:26ch"><span class="sr">Not disclosed</span></span></dd></div>
+              <div class="fact"><dt>Sent</dt><dd><span class="bar" style="--w:15ch"><span class="sr">Not disclosed</span></span></dd></div>
+              <div class="fact"><dt>Rule</dt><dd>“Community Guidelines.” All of them, apparently.</dd></div>
+              <div class="fact"><dt>Reviewed by</dt><dd><span class="bar" style="--w:7ch"><span class="sr">Not disclosed</span></span></dd></div>
+              <div class="fact"><dt>Review time</dt><dd>3 seconds, going by the timestamps</dd></div>
+              <div class="fact"><dt>Decision</dt><dd>Permanently banned. Your chat with Sam now reads “This conversation is no longer available.”</dd></div>
+              <div class="fact"><dt>Appeal</dt><dd><button type="button" class="appeal" id="appeal">Appeal this decision</button><span class="appeal-status" id="appeal-status" role="status"></span></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-ff" role="tabpanel" aria-labelledby="tab-ff" tabindex="0" hidden>
+          <div class="receipt">
+            <div class="rc-head">
+              <p class="rc-logo">FlirtFlow <span class="rc-heart" aria-hidden="true">♥</span></p>
+              <p class="rc-kind">Moderation receipt · Case FF-2030-0412</p>
+            </div>
+            <ul class="rc-times">
+              <li><time datetime="23:42:04">11:42:04 PM</time><span>Report received. Marisol has it.</span></li>
+              <li><time datetime="23:58:42">11:58:42 PM</time><span>Decision sent to you</span></li>
+            </ul>
+            <p class="rc-gap">16 min 38 s apart: long enough to read the whole thread.</p>
+            <p class="rc-note">Someone reported a message you sent. A person read it, in context. Here’s everything she saw and decided.</p>
+            <dl class="facts">
+              <div class="fact"><dt>Report category</dt><dd><span class="ink" style="--i:0">Harassment</span></dd></div>
+              <div class="fact"><dt>The message</dt><dd><span class="ink" style="--i:1">“I had fun talking, but I don’t think we’re right for each other. Good luck out there!”</span></dd></div>
+              <div class="fact"><dt>Sent</dt><dd><span class="ink" style="--i:2">Wed, Dec 2, 8:15 PM, to the person who reported it</span></dd></div>
+              <div class="fact"><dt>Rule</dt><dd><span class="ink" style="--i:3">4.2 Harassment: insults, threats, or messages after someone asks you to stop</span></dd></div>
+              <div class="fact"><dt>Reviewed by</dt><dd><span class="ink" style="--i:4">Marisol, a human. She read all 41 messages in that thread.</span></dd></div>
+              <div class="fact"><dt>Review time</dt><dd><span class="ink" style="--i:5">16 min 38 s</span></dd></div>
+              <div class="fact fact-decision"><dt>Decision</dt><dd><span class="ink" style="--i:6">Not upheld. A polite goodbye isn’t harassment. No action on your account, and your chat with Sam is still open. Sam just wrote: “so… dumplings on Saturday?”</span></dd></div>
+              <div class="fact"><dt>Appeal by</dt><dd><span class="ink" style="--i:7">Sat, Dec 12, 6:00 PM. Either of you can appeal, and a different person answers in writing within 48 hours.</span></dd></div>
+            </dl>
+            <p class="rc-thanks">Thanks for being a person <span aria-hidden="true">♥</span></p>
+            <div class="barcode" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="platform" aria-labelledby="platform-title">
+    <div class="wrap">
+      <p class="eyebrow">The platform</p>
+      <h2 id="platform-title">Four promises. None of them radical. All of them overdue.</h2>
+      <ul class="planks">
+        <li class="plank">
+          <p class="replaces">Replaces <s>“You violated our Community Guidelines.”</s></p>
+          <h3 class="plank-title">Tell you what happened</h3>
+          <p class="plank-text">With actual information: the report category, the content in question, when it happened and which rule it broke. Not a boilerplate log.</p>
+        </li>
+        <li class="plank">
+          <p class="replaces">Replaces <s>two emails, three seconds apart</s></p>
+          <h3 class="plank-title">A named human reviews every ban</h3>
+          <p class="plank-text">A person reads the conversation before anyone gets banned. Their first name and how long the review took go on your notice.</p>
+        </li>
+        <li class="plank">
+          <p class="replaces">Replaces <s>the appeal loop</s></p>
+          <h3 class="plank-title">An appeal that works</h3>
+          <p class="plank-text">A real person, a deadline and a written answer. Not a button that sends you back to the help center.</p>
+        </li>
+        <li class="plank">
+          <p class="replaces">Replaces <s>the black box</s></p>
+          <h3 class="plank-title">Your data pipeline, visible</h3>
+          <p class="plank-text">What we collected, what it fed and who saw it, in plain language, whenever you ask.</p>
+          <p class="plank-pipe">For example: your photos → identity check → deleted after 24 hours. Seen by: nobody.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section ballot" id="ballot" aria-labelledby="ballot-title">
+    <div class="wrap">
+      <p class="ballot-stars" aria-hidden="true">★★★</p>
+      <h2 class="ballot-title" id="ballot-title">FlirtFlow for President <span>2030</span></h2>
+      <p class="ballot-sub">Endorsed by everyone who ever got two emails three seconds apart.</p>
+      <button type="button" class="vote" id="vote">Vote FlirtFlow</button>
+      <p class="vote-result" id="vote-result" role="status"></p>
+      <p class="vote-tally" id="vote-tally"></p>
+      <p class="pipeline">This button’s data pipeline: your click → a counter saved in this browser → a thank-you note on this page. Nothing is sent anywhere.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="paid">
+      <p><strong>Paid for by nobody.</strong> Not authorized by any candidate, committee or dating app.</p>
+      <p>A concept. FlirtFlow isn’t a real app (yet). This page is a parody: the notices, names and timestamps are made up, and “the big apps” doesn’t mean any one company.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const canAnimate = () => !reducedMotion.matches;
+  // Restart a one-shot CSS animation by toggling its class.
+  const replay = (element, className) => {
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  };
+
+  // In-page links scroll this document only. Inside the homepage carousel's iframe, a plain
+  // #hash jump can scroll the parent page as well.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const target = document.getElementById(link.getAttribute('href').slice(1));
+    if (!target) return;
+    event.preventDefault();
+    const top = target.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top, behavior: canAnimate() ? 'smooth' : 'auto' });
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+
+  // Same report, two notices: tabs. Choosing FlirtFlow lifts the bars off its receipt.
+  const tabs = Array.from(document.querySelectorAll('.switch [role="tab"]'));
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+  const select = (index, moveFocus) => {
+    tabs.forEach((tab, i) => {
+      const selected = i === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panels[i].hidden = !selected;
+    });
+    if (moveFocus) tabs[index].focus();
+    if (panels[index].id === 'panel-ff' && canAnimate()) replay(panels[index], 'is-revealing');
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i, false));
+    tab.addEventListener('keydown', (event) => {
+      const last = tabs.length - 1;
+      const next = {
+        ArrowRight: i === last ? 0 : i + 1,
+        ArrowLeft: i === 0 ? last : i - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next, true);
+    });
+  });
+
+  // The big apps' appeal button: it "reloads" and you're back where you started.
+  const mail = document.querySelector('.mail');
+  const appealButton = document.getElementById('appeal');
+  const appealStatus = document.getElementById('appeal-status');
+  const autoReplies = [
+    'Thanks! Your appeal has been submitted.',
+    'Have you tried our Help Center?',
+    'Our Help Center recommends submitting an appeal.',
+    'This decision is final.',
+  ];
+  let appeals = 0;
+  appealButton.addEventListener('click', () => {
+    appeals += 1;
+    const reply = autoReplies[(appeals - 1) % autoReplies.length];
+    appealStatus.textContent = `Appeal ${appeals} sent. Auto-reply: “${reply}” You’re back on the same page. Replies from a human: 0.`;
+    if (canAnimate()) replay(mail, 'is-looping');
+  });
+
+  // Vote FlirtFlow: a counter in localStorage. Nothing leaves the page.
+  const STORAGE_KEY = 'flirtflow-votes';
+  const voteButton = document.getElementById('vote');
+  const voteResult = document.getElementById('vote-result');
+  const voteTally = document.getElementById('vote-tally');
+  const readVotes = () => {
+    try {
+      return Math.max(0, parseInt(window.localStorage.getItem(STORAGE_KEY), 10) || 0);
+    } catch (error) {
+      return 0;
+    }
+  };
+  const saveVotes = (count) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(count));
+    } catch (error) {
+      // Storage is off (private mode, blocked cookies): the count lasts until the page reloads.
+    }
+  };
+  const voteMessage = (count) => {
+    if (count === 1) return 'Your vote has been counted. By a human. Her name is Dana and it took her 4 minutes.';
+    if (count === 2) return 'Your second vote has been counted. Dana noticed it came from the same browser. She counted it anyway and wrote down why.';
+    if (count === 3) return 'Vote three, counted. Dana says you can appeal her count until Saturday at 6:00 PM. She’ll answer in writing.';
+    return `Vote ${count}, counted by Dana in 4 minutes, like always. She’d like everyone to know it can be done.`;
+  };
+  let votes = readVotes();
+  const showTally = () => {
+    voteTally.textContent = votes > 0 ? `Votes counted from this browser: ${votes}` : '';
+  };
+  voteButton.addEventListener('click', () => {
+    votes = Math.max(votes, readVotes()) + 1;
+    saveVotes(votes);
+    voteResult.textContent = voteMessage(votes);
+    showTally();
+    if (canAnimate()) replay(voteResult, 'is-new');
+  });
+  showTally();
+})();
+</script>
+</body>
+</html>

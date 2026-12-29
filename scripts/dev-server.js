@@ -7,8 +7,10 @@ import {readFile, stat} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {createPGliteDatabase, pgliteDataDir} from '../src/db-pglite.js';
 import {createRuntime} from '../src/runtime.js';
+import {createDailyQuestHandler} from '../src/daily-quest.js';
 
 const root = process.cwd();
+const dailyQuest = createDailyQuestHandler();
 const dist = resolve(root, 'dist');
 const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'};
 
@@ -46,7 +48,8 @@ const server = createServer(async (req, res) => {
   for (const [name, value] of Object.entries(req.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
   const init = {method: req.method, headers};
   if (chunks.length) init.body = Buffer.concat(chunks);
-  const response = await runtime.app(new Request(url, init), req.socket.remoteAddress || 'local');
+  const request = new Request(url, init);
+  const response = url.pathname === '/api/daily-quest' ? await dailyQuest(request) : await runtime.app(request, req.socket.remoteAddress || 'local');
   const out = {};
   response.headers.forEach((value, name) => { if (name !== 'set-cookie') out[name] = value; });
   const cookies = response.headers.getSetCookie?.() ?? [];

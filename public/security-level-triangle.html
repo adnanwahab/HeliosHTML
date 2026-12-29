@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>311 Security Level Triangle</title>
+<!-- Converted from a Claude Design page: the Design markup is in <template data-dc>, and
+     ./dc-lite.js renders it with the logic script at the end of the body. The board is a
+     fixed 1280×840 design, so the last script zooms it to fit the window. -->
+<script src="./dc-lite.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1115;min-height:100vh;display:grid;place-items:center}
+[data-dc-root]>div{zoom:var(--fit,1)}
+a{color:#FFD666}a:hover{color:#FFE7A3}
+button{font:inherit;margin:0}
+.stripe{cursor:pointer;transition:background-color .25s ease,color .25s ease}
+.stripe:hover{filter:brightness(1.12)}
+.stripe:focus-visible{outline:none;filter:brightness(1.3)}
+.stripe:focus-visible span{text-decoration:underline;text-underline-offset:5px}
+.row{cursor:pointer;transition:background-color .25s ease,border-color .25s ease}
+.row:hover{filter:brightness(1.15)}
+.row:focus-visible{outline:2px solid #F2F2EE;outline-offset:3px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="width: 1280px; height: 840px; box-sizing: border-box; padding: 80px; background: #0F1115; color: #F2F2EE; font-family: Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 88px">
+
+<div role="group" aria-label="Security level triangle" style="width: 600px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="filter: {{ red.glow }}; transition: filter .3s ease">
+<button type="button" class="stripe" aria-pressed="{{ red.on }}" onClick="{{ red.pick }}" style="width: 189.2px; height: 164px; border: 0; padding: 0 0 16px; clip-path: path('M 87.6 12.1 Q 94.6 0 101.6 12.1 L 189.2 164 L 0 164 Z'); background: {{ red.bg }}; color: {{ red.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase">Red</span>
+<span style="max-width: 112px; font-size: 13px; line-height: 17px; font-weight: 500; text-align: center">Onsite, gloved analysis</span>
+</button>
+</div>
+<div style="filter: {{ yellow.glow }}; transition: filter .3s ease">
+<button type="button" class="stripe" aria-pressed="{{ yellow.on }}" onClick="{{ yellow.pick }}" style="width: 394.6px; height: 164px; border: 0; padding: 0; clip-path: polygon(94.6px 0, 300px 0, 100% 100%, 0 100%); background: {{ yellow.bg }}; color: {{ yellow.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase">Yellow</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 500">Onsite analysis</span>
+</button>
+</div>
+<div style="filter: {{ green.glow }}; transition: filter .3s ease">
+<button type="button" class="stripe" aria-pressed="{{ green.on }}" onClick="{{ green.pick }}" style="width: 600px; height: 164px; border: 0; padding: 0; clip-path: path('M 94.6 0 L 505.4 0 L 594 153.6 Q 600 164 588 164 L 12 164 Q 0 164 6 153.6 Z'); background: {{ green.bg }}; color: {{ green.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase">Green</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 500">Public anonymized</span>
+</button>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 30px">
+<div aria-live="polite" style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #A9AFBA">311 Service Requests · Security level</p>
+<h1 style="margin: 0; min-height: 88px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.015em; color: {{ curTint }}">{{ curName }}</h1>
+<p style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; color: #A9AFBA">
+<span aria-hidden="true" style="width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: {{ curTint }}; animation: pulse 1.8s ease-in-out infinite"></span>
+<span><span style="font-weight: 600; color: {{ curTint }}">{{ curWord }}</span> · selected level</span>
+</p>
+</div>
+
+<div role="group" aria-label="Security levels" style="display: flex; flex-direction: column; gap: 10px">
+<button type="button" class="row" aria-pressed="{{ red.on }}" onClick="{{ red.pick }}" style="display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; border: 1.5px solid {{ red.rowBorder }}; background: {{ red.rowBg }}; color: #F2F2EE; text-align: left">
+<svg width="24" height="21" viewBox="0 0 24 21" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 0L15.43 6H8.57Z" fill="#D7263D"></path><path d="M7.71 7.5H16.29L19.71 13.5H4.29Z" fill="#2A2F38"></path><path d="M3.43 15H20.57L24 21H0Z" fill="#2A2F38"></path></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: baseline; gap: 10px">
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Onsite, gloved analysis</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FF8A8C">Red</span>
+<sc-if value="{{ red.on }}" hint-placeholder-val="{{ false }}">
+<span style="margin-left: auto; flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: #FF8A8C; color: #14161B; font-size: 12px; line-height: 16px; font-weight: 600">Selected</span>
+</sc-if>
+</span>
+<span style="font-size: 14px; line-height: 20px; color: #A9AFBA">The most sensitive records. Onsite only, with the strictest handling rules.</span>
+</span>
+</button>
+
+<button type="button" class="row" aria-pressed="{{ yellow.on }}" onClick="{{ yellow.pick }}" style="display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; border: 1.5px solid {{ yellow.rowBorder }}; background: {{ yellow.rowBg }}; color: #F2F2EE; text-align: left">
+<svg width="24" height="21" viewBox="0 0 24 21" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 0L15.43 6H8.57Z" fill="#2A2F38"></path><path d="M7.71 7.5H16.29L19.71 13.5H4.29Z" fill="#FFC83D"></path><path d="M3.43 15H20.57L24 21H0Z" fill="#2A2F38"></path></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: baseline; gap: 10px">
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Onsite analysis</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FFD666">Yellow</span>
+<sc-if value="{{ yellow.on }}" hint-placeholder-val="{{ true }}">
+<span style="margin-left: auto; flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: #FFD666; color: #14161B; font-size: 12px; line-height: 16px; font-weight: 600">Selected</span>
+</sc-if>
+</span>
+<span style="font-size: 14px; line-height: 20px; color: #A9AFBA">Sensitive records. Analysis happens onsite only.</span>
+</span>
+</button>
+
+<button type="button" class="row" aria-pressed="{{ green.on }}" onClick="{{ green.pick }}" style="display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; border: 1.5px solid {{ green.rowBorder }}; background: {{ green.rowBg }}; color: #F2F2EE; text-align: left">
+<svg width="24" height="21" viewBox="0 0 24 21" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 0L15.43 6H8.57Z" fill="#2A2F38"></path><path d="M7.71 7.5H16.29L19.71 13.5H4.29Z" fill="#2A2F38"></path><path d="M3.43 15H20.57L24 21H0Z" fill="#2FB36B"></path></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: baseline; gap: 10px">
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Public anonymized</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #5FD593">Green</span>
+<sc-if value="{{ green.on }}" hint-placeholder-val="{{ false }}">
+<span style="margin-left: auto; flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: #5FD593; color: #14161B; font-size: 12px; line-height: 16px; font-weight: 600">Selected</span>
+</sc-if>
+</span>
+<span style="font-size: 14px; line-height: 20px; color: #A9AFBA">Anonymized records anyone can use, like the 311 Service Requests dataset on NYC Open Data.</span>
+</span>
+</button>
+</div>
+
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #8A909C">Select a stripe or a level to highlight it.</p>
+</div>
+</div>
+</template>
+<script data-dc-script data-props='{"level":{"editor":"enum","options":["green","yellow","red"],"default":"yellow","tsType":"string","section":"Level"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  componentDidUpdate(prev) {
+    if (prev && prev.level !== this.props.level && this.state && this.state.level) {
+      this.setState({ level: null });
+    }
+  }
+  renderVals() {
+    const s = this.state || {};
+    const C = {
+      red: { name: 'Onsite, gloved analysis', word: 'Red', fill: '#D7263D', ink: '#FFFFFF', dim: '#4D1A20', tint: '#FF8A8C', glow: 'rgba(215, 38, 61, .55)' },
+      yellow: { name: 'Onsite analysis', word: 'Yellow', fill: '#FFC83D', ink: '#14161B', dim: '#4A3C12', tint: '#FFD666', glow: 'rgba(255, 200, 61, .45)' },
+      green: { name: 'Public anonymized', word: 'Green', fill: '#2FB36B', ink: '#0F1115', dim: '#143A25', tint: '#5FD593', glow: 'rgba(47, 179, 107, .5)' }
+    };
+    let level = s.level || this.props.level || 'yellow';
+    if (!C[level]) level = 'yellow';
+    const band = (key) => {
+      const c = C[key];
+      const on = key === level;
+      return {
+        on: on,
+        bg: on ? c.fill : c.dim,
+        fg: on ? c.ink : c.tint,
+        glow: on ? 'drop-shadow(0 0 28px ' + c.glow + ')' : 'none',
+        rowBorder: on ? c.tint : '#262B34',
+        rowBg: on ? c.dim : 'transparent',
+        pick: () => this.setState({ level: key })
+      };
+    };
+    const cur = C[level];
+    return {
+      red: band('red'),
+      yellow: band('yellow'),
+      green: band('green'),
+      curName: cur.name,
+      curWord: cur.word,
+      curTint: cur.tint
+    };
+  }
+}
+</script>
+<script>
+(() => {
+  // Zoom the 1280×840 board to fit the window, never past its design size.
+  const fit = () => document.documentElement.style.setProperty('--fit',
+    String(Math.floor(Math.min(innerWidth / 1280, innerHeight / 840, 1) * 1000) / 1000));
+  fit();
+  addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

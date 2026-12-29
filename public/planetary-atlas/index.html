@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#040810" />
+    <base href="/public/planetary-atlas/" />
+    <meta
+      name="description"
+      content="Mix population, consensus, thoughts, movement and construction on a globe. Explore 52 fictional city stories and compare 100 simulated policy futures."
+    />
+    <title>Planetary Atlas · Helios AI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle fill='%2346ddff' cx='10' cy='10' r='9'/></svg>"
+    />
+  </head>
+  <body>
+    <main id="space" aria-label="Interactive planetary atlas">
+      <canvas id="stars"></canvas>
+      <div id="map"></div>
+      <div id="halo"></div>
+      <canvas id="earth"></canvas>
+      <canvas id="back"></canvas>
+      <canvas id="deck"></canvas>
+      <canvas id="effects"></canvas>
+      <div id="labels"></div>
+      <div
+        id="touch"
+        tabindex="0"
+        aria-label="Drag to rotate, scroll to zoom or select a city. Use arrow keys to navigate."
+      ></div>
+    </main>
+    <div id="veil"></div>
+    <header>
+      <a id="brand" href="../../" title="Back to Helios AI" aria-label="Back to Helios AI"
+        ><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <defs>
+            <linearGradient id="sun" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#bdffff" />
+              <stop offset="1" stop-color="#27bfff" />
+            </linearGradient>
+            <clipPath id="disc"><circle cx="21" cy="21" r="19" /></clipPath>
+          </defs>
+          <g transform="rotate(-34 21 21)" fill="url(#sun)" clip-path="url(#disc)">
+            <path
+              d="M0 0H42V12Q21 8 0 17ZM0 19Q22 10 42 14V18Q21 14 0 24ZM0 26Q22 16 42 20V24Q18 20 0 31ZM0 33Q21 22 42 26V30Q24 25 0 38ZM0 40Q24 27 42 32V45H0Z"
+            />
+          </g></svg
+        >HELIOS</a
+      >
+      <span id="subtitle">Planetary Atlas</span>
+      <div class="grow"></div>
+      <button id="search" title="Search cities (/)" aria-label="Search cities">
+        <i data-lucide="search"></i><span>Search cities</span><kbd>/</kbd>
+      </button>
+      <div class="switch">
+        <button id="sphere" aria-pressed="true" title="Globe" aria-label="Globe">
+          <i data-lucide="globe"></i><span>Globe</span></button
+        ><button id="flat" aria-pressed="false" title="Map" aria-label="Map">
+          <i data-lucide="map"></i><span>Map</span>
+        </button>
+      </div>
+      <button id="presets" title="Saved views" aria-label="Saved views"><i data-lucide="bookmark"></i></button>
+      <button id="info" title="About and shortcuts" aria-label="About and shortcuts">
+        <i data-lucide="circle-help"></i>
+      </button>
+    </header>
+    <section id="stats">
+      <div class="eyebrow"><b></b>Global overview</div>
+      <h1 id="title"></h1>
+      <div id="readout"><span id="number"></span><span id="change"></span></div>
+      <div id="unit"></div>
+      <div id="chart"></div>
+      <div id="legend">
+        <span id="measure"></span>
+        <div id="scale"></div>
+        <div class="ends"><span id="lo">Low</span><span id="hi">High</span></div>
+      </div>
+    </section>
+    <aside id="tools" aria-label="Navigation">
+      <button id="north" aria-label="Reset view" title="Reset view (Home)">
+        <svg width="43" height="43" viewBox="0 0 44 44">
+          <text x="22" y="11" fill="#dfe8f3" font-family="monospace" font-size="10" text-anchor="middle">N</text>
+          <path d="M22 14L28 26L22 24L16 26Z" fill="#fd816a" />
+          <path d="M22 37L28 26L22 28L16 26Z" fill="#dbe4f2" />
+        </svg>
+      </button>
+      <div>
+        <button id="zin" title="Zoom in (+)" aria-label="Zoom in"><i data-lucide="plus"></i></button
+        ><button id="zout" aria-label="Zoom out" title="Zoom out (−)"><i data-lucide="minus"></i></button>
+      </div>
+      <button id="spin" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false">
+        <i data-lucide="orbit"></i>
+      </button>
+      <button id="expand" title="Full screen" aria-label="Full screen"><i data-lucide="maximize"></i></button>
+    </aside>
+    <div id="loading">Loading Earth…</div>
+    <div id="dock">
+      <div id="row" aria-label="Visualization layers"></div>
+      <button id="mix" aria-label="Mix layers" title="Mix layers and adjust opacity">
+        <i data-lucide="sliders-horizontal"></i><span>Mix</span>
+      </button>
+    </div>
+    <button id="sim" title="About the simulation"><i data-lucide="circle-help"></i>Simulated data</button>
+    <footer>
+      <button id="play" aria-label="Play timeline" title="Play timeline (Space)">
+        <i data-lucide="play"></i>
+      </button>
+      <div id="year">2026</div>
+      <button id="speed" title="Change playback speed">1×</button>
+      <div id="time">
+        <div id="track"></div>
+        <input type="range" aria-label="Simulation year" id="scrub" min="2026" max="2050" step="1" value="2026" />
+        <div id="ticks"></div>
+      </div>
+      <button id="compare"><i data-lucide="git-fork"></i><span>100 futures</span></button>
+    </footer>
+    <div id="shade" hidden></div>
+    <section id="panel" hidden aria-label="Detail panel"></section>
+    <div id="tip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="atlas.js"></script>
+  </body>
+</html>

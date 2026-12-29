@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Chapter</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+html{scroll-behavior:smooth}
+a{color:#111111}a:hover{color:#b5122e;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #111111;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #ffffff; color: #111111; font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Last Chapter home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #111111; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7c-3-2-7-2.5-11-2v17c4-.5 8 0 11 2 3-2 7-2.5 11-2V5c-4-.5-8 0-11 2z" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"></path><path d="M14 7v17" stroke="#111111" stroke-width="2"></path><path d="M18 5v9l2-1.5 2 1.5V4.6" fill="{{accent}}"></path></svg>
+<span>Last Chapter</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #111111; text-decoration: none; padding: 10px 0">Your shelf</a>
+<a href="#week" style="color: #111111; text-decoration: none; padding: 10px 0">A sample week</a>
+<a href="#start" style="color: #111111; text-decoration: none; padding: 10px 0">Capstone</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #111111; color: #ffffff">Map what’s left</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 70px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Finish the English degree you started</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4f4f4f; max-width: 33em">Last Chapter is a plan for coming back to an unfinished English major. It turns the requirements you have left into a shelf of books, splits the reading into evenings, and keeps the capstone essay moving one page at a time.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #ffffff">Map what’s left</a>
+<a href="#week" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #111111; box-shadow: inset 0 0 0 1.5px #111111">See a sample week</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4f4f4f">For returning students, at your own department’s pace.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 28%, #3b2b23 0%, #1d1613 60%, #120d0b 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="done" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #fbf7f0; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">finished</span>
+<span data-lab="left" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #fbf7f0; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">still to take</span>
+<span data-lab="capstone" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #fbf7f0; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">capstone</span>
+<span data-lab="tonight" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #fbf7f0; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">tonight’s reading</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #4f4f4f">Solid spines are finished requirements; outlines are what’s left. The open book is tonight’s reading.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">Three habits that finish a degree</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Map what’s left</h3>
+<p style="margin: 0; color: #4f4f4f">Enter your transcript and the department’s requirements. What’s missing appears on the shelf as unread books.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Read in evenings</h3>
+<p style="margin: 0; color: #4f4f4f">Novels, poems and criticism are split into portions that fit around work.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Write a page a day</h3>
+<p style="margin: 0; color: #4f4f4f">The capstone grows one page at a time, and the drafts roll up into the final essay.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="week" style="background: #f2f2f4">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">A sample week</h2>
+<p style="margin: 0; color: #4f4f4f">Built from two remaining requirements: the nineteenth-century novel and American poetry. Sample plan.</p>
+</div>
+<ol style="flex: 1.6 1 460px; min-width: 0; margin: 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1.5px solid #111111"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Mon</span><span style="min-width: 0; font-size: 18px">Middlemarch, chapters 1 to 8</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Tue</span><span style="min-width: 0; font-size: 18px">Two Dickinson poems and one critical essay on them</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Wed</span><span style="min-width: 0; font-size: 18px">Capstone: one page on how Middlemarch opens</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Thu</span><span style="min-width: 0; font-size: 18px">Middlemarch, chapters 9 to 15</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Fri</span><span style="min-width: 0; font-size: 18px">Seminar notes, then rest</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Sat</span><span style="min-width: 0; font-size: 18px">Capstone: revise the week’s pages</span></li>
+<li style="display: flex; gap: 24px; align-items: baseline; padding: 13px 0; border-top: 1px solid #dcdce2"><span style="flex: none; width: 3em; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1">Sun</span><span style="min-width: 0; font-size: 18px">Off</span></li>
+</ol>
+</div>
+</section>
+<section id="start" style="background: #b5122e; color: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Pick up where you left off</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #ffe3e7">Bring your transcript and build your shelf. Tonight’s reading is already on it.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #ffffff; color: #b5122e">Map what’s left</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #4f4f4f">
+<p style="margin: 0">Last Chapter. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #4f4f4f">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#b5122e","options":["#b5122e","#1d4ed8","#9a5b13"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#b5122e';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#b5122e', pa = prev.accent ?? '#b5122e';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"wood":"#7a4f33","woodDark":"#3a281d","desk":"#4a3326","page":"#f4efe6","cloth":["#7b1e2b","#1f3a5f","#c9a227","#2e2e2e","#5a3d6b","#264d3b","#a65e2e","#d8cfc4","#8c2f39","#3e5c76"],"lamp":"#ffd9a0"},
+      accent: this.props.accent ?? '#b5122e',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffe9c9', ground: '#1a120e', hemi: 0.95, dir: 1.1, pos: [-3, 6, 6] });
+    const lamp = new THREE.PointLight('#ffd9a0', 16, 0, 1.2);
+    lamp.position.set(2.6, 2.5, 2.7);
+    scene.add(lamp);
+    const lampGlow = api.glow(P.lamp, 2.2, 0.5);
+    lampGlow.position.copy(lamp.position);
+    scene.add(lampGlow);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); scene.add(b); return b; };
+  
+    // desk and shelf
+    const woodM = api.std(P.wood, { roughness: 0.75 }), darkM = api.std(P.woodDark, { roughness: 0.9 }), deskM = api.std(P.desk, { roughness: 0.6 });
+    box(9.4, 0.16, 3.4, deskM, 0, -1.0, 1.55);
+    box(7.6, 3.5, 0.12, darkM, 0, 1.3, -0.75);
+    box(7.7, 0.14, 1.25, woodM, 0, -0.37, -0.15);
+    box(7.7, 0.14, 1.25, woodM, 0, 3.0, -0.15);
+    box(0.14, 3.5, 1.25, woodM, -3.85, 1.3, -0.15);
+    box(0.14, 3.5, 1.25, woodM, 3.85, 1.3, -0.15);
+  
+    // books: solid spines are finished, outlines are still to take
+    const GHOSTS = [3, 8, 11], CAP = 6, SLIDE = 8;
+    const goldM = api.std('#c9a227', { roughness: 0.35, metalness: 0.6 });
+    const ghostFill = new THREE.MeshBasicMaterial({ color: P.page, transparent: true, opacity: 0.06, depthWrite: false });
+    const ghostEdge = new THREE.LineBasicMaterial({ color: '#e8dcc8', transparent: true, opacity: 0.85 });
+    const capEdge = new THREE.LineBasicMaterial({ color: A, transparent: true, opacity: 1 });
+    const books = [];
+    let x = -3.62, idx = 0;
+    while (x < 3.3) {
+      const w = 0.25 + rand() * 0.24, h = 1.5 + rand() * 0.9;
+      const cx = x + w / 2, cy = -0.3 + h / 2, cz = -0.12;
+      const ghost = GHOSTS.includes(idx) || idx === CAP;
+      const geo = new THREE.BoxGeometry(w * 0.96, h, 0.86);
+      const b = { idx, x: cx, y: cy, h, w, ghost };
+      if (ghost) {
+        const f = new THREE.Mesh(geo, ghostFill);
+        f.position.set(cx, cy, cz);
+        const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo), idx === CAP ? capEdge : ghostEdge);
+        ed.position.copy(f.position);
+        scene.add(f, ed);
+        b.edges = ed;
+      } else {
+        const m = new THREE.Mesh(geo, api.std(P.cloth[idx % P.cloth.length], { roughness: 0.8 }));
+        m.position.set(cx, cy, cz);
+        scene.add(m);
+        box(w * 0.97, 0.06, 0.87, goldM, cx, cy + h / 2 - 0.22, cz);
+      }
+      books.push(b);
+      x += w + 0.025;
+      idx++;
+    }
+    // this term's book slides into its slot
+    const sb = books[SLIDE];
+    const slideM = new THREE.MeshStandardMaterial({ color: P.cloth[2], roughness: 0.75, transparent: true, opacity: 1 });
+    const slider = new THREE.Mesh(new THREE.BoxGeometry(sb.w * 0.96, sb.h, 0.86), slideM);
+    scene.add(slider);
+    const from = V(sb.x + 0.3, sb.y + 0.2, 2.1), to = V(sb.x, sb.y, -0.12);
+  
+    // the open book on the desk, with a turning page
+    const pc = document.createElement('canvas');
+    pc.width = 256; pc.height = 356;
+    const g = pc.getContext('2d');
+    g.fillStyle = '#f4efe6';
+    g.fillRect(0, 0, 256, 356);
+    g.fillStyle = 'rgba(60,50,40,0.42)';
+    for (let y = 30; y < 330; y += 13) { if ((y - 30) % 117 === 104) continue; g.fillRect(24, y, 160 + Math.floor(rand() * 50), 4); }
+    const pageTex = new THREE.CanvasTexture(pc);
+    pageTex.colorSpace = THREE.SRGBColorSpace;
+    const bookG = new THREE.Group();
+    bookG.position.set(0, -0.9, 1.75);
+    scene.add(bookG);
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.035, 1.78), api.std(A, { roughness: 0.7 }));
+    bookG.add(cover);
+    const pageBlockM = api.std('#efe7da', { roughness: 0.9 });
+    [-1, 1].forEach((sd) => {
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 1.66), pageBlockM);
+      blk.position.set(sd * 0.63, 0.075, 0);
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.6), new THREE.MeshStandardMaterial({ map: pageTex, roughness: 0.9 }));
+      top.rotation.x = -Math.PI / 2;
+      top.position.set(sd * 0.63, 0.137, 0);
+      bookG.add(blk, top);
+    });
+    const PW = 1.15, PH = 1.6, SEG = 18;
+    const pageG = new THREE.PlaneGeometry(PW, PH, SEG, 1);
+    pageG.rotateX(-Math.PI / 2);
+    const pp = pageG.attributes.position;
+    const zs = [];
+    for (let i = 0; i < pp.count; i++) zs.push(pp.getZ(i));
+    const page = new THREE.Mesh(pageG, new THREE.MeshStandardMaterial({ map: pageTex, side: THREE.DoubleSide, roughness: 0.9 }));
+    page.position.set(0.03, 0.14, 0);
+    bookG.add(page);
+    function curl(th) {
+      let px = 0, py = 0;
+      const xs = [0], ys = [0], ds = PW / SEG;
+      for (let c = 0; c < SEG; c++) {
+        const a = th - 0.95 * Math.sin(th) * Math.pow(c / SEG, 1.5);
+        px += Math.cos(a) * ds; py += Math.sin(a) * ds;
+        xs.push(px); ys.push(py);
+      }
+      for (let i = 0; i < pp.count; i++) { const c = i % (SEG + 1); pp.setXYZ(i, xs[c], ys[c], zs[i]); }
+      pp.needsUpdate = true;
+      pageG.computeVertexNormals();
+    }
+  
+    const lD = V(0, 0, 0), lL = V(0, 0, 0), lCp = V(0, 0, 0), lT = V(1.45, -0.72, 1.75);
+    const bDone = books[1], bLeft = books[GHOSTS[0]], bCap = books[CAP];
+    api.lab('done', () => lD.set(bDone.x, bDone.y + bDone.h / 2 + 0.12, -0.1), 'top');
+    api.lab('left', () => lL.set(bLeft.x, bLeft.y + bLeft.h / 2 + 0.12, -0.1), 'top');
+    api.lab('capstone', () => lCp.set(bCap.x, bCap.y + bCap.h / 2 + 0.12, -0.1), 'top');
+    api.lab('tonight', () => lT, 'right');
+  
+    const target = V(0, 0.75, 0.5), dir = V(0, 0.26, 1).normalize();
+    return {
+      scene, camera, still: 4.6,
+      fit() { api.frameBox(camera, target, dir, 8.4, 5.6, 2.5); },
+      update(t) {
+        const u = t % 9;
+        const k = api.ease(api.clamp((u - 1.0) / 2.2));
+        slider.position.copy(from).lerp(to, k);
+        slider.rotation.y = (1 - k) * 0.5;
+        slideM.opacity = u < 1.0 ? u : u > 7.6 ? Math.max(0, 1 - (u - 7.6) / 0.8) : 1;
+        slider.visible = slideM.opacity > 0.01;
+        sb.edges.visible = !(u > 3.2 && u < 7.6);
+        capEdge.opacity = 0.55 + 0.45 * Math.sin(t * 2.2);
+        const fu = (t % 3.2) / 1.3;
+        curl(0.05 + api.ease(api.clamp(fu)) * (Math.PI - 0.1));
+        lampGlow.material.opacity = 0.45 + 0.05 * Math.sin(t * 3.1);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

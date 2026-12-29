@@ -5,6 +5,8 @@ import {hasResearchDatabase,serveResearch} from '../../src/research-preview.js';
 import {AccountError,createAccountService} from '../../src/account.js';
 import {deploymentMode,workspacePath,capability} from '../../src/workspace-persistence.js';
 import {featureStatus} from '../../src/feature-status.js';
+import {dateKey,previousDay,choicesFor} from '../../src/daily-picks.js';
+import dailyQuest from './daily-quest.mjs';
 
 const account = createAccountService();
 const accountHeaders = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -89,12 +91,23 @@ export function createApiHandler({loadRuntime=getRuntime,hasDatabase=configuredD
       // Preview code must not mutate or read the production contribution inbox.
       // Production may use the existing configured database or the allowlisted Fly gateway.
       const url=new URL(request.url),path=url.pathname,method=request.method;
+      if(path==='/api/daily-quest')return dailyQuest(request);
       const kind=context?.deploy?.context||env.CONTEXT;
       const deployContext={...context,deploy:{...context?.deploy,context:kind}};
       const mode=deploymentMode(deployContext,url.hostname,env);
       const previewHost=/^(?:deploy-preview-\d+|[a-f0-9]{24}|main)--heliosailol\.netlify\.app$/.test(url.hostname);
       const nonProduction=mode!=='production'&&(Boolean(kind)||previewHost);
       const statusPath=path==='/api/workspace-status'&&method==='GET';
+      // Preview and disconnected deployments publish the candidate choices,
+      // never fabricated counts or a proxy into production user data.
+      if(path==='/api/daily-picks'&&method==='GET'&&(nonProduction||!hasDatabase(env))){
+        const day=dateKey(),yesterday=previousDay(day);
+        const choices=(category,d)=>choicesFor(category,d).map(choice=>({...choice,votes:null}));
+        return reply({day,timeZone:'UTC',closesAt:new Date(Date.parse(day+'T00:00:00.000Z')+86400000).toISOString(),
+          writable:false,countsAvailable:false,votingScope:'Read-only preview: no shared vote counts are available.',
+          categories:['book','game'].map(category=>({category,day,choices:choices(category,day),total:null,myVote:null,winners:[],tie:false,
+            previous:{category,day:yesterday,choices:choices(category,yesterday),total:null,winners:[],tie:false}}))});
+      }
       if((path==='/api/contributions'||path.startsWith('/api/contributions/'))&&kind!=='production')return Response.json({error:'The contribution inbox is available on the deployed production app, not this preview. Use the GitHub option.',code:'PREVIEW_INBOX_DISABLED'},{status:403,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
       const databaseConfigured=hasDatabase(env);
       const researchConfigured=hasResearch(env);

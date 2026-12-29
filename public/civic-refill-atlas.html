@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Helios hypothetical cannabis and nitrous return policy atlas. Fictional station sites and proposed regulated cylinder collection pilots; no real vendors.">
+<meta name="theme-color" content="#071525">
+<title>Helios · Cannabis &amp; Cylinder Return Atlas</title>
+<link href="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06101d;--panel:#0f2133;--line:#27465d;--ink:#eaf6ff;--mute:#adc5d4;--cyan:#75d7f2;--lime:#91eeb3;--violet:#baa6ff;--amber:#efca87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit}a{color:var(--cyan)}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 23px;border-bottom:1px solid var(--line);background:#0a1827}
+header strong{font-size:12px;letter-spacing:.13em;color:var(--cyan)}nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
+main{display:grid;grid-template-columns:minmax(295px,350px) 1fr;min-height:calc(100dvh - 56px)}
+aside{padding:23px 22px 34px;background:linear-gradient(160deg,#102237,#0a1928);border-right:1px solid var(--line);max-height:calc(100dvh - 56px);overflow:auto}
+.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--amber);font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);line-height:1.03;margin:9px 0;letter-spacing:-.035em}h2{font-size:15px;margin:0 0 5px}
+p{margin:8px 0}.lede{color:#c7d8e8}.mini{font-size:12px;color:var(--mute)}
+.bill{border:1px solid var(--line);border-radius:14px;padding:14px;background:#112a3e;margin:12px 0}
+.bill p{font-size:12px;color:var(--mute)}.bill small{color:var(--amber);font-size:10px;font-weight:700;letter-spacing:.1em}
+.filters{border-top:1px solid var(--line);margin-top:15px;padding-top:10px;display:grid;gap:7px}
+.filters label{display:flex;align-items:center;gap:8px}.filters input{accent-color:var(--cyan)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.cyan{background:var(--cyan)}.lime{background:var(--lime)}.violet{background:var(--violet)}
+.fields label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#d1e2ed;font-weight:750;margin:13px 0 4px}
+.fields select{background:#10283b;color:var(--ink);border:1px solid #396780;padding:9px;border-radius:9px;width:100%}
+.fields input[type=range]{width:100%;accent-color:var(--cyan)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.nums>div{border:1px solid var(--line);border-radius:9px;padding:10px;background:#0f2a3d}
+.nums strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.nums small{font-size:10px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:7px}.btns button{background:#183b4f;border:1px solid #44778c;color:var(--ink);border-radius:8px;padding:8px 9px;font-size:12px}
+.notice{padding:11px;background:#30281d;border:1px solid #665843;color:#efd8b1;border-radius:10px;font-size:11px;margin-top:15px}
+.mapwrap{position:relative;min-height:580px;background:radial-gradient(ellipse at center,#0c2841,#050f1b)}
+#map{position:absolute;inset:0}.overlay{position:absolute;left:15px;top:16px;z-index:2;pointer-events:none}
+.tag{border-radius:9px;background:rgba(7,20,34,.85);border:1px solid #42657b;padding:8px 10px;font-size:11px;font-weight:750;letter-spacing:.035em;display:inline-block}
+#inspector{position:absolute;bottom:15px;left:15px;z-index:2;border-radius:13px;background:rgba(6,20,33,.94);border:1px solid #35576e;max-width:360px;padding:14px;box-shadow:0 8px 32px #0008}
+#inspector b{font-size:14px}#inspector p{font-size:12px;color:#b3c8d6}#inspector small{color:var(--amber);font-size:10px;letter-spacing:.08em}
+#fail{display:none;position:absolute;top:65px;left:20px;max-width:550px;padding:18px;border-radius:12px;border:1px solid #9c685f;background:#251925;color:#ffdacc;z-index:10}
+@media(max-width:880px){main{grid-template-columns:1fr}aside{max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.mapwrap{height:66vh;min-height:520px}}
+body.embed header,body.embed aside{display:none}body.embed main{display:block;min-height:100vh}body.embed .mapwrap{height:100dvh;min-height:290px}
+body.embed #inspector{display:none}
+</style>
+</head>
+<body>
+<header><strong>✳ HELIOS / POLICY ATLAS</strong><nav><a href="../heliosai_acts_orbit.html?bill=DRAFT-CANNABIS">All Acts</a><a href="./free-weed-bill.html">Free Weed Bill</a><a href="./nitrous-refill-bill.html">Cylinder Return Bill</a></nav></header>
+<main>
+<aside>
+<div class="eyebrow">DECK.GL / SYNTHETIC POLICY SCENARIO</div><h1>Access atlas<span style="color:var(--cyan)">.</span></h1>
+<p class="lede">What might regulated, circular infrastructure look like? Explore <strong>fictional fuel stops</strong> with proposed licensed cylinder-return hubs nearby. No markers represent real businesses or available products.</p>
+<div class="bill"><small>DRAFT-CANNABIS · ALREADY IN HELIOS</small><h2>Free Weed for Everyone</h2><p>A hypothetical voluntary, legally authorized adult 21+ cannabis access program. Purple circles illustrate modeled program regions, not where cannabis is currently legal.</p><a href="./free-weed-bill.html">Policy brochure ↗</a></div>
+<div class="bill"><small>N2O-001 · NEW PROPOSED BILL</small><h2>Subsidized Nitrous — Refillable Cylinders</h2><p>Subsidized certified cylinder return and lawful medical, culinary, or industrial refill infrastructure only. Not a recreational inhalation program. Green pins are hypothetical facilities near fictional fuel stations.</p><a href="./nitrous-refill-bill.html">Policy brochure ↗</a></div>
+<div class="filters"><label><input id="stations-on" type="checkbox" checked><span class="dot cyan"></span> Imaginary gas-station sites</label><label><input id="returns-on" type="checkbox" checked><span class="dot lime"></span> Proposed certified return hubs</label><label><input id="cannabis-on" type="checkbox" checked><span class="dot violet"></span> Modeled cannabis coverage</label><label><input id="links-on" type="checkbox" checked> Site adjacency lines</label></div>
+<div class="fields">
+<label for="city">Metro scenario</label><select id="city"><option value="all">United States · 20 metros</option></select>
+<label for="density">Fictional stations per metro — <output id="density-value">5</output></label><input id="density" type="range" min="2" max="12" step="1" value="5">
+<label for="credit">Hypothetical safe-return credit — <output id="credit-value">$8</output></label><input id="credit" type="range" min="0" max="20" step="1" value="8">
+</div>
+<div class="nums"><div><strong id="station-count">100</strong><small>Fictional stations</small></div><div><strong id="return-count">100</strong><small>Hypothetical return hubs</small></div><div><strong id="region-count">20</strong><small>Imagined metro regions</small></div><div><strong id="credit-cost">$80k</strong><small>Illustrative annual return credit*</small></div></div>
+<div class="btns"><button id="reset" type="button">Reset map</button><button id="reseed" type="button">New scenario seed</button><button id="export" type="button">Export fictional GeoJSON</button></div>
+<p class="mini">*Assumes 100 recovered cylinders per modeled hub per year at the selected return credit. Not a real budget estimate; excludes operations, licensing, inspection, construction and environmental handling.</p>
+<p class="notice"><strong>Health safeguard:</strong> Nitrous oxide inhalation can cause serious neurological injury and death. The FDA advises against recreational inhalation. This policy visualization is limited to verified lawful cylinder recovery and non-recreational use. <a href="https://www.fda.gov/food/alerts-advisories-safety-information/fda-advises-consumers-not-inhale-nitrous-oxide-products" target="_blank" rel="noopener noreferrer">FDA warning ↗</a></p>
+</aside>
+<section class="mapwrap" aria-label="Interactive deck.gl map of synthetic gas stations and nearby return hubs">
+<div id="map" aria-label="Interactive pan-and-zoom policy map"></div>
+<div class="overlay"><span class="tag">SIMULATED LOCATION DATA / NO ACTUAL REFILL PROVIDERS</span></div>
+<div id="inspector"><b>Select a map feature</b><small style="display:block">ILLUSTRATIVE ONLY</small><p>Blue: fictional gas station. Green: proposed regulated cylinder return adjacent to that station. Purple: hypothetical cannabis coverage. No real sales, refills, routes, or legal-status data.</p></div>
+<div id="fail" role="alert">Map libraries failed to load. The policy explanations and scenario controls are still available. Use a modern browser with WebGL enabled.</div>
+</section>
+</main>
+<script src="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),TAU=Math.PI*2,params=new URLSearchParams(location.search);
+if(params.get('embed')==='1')document.body.classList.add('embed');
+const cities=[
+['Seattle',-122.332,47.606],['Portland',-122.676,45.523],['San Francisco',-122.419,37.775],['Los Angeles',-118.244,34.052],['San Diego',-117.161,32.716],
+['Phoenix',-112.074,33.448],['Denver',-104.991,39.739],['Dallas',-96.797,32.777],['Houston',-95.370,29.760],['Austin',-97.743,30.267],
+['Minneapolis',-93.265,44.978],['Chicago',-87.630,41.878],['St. Louis',-90.199,38.627],['Nashville',-86.782,36.163],['Atlanta',-84.388,33.749],
+['Miami',-80.192,25.761],['Charlotte',-80.843,35.227],['Washington, DC',-77.037,38.907],['Philadelphia',-75.165,39.953],['New York City',-74.006,40.713]
+].map(([name,lon,lat],i)=>({name,lon,lat,id:i}));
+const state={seed:20261208,density:5,credit:8,city:'all',station:true,refill:true,zone:true,link:true};
+let stations=[],returns=[],zones=[],links=[],map=null;
+function rand(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+function geoOffset(lon,lat,meters,theta){return [lon+Math.cos(theta)*meters/(111320*Math.max(.2,Math.cos(lat*Math.PI/180))),lat+Math.sin(theta)*meters/111320];}
+function circle(lon,lat,radius){return Array.from({length:29},(_,i)=>geoOffset(lon,lat,radius,i*TAU/28));}
+function cost(){
+ const money=returns.length*100*state.credit;
+ $('station-count').textContent=stations.length.toLocaleString();
+ $('return-count').textContent=returns.length.toLocaleString();
+ $('region-count').textContent=zones.length.toLocaleString();
+ $('credit-cost').textContent=money.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+}
+function simulate(){
+ const random=rand(state.seed);stations=[];returns=[];links=[];zones=[];
+ cities.forEach((c,i)=>{
+  zones.push({type:'zone',id:'ZONE-'+i,city:c.name,polygon:circle(c.lon,c.lat,11500)});
+  for(let j=0;j<state.density;j++){
+   const theta=random()*TAU,distance=1200+Math.sqrt(random())*8800;
+   const pos=geoOffset(c.lon,c.lat,distance,theta);
+   const separation=180+Math.floor(random()*140);
+   const target=geoOffset(pos[0],pos[1],separation,random()*TAU);
+   const station={type:'station',id:'S-'+i+'-'+j,city:c.name,position:pos};
+   const refill={type:'refill',id:'R-'+i+'-'+j,city:c.name,position:target,separation};
+   stations.push(station);returns.push(refill);
+   links.push({type:'link',id:'L-'+i+'-'+j,city:c.name,sourcePosition:pos,targetPosition:target,separation});
+  }
+ });
+ cost();draw();
+}
+function filtered(collection){return state.city==='all'?collection:collection.filter(d=>d.city===state.city);}
+function layers(){
+ if(!window.deck)return[];
+ const out=[];
+ if(state.zone)out.push(new deck.PolygonLayer({id:'imagined-cannabis-regions',data:filtered(zones),pickable:true,stroked:true,filled:true,getPolygon:d=>d.polygon,getFillColor:[176,143,250,23],getLineColor:[204,181,255,120],getLineWidth:75,lineWidthMinPixels:1}));
+ if(state.link)out.push(new deck.LineLayer({id:'illustrative-adjacency-lines',data:filtered(links),pickable:true,getSourcePosition:d=>d.sourcePosition,getTargetPosition:d=>d.targetPosition,getColor:[125,230,221,135],getWidth:2,widthMinPixels:1}));
+ if(state.station)out.push(new deck.ScatterplotLayer({id:'imaginary-fuel-stops',data:filtered(stations),pickable:true,getPosition:d=>d.position,getRadius:230,radiusMinPixels:4,radiusMaxPixels:14,getFillColor:[92,206,245,220],getLineColor:[222,249,255,250],stroked:true,lineWidthMinPixels:1}));
+ if(state.refill)out.push(new deck.ScatterplotLayer({id:'hypothetical-regulated-return-hubs',data:filtered(returns),pickable:true,getPosition:d=>d.position,getRadius:210,radiusMinPixels:4,radiusMaxPixels:14,getFillColor:[117,243,167,220],getLineColor:[232,255,239,255],stroked:true,lineWidthMinPixels:1}));
+ return out;
+}
+function draw(){if(map)map.setProps({layers:layers()});}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function select(o){
+ if(!o)return;
+ const title=o.type==='refill'?'Proposed regulated cylinder-return pilot':o.type==='station'?'Fictional gas station site':o.type==='zone'?'Illustrative cannabis research region':'Illustrative distance link';
+ const desc=o.type==='refill'?'Modeled '+o.separation+' m from a fictional station. Not a real licensed business, product provider, or nitrous refill destination.':
+ o.type==='station'?'This generated location may overlap a real place by coincidence, but is not based on a genuine station or address.':
+ o.type==='zone'?'A fictional research-coverage circle; not a depiction of marijuana legality, eligibility or real service areas.':
+ 'Simulated site adjacency; not an actual street route or approved pilot.';
+ $('inspector').innerHTML='<b>'+safe(title)+'</b><small style="display:block">FICTIONAL · '+safe(o.city)+' · '+safe(o.id)+'</small><p>'+safe(desc)+'</p>';
+}
+const US={longitude:-97.6,latitude:38.3,zoom:3.7,pitch:25,bearing:0};
+function camera(c){if(map)map.setProps({initialViewState:c?{longitude:c.lon,latitude:c.lat,zoom:10.5,pitch:38,bearing:0}:{...US}});}
+cities.forEach(c=>{const op=document.createElement('option');op.value=c.name;op.textContent=c.name;$('city').appendChild(op);});
+[['stations-on','station'],['returns-on','refill'],['cannabis-on','zone'],['links-on','link']].forEach(([id,key])=>{
+ $(id).addEventListener('change',e=>{state[key]=e.target.checked;draw();});
+});
+$('city').addEventListener('change',e=>{state.city=e.target.value;draw();camera(cities.find(c=>c.name===state.city));});
+$('density').addEventListener('input',e=>{state.density=Number(e.target.value);$('density-value').textContent=state.density;simulate();});
+$('credit').addEventListener('input',e=>{state.credit=Number(e.target.value);$('credit-value').textContent='$'+state.credit;cost();});
+$('reset').addEventListener('click',()=>{state.city='all';$('city').value='all';draw();camera();});
+$('reseed').addEventListener('click',()=>{state.seed=(state.seed+2654435761)>>>0;simulate();});
+$('export').addEventListener('click',()=>{
+ const features=[...stations,...returns].map(d=>({type:'Feature',geometry:{type:'Point',coordinates:d.position},properties:{id:d.id,kind:d.type,city:d.city,synthetic:true,notRealBusiness:true}}));
+ const text=JSON.stringify({type:'FeatureCollection',metadata:{synthetic:true,seed:state.seed,disclaimer:'NOT real gas stations, nitrous providers, access locations or routes'},features},null,2);
+ const url=URL.createObjectURL(new Blob([text],{type:'application/geo+json'}));
+ const a=document.createElement('a');a.href=url;a.download='helios-fictional-policy-sites.geojson';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+if(params.get('focus')==='cannabis'){state.refill=state.station=state.link=false;['returns-on','stations-on','links-on'].forEach(id=>$(id).checked=false);}
+if(params.get('focus')==='nitrous'){state.zone=false;$('cannabis-on').checked=false;}
+simulate();
+try{
+ if(!window.maplibregl||!window.deck||typeof deck.DeckGL!=='function')throw Error('WebGL map dependencies unavailable');
+ map=new deck.DeckGL({
+  container:'map',map:window.maplibregl,
+  mapStyle:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  initialViewState:{...US},controller:true,layers:layers(),
+  getTooltip:({object})=>object?{text:(object.type==='refill'?'Hypothetical cylinder-return hub':object.type==='station'?'Imaginary gas station':object.type==='zone'?'Imagined cannabis pilot region':'Simulated proximity link')+' / '+object.city+'\nNOT a real business or legal-status map'}:null,
+  onClick:({object})=>select(object)
+ });
+}catch(e){console.error(e);$('fail').style.display='block';}
+})();
+</script>
+</body></html>

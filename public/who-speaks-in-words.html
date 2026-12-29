@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Speaks, in Words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a town clerk's record — plain, exact, quotable
+   IDEA: the minutes book; each stakes level is a chapter of what people actually said
+   PICTURE: the live transcript/ballot itself, at the top of each chapter
+   COLOUR and TYPE: white / ink-teal night; teal yes, red no, vermilion for "you are asked"; Archivo + Source Serif for quoted speech
+   LAYOUT: chapter tabs, then record column with a narrow ledger beside it; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1316);--ink:light-dark(#12181c,#e6ecef);--mut:light-dark(#5b6670,#93a1ab);--line:light-dark(#dfe4e8,#243039);--soft:light-dark(#f2f5f7,#141d22);--acc:#ff5a36;--yes:#138a76;--no:#c93e51}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0;font-weight:700}h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:24px}h3{font-size:17px}
+.mut{color:var(--mut)}.small{font-size:13px}q,.say{font-family:"Source Serif 4",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><header class="band"><h1>Who speaks for 3,000 people?</h1><p class="mut">Loading the town record…</p></header></div>
+<style>
+header p{margin:6px 0 0;max-width:64ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tabs button,.btn{font:500 15px Archivo,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;text-align:left}
+.tabs button b{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tabs button[aria-pressed=true] b{color:inherit;opacity:.75}
+.btn.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;max-width:62ch;margin:8px 0 18px}
+.entry{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 16px}
+.entry .who{font-size:13px}.entry .who b{display:block;font-size:15px}
+.entry .say{font-size:17px;line-height:1.5}
+@media(max-width:560px){.entry{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font:500 12px Archivo,sans-serif;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);margin:4px 6px 0 0}
+.tag.y{color:var(--yes)}.tag.n{color:var(--no)}.tag.a{color:var(--acc)}
+.ledger{position:sticky;top:12px;background:var(--soft);border-radius:12px;padding:18px}
+@media(max-width:860px){.ledger{position:static}}
+.kpi{border-top:1px solid var(--line);padding:10px 0}.kpi:first-of-type{border-top:0;padding-top:0}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.1;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-size:14px;margin:12px 0 0}
+.ctl input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right;white-space:nowrap}
+.ballot{border:2px solid var(--ink);border-radius:10px;padding:18px;max-width:560px}
+.ballot .say{font-size:18px}
+.twin{border:2px solid var(--acc);border-radius:10px;padding:16px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meter{height:12px;border-radius:6px;background:var(--line);position:relative;margin:8px 0}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--yes)}.meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.pass{color:var(--yes);font-weight:700}.fail{color:var(--no);font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:4px 0 0}.flow span{padding:4px 10px;border-radius:6px;background:var(--soft)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+{
+const {useState,useMemo}=React,html=htm.bind(React.createElement);
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=rng(7);
+const REG=[{n:'Harbor',share:.32,sup:.68},{n:'Old Town',share:.24,sup:.44},{n:'Ridge',share:.18,sup:.52},{n:'Mill District',share:.16,sup:.31},{n:'Lakeside',share:.10,sup:.61}];
+const NEEDS=['Housing','Transit','Health care','Schools','Safety'];
+const NB=[[.4,.2,.15,.15,.1],[.3,.15,.25,.1,.2],[.2,.3,.2,.2,.1],[.25,.1,.2,.15,.3],[.35,.25,.15,.15,.1]];
+const NAMES='Maya Theo Ines Kofi Lena Raj Ana Omar Bea June Diego Hana Sam Priya Luca Nia Felix Rosa Yusuf Mei Ivan Zara Eli Noor Tomas Ada Kenji Lucia Femi Greta Arlo Sana Jonah Leila Mateo Ruth Dev Clara Amir Iris'.split(' ');
+const JOURNAL=[
+ ['Rent went up again. Three of us share a two-bedroom now.','Saw a listing near me. Nothing under $2,000, so I closed the tab.','My son moved back in. There is nowhere he can afford.'],
+ ['The 14 bus skipped my stop twice this week.','Eighty minutes to get across town for a forty-minute shift.','Biked today. The lane ends right where the trucks start.'],
+ ['Clinic wait is three weeks for a cough that will be gone by then.','Paid cash for urgent care again.','Mom needs a ride to dialysis and I work Tuesdays.'],
+ ['Thirty-four kids in my daughter\'s class.','The after-school program closed. I leave work early twice a week.','Teacher bought the printer paper herself.'],
+ ['Streetlight on our block has been out for a month.','Someone tried the car doors on the whole street last night.','The crosswalk by the school needs a signal before someone gets hurt.']];
+const DOM=[['Urban planning','Backyard homes add housing without new roads; most lots already have the space.','Without design rules, these units crowd lots and strain parking on narrow streets.'],
+ ['Housing economics','Small units are the cheapest new homes to build; they pull rents down at the margin.','Investors may buy lots for short-term rentals; supply gains could be small.'],
+ ['Civil engineering','Most districts have sewer capacity for one more unit per lot.','Mill District mains are at capacity; hookups there need upgrades first.'],
+ ['Land-use law','A by-right rule removes the hearing that blocks most applications today.','Overriding every local covenant at once invites lawsuits; phase it in.']];
+const FG=[['Section 2 reads like legalese. What is a "by-right permit"?',1],['Who pays for the sewer hookups?',0],['Clear enough. I would support it.',0],['What happens to street parking on my block?',0],['I am worried rents go up anyway.',0],['Could we try it in one district first?',0],['I had to read "accessory dwelling" three times.',1],['Only if renters are protected from eviction to make room.',0]];
+const N=3000,people=[],byReg=REG.map(()=>[]);
+REG.forEach((g,r)=>{const cnt=r==4?N-people.length:Math.round(N*g.share);for(let k=0;k<cnt;k++){let x=R(),need=0,a=0;for(let j=0;j<5;j++){a+=NB[r][j];if(x<a){need=j;break}}
+  const p={i:people.length,r,u:R(),obj:R(),conf:R(),need,name:NAMES[Math.floor(R()*NAMES.length)],line:Math.floor(R()*3)};people.push(p);byReg[r].push(p.i)}});
+const pool=[];while(pool.length<60){const k=Math.floor(R()*N);if(!pool.includes(k))pool.push(k)}
+const w=pool.map((_,i)=>1/Math.pow(i+1,1.05)),wt=w.reduce((a,b)=>a+b);
+const del=people.map(p=>{if(pool.includes(p.i)||R()>.55)return-1;let x=R()*wt;for(let k=0;k<60;k++){x-=w[k];if(x<=0)return pool[k]}return pool[0]});
+const TOPICS=['Housing','Transit','Health care','Schools','Safety'];
+const delTopic=people.map(()=>TOPICS[Math.floor(R()*5)]);
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const moe=n=>1.96*Math.sqrt(.25/n);
+const quotas=n=>{let l=n;return REG.map((g,r)=>{const q=r==4?l:Math.round(n*g.share);l-=q;return q})};
+const strat=(n,rand)=>{const o=[];quotas(n).forEach((q,r)=>{const a=byReg[r].slice();for(let k=0;k<q;k++){const j=k+Math.floor(rand()*(a.length-k));[a[k],a[j]]=[a[j],a[k]];o.push(a[k])}});return o};
+const srs=(n,rand)=>{const a=people.map(p=>p.i);for(let k=0;k<n;k++){const j=k+Math.floor(rand()*(N-k));[a[k],a[j]]=[a[j],a[k]]}return a.slice(0,n)};
+const label=i=>`${people[i].name} · ${REG[people[i].r].n}`;
+const MODES=[['all','Everyone writes','Journals'],['focus','Focus group','Draft check · 8'],['jury','Citizen jury','Weekly patch'],['daily','Delegation + twins','Daily votes'],['const','Everyone votes','Constitutional · ⅔']];
+const PATCH='Patch 14. Every residential lot may add one backyard home of up to 800 sq ft with a by-right permit, decided within 30 days.';
+
+function App(){
+  const [mode,setMode]=useState('jury'),[n,setN]=useState(150),[seed,setSeed]=useState(21),[shift,setShift]=useState(0),[th,setTh]=useState(5),[me,setMe]=useState(()=>Math.floor(R()*N)),[mine,setMine]=useState(null),[ver,setVer]=useState(0);
+  const yes=useMemo(()=>people.map(p=>p.u<Math.min(.98,Math.max(.02,REG[p.r].sup+shift))?1:0),[shift]);
+  const mean=ids=>ids.reduce((s,i)=>s+yes[i],0)/Math.max(1,ids.length);
+  const truth=mean(people.map(p=>p.i));
+  const jury=useMemo(()=>strat(n,rng(seed)),[n,seed]);
+  const est=ids=>{const by=REG.map(()=>[]);ids.forEach(i=>by[people[i].r].push(i));return by.reduce((s,a,r)=>s+(a.length?REG[r].share*mean(a):0),0)};
+  const focus=useMemo(()=>srs(8,rng(11)),[]);
+  const set=(m)=>{setMode(m)};
+  const objectors=people.filter(p=>!yes[p.i]&&p.obj<.18).length/N;
+  let ledger=[],body;
+
+  if(mode=='all'){
+    const feed=[];REG.forEach((_,r)=>{for(let k=0;k<2;k++){const i=byReg[r][k*37+5];feed.push(i)}});
+    const cnt=NEEDS.map((x,j)=>[x,people.filter(p=>p.need==j).length]).sort((a,b)=>b[1]-a[1]);
+    ledger=[[ '3,000','journals feeding the needs map'],[cnt[0][0],`top need · ${cnt[0][1].toLocaleString()} residents`],[pct(truth),'would back Patch 14 today']];
+    body=html`<p className="lead">Nobody is polled yet. Residents write whatever is on their mind; Helios tags each entry with a need and a place. The record below is a slice of today's journals.</p>
+      ${feed.map(i=>{const p=people[i];return html`<div className="entry" key=${i}><div className="who"><b>${p.name}</b>${REG[p.r].n}</div><div><div className="say">${JOURNAL[p.need][p.line]}</div><span className="tag">Need: ${NEEDS[p.need]}</span></div></div>`})}
+      <h3 style=${{marginTop:'20px'}}>Needs extracted from all 3,000 journals</h3>
+      <table><thead><tr><th>Need</th>${REG.map(g=>html`<th className="r" key=${g.n}>${g.n}</th>`)}<th className="r">Total</th></tr></thead>
+      <tbody>${cnt.map(([x])=>{const j=NEEDS.indexOf(x);return html`<tr key=${x}><td>${x}</td>${REG.map((g,r)=>html`<td className="r" key=${r}>${byReg[r].filter(i=>people[i].need==j).length}</td>`)}<td className="r"><b>${people.filter(p=>p.need==j).length}</b></td></tr>`})}</tbody></table>`}
+
+  if(mode=='focus'){
+    const conf=FG.filter(f=>f[1]).length;
+    ledger=[['8','people at the table'],['±'+pct(moe(8)),'error if read as a poll'],[`${conf} of 8`,'tripped on the wording']];
+    body=html`<p className="lead">Eight random residents read the draft with a moderator. The goal is to find where people get lost, not to count votes.</p>
+      <div className="entry"><div className="who"><b>Moderator</b>Helios staff</div><div className="say">Here is the draft: <q>${PATCH}</q> Tell me what you think it does.</div></div>
+      ${focus.map((i,k)=>html`<div className="entry" key=${i}><div className="who"><b>${people[i].name}</b>${REG[people[i].r].n}</div><div><div className="say">${FG[k][0]}</div>${FG[k][1]?html`<span className="tag a">Wording problem</span>`:null}<span className=${'tag '+(yes[i]?'y':'n')}>Leans ${yes[i]?'yes':'no'}</span></div></div>`)}
+      <div className="entry"><div className="who"><b>Outcome</b>Draft revised</div><div className="say">Replace "by-right permit" with "automatic approval if the plans meet the code." Define "backyard home" in the first sentence. Add a renter-protection clause before the jury sees it.</div></div>`}
+
+  if(mode=='jury'){
+    const e=est(jury),y=jury.filter(i=>yes[i]).length,pick=jury.filter((_,k)=>k%Math.max(1,Math.floor(n/6))==0).slice(0,6);
+    const cite=['the planner','the economist','the engineer','the lawyer'];
+    ledger=[[pct(e,1),'jury support (weighted by region)'],[pct(truth,1),'whole town, the truth'],['±'+pct(moe(n),1),`expected error at ${n} jurors`]];
+    const sh=ids=>REG.map((_,r)=>ids.filter(i=>people[i].r==r).length/ids.length),js=sh(jury),rs=sh(srs(n,rng(seed+999)));
+    body=html`<p className="lead">A jury drawn at random within each region hears testimony from experts paired for and against, deliberates, then votes. Its seats mirror the town by design.</p>
+      <h3>Testimony</h3>
+      ${DOM.map(([d,pro,con])=>html`<div className="entry" key=${d}><div className="who"><b>${d}</b>expert pair</div><div><div className="say"><span className="tag y">For</span> ${pro}</div><div className="say" style=${{marginTop:'6px'}}><span className="tag n">Against</span> ${con}</div></div></div>`)}
+      <h3 style=${{marginTop:'18px'}}>From the deliberation</h3>
+      ${pick.map((i,k)=>html`<div className="entry" key=${i}><div className="who"><b>${people[i].name}</b>${REG[people[i].r].n} · juror</div><div><div className="say">${yes[i]?`What ${cite[k%4]} said moved me. We need homes more than we need the hearing.`:`I'm with ${cite[(k+1)%4]}. Fix the ${people[i].r==3?'sewers in Mill District':'loopholes'} first, then come back.`}</div><span className=${'tag '+(yes[i]?'y':'n')}>Votes ${yes[i]?'yes':'no'}</span></div></div>`)}
+      <h3 style=${{marginTop:'18px'}}>Vote of the jury</h3>
+      <p style=${{margin:'6px 0'}}>${y} yes, ${n-y} no. Raw share ${pct(y/n,1)}; weighted by region ${pct(e,1)}. <span className=${e>=.5?'pass':'fail'}>${e>=.5?'Recommends adoption':'Recommends rejection'}</span>.</p>
+      <table><thead><tr><th>Region</th><th className="r">Town</th><th className="r">This jury</th><th className="r">Plain random draw</th></tr></thead>
+      <tbody>${REG.map((g,r)=>html`<tr key=${r}><td>${g.n}</td><td className="r">${pct(g.share)}</td><td className="r">${pct(js[r])}</td><td className="r">${pct(rs[r])}</td></tr>`)}</tbody></table>
+      <div className="ctl"><label htmlFor="jn">Jury size</label><output>${n} jurors</output><input id="jn" type="range" min="20" max="400" step="10" value=${n} onInput=${ev=>setN(+ev.target.value)}/></div>
+      <div className="row"><button className="btn" onClick=${()=>setSeed(seed+1)}>Draw a new jury</button></div>
+      <h3 style=${{marginTop:'22px'}}>Challenge valve</h3>
+      <p style=${{margin:'6px 0'}}>${pct(objectors,1)} of residents filed a strong objection. ${objectors*100>=th?html`<span className="fail">Above the ${th}% threshold: this goes to a full vote.</span>`:html`<span className="pass">Below the ${th}% threshold: the jury's decision stands.</span>`}</p>
+      <div className="ctl"><label htmlFor="th">Petition threshold</label><output>${th}%</output><input id="th" type="range" min="1" max="20" value=${th} onInput=${ev=>setTh(+ev.target.value)}/></div>`}
+
+  if(mode=='daily'){
+    const p=people[me],delegated=del[me]>=0,twinVote=yes[me],twinConf=Math.round(55+p.conf*44),asked=!delegated&&p.conf<.3;
+    let tally=0,direct=0,askedN=0;people.forEach(q=>{if(del[q.i]>=0)tally+=yes[del[q.i]];else{direct++;if(q.conf<.3)askedN++;tally+=(q.i==me&&mine!=null)?mine:yes[q.i]}});
+    const carried={};people.forEach(q=>{if(del[q.i]>=0)carried[del[q.i]]=(carried[del[q.i]]||0)+1});
+    const top=pool.map(i=>[i,(carried[i]||0)+1]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const sample=people.filter(q=>del[q.i]>=0).slice(0,5);
+    ledger=[[direct.toLocaleString(),'vote directly'],[(N-direct).toLocaleString(),'delegated to someone they trust'],[askedN.toLocaleString(),'asked because their twin was unsure'],[pct(tally/N,1),'daily result, yes']];
+    body=html`<p className="lead">Daily questions are too many for anyone to answer all of them. People hand their vote on a topic to someone they trust, revocable any time, and a twin trained on their own journal drafts the rest.</p>
+      <div className="twin"><h3>You are ${p.name}, ${REG[p.r].n}</h3>
+        ${delegated?html`<p className="say" style=${{margin:'8px 0 0'}}>Your Housing vote is delegated to ${label(del[me])}, who votes <b>${yes[del[me]]?'yes':'no'}</b> on Patch 14. You can take it back.</p>
+          <div className="row"><button className="btn" onClick=${()=>{del[me]=-1;setMine(null);setVer(ver+1)}}>Revoke delegation</button><button className="btn" onClick=${()=>{setMe(Math.floor(Math.random()*N));setMine(null)}}>Be someone else</button></div>`
+        :html`<p className="say" style=${{margin:'8px 0 0'}}>Your twin read your journal (<q>${JOURNAL[p.need][p.line]}</q>) and drafted <b>${twinVote?'yes':'no'}</b> on Patch 14 at ${twinConf}% confidence.${asked?' That is too unsure to file without you.':' It will file this unless you change it.'}</p>
+          <div className="row"><button className=${'btn'+(mine===1?' on':'')} onClick=${()=>setMine(1)}>Vote yes</button><button className=${'btn'+(mine===0?' on':'')} onClick=${()=>setMine(0)}>Vote no</button><button className="btn" onClick=${()=>{setMe(Math.floor(Math.random()*N));setMine(null)}}>Be someone else</button></div>
+          <p className="small mut" style=${{margin:'8px 0 0'}}>${mine==null?(asked?'Waiting for you. Nothing is filed yet.':'Twin draft stands until you act.'):`Filed: ${mine?'yes':'no'}${mine!==twinVote?' (you overruled your twin; it will learn from this).':' (matches your twin).'}`}</p>`}
+      </div>
+      <h3>Delegation ledger</h3>
+      ${sample.map(q=>html`<div className="entry" key=${q.i}><div className="who"><b>${q.name}</b>${REG[q.r].n}</div><div className="flow"><span>${delTopic[q.i]}</span>→<span>${label(del[q.i])}</span></div></div>`)}
+      <h3 style=${{marginTop:'18px'}}>Where votes pool</h3>
+      <table><thead><tr><th>Delegate</th><th className="r">Votes carried</th><th className="r">On Patch 14</th></tr></thead><tbody>${top.map(([i,c])=>html`<tr key=${i}><td>${label(i)}</td><td className="r">${c}</td><td className=${'r '+(yes[i]?'pass':'fail')}>${yes[i]?'Yes':'No'}</td></tr>`)}</tbody></table>
+      <p className="small mut">Watch the top row: liquid delegation concentrates power. Caps per delegate and visible ledgers keep it honest.</p>`}
+
+  if(mode=='const'){
+    const pass=truth>=2/3;
+    ledger=[[pct(truth,1),'voted yes'],['66.7%','needed to amend'],[pass?'Adopted':'Rejected','result']];
+    body=html`<p className="lead">Changes to the town charter go to everyone and need two-thirds. The jury's recommendation and the testimony are printed on the ballot so voters see the reasoning.</p>
+      <div className="ballot"><p className="small mut" style=${{margin:'0'}}>Official ballot · Charter amendment</p><p className="say">${PATCH}</p>
+        <p className="small" style=${{margin:'0'}}>Citizen jury of ${n}: <b>${est(jury)>=.5?'recommends yes':'recommends no'}</b> (${pct(est(jury))} support). Strongest case for: housing economics. Strongest case against: civil engineering in Mill District.</p></div>
+      <h3 style=${{marginTop:'20px'}}>Result</h3>
+      <div className="meter" aria-label="Yes share"><i style=${{width:pct(truth,1)}}></i><s style=${{left:'66.7%'}}></s></div>
+      <p style=${{margin:'0'}}>${Math.round(truth*N).toLocaleString()} yes, ${Math.round((1-truth)*N).toLocaleString()} no. <span className=${pass?'pass':'fail'}>${pass?'Clears two-thirds.':'Short of two-thirds.'}</span></p>
+      <table><thead><tr><th>Region</th><th className="r">Yes</th></tr></thead><tbody>${REG.map((g,r)=>html`<tr key=${r}><td>${g.n}</td><td className="r">${pct(byReg[r].filter(i=>yes[i]).length/byReg[r].length)}</td></tr>`)}</tbody></table>`}
+
+  return html`<header className="band"><h1>Who speaks for 3,000 people?</h1>
+      <p className="mut">Helios sends each decision to the smallest group that can answer it faithfully. Each chapter is the record of what that group said about one proposal.</p>
+      <p className="small mut">Simulated town: names, journals, testimony and the proposal are made up.</p>
+      <div className="tabs" role="group" aria-label="Stakes level">${MODES.map(([id,l,s])=>html`<button key=${id} aria-pressed=${mode==id} onClick=${()=>set(id)}>${l}<b>${s}</b></button>`)}</div></header>
+    <main className="band grid" style=${{paddingTop:'8px'}}>
+      <article><h2>${MODES.find(m=>m[0]==mode)[1]}</h2>${body}</article>
+      <aside className="ledger" aria-label="Ledger">${ledger.map(([v,l])=>html`<div className="kpi" key=${l}><b>${v}</b><span>${l}</span></div>`)}
+        <div className="ctl"><label htmlFor="sh">Shift public opinion</label><output>${shift>0?'+':''}${Math.round(shift*100)} pts</output><input id="sh" type="range" min="-30" max="30" value=${Math.round(shift*100)} onInput=${ev=>setShift(+ev.target.value/100)}/></div>
+        <p className="small mut" style=${{margin:'6px 0 0'}}>Moves every region's support; see which bodies follow.</p>
+        <p className="small mut" style=${{margin:'14px 0 0'}}><b>Route by stakes:</b> journals → focus group → jury with experts → delegation for daily votes → everyone for the charter.</p></aside>
+    </main>`}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+}
+</script>
+</body>
+</html>

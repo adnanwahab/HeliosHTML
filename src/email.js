@@ -4,6 +4,7 @@
 // Netlify scheduled function that calls tick() (see netlify/functions/email-tick.mjs).
 import {Problem, hash} from './store.js';
 import {createHmac, randomBytes, timingSafeEqual} from 'node:crypto';
+import {createPersonalEmail} from './personal-email.js';
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 const MAX_ATTEMPTS = 8;              // 1+2+4+…+128 min of backoff stays inside Resend's 24h idempotency window
@@ -248,13 +249,14 @@ const cleanSource = value => {
   try { const url = new URL(String(value)); return /^https?:$/.test(url.protocol) ? url.origin.slice(0, 200) : null; } catch { return null; }
 };
 
-export function createEmail({store, origins = [], adminToken = null, config = emailConfig(), fetch: fetchImpl = globalThis.fetch, now = () => Date.now(), log = console, sendGapMs = 150} = {}) {
+export function createEmail({store, origins = [], adminToken = null, config = emailConfig(), fetch: fetchImpl = globalThis.fetch, now = () => Date.now(), log = console, sendGapMs = 150, deploymentContext = null} = {}) {
   if (!store?.db) throw Error('Store required');
   const db = store.db;
   const iso = () => new Date(now()).toISOString();
   const json = (data, status = 200, extra = {}) => Response.json(data, {status, headers: {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra}});
   const sleep = ms => (ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve());
   let running = false, warned = false;
+  const personal=createPersonalEmail({store,config,adminToken,origins,normalizeEmail,Problem,readBody,fetchImpl,now,deploymentContext});
 
   async function subscribe(rawEmail, {source = null} = {}) {
     const email = normalizeEmail(rawEmail);
@@ -547,6 +549,8 @@ export function createEmail({store, origins = [], adminToken = null, config = em
     const url = new URL(request.url), path = url.pathname, method = request.method;
     const only = allowed => (allowed.includes(method) ? null : json({error: 'Method not allowed'}, 405, {Allow: allowed.join(', ')}));
     try {
+      const personalResponse=await personal.handle(request,url);
+      if(personalResponse)return personalResponse;
       if (path === '/api/email/config') return only(['GET']) ?? json(emailPublicConfig(config));
       if (path === '/api/email/subscribe') return only(['POST']) ?? await signup(request, url, ip);
       if (path === '/email/unsubscribe') return only(['GET', 'HEAD', 'POST']) ?? await unsubscribe(request, url);

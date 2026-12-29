@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 Errands With Mom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, funny, a little tender — a cozy suburban errand RPG
+   IDEA: a handheld game console with a town map and a phone of texts
+   PICTURE: the live top-down town (home, FreshMart, Sunrise Mall, park, her place)
+   COLOUR+TYPE: plum console housing, peach accent, grass-green world; Baloo 2 + Nunito
+   LAYOUT: map left, quest/phone panel right; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f6ead9,#1a1022);--shell:light-dark(#3b2450,#2a1838);--ink:light-dark(#2a1a33,#f5e9ff);--card:light-dark(#fffaf2,#2d2038);--line:light-dark(#e6d6c2,#4a3758);--acc:#ff8a5b;--heart:#ff4f79;--mute:light-dark(#6f5b78,#bca9c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:18px max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.top h1{font-size:clamp(28px,4vw,42px)}.top p{margin:0;color:var(--mute)}
+.wrap{padding:8px max(3vw,10px) 32px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;max-width:1300px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.console{align-self:start;background:var(--shell);border-radius:26px;padding:14px;box-shadow:0 14px 30px #0004,inset 0 2px 0 #ffffff22}
+.hud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:#f7e9ff;font-weight:700;font-size:14px;padding:2px 6px 10px}
+.meter{display:flex;align-items:center;gap:6px;flex:1 1 180px}
+.meter .bar{flex:1;height:12px;border-radius:9px;background:#ffffff22;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .4s}
+.screen{position:relative;border-radius:14px;overflow:hidden;background:#7cc36b;aspect-ratio:3/2}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hint{color:#e6d4f2;font-size:13px;padding:8px 6px 0}
+.ov{position:absolute;inset:0;display:none;place-items:center;background:#1a0f2499;padding:12px}
+.ov.on{display:grid}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 14px;width:min(520px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 30px #0006;border:3px solid var(--acc)}
+.box h3{font-size:24px;margin-bottom:6px}.box p{margin:6px 0}
+.box .who{font-weight:800;color:var(--acc)}
+.ch{display:grid;gap:8px;margin-top:12px}
+.ch button{min-height:44px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#3a2a48);color:var(--ink);font-weight:700}
+.ch button:hover{border-color:var(--acc)}
+.ch button.pri{background:var(--acc);color:#2a1205;border-color:var(--acc)}
+.mg{position:relative;height:34px;border-radius:10px;background:light-dark(#efe3d3,#45335a);margin:12px 0 4px;overflow:hidden}
+.mg .z{position:absolute;top:0;bottom:0;background:#4fc27a}
+.mg .k{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px}
+input.nm{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#3a2a48);color:var(--ink);margin:6px 0}
+</style>
+<header class="top">
+  <h1>100 Errands With Mom</h1>
+  <p>Win back your girlfriend, one grocery run and mall trip at a time.</p>
+</header>
+<main class="wrap">
+  <section class="console" aria-label="Game">
+    <div class="hud">
+      <div class="meter" title="Trips with Mom">Trips <span class="bar"><i id="vb" style="background:var(--acc)"></i></span><span id="vt">0/100</span></div>
+      <div class="meter" title="How things are with her"><span id="hn">Her</span> <span class="bar"><i id="hb" style="background:var(--heart)"></i></span><span id="ht">10</span></div>
+      <span id="day">Day 1</span><span id="en">Mom ●●●</span><span id="mo">$40</span>
+    </div>
+    <div class="screen" id="scr">
+      <canvas id="cv" width="960" height="640" aria-label="Town map. Move with arrow keys, WASD, or tap where to walk."></canvas>
+      <div class="ov" id="ov"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><div id="mb"></div><div class="ch" id="mc"></div></div></div>
+    </div>
+    <div class="hint">Arrow keys / WASD, or tap where to walk. Walk into a door to go inside. Mom gets tired after 3 trips, so take her home to rest.</div>
+  </section>
+
+<style>
+.side{display:grid;gap:12px;align-content:start}
+.pan{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.pan h2{font-size:22px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#2a1205}
+.q{padding:8px 0;border-top:1px dashed var(--line)}.q:first-child{border-top:0}
+.q b{display:block}.q small{color:var(--mute)}
+.q .pb{height:7px;background:var(--line);border-radius:6px;margin-top:5px;overflow:hidden}.q .pb i{display:block;height:100%;background:var(--acc)}
+.done b::after{content:" ✓";color:#2e9e5b}
+.txt{background:light-dark(#e9f3ff,#25324a);border-radius:14px 14px 14px 4px;padding:8px 12px;margin:6px 0;font-size:15px}
+.txt small{display:block;color:var(--mute);font-size:12px}
+.inv{display:flex;flex-wrap:wrap;gap:6px}.inv span{border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:14px}
+.list{max-height:420px;overflow:auto}
+.sm{font-size:13px;color:var(--mute);margin-top:8px}
+.reset{background:none;border:0;color:var(--mute);text-decoration:underline;padding:6px 0;min-height:40px}
+</style>
+  <aside class="side">
+    <div class="pan">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-t="q" aria-selected="true">Quests</button>
+        <button role="tab" data-t="p" aria-selected="false">Phone</button>
+        <button role="tab" data-t="w" aria-selected="false">Mom's wisdom</button>
+      </div>
+      <div class="list" id="tab"></div>
+    </div>
+    <div class="pan"><h2>Bag</h2><div class="inv" id="inv"></div>
+      <div class="sm">You can give her one gift per day at her place.</div>
+      <button class="reset" id="rs">Start over</button></div>
+  </aside>
+</main>
+
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=960,H=640;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='momquest_v1';
+
+/* ---------- data ---------- */
+const ITEMS={flowers:['🌷 Tulips',6,'"Tulips. You remembered I hate roses." She puts them in a mug.'],
+snack:['🌶️ Spicy mango chips',5,'"These are MY chips." She opens them immediately.'],
+chips:['🥔 Random chips',2,'"...Original flavor. Cool." It is not cool.'],
+cake:['🍰 Bakery cake slice',4,'She takes the frosting corner first. A good sign.'],
+dinner:['🍝 Homemade dinner',9,'You cook. It is a little burnt. She eats every bite anyway.'],
+candle:['🕯️ "Cozy Cabin" candle',4,'"It smells like a lumberjack\'s apology." She keeps it.'],
+book:['📖 The book she mentioned',7,'"I said this ONE time, in March." She hugs the book, not you. Progress.'],
+photo:['📸 Photo strip with Mom',3,'She laughs so hard at your mom\'s bunny ears she has to sit down.'],
+necklace:['💎 Mall necklace',5,'"It\'s pretty." She means it, but she looks at you, not the necklace.'],
+letter:['✉️ Handwritten letter',0,'She reads it twice. Then she folds it very carefully into her wallet.'],
+plush:['🧸 Claw-machine otter',5,'"You WON this? From the claw?" She names it Kevin.'],
+ornament:['🎄 Holiday ornament',4,'She hangs it on her tiny desk tree right away.'],
+rose:['🥀 Mr. Hale\'s rose',8,'You tell her the aisle 9 story. She goes quiet, then squeezes your hand.'],
+penny:['🪙 Lucky fountain penny',4,'"You wished on a fountain for me?" She puts it in her shoe for luck.'],
+catpic:['🐱 Mr. Biscuits photo',5,'"Is that a cat in a BOW TIE?" Ten minutes of cat talk follow.']};
+
+const L=[
+['Listen first','Listen to understand, not to reply. Your father never learned. I married him anyway.','Can I just listen tonight? No fixing, no defending.','"...Okay. Yeah. I\'d like that." She talks for an hour. You just listen.'],
+['No "but"','A real apology has no "but" in it, sweetie.','I\'m sorry. Full stop.','"That\'s the first one that didn\'t come with a footnote."'],
+['Small things','Love is mostly small things, done often. Like me buying your yogurt for thirty years.','I refilled your water bottle. I\'ll do it tomorrow too.','"You noticed it was empty? Huh." She almost smiles.'],
+['Remember','Remember what she told you she likes. Then prove you were listening.','You said you wanted to see the lantern festival. I looked up the dates.','"You remembered that? I said it once."'],
+['Patience','You don\'t mend a whole year in one afternoon. That\'s not how sewing works either.','I\'m not rushing you. I\'ll be around.','"Thank you for not making me hurry."'],
+['Own it','Say what YOU did. Not what she felt.','I made plans without asking you. That was on me.','"I needed to hear you say it exactly like that."'],
+['Laugh','If you can still laugh together, you\'re not lost.','Remember the goat at the petting zoo?','"Stop. STOP. That goat was evil." She is crying laughing.'],
+['Give room','Sometimes the kindest thing is giving her room. Love isn\'t a hostage situation.','If you need a few days, take them. No pressure.','"Weirdly, that makes me want to stay."'],
+['Show, don\'t promise','Don\'t promise. Show. I have a drawer full of your father\'s promises.','I\'m not promising anything. Just watch.','"Okay. I\'m watching." She is definitely smiling.'],
+['Sunday dinner','When she\'s ready, bring her to Sunday dinner. I\'ll make the good rice.','My mom wants you at Sunday dinner. She\'s making the good rice.','"The GOOD rice? ...I\'ll think about it." She has already decided.'],
+['Half a person','Take care of yourself too. Nobody wants to date half a person.','I\'m sleeping before 2am now. And I go to the gym. Sort of.','"You look rested. It\'s a good look on you."'],
+['Forgive yourself','Forgive yourself first, then do better. In that order.','I\'m done beating myself up. I\'d rather spend that energy on us.','"That\'s the most grown-up thing you\'ve ever said to me."']];
+const LESSON_AT=[3,8,15,22,30,38,46,55,64,73,82,91];
+
+const FORTUNES=['You will find what you lost in aisle 9.','A mother\'s advice is worth two coupons.','Patience is a gift. So are tulips.','The cat you seek wears a bow tie.','Your next apology will land.','Someone is thinking of you right now. It is probably your mom.','Walk more. Talk less. Listen most.','Lucky numbers: 1, 0, 0.'];
+
+const QUESTS={coupons:['Coupon Queen','Collect 15 coupons for Mom at FreshMart.',15],
+cart:['Cart Grand Prix','Win the FreshMart parking-lot cart race 3 times.',3],
+aisle:['The Aisle 9 Mystery','FreshMart has 8 aisles. Someone keeps asking for aisle 9.',5],
+cat:['Missing: Mr. Biscuits','Check the posters at the park, then find the cat in a bow tie.',3],
+fountain:['Fountain of Wishes','Toss 10 coins in the Sunrise Mall fountain.',10],
+fortune:['Fortune Hunter','Collect all 8 food-court fortunes.',8],
+walkers:['Mall Walkers Club','Do 5 morning laps with the 7am mall walkers (first trip of the day).',5],
+linda:['Mom\'s Old Friend','Someone at the mall knew Mom in high school. Unlocks after 20 trips.',1]};
+
+/* ---------- state ---------- */
+const fresh=gf=>({gf,total:0,g:0,m:0,day:1,en:3,money:40,bond:0,heart:10,lessons:[],talked:[],items:{},gifted:false,
+ q:{coupons:0,cart:0,aisle:0,cat:0,fountain:0,fortune:0,walkers:0,linda:0},texts:[],recent:[],invited:false,won:false,said100:false,chair:false});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const GF=()=>esc(S.gf);
+
+/* ---------- world ---------- */
+const B={home:{x:50,y:50,w:170,h:120,roof:'#c0504d',wall:'#f6e4c4',name:'Home'},
+grocery:{x:400,y:40,w:200,h:140,roof:'#2e8b57',wall:'#fff6e0',name:'FreshMart'},
+mall:{x:715,y:35,w:215,h:180,roof:'#e2725b',wall:'#ffe9d6',name:'Sunrise Mall'},
+gf:{x:730,y:405,w:170,h:160,roof:'#7b5ea7',wall:'#f2e8ff',name:''}};
+for(const k in B){const b=B[k];b.door={x:b.x+b.w/2-20,y:b.y+b.h-2,w:40,h:18}}
+const PARK={x:50,y:385,w:280,h:215},BENCH={x:160,y:480,w:70,h:26};
+const TREES=[[75,410],[300,415],[90,575],[300,570],[250,455],[110,470],[690,600],[930,300],[560,600],[600,380],[260,215],[30,330]];
+let P={x:135,y:205},trail=[],tgt=null,keys={},cool=30,frame=0,paused=true;
+
+/* ---------- modal system ---------- */
+const queue=[];let open=false,mgRun=null;
+function show(m){queue.push(m);if(!open)next()}
+function next(){
+  cancelAnimationFrame(mgRun);mgRun=null;
+  const m=queue.shift();
+  if(!m){open=false;paused=false;$('ov').classList.remove('on');cv.focus();return}
+  open=true;paused=true;$('ov').classList.add('on');
+  $('mt').textContent=m.t;$('mb').innerHTML=m.b||'';
+  const ch=m.c&&m.c.length?m.c:[{t:'Continue'}];
+  $('mc').innerHTML=ch.map((c,i)=>`<button class="${i==0&&!m.c?'pri':''}" data-i="${i}">${c.t}</button>`).join('');
+  $('mc').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    const c=ch[+btn.dataset.i];let r=c.fx?c.fx():null;
+    if(typeof r==='string')queue.unshift({t:m.t,b:r});
+    else if(r&&r.t)queue.unshift(r);
+    after();next();});
+  if(m.mini)mini(m.mini);
+  $('mc').querySelector('button')?.focus();
+}
+function mini(o){
+  const box=document.createElement('div');box.className='mg';
+  const zw=o.zone,z0=10+Math.random()*(80-zw);
+  box.innerHTML=`<div class="z" style="left:${z0}%;width:${zw}%"></div><div class="k"></div>`;
+  $('mb').appendChild(box);const k=box.querySelector('.k');let t=0,pos=0;
+  const loop=()=>{t+=o.speed;pos=50+48*Math.sin(t);k.style.left=pos+'%';mgRun=requestAnimationFrame(loop)};loop();
+  $('mc').innerHTML='<button class="pri">Stop!</button>';
+  const b=$('mc').querySelector('button');b.focus();
+  b.onclick=()=>{cancelAnimationFrame(mgRun);const win=pos>=z0&&pos<=z0+zw;const r=o.done(win);
+    queue.unshift({t:win?'Nailed it!':'So close…',b:r});after();next()};
+}
+
+/* ---------- helpers ---------- */
+const give=k=>{S.items[k]=(S.items[k]||0)+1};
+const buy=(cost,k,msg)=>{if(S.money<cost)return`<p>You're $${cost-S.money} short. Mom pats your shoulder. "Next trip, baby."</p>`;S.money-=cost;give(k);return msg+`<p class="sm">Added ${ITEMS[k][0]} to your bag.</p>`};
+const bond=n=>{S.bond+=n};
+const heart=n=>{S.heart=Math.min(100,S.heart+n);checkInvite()};
+const text=msg=>{S.texts.unshift({d:S.day,msg});show({t:`📱 Text from ${S.gf}`,b:`<p>${msg}</p>`})};
+const knows=i=>S.lessons.includes(i);
+function qDone(k,reward){show({t:'Side quest complete!',b:`<p><b>${QUESTS[k][0]}</b></p>${reward}`})}
+
+/* ---------- events ---------- */
+const EV=[
+// FreshMart
+{id:'cereal',w:'g',t:'The Cereal Aisle',b:()=>`<p>Mom stares at the bran flakes like they're in a museum. <span class="who">Mom:</span> "Your father ate these every morning for thirty-one years."</p>`,
+ c:[{t:'Ask her about Dad',fx:()=>{bond(3);return'<p>She tells you about the morning he set the toaster on fire and blamed the dog. You didn\'t own a dog. She laughs the whole way to the register.</p>'}},{t:'Grab a box and keep moving',fx:()=>'<p>Efficient. Mom sighs, efficiently.</p>'}]},
+{id:'samples',w:'g',t:'Free Samples',b:()=>'<p>A sample lady offers tiny meatballs on tiny toothpicks.</p>',
+ c:[{t:'One for you, one for Mom',fx:()=>{bond(1);return'<p>Mom rates it a 6. "Mine are better." They are.</p>'}},{t:'Take five',fx:()=>'<p>The sample lady will remember your face. Forever.</p>'}]},
+{id:'coupons',w:'g',ok:()=>S.q.coupons<15,t:'Coupon Avalanche',b:()=>'<p>Mom\'s coupon envelope bursts open in aisle 4. Coupons everywhere.</p>',
+ c:[{t:'Get on your knees and help',fx:()=>{bond(1);return coupon(3)}},{t:'Pretend you don\'t know her',fx:()=>{bond(-1);return'<p>She knows you know her.</p>'}}]},
+{id:'clip',w:'g',ok:()=>S.q.coupons<15,t:'Circular Duty',b:()=>'<p>Mom hands you scissors and the Sunday circular while she debates two brands of rice.</p>',c:[{t:'Clip with precision',fx:()=>coupon(2)}]},
+{id:'flowers',w:'g',t:'Flowers by the Register',b:()=>'<p>A bucket of tulips: $12. <span class="who">Mom:</span> "Flowers aren\'t an apology. But they\'re a nice envelope for one."</p>',
+ c:[{t:'Buy tulips ($12)',fx:()=>buy(12,'flowers','<p>Mom approves of tulips. "Roses are for people who didn\'t think."</p>')},{t:'Skip them',fx:()=>''}]},
+{id:'snack',w:'g',t:'Snack Aisle Quiz',b:()=>`<p><span class="who">Mom:</span> "What's ${GF()}'s favorite snack? Don't guess. Know."</p>`,
+ c:[{t:'The spicy mango chips she always steals from me ($4)',fx:()=>buy(4,'snack','<p>Mom nods slowly. "Good. You were listening."</p>')},{t:'Uh… chips? ($3)',fx:()=>buy(3,'chips','<p>Mom puts her hand over her face.</p>')}]},
+{id:'checkout',w:'g',t:'Self-Checkout Showdown',b:()=>'<p>UNEXPECTED ITEM IN BAGGING AREA.</p>',
+ c:[{t:'Fight the machine',fx:()=>{bond(1);return'<p>You lose. Mom wins with one tap. She has been training for this her whole life.</p>'}},{t:'Wave for the attendant',fx:()=>'<p>The attendant sighs the sigh of a thousand bagging areas.</p>'}]},
+{id:'cart',w:'g',ok:()=>S.q.cart<3,t:'Cart Grand Prix',b:()=>`<p>The stock crew is racing shopping carts in the parking lot. Win ${S.q.cart}/3. <span class="who">Mom:</span> "Win it. For the family name."</p><p>Stop the marker in the green.</p>`,
+ mini:()=>({zone:Math.max(10,22-S.q.cart*5),speed:.06+S.q.cart*.02,done:w=>{if(!w)return'<p>You clip a cone. Mom yells "THAT CONE MOVED."</p>';S.q.cart++;bond(2);if(S.q.cart==3){S.money+=15;qDone('cart','<p>Champion! A trophy made of a spray-painted soup can, and $15 in winnings.</p>')}return`<p>You win by a cart length. Mom is screaming. Wins: ${S.q.cart}/3.</p>`}})},
+{id:'aisle',w:'g',ok:()=>S.q.aisle<5,wt:2,t:'Aisle 9?',b:()=>[
+ '<p>An old man in a cardigan: "Excuse me, where\'s aisle 9?" FreshMart only has 8 aisles.</p>',
+ '<p>The same old man, holding a single red rose. "Aisle 9, young person?"</p>',
+ '<p>He tells you the store used to be smaller, and that the floors used to be green.</p>',
+ '<p><span class="who">Mom:</span> "Oh my goodness, that\'s Mr. Hale. He built this store."</p>',
+ '<p>Mr. Hale waves you behind the dairy case.</p>'][S.q.aisle],
+ c:[{t:'Help him look',fx:()=>{S.q.aisle++;if(S.q.aisle<5)return'<p>You check every aisle. Still eight. He thanks you anyway and shuffles off.</p>';give('rose');bond(3);qDone('aisle','<p>He shows you a mop-closet door with a faded <b>9</b> painted on it. "I proposed to my wife right here in 1961. The aisle\'s gone. The marriage lasted 58 years." He hands you his rose.</p>');return'<p>Some things you keep by tending them.</p>'}}]},
+{id:'bakery',w:'g',t:'The Bakery Case',b:()=>'<p>One perfect slice of strawberry cake, $6. Mom is also eyeing it.</p>',
+ c:[{t:'Buy it for her ($6)',fx:()=>buy(6,'cake','<p>Mom: "And one for your mother?" You buy one for your mother. (Free, emotionally.)</p>')},{t:'Buy it for Mom',fx:()=>{if(S.money<6)return'<p>Not enough cash. Mom buys it herself.</p>';S.money-=6;bond(3);return'<p>Mom eats it in the car with her eyes closed.</p>'}}]},
+{id:'neighbor',w:'g',t:'Neighbor Ambush',b:()=>'<p>Mrs. Okafor from two doors down! Mom stops the cart. This could take a while.</p>',
+ c:[{t:'Stand politely for 25 minutes',fx:()=>{bond(2);return'<p>You learn every secret on your street. Mom squeezes your arm on the way out. "Thank you for waiting."</p>'}},{t:'Wander to the hot sauce aisle',fx:()=>'<p>It is beautiful there. You lose track of time.</p>'}]},
+{id:'dinner',w:'g',t:'Cook For Her',b:()=>'<p><span class="who">Mom:</span> "Cook her something. Effort is the gift." She pulls a recipe card from her purse.</p>',
+ c:[{t:'Buy ingredients ($15)',fx:()=>buy(15,'dinner','<p>Mom writes "DON\'T BURN THE GARLIC" on the recipe card. Twice.</p>')},{t:'Not today',fx:()=>''}]},
+{id:'stocker',w:'g',t:'The Orange Pyramid',b:()=>'<p>A teen stocker is losing a war with a pyramid of oranges.</p>',
+ c:[{t:'Help rebuild it',fx:()=>{bond(2);return'<p>Mom to a stranger: "That\'s my kid." She says it twice.</p>'}},{t:'Keep walking',fx:()=>'<p>An orange rolls past you. It feels like judgment.</p>'}]},
+// Sunrise Mall
+{id:'fortune',w:'m',ok:()=>S.q.fortune<8,t:'Food Court Fortune',b:()=>'<p>You and Mom split lo mein and crack open a fortune cookie.</p>',
+ c:[{t:'Read it',fx:()=>{const f=FORTUNES[S.q.fortune];S.q.fortune++;bond(1);if(S.q.fortune==8)qDone('fortune','<p>All eight fortunes collected. Mom tapes them to the fridge in a row.</p>');return`<p>"<i>${f}</i>"</p><p class="sm">Fortunes ${S.q.fortune}/8</p>`}}]},
+{id:'fountain',w:'m',ok:()=>S.q.fountain<10,t:'The Fountain',b:()=>`<p>The fountain shimmers with other people's wishes. Coins tossed: ${S.q.fountain}/10.</p>`,
+ c:[{t:`Toss a coin and wish for her ($1)`,fx:()=>{if(S.money<1)return'<p>Mom hands you a penny. "On me."</p>';S.money--;S.q.fountain++;if(S.q.fountain==10){give('penny');heart(3);qDone('fountain','<p>A penny glints back at you from the fountain floor, face up. A security guard lets you keep it. Your phone buzzes.</p>');setTimeout(()=>text('Random, but I just smiled thinking about you.'),0)}return'<p>Plip.</p>'}},{t:'Just watch the water with Mom',fx:()=>{bond(1);return'<p>She tells you she made a wish here in 1994. It came true. It was you.</p>'}}]},
+{id:'walkers',w:'m',ok:()=>S.q.walkers<5&&S.en==3,wt:3,t:'The 7am Mall Walkers',b:()=>'<p>A pack of retirees in matching purple visors power-walks past. "Debbie! Join us!"</p>',
+ c:[{t:'Do a lap with them',fx:()=>{S.q.walkers++;bond(2);if(S.q.walkers==5){bond(4);qDone('walkers','<p>The club gives Mom her own purple visor. She wears it to bed.</p>')}return`<p>Gladys sets a brutal pace. Laps: ${S.q.walkers}/5.</p>`}},{t:'Hold everyone\'s coffee',fx:()=>'<p>You are now the club\'s coffee holder. It is an honor.</p>'}]},
+{id:'linda',w:'m',ok:()=>S.total>=20&&!S.q.linda,wt:4,t:'"DEBBIE?!"',b:()=>'<p>A woman near the pretzel stand drops her bag. "DEBBIE?!" Mom gasps. "LINDA?!" They haven\'t seen each other since 1989.</p>',
+ c:[{t:'Give them space to catch up',fx:()=>{S.q.linda=1;bond(6);qDone('linda','<p>On the drive home Mom tells you about the summer she and Linda drove to Galveston in a car with no reverse. "Keep your people," she says. "Even the ones you lose for a while."</p>');return'<p>They talk for an hour. Mom cries a little. Good crying.</p>'}}]},
+{id:'cat',w:'m',ok:()=>S.q.cat==1,wt:4,t:'Parking Lot Meow',b:()=>'<p>Under a minivan: an orange cat wearing a tiny bow tie. It\'s <b>Mr. Biscuits</b> from the park posters!</p>',
+ c:[{t:'Coax him out with deli turkey',fx:()=>{S.q.cat=2;return'<p>He accepts the turkey and your devotion. Mom holds him like a baby. Take him to the park.</p>'}}]},
+{id:'candle',w:'m',t:'Candle Shop',b:()=>'<p>A candle called "Cozy Cabin Mistake," $10. Mom sniffs it. "That\'s just wood."</p>',
+ c:[{t:'Buy it ($10)',fx:()=>buy(10,'candle','<p>It is just wood. It is also nice.</p>')},{t:'Pass',fx:()=>''}]},
+{id:'book',w:'m',t:'Bookstore',b:()=>`<p>You spot the novel ${GF()} mentioned months ago, $14.</p>`,
+ c:[{t:'Buy it ($14)',fx:()=>buy(14,'book',knows(3)?'<p>Mom: "See? Remembering. That\'s the whole thing."</p>':'<p>Mom: "You remembered that? Who raised you? Oh right. Me."</p>')},{t:'Browse with Mom instead',fx:()=>{bond(1);return'<p>She buys a mystery novel and reads the last page first. Chaos.</p>'}}]},
+{id:'photo',w:'m',t:'Photo Booth',b:()=>'<p>A photo booth, $4. Mom has never done one.</p>',
+ c:[{t:'Squeeze in with Mom ($4)',fx:()=>{const r=buy(4,'photo','<p>Four photos. Mom does bunny ears in every single one.</p>');if(!r.includes('short'))bond(3);return r}},{t:'Maybe next time',fx:()=>''}]},
+{id:'karaoke',w:'m',t:'Karaoke Kiosk',b:()=>'<p>A karaoke kiosk is running a promo. Mom has already picked a power ballad.</p>',
+ c:[{t:'Duet',fx:()=>{bond(3);return'<p>You hit zero notes. Mom hits all of them. A small crowd claps.</p>'}},{t:'Be her hype person',fx:()=>{bond(2);return'<p>You scream "THAT\'S MY MOM" at the key change.</p>'}}]},
+{id:'jewelry',w:'m',t:'Jewelry Counter',b:()=>'<p>A necklace, $60. <span class="who">Mom:</span> "You can\'t buy forgiveness, sweetie. You can only rent it."</p>',
+ c:[{t:'Buy it anyway ($60)',fx:()=>buy(60,'necklace','<p>Mom raises one eyebrow so high it leaves the building.</p>')},{t:'Mom\'s right',fx:()=>{bond(1);return'<p>Mom: "I usually am."</p>'}}]},
+{id:'paper',w:'m',t:'Stationery Store',b:()=>'<p>Thick cream paper and a nice pen, $5. Mom: "Write it by hand. Nobody keeps a text in a shoebox."</p>',
+ c:[{t:'Buy and write her a letter ($5)',fx:()=>buy(5,'letter',`<p>You write three drafts in the food court. Mom proofreads. It gets better the more Mom's lessons you know (${S.lessons.length} so far).</p>`)},{t:'Skip',fx:()=>''}]},
+{id:'hats',w:'m',t:'Mom Tries On Hats',b:()=>'<p>Mom models a wide-brim sun hat. Then a beret. Then a cowboy hat.</p>',
+ c:[{t:'"Cowboy hat. No contest."',fx:()=>{bond(2);return'<p>She buys it. She will wear it to church.</p>'}},{t:'"They\'re all fine"',fx:()=>'<p>"Fine," she repeats. Coldly.</p>'}]},
+{id:'claw',w:'m',t:'Claw Machine',b:()=>'<p>A plush otter sits right on top. The claw looks weak. $2 a try. Stop in the green.</p>',
+ mini:()=>({zone:12,speed:.09,done:w=>{if(S.money<2)return'<p>Out of quarters. Mom gives you a look that says "this is a scam."</p>';S.money-=2;if(!w)return'<p>The claw caresses the otter and lets it go. Classic.</p>';give('plush');return'<p>THE OTTER IS YOURS. Mom is yelling louder than the arcade.</p>'}})},
+{id:'holiday',w:'m',t:'Holiday Kiosk',b:()=>'<p>It\'s December. Hand-painted ornaments, $7.</p>',
+ c:[{t:'Buy one ($7)',fx:()=>buy(7,'ornament','<p>Mom buys one too, with your name on it, misspelled. She keeps it.</p>')},{t:'Just look',fx:()=>''}]},
+{id:'chair',w:'m',ok:()=>!S.chair&&S.en<3,t:'The Massage Chair Demo',b:()=>'<p>Mom discovers the massage chair demo at the electronics store.</p>',
+ c:[{t:'Let her have ten minutes',fx:()=>{S.chair=true;S.en=Math.min(3,S.en+1);bond(1);return'<p>She comes out a new woman. Mom energy +1.</p>'}}]}
+];
+function coupon(n){S.q.coupons=Math.min(15,S.q.coupons+n);let r=`<p>Coupons: ${S.q.coupons}/15. Mom kisses each one.</p>`;
+ if(S.q.coupons==15){S.money+=40;bond(4);qDone('coupons','<p>Mom saves $63 in one trip and gives you $40 of it. "You\'re my favorite. Don\'t tell your sister."</p>')}return r}
+
+function pick(w){
+  const pool=EV.filter(e=>e.w==w&&(!e.ok||e.ok())&&!S.recent.includes(e.id));
+  let sum=pool.reduce((a,e)=>a+(e.wt||1),0),r=Math.random()*sum;
+  for(const e of pool){r-=(e.wt||1);if(r<=0)return e}return pool[0];
+}
+function runEvent(e){
+  S.recent.push(e.id);if(S.recent.length>4)S.recent.shift();
+  const m={t:e.t,b:e.b(),c:e.c};
+  if(e.mini){const o=e.mini();m.c=null;m.mini=o;}
+  return m;
+}
+
+/* ---------- locations ---------- */
+function enter(k){
+  if(k=='home'){
+    if(S.en<3){S.day++;S.en=3;S.gifted=false;S.chair=false;S.money+=10;
+      show({t:`Day ${S.day}`,b:`<p>Mom falls asleep on the couch watching a cooking show. In the morning she leaves $10 on the counter with a note: "for gas. & for her."</p>`})}
+    else show({t:'Home',b:'<p><span class="who">Mom:</span> "I\'m ready! Grab your jacket. FreshMart or the mall?"</p>'});
+    return;
+  }
+  if(k=='grocery'||k=='mall'){
+    if(S.en<=0){show({t:'Mom is tired',b:'<p><span class="who">Mom:</span> "My feet are done, baby. Take me home."</p>'});return}
+    S.en--;S.total++;S[k=='grocery'?'g':'m']++;
+    const ev=runEvent(pick(k=='grocery'?'g':'m'));ev.t=`Trip ${S.total} · ${ev.t}`;show(ev);
+    const li=LESSON_AT.indexOf(S.total);
+    if(li>=0&&!knows(li)){S.lessons.push(li);show({t:`Mom's Wisdom #${S.lessons.length}: ${L[li][0]}`,b:`<p>On the drive home Mom turns down the radio.</p><p class="who">"${L[li][1]}"</p><p class="sm">New conversation unlocked at ${GF()}'s place.</p>`})}
+    milestone();return;
+  }
+  if(k=='gf'){visitGF();return}
+  if(k=='park'){park();return}
+}
+function milestone(){
+  const t=S.total,h=S.heart;
+  const M={1:'Saw your mom posted "Grocery run with my baby 🛒" lol. Cute I guess.',
+  10:'Are you going to the store with your mom every day now?',
+  25:'Your mom liked 14 of my photos. Did you put her up to this?',
+  40:'Saw you two at the mall from across the food court. She was doing bunny ears. I didn\'t say hi but I wanted to.',
+  50:h>=40?'Okay, I miss hanging out. A little.':'Halfway to what, exactly? I\'m not sure about us yet.',
+  75:h>=60?'I keep telling my sister about you and your mom. She says you sound different.':'I see you trying. I\'m still thinking.',
+  90:'Ten more trips? Your mom told my mom. Yes, they talk now.'};
+  if(M[t])text(M[t]);
+  if(t>=100&&!S.said100&&!S.invited){S.said100=true;if(h<80)text('100 trips with your mom. That\'s insane. I need a little more time though. Come talk to me?')}
+  checkInvite();
+}
+function checkInvite(){if(!S.invited&&S.total>=100&&S.heart>=80){S.invited=true;text('Okay. 100 trips. I\'m impressed. Meet me at the park bench? Bring your mom, she\'s earned it.')}}
+
+function visitGF(){
+  const h=S.heart,mood=h<25?'She opens the door halfway.':h<50?'She lets you in, arms crossed.':h<80?'She smiles when she sees it\'s you.':'She hugs you at the door.';
+  const c=[];
+  const avail=S.lessons.filter(i=>!S.talked.includes(i));
+  avail.slice(0,3).forEach(i=>c.push({t:`Talk: "${L[i][2]}"`,fx:()=>{S.talked.push(i);heart(5);return`<p>${L[i][3]}</p><p class="sm">Things with ${GF()} +5</p>`}}));
+  const inv=Object.keys(S.items).filter(k=>S.items[k]>0);
+  if(inv.length&&!S.gifted)c.push({t:'Give a gift',fx:()=>({t:'Pick a gift',b:'<p>One gift per day.</p>',c:inv.map(k=>({t:ITEMS[k][0],fx:()=>gift(k)})).concat([{t:'Never mind'}])})});
+  if(!avail.length)c.push({t:'Small talk',fx:()=>h<50?'<p>"So… how\'s your mom?" It\'s a start.</p>':'<p>You talk about nothing for an hour. It\'s everything.</p>'});
+  c.push({t:'Head out'});
+  show({t:`${S.gf}'s place`,b:`<p>${mood}</p>${S.gifted?'<p class="sm">You already gave a gift today.</p>':''}${!avail.length&&S.lessons.length<12?'<p class="sm">Keep running errands. Mom\'s next piece of advice will give you something new to say.</p>':''}`,c});
+}
+function gift(k){
+  S.items[k]--;if(!S.items[k])delete S.items[k];S.gifted=true;
+  let v=ITEMS[k][1];if(k=='letter')v=3+S.lessons.length;
+  heart(v);return`<p>${ITEMS[k][2]}</p><p class="sm">Things with ${GF()} +${v}</p>`;
+}
+function park(){
+  if(S.invited&&!S.won){S.won=true;ending();return}
+  if(S.q.cat==0){S.q.cat=1;show({t:'The Park',b:'<p>A "MISSING" poster on every lamppost: <b>MR. BISCUITS</b>, orange, wears a bow tie, answers to "Biscuits" and "Sir." A little girl named Priya is taping up more.</p><p class="sm">New side quest: find Mr. Biscuits (try the mall parking lot).</p>'});return}
+  if(S.q.cat==2){S.q.cat=3;S.money+=20;give('catpic');qDone('cat','<p>Priya screams so loud a duck takes off. Her dad insists on $20 and Priya draws you a picture of Mr. Biscuits. You get a photo too.</p>');return}
+  const lines=['"Your father proposed on this bench. Well, near it. He tripped."','"You\'re doing good, you know. I can tell."','"When I was mad at your dad, I just needed him to keep showing up. So keep showing up."','"I like these trips. Don\'t tell anyone."','"I wish your grandma could see you trying this hard."'];
+  bond(1);show({t:'Park bench with Mom',b:`<p>You sit with Mom and watch the ducks.</p><p class="who">"${lines[Math.floor(Math.random()*lines.length)].slice(1,-1)}"</p>`});
+}
+function ending(){
+  const n=Object.values(S.q).filter((v,i)=>v>=Object.values(QUESTS)[i][2]).length;
+  show({t:'The Picnic',b:`<p>${GF()} is waiting on the bench with a blanket and the spicy mango chips. Mom brought the good rice in a cooler.</p><p>"I wasn't sure about us," ${GF()} says. "But a hundred trips with your mom is a weird, very specific kind of proof." She takes your hand. Mom pretends to look at a duck.</p><p><b>You won her back.</b></p><p class="sm">Days: ${S.day} · Trips: ${S.total} (FreshMart ${S.g}, mall ${S.m}) · Mom's wisdom: ${S.lessons.length}/12 · Side quests: ${n}/8 · Mom bond: ${S.bond}</p>`,
+  c:[{t:'Keep playing',fx:()=>'<p>The town is still here. Mom still needs milk.</p>'},{t:'Play again',fx:()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}setTimeout(start,0);return null}}]});
+}
+
+/* ---------- side panel ---------- */
+let tab='q';
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-selected',x==b));panel()});
+function panel(){
+  if(!S)return;let h='';
+  if(tab=='q')h=`<div class="q"><b>Win back ${GF()}</b><small>Make 100 trips with Mom and get things with her to 80+, then wait for her text.</small><div class="pb"><i style="width:${Math.min(100,S.total)}%"></i></div></div>`+
+    Object.entries(QUESTS).map(([k,[n,d,max]])=>{const v=Math.min(S.q[k],max);return`<div class="q ${v>=max?'done':''}"><b>${n}</b><small>${d} (${v}/${max})</small><div class="pb"><i style="width:${v/max*100}%"></i></div></div>`}).join('');
+  if(tab=='p')h=S.texts.length?S.texts.map(t=>`<div class="txt"><small>${GF()} · Day ${t.d}</small>${t.msg}</div>`).join(''):`<p class="sm">No texts from ${GF()} yet. Go make some trips.</p>`;
+  if(tab=='w')h=S.lessons.length?S.lessons.map(i=>`<div class="q"><b>${L[i][0]}</b><small>"${L[i][1]}"${S.talked.includes(i)?' · used':''}</small></div>`).join(''):'<p class="sm">Mom shares advice every few trips.</p>';
+  $('tab').innerHTML=h;
+  const inv=Object.entries(S.items).filter(([,n])=>n>0);
+  $('inv').innerHTML=inv.length?inv.map(([k,n])=>`<span>${ITEMS[k][0]}${n>1?' ×'+n:''}</span>`).join(''):'<span class="sm" style="border:0">Empty. Buy gifts on your trips.</span>';
+}
+function after(){if(!S)return;save();hud();panel()}
+function hud(){
+  $('vb').style.width=Math.min(100,S.total)+'%';$('vt').textContent=`${S.total}/100`;
+  $('hb').style.width=S.heart+'%';$('ht').textContent=S.heart;$('hn').textContent=S.gf;
+  $('day').textContent=`Day ${S.day}`;$('en').textContent='Mom '+'●'.repeat(S.en)+'○'.repeat(3-S.en);$('mo').textContent='$'+S.money;
+}
+$('rs').onclick=()=>show({t:'Start over?',b:'<p>This erases your progress.</p>',c:[{t:'Yes, start over',fx:()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}setTimeout(start,0);return null}},{t:'Cancel'}]});
+
+/* ---------- start ---------- */
+function start(){
+  if(S){P={x:135,y:205};trail=[];after();show({t:'Welcome back',b:`<p>Trip ${S.total} of 100. Mom's already in the car.</p>`});return}
+  queue.length=0;open=true;paused=true;$('ov').classList.add('on');
+  $('mt').textContent='100 Errands With Mom';
+  $('mb').innerHTML='<p>You and your girlfriend had a rough falling-out. Your mom has a theory: "Spend time with your family, learn something, and show up. A hundred times, if that\'s what it takes."</p><label for="nm"><b>Your girlfriend\'s name</b></label><input class="nm" id="nm" maxlength="20" value="Sam" autocomplete="off">';
+  $('mc').innerHTML='<button class="pri">Start the first errand</button>';
+  const go=()=>{S=fresh(($('nm').value.trim()||'Sam').slice(0,20));P={x:135,y:205};trail=[];after();open=false;
+    show({t:'Day 1',b:`<p><span class="who">Mom:</span> "We need milk. And you need to stop moping about ${GF()}. Walk me to FreshMart."</p><p class="sm">Walk into a door to enter. FreshMart is up top, Sunrise Mall top right, ${GF()}'s place bottom right, the park bottom left.</p>`})};
+  $('mc').querySelector('button').onclick=go;$('nm').onkeydown=e=>{if(e.key=='Enter')go()};$('nm').focus();
+}
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{if(open||e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;tgt=null;e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+cv.addEventListener('pointerdown',e=>{if(open)return;const r=cv.getBoundingClientRect();tgt={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}});
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const solid=(x,y)=>{const me={x:x-11,y:y-8,w:22,h:16};if(x<12||x>W-12||y<20||y>H-10)return true;for(const k in B)if(hit(me,B[k]))return true;return false};
+
+/* ---------- loop ---------- */
+function step(){
+  frame++;
+  if(!paused&&S){
+    let dx=0,dy=0;
+    if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;
+    if(tgt&&!dx&&!dy){const ax=tgt.x-P.x,ay=tgt.y-P.y,d=Math.hypot(ax,ay);if(d<4)tgt=null;else{dx=ax/d;dy=ay/d}}
+    const m=Math.hypot(dx,dy);
+    if(m){const sp=3.4/m;const nx=P.x+dx*sp,ny=P.y+dy*sp;
+      if(!solid(nx,P.y))P.x=nx;if(!solid(P.x,ny))P.y=ny;
+      if(solid(nx,P.y)&&solid(P.x,ny)&&tgt)tgt=null;
+      trail.push({x:P.x,y:P.y});if(trail.length>40)trail.shift();P.walk=true}else P.walk=false;
+    if(cool>0)cool--;
+    else{const me={x:P.x-8,y:P.y-12,w:16,h:16};
+      for(const k in B)if(hit(me,B[k].door)){cool=40;tgt=null;keys={};P.y=B[k].door.y+B[k].door.h+18;trail=[];enter(k);break}
+      if(!open&&hit(me,BENCH)){cool=60;tgt=null;keys={};P.y=BENCH.y+BENCH.h+20;enter('park')}}
+  }
+  draw();requestAnimationFrame(step);
+}
+function rr(x,y,w,h,r,f){cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
+function tree(x,y){cx.fillStyle='#0002';cx.beginPath();cx.ellipse(x+4,y+18,20,7,0,0,7);cx.fill();rr(x-4,y,8,18,2,'#7a5233');
+  cx.fillStyle='#3f8f45';cx.beginPath();cx.arc(x,y-6,20,0,7);cx.fill();cx.fillStyle='#5fb35e';cx.beginPath();cx.arc(x-5,y-11,12,0,7);cx.fill()}
+function bld(b,label,near){
+  rr(b.x+8,b.y+10,b.w,b.h,10,'#00000030');
+  rr(b.x,b.y+b.h*.28,b.w,b.h*.72,6,b.wall);
+  cx.fillStyle=b.roof;cx.beginPath();cx.moveTo(b.x-8,b.y+b.h*.32);cx.lineTo(b.x+16,b.y);cx.lineTo(b.x+b.w-16,b.y);cx.lineTo(b.x+b.w+8,b.y+b.h*.32);cx.closePath();cx.fill();
+  cx.fillStyle='#ffffff30';cx.fillRect(b.x+16,b.y+2,b.w-32,5);
+  const wy=b.y+b.h*.42;for(let x=b.x+14;x<b.x+b.w-30;x+=36){if(Math.abs(x+12-(b.x+b.w/2))<34)continue;rr(x,wy,24,22,3,'#8ecae6');cx.fillStyle='#ffffff80';cx.fillRect(x+3,wy+3,7,7)}
+  const d=b.door;rr(d.x+4,d.y-34,d.w-8,36,6,near?'#ffd166':'#5a3d2b');
+  if(near){cx.fillStyle='#ffd16655';cx.beginPath();cx.ellipse(d.x+d.w/2,d.y+10,34,10,0,0,7);cx.fill()}
+  cx.font='800 17px "Baloo 2",sans-serif';cx.textAlign='center';const tw=cx.measureText(label).width+20;
+  rr(b.x+b.w/2-tw/2,b.y+b.h*.28-14,tw,26,13,'#2a1a33');cx.fillStyle='#fff';cx.fillText(label,b.x+b.w/2,b.y+b.h*.28+5);
+}
+function person(x,y,mom){
+  const bob=P.walk?Math.sin(frame*.35+(mom?2:0))*2:0;
+  cx.fillStyle='#0003';cx.beginPath();cx.ellipse(x,y+14,12,5,0,0,7);cx.fill();
+  rr(x-10,y-6+bob,20,20,8,mom?'#9b5de5':'#3a86ff');
+  cx.fillStyle='#f1c27d';cx.beginPath();cx.arc(x,y-14+bob,10,0,7);cx.fill();
+  cx.fillStyle=mom?'#b8b8c8':'#3b2314';cx.beginPath();cx.arc(x,y-17+bob,10,Math.PI,0);cx.fill();
+  if(mom){cx.beginPath();cx.arc(x,y-27+bob,6,0,7);cx.fill();cx.strokeStyle='#2a1a33';cx.lineWidth=1.5;cx.beginPath();cx.arc(x-4,y-13+bob,3,0,7);cx.arc(x+4,y-13+bob,3,0,7);cx.stroke();
+    if(S&&S.q.walkers>=5){cx.fillStyle='#7b2cbf';cx.fillRect(x-11,y-25+bob,22,4)}}
+  else{cx.fillStyle='#2a1a33';cx.fillRect(x-4,y-14+bob,2,3);cx.fillRect(x+3,y-14+bob,2,3)}
+}
+function draw(){
+  cx.fillStyle='#7cc36b';cx.fillRect(0,0,W,H);
+  cx.fillStyle='#6fb75f';for(let i=0;i<120;i++){const x=(i*97)%W,y=(i*61)%H;cx.fillRect(x,y,3,3)}
+  rr(PARK.x,PARK.y,PARK.w,PARK.h,24,'#5aa957');rr(PARK.x+90,PARK.y+130,110,50,25,'#79c7e3');
+  cx.fillStyle='#5a5f6e';cx.fillRect(0,250,W,50);cx.fillRect(340,0,50,H);cx.fillRect(640,250,50,H-250);
+  cx.fillStyle='#f5d76e';for(let x=0;x<W;x+=40)cx.fillRect(x,273,22,4);for(let y=0;y<H;y+=40){cx.fillRect(363,y,4,22);if(y>300)cx.fillRect(663,y,4,22)}
+  cx.fillStyle='#c9b79c';cx.fillRect(B.home.x+B.home.w/2-12,170,24,80);cx.fillRect(490,180,24,70);cx.fillRect(810,215,24,35);cx.fillRect(803,300,24,105);cx.fillRect(330,490,10,20);
+  rr(BENCH.x,BENCH.y,BENCH.w,BENCH.h,5,S&&S.invited&&!S.won?'#ffd166':'#8b5a2b');
+  if(S&&S.invited&&!S.won){rr(BENCH.x-10,BENCH.y-30,90,24,12,'#ff4f79');cx.fillStyle='#fff';cx.font='800 13px Nunito';cx.textAlign='center';cx.fillText('She\'s here',BENCH.x+35,BENCH.y-13)}
+  const me={x:P.x-30,y:P.y-30,w:60,h:60};
+  for(const k in B)bld(B[k],k=='gf'?`${S?S.gf:'Her'}'s place`:B[k].name,hit(me,B[k].door));
+  cx.font='800 16px "Baloo 2",sans-serif';cx.textAlign='center';cx.fillStyle='#1f4d22';cx.fillText('Park',PARK.x+PARK.w/2,PARK.y+28);
+  const ents=TREES.map(([x,y])=>({y,f:()=>tree(x,y)}));
+  const M=trail.length>14?trail[trail.length-14]:{x:P.x-24,y:P.y+4};
+  ents.push({y:M.y,f:()=>person(M.x,M.y,true)},{y:P.y,f:()=>person(P.x,P.y,false)});
+  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  if(tgt){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(tgt.x,tgt.y,8+Math.sin(frame*.2)*2,0,7);cx.stroke()}
+}
+document.fonts?.ready.then(()=>{});
+start();step();
+}
+</script>
+</body>
+</html>

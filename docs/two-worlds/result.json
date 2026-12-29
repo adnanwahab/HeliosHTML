@@ -1,0 +1,23 @@
+{
+  "sourceSHA256": "2e966c799f1a68c2060822624d9f09f4c0cf39d8a9f1f791b754f8e28891bab0",
+  "browser": "Headless Chrome; native Canvas2D; software rendering",
+  "checks": [
+    "Initial scene is paused and deterministically still",
+    "Paused Metal, Energy and Threshold presets produce different canvas pixels",
+    "Native keyboard sliders update balance and rendered field intensity",
+    "Page keyboard navigation and animation pause/resume work",
+    "16-second original intro completes, pauses its own timeline, and finishes still",
+    "Replay, manual interruption and reset restore a coherent state",
+    "Opening, contract clip and search links present without remote embeds",
+    "Seven direct, clean and repository-subpath routes keep navigation portable",
+    "1440/390/320 layouts fit, with resized canvas and working mobile presets",
+    "Reduced-motion preference starts with a genuinely still canvas"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "screenshots": [
+    "/private/tmp/two-worlds-qa/desktop.png",
+    "/private/tmp/two-worlds-qa/mobile-scene.png",
+    "/private/tmp/two-worlds-qa/mobile-controls.png"
+  ]
+}

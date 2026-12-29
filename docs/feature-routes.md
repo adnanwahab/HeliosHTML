@@ -1,6 +1,6 @@
 # Helios features, routes, and backend setup
 
-Open **`/features`** for the directory of all 15 features. Each card includes its
+Open **`/features`** for the directory of all features. Each card includes its
 route, where work is saved, and the capability reported by this deployment.
 `GET /api/features` provides that public capability list without credentials or
 account data. It checks the configured runtime, not provider billing or delivery:
@@ -13,12 +13,14 @@ from observed active worker leases.
 | --- | --- | --- | --- |
 | Landing page | `/` | None for viewing or local drafting | Existing civic workshop and an All features entry. Sharing is an explicit later action. |
 | Three.js / WebGPU experiences | `/experiences` | None for the graphics | Existing interactive experience collection; graphics support depends on the browser/device. |
+| Planetary Atlas | `/planetary-atlas` | None | Five layers, 52 fictional city stories, 100 policy scenarios per city and browser-local saved views. |
+| Movo · Robotic moving | `/movo` | None | Follow furniture through an illustrative move and download a checklist. Measurements are examples. No live scans, booking, or uploads. |
 | World suitability map | `/world-map` | None | Browser calculations, five preference controls, and shareable URL state. |
 | Synthetic population simulations | `/simulate` | None for simulation | Consensus World, editable assumptions and comparisons, distinct from recorded human votes. Optional AI uses the drafting API below. |
-| Read the original 100 laws | `/laws` | None required; optional `GET /api/catalog`, `GET /api/laws/:id` | Bundled editorial catalog, with connected versions/history when available. Existing `HGP-` proposal receipt links are preserved. |
+| Browse 100 core bills plus supplemental Bill 311 | `/bills` (legacy `/laws`) | None required; optional `GET /api/catalog`, `GET /api/laws/:id` | Bundled editorial catalog, with connected versions/history when available. Existing `HGP-` proposal receipt links are preserved. |
 | Private local journal | `/journal` | None; no journal upload endpoint | Explicit device-local saves, entry list, export, delete, and cross-tab overwrite detection. No account/API connection on this page. |
-| Save real advisory votes | `/votes` | `GET /api/law-board`; `POST /api/law-board/:id/vote` | Existing durable support/oppose/unsure positions tied to exact law revisions, with clear practice/connected modes. |
-| Propose and revise shared laws | `/proposals` | `POST /api/laws`; `POST /api/laws/:id/amendments`; `POST /api/law-board/:id/update` | Guided proposal creation and existing amendment/revision workflows; acceptance remains a maintainer action. |
+| Save real advisory votes | `/votes` | `GET /api/law-board`; `POST /api/law-board/:id/vote` | Existing durable support/oppose/unsure positions tied to exact bill revisions, with clear practice/connected modes. |
+| Propose and revise shared bills | `/proposals` | `POST /api/laws`; `POST /api/laws/:id/amendments`; `POST /api/law-board/:id/update` | Guided proposal creation and existing amendment/revision workflows; acceptance remains a maintainer action. |
 | User accounts and saved preferences | `/account` | `GET /api/account/config`, `/api/account/me`; `GET` and `POST /api/account/preferences` | Existing optional authentication plus durable display name, workspace appearance, reduced motion, and favorite proposals. Conflicting revisions return 409. |
 | Create GitHub pull requests | `/pull-requests` | `GET /api/github/config`; `POST /api/github/pull-requests` | Reviewed, consented proposal JSON becomes a public **draft PR** in this repository; confirmed URL receipt and duplicate-safe retries. |
 | AI law drafting | `/draft` | `GET /api/drafting/config`; `POST /api/drafting/revise` | Select a public law or write a draft, approve provider transmission, compare suggested wording/objections, and copy/export the result. No automatic adoption. |

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101d26">
+  <title>13 Hows in Every Neighborhood · Helios 26</title>
+  <meta name="description" content="Explore thirteen draft neighborhood wellbeing questions with an interactive deck.gl map. Fictional neighborhoods and synthetic aggregate scores illustrate the concept.">
+  <link rel="icon" href="/public/favicon.svg">
+  <link rel="stylesheet" href="/public/neighborhood-hows.css">
+  <script type="module" src="/public/neighborhood-hows.js"></script>
+</head>
+<body data-map-ready="loading">
+  <a class="skip" href="#map-controls">Skip to the neighborhood explorer</a>
+  <header><a class="brand" data-back-to-bill href="/?bill=26"><span aria-hidden="true">✳</span> HELIOS <small>/ THE NEIGHBORHOOD ATLAS</small></a><a href="/?bill=26" class="bill-link">Bill 26 <span aria-hidden="true">↗</span></a></header>
+  <main>
+    <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow">THIRTEEN QUESTIONS. EVERY NEIGHBORHOOD.</p><h1 id="page-title">How is life<br><em>where you live?</em></h1></div><div class="intro-aside"><span class="synthetic-badge">Synthetic demonstration</span><p>A neighborhood is more<br>than a dot on a map.</p><small>Explore a possible way to listen, compare, and decide where to look closer.</small></div></section>
+    <aside class="draft-note"><span aria-hidden="true">✎</span><p><strong>Alan Kay’s twelve areas, plus Happiness.</strong> <a href="https://tinlizzie.org/VPRIPapers/Kay_How.pdf#page=1" target="_blank" rel="noopener">“How?” (2019)</a> supplies twelve topic areas. Happiness is the approved thirteenth Helios addition. Question wording and score definitions here are Helios drafts. Every neighborhood, sample count, and score in this demo is fictional; locations are illustrative.</p></aside>
+    <section class="explorer" aria-labelledby="explorer-title">
+      <div class="explorer-heading"><div><p class="eyebrow">THE LISTENING MAP</p><h2 id="explorer-title">A different lens on place.</h2></div><p>Choose a “How,” then select a dot or a neighborhood below.</p></div>
+      <div class="map-controls" id="map-controls"><label for="how-metric">What would you like to understand?<select id="how-metric"></select></label><label for="map-focus">Explore the map<select id="map-focus"><option value="world">World overview</option><option value="cluster">Demo neighborhood cluster</option></select></label><button id="reset-map" type="button">Reset view <span aria-hidden="true">↺</span></button></div>
+      <div class="dashboard">
+        <div class="map-card"><div class="map-topline"><span><i aria-hidden="true"></i> FICTIONAL AGGREGATES</span><span id="map-status" role="status">Loading the interactive map…</span></div><div class="map-surface" id="neighborhood-map" aria-label="Interactive deck.gl neighborhood map"><div class="map-fallback" id="map-fallback" hidden><strong>The map is unavailable.</strong><span>Select a neighborhood below to explore all thirteen scores.</span></div></div><div class="map-legend"><div class="score-key"><span>0</span><i aria-hidden="true"></i><span>100</span><small>Illustrative score · higher is better</small></div><span class="withheld-key"><i aria-hidden="true"></i> Below demo sample threshold</span></div><div class="map-summary"><span id="shown-summary"></span><span>Land outlines: Natural Earth</span></div></div>
+        <aside class="detail-card" aria-labelledby="selected-name"><div class="detail-heading"><span class="eyebrow">NEIGHBORHOOD SNAPSHOT</span><span class="sample-tag">SAMPLE DATA</span></div><h2 id="selected-name"></h2><p id="selected-sample" class="selected-sample"></p><div class="selected-metric"><span id="selected-question"></span><strong id="selected-score"></strong><small id="selected-rule"></small></div><table id="score-table"><caption>All 13 draft dimensions</caption><thead><tr><th scope="col">How</th><th scope="col">Score / 100</th></tr></thead><tbody></tbody></table></aside>
+      </div>
+    </section>
+    <section class="neighborhoods" aria-labelledby="neighborhoods-title"><div class="section-heading"><div><p class="eyebrow">AN ACCESSIBLE WAY TO EXPLORE</p><h2 id="neighborhoods-title">Choose a neighborhood.</h2></div><p>The list and map show the same synthetic records.</p></div><div id="neighborhood-list" class="neighborhood-list" role="group" aria-label="Fictional neighborhoods"></div></section>
+    <section class="questions" aria-labelledby="questions-title"><div class="section-heading"><div><p class="eyebrow">THE PROVISIONAL QUESTION SET</p><h2 id="questions-title">Thirteen ways to ask “How?”</h2></div><p>Twelve source areas + Happiness as the Helios addition. These questions are not a validated survey.</p></div><ol id="question-list" class="question-list"></ol></section>
+    <section class="method" aria-labelledby="method-title"><div><p class="eyebrow">BEFORE THIS BECOMES REAL</p><h2 id="method-title">Listen carefully.<br><em>Publish responsibly.</em></h2></div><div><p>This prototype contains no survey responses, individual locations, or neighborhood measurements. Scores are invented on a 0–100 scale, and sample counts are simulated. Alan Kay’s essay does not supply these numeric scores, a thirteen-question survey, or measurement units.</p><p>The example display rule withholds scores below 30 simulated responses. It illustrates suppression; it does not guarantee privacy. A real project would need opt-in participation, appropriate sampling, reviewed questions, and suppression before any data reaches a browser.</p><p>Locations are examples on a generalized world outline. They do not label real communities or establish which places are doing better.</p></div></section>
+  </main>
+  <footer><a data-back-to-bill href="/?bill=26">← Back to Bill 26</a><p><a href="https://deck.gl/docs/api-reference/layers/scatterplot-layer" target="_blank" rel="noopener">deck.gl</a> · <a href="/public/neighborhood-map-vendor/LICENSE-deck.gl.txt">MIT license</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth</a></p><span>Synthetic demonstration · draft dimensions</span></footer>
+  <noscript><p class="noscript">Enable JavaScript to explore the fictional neighborhood records and map.</p></noscript>
+</body>
+</html>

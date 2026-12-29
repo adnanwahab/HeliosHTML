@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familiar Dust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, dreamlike, quiet — a late-night conversation
+   IDEA: a snow globe of memory dust; shake it and someone you know appears
+   PICTURE: the whole screen is the dust field, figures assemble out of it
+   COLOUR and TYPE: deep plum night, peach dust, mint for "you"; Young Serif for voices, Nunito for UI
+   LAYOUT: full-bleed canvas, thin HUD on top, dialog card rises from the bottom, drawers from the right */
+:root{color-scheme:dark;--bg:#160d22;--ink:#f6e9f2;--dim:#b9a6c4;--dust:#ffc7b8;--you:#7df0c8;--card:rgba(32,19,47,.94);--line:rgba(255,220,235,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+.pri{background:var(--you);color:#0f2a22;border-color:transparent;font-weight:800}
+.pri:hover{background:#a3f7da}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px max(3vw,14px);pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud h1{font:400 clamp(22px,3vw,32px)/1.05 "Young Serif",Georgia,serif;margin:0 auto 0 0;pointer-events:none}
+.hud h1 small{display:block;font:600 13px/1.3 Nunito,sans-serif;color:var(--dim);margin-top:4px}
+.count{font-weight:800;color:var(--you)}
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--dim);font-size:14px;text-align:center;width:min(92vw,520px);transition:opacity .8s;pointer-events:none}
+</style>
+<div id="stage">
+  <canvas id="c" aria-label="Particle field. Move the glowing light to walk into figures."></canvas>
+  <div class="hud">
+    <h1>Familiar Dust<small>The dust remembers people. Sometimes it becomes one.</small></h1>
+    <button id="bSummon" type="button">Shake the dust</button>
+    <button id="bPeople" type="button">Your people</button>
+    <button id="bJournal" type="button">Answers <span class="count" id="nAns">0</span></button>
+  </div>
+  <div id="hint">Move with your mouse, finger, or WASD / arrow keys. When the dust gathers into someone, drift over to them.</div>
+</div>
+
+<style>
+#dlg{position:fixed;left:50%;bottom:max(18px,3vh);transform:translate(-50%,30px);opacity:0;pointer-events:none;width:min(94vw,560px);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.5);transition:opacity .4s,transform .4s;backdrop-filter:blur(8px)}
+#dlg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#dlg .who{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+#dlg .who i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#dlg .who span{color:var(--dim);font-weight:600}
+#dlg .q{font:400 clamp(20px,2.6vw,26px)/1.3 "Young Serif",Georgia,serif;margin:10px 0 14px;min-height:2.6em}
+#dlg textarea{width:100%;min-height:96px;resize:vertical;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+#dlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end}
+#dlg .row .ghost{margin-right:auto}
+</style>
+<div id="dlg" role="dialog" aria-modal="false" aria-labelledby="dQ">
+  <div class="who"><i id="dDot"></i><b id="dName"></b><span id="dRel"></span></div>
+  <p class="q" id="dQ"></p>
+  <textarea id="dA" placeholder="Answer them…" aria-label="Your answer"></textarea>
+  <div class="row">
+    <button type="button" class="ghost" id="dBye">Let them go</button>
+    <button type="button" id="dNext">Ask me something else</button>
+    <button type="button" class="pri" id="dSay">Tell them</button>
+  </div>
+</div>
+
+<style>
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100vw,420px);background:var(--card);border-left:1px solid var(--line);padding:22px max(4vw,18px);overflow-y:auto;transform:translateX(105%);transition:transform .35s;backdrop-filter:blur(10px);z-index:5}
+.drawer.on{transform:none}
+.drawer h2{font:400 28px/1.1 "Young Serif",Georgia,serif;margin:0 0 6px}
+.drawer .top{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:12px}
+.note{color:var(--dim);font-size:14px;margin:0 0 14px}
+.plist{list-style:none;padding:0;margin:0 0 18px}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.plist li i{width:12px;height:12px;border-radius:50%;flex:none}
+.plist li div{flex:1}
+.plist li small{display:block;color:var(--dim)}
+.plist li button{min-height:36px;padding:0 12px;font-size:14px}
+form{display:grid;gap:10px}
+label{font-size:14px;font-weight:600;color:var(--dim)}
+form input,form select,form textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);margin-top:4px}
+form select option{background:#20132f}
+.jl{list-style:none;padding:0;margin:0}
+.jl li{padding:14px 0;border-bottom:1px solid var(--line)}
+.jl .m{font-size:13px;color:var(--dim)}
+.jl .jq{font-family:"Young Serif",Georgia,serif;margin:4px 0}
+.jl .ja{white-space:pre-wrap;color:var(--dust)}
+.jbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.empty{color:var(--dim);font-style:italic}
+</style>
+<aside class="drawer" id="people" aria-label="Your people">
+  <div class="top"><div><h2>Your people</h2></div><button type="button" data-close>Close</button></div>
+  <p class="note" id="sampleNote">These four are samples. Remove them and add the people you actually know; the dust will only become them.</p>
+  <ul class="plist" id="plist"></ul>
+  <form id="addForm">
+    <label>Name<input id="fName" required maxlength="40" autocomplete="off" placeholder="e.g. Grandma, Priya, Coach Lee"></label>
+    <label>Who they are to you
+      <select id="fRel"></select></label>
+    <label>Their own questions (optional, one per line)
+      <textarea id="fQs" rows="3" placeholder="Did you ever finish that song?"></textarea></label>
+    <button class="pri" type="submit">Add to the dust</button>
+  </form>
+</aside>
+<aside class="drawer" id="journal" aria-label="Your answers">
+  <div class="top"><div><h2>Your answers</h2></div><button type="button" data-close>Close</button></div>
+  <p class="note">Kept only in this browser.</p>
+  <div class="jbtns"><button type="button" id="jCopy">Copy all</button><button type="button" id="jClear">Clear</button></div>
+  <ul class="jl" id="jl"></ul>
+</aside>
+
+<script>
+{
+const REL={
+  parent:{label:'Parent',q:["Are you actually taking care of yourself?","What have you learned this year that I never taught you?","What do you wish I'd told you when you were younger?","What are you proud of lately?","Is there something you've been meaning to tell me?"]},
+  sibling:{label:'Sibling',q:["Which memory of us as kids do you still think about?","What are you working on that nobody knows about?","What would you change about how we grew up?","Do you still remember the games we made up?"]},
+  friend:{label:'Friend',q:["When did you last laugh until it hurt?","What's something you're scared of right now?","If we could go anywhere this weekend, where would you take me?","What do you need more of in your life?","What's a dream you haven't told anyone?"]},
+  partner:{label:'Partner',q:["What's a small moment with me you'd like to live again?","What do you want our life to look like in five years?","What's something I do that makes you feel loved?","What's been heavy on your mind this week?"]},
+  mentor:{label:'Teacher or mentor',q:["What's the hardest thing you're learning right now?","What would you tell the version of you I first met?","What are you building, and why does it matter to you?","Where are you stuck, and what have you tried?"]},
+  coworker:{label:'Coworker',q:["What part of the work actually lights you up?","What would you build if nobody was watching?","What's one thing you'd change about how we work?"]},
+  missed:{label:'Someone I miss',q:["What would you want to say to me, if you could?","What do you carry from our time together?","What do you wish you'd asked me?"]},
+  other:{label:'Someone else',q:["What's on your mind today?","What made you smile recently?","What are you grateful for right now?"]}
+};
+const ALL=["What's a question you wish someone would ask you?","What are you looking forward to?"];
+const SAMPLE=[{name:'Mom',rel:'parent',qs:[],s:1},{name:'Sam',rel:'friend',qs:[],s:1},{name:'Jordan',rel:'sibling',qs:[],s:1},{name:'Ms. Rivera',rel:'mentor',qs:[],s:1}];
+const HUES=['#ffb3c7','#ffd08a','#9fd8ff','#c6b3ff','#a8f0b0','#ff9f8a','#f7a8ff','#8ee8e0'];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let people=store.get('fd-people',SAMPLE);
+let answers=store.get('fd-answers',[]);
+const hue=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- silhouette points ---------- */
+const SIL=(()=>{const o=document.createElement('canvas');o.width=80;o.height=120;const g=o.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.arc(40,24,17,0,7);g.fill();g.fillRect(34,38,12,14);
+  g.beginPath();g.moveTo(6,120);g.quadraticCurveTo(8,56,40,50);g.quadraticCurveTo(72,56,74,120);g.fill();
+  const d=g.getImageData(0,0,80,120).data,pts=[];
+  for(let y=0;y<120;y+=2)for(let x=0;x<80;x+=2)if(d[(y*80+x)*4+3]>128)pts.push([x-40,y-74]);
+  return pts})();
+
+/* ---------- canvas & particles ---------- */
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const P=[];
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  const want=Math.round(Math.min(1800,Math.max(700,W*H/700)));
+  while(P.length<want)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,f:null,tx:0,ty:0,z:rnd(.6,1.6)});
+  P.length=want}
+const ro=new ResizeObserver(resize);ro.observe(cv);resize();
+
+const me={x:W/2,y:H*.6,tx:W/2,ty:H*.6,trail:[]};
+const keys={};
+let fig=null,nextAt=performance.now()+2500,dlgOpen=false,talked=0;
+
+function spawn(person){
+  if(fig||!people.length)return;
+  person=person||pick(people);
+  const s=Math.max(1.1,Math.min(2.3,H/330));
+  let x,y,tries=0;
+  do{x=rnd(80,W-80);y=rnd(150+60*s,H-50*s-30);tries++}while(Math.hypot(x-me.x,y-me.y)<220&&tries<30);
+  const n=Math.min(SIL.length,Math.round(260*s/1.5));
+  const free=P.filter(p=>!p.f).map(p=>[p,(p.x-x)**2+(p.y-y)**2]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0]);
+  const idx=SIL.map((_,i)=>i).sort(()=>Math.random()-.5);
+  fig={person,x,y,s,col:hue(person.name),born:performance.now(),ready:false,leaving:false,parts:free,q:null};
+  free.forEach((p,i)=>{p.f=fig;const pt=SIL[idx[i%idx.length]];p.tx=pt[0];p.ty=pt[1]});
+}
+function release(burst){
+  if(!fig)return;
+  for(const p of fig.parts){p.f=null;const a=Math.atan2(p.y-fig.y,p.x-fig.x);const k=burst?rnd(2,6):rnd(.5,1.5);p.vx+=Math.cos(a)*k;p.vy+=Math.sin(a)*k}
+  fig=null;nextAt=performance.now()+rnd(5000,11000);
+}
+function questionsFor(p){return [...(p.qs||[]),...(REL[p.rel]||REL.other).q,...ALL]}
+function nextQuestion(){
+  const qs=questionsFor(fig.person).filter(q=>q!==fig.q);
+  const asked=new Set(answers.filter(a=>a.name===fig.person.name).map(a=>a.q));
+  const fresh=qs.filter(q=>!asked.has(q));
+  fig.q=pick(fresh.length?fresh:qs);typeQ(fig.q);
+}
+let typer=0;
+function typeQ(q){clearInterval(typer);const el=$('dQ');el.textContent='';let i=0;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=q;return}
+  typer=setInterval(()=>{el.textContent=q.slice(0,++i);if(i>=q.length)clearInterval(typer)},28)}
+function openDlg(){
+  dlgOpen=true;const p=fig.person;
+  $('dName').textContent=p.name;$('dRel').textContent=(REL[p.rel]||REL.other).label.toLowerCase();
+  $('dDot').style.background=fig.col;$('dA').value='';
+  nextQuestion();$('dlg').classList.add('on');setTimeout(()=>$('dA').focus({preventScroll:true}),350);
+  $('hint').style.opacity=0;
+}
+function closeDlg(burst){dlgOpen=false;$('dlg').classList.remove('on');$('dA').blur();release(burst)}
+$('dSay').onclick=()=>{const a=$('dA').value.trim();if(!a){$('dA').focus();return}
+  answers.unshift({name:fig.person.name,rel:fig.person.rel,q:fig.q,a,t:Date.now()});store.set('fd-answers',answers);renderJ();talked++;closeDlg(true)};
+$('dNext').onclick=()=>nextQuestion();
+$('dBye').onclick=()=>closeDlg(false);
+$('dA').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('dSay').click();if(e.key==='Escape')closeDlg(false)});
+
+/* ---------- input ---------- */
+cv.addEventListener('pointermove',e=>{me.tx=e.clientX;me.ty=e.clientY});
+cv.addEventListener('pointerdown',e=>{me.tx=e.clientX;me.ty=e.clientY});
+addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;keys[e.key.toLowerCase()]=1;if(e.key===' '&&!dlgOpen){e.preventDefault();spawn()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+$('bSummon').onclick=()=>{if(!fig)spawn()};
+
+/* ---------- loop ---------- */
+function step(now){
+  const t=now*.001;
+  const sp=5;let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(kx||ky){me.tx=Math.max(10,Math.min(W-10,me.x+kx*sp*6));me.ty=Math.max(10,Math.min(H-10,me.y+ky*sp*6))}
+  me.x+=(me.tx-me.x)*.08;me.y+=(me.ty-me.y)*.08;
+  me.trail.push([me.x,me.y]);if(me.trail.length>22)me.trail.shift();
+
+  if(!fig&&!dlgOpen&&now>nextAt)spawn();
+  if(fig){const age=now-fig.born;
+    if(!fig.ready&&age>2200)fig.ready=true;
+    if(fig.ready&&!dlgOpen&&Math.hypot(me.x-fig.x,me.y-fig.y)<70*fig.s)openDlg();
+    if(!dlgOpen&&age>32000)release(false)}
+
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='rgba(22,13,34,.32)';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+
+  ctx.fillStyle='rgba(255,199,184,.55)';
+  for(const p of P){
+    if(p.f){const f=p.f,br=Math.sin(t*2+p.tx*.2)*.6;
+      const tx=f.x+p.tx*f.s+br,ty=f.y+p.ty*f.s+Math.sin(t*1.4)*2;
+      p.x+=(tx-p.x)*.055;p.y+=(ty-p.y)*.055;continue}
+    const a=Math.sin(p.x*.0042+t*.3)*2.2+Math.cos(p.y*.0051-t*.21)*2.2;
+    p.vx+=Math.cos(a)*.022*p.z;p.vy+=Math.sin(a)*.022*p.z;
+    const dx=p.x-me.x,dy=p.y-me.y,d2=dx*dx+dy*dy;
+    if(d2<6400&&d2>1){const k=(1-Math.sqrt(d2)/80)*.35;p.vx+=dx/Math.sqrt(d2)*k;p.vy+=dy/Math.sqrt(d2)*k}
+    p.vx*=.965;p.vy*=.965;p.x+=p.vx;p.y+=p.vy;
+    if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;if(p.y<-5)p.y=H+5;if(p.y>H+5)p.y=-5;
+    ctx.fillRect(p.x,p.y,1.4*p.z,1.4*p.z);
+  }
+  if(fig){
+    ctx.fillStyle=fig.col;ctx.globalAlpha=.85;
+    for(const p of fig.parts)ctx.fillRect(p.x-1,p.y-1,2.2,2.2);
+    ctx.globalAlpha=1;
+    const age=now-fig.born,al=Math.min(1,Math.max(0,(age-1200)/1200));
+    if(al>0){ctx.globalCompositeOperation='source-over';
+      const r=56*fig.s+Math.sin(t*3)*4;
+      ctx.strokeStyle=fig.col;ctx.globalAlpha=al*.35;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(fig.x,fig.y+48*fig.s,r*.9,r*.22,0,0,7);ctx.stroke();
+      ctx.globalAlpha=al;ctx.fillStyle='#f6e9f2';ctx.textAlign='center';
+      ctx.font='22px "Young Serif",Georgia,serif';ctx.fillText(fig.person.name,fig.x,fig.y+48*fig.s+38);
+      if(!dlgOpen){ctx.font='600 13px Nunito,sans-serif';ctx.fillStyle='#b9a6c4';ctx.fillText('wants to ask you something',fig.x,fig.y+48*fig.s+58)}
+      ctx.globalAlpha=1}
+  }
+  ctx.globalCompositeOperation='lighter';
+  me.trail.forEach(([x,y],i)=>{ctx.fillStyle=`rgba(125,240,200,${i/me.trail.length*.18})`;ctx.beginPath();ctx.arc(x,y,3+i*.25,0,7);ctx.fill()});
+  const g=ctx.createRadialGradient(me.x,me.y,0,me.x,me.y,26);
+  g.addColorStop(0,'rgba(220,255,240,1)');g.addColorStop(.25,'rgba(125,240,200,.8)');g.addColorStop(1,'rgba(125,240,200,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(me.x,me.y,26,0,7);ctx.fill();
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+/* ---------- drawers ---------- */
+function toggle(id){for(const d of document.querySelectorAll('.drawer'))d.classList.toggle('on',d.id===id&&!d.classList.contains('on'))}
+$('bPeople').onclick=()=>toggle('people');$('bJournal').onclick=()=>toggle('journal');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>toggle(null));
+$('fRel').innerHTML=Object.entries(REL).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+$('fRel').value='friend';
+
+function renderP(){
+  const ul=$('plist');ul.textContent='';
+  $('sampleNote').style.display=people.some(p=>p.s)?'':'none';
+  if(!people.length){const li=document.createElement('li');li.className='empty';li.textContent='No one yet. The dust will stay dust until you add someone.';ul.append(li)}
+  people.forEach((p,i)=>{const li=document.createElement('li');
+    const dot=document.createElement('i');dot.style.background=hue(p.name);
+    const d=document.createElement('div');d.textContent=p.name;const sm=document.createElement('small');
+    sm.textContent=(REL[p.rel]||REL.other).label+(p.qs&&p.qs.length?` · ${p.qs.length} own question${p.qs.length>1?'s':''}`:'')+(p.s?' · sample':'');d.append(sm);
+    const call=document.createElement('button');call.type='button';call.textContent='Call';call.onclick=()=>{if(dlgOpen)return;release(false);spawn(p);toggle(null)};
+    const rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.setAttribute('aria-label','Remove '+p.name);
+    rm.onclick=()=>{people.splice(i,1);store.set('fd-people',people);renderP()};
+    li.append(dot,d,call,rm);ul.append(li)});
+}
+$('addForm').onsubmit=e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
+  const qs=$('fQs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  people.push({name,rel:$('fRel').value,qs});store.set('fd-people',people);
+  $('fName').value='';$('fQs').value='';renderP()};
+
+const fmt=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function renderJ(){
+  $('nAns').textContent=answers.length;
+  const ul=$('jl');ul.textContent='';
+  if(!answers.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing yet. Answer someone and it lands here.';ul.append(li);return}
+  for(const a of answers){const li=document.createElement('li');
+    const m=document.createElement('div');m.className='m';m.textContent=`${a.name} · ${fmt(a.t)}`;
+    const q=document.createElement('div');q.className='jq';q.textContent=a.q;
+    const an=document.createElement('div');an.className='ja';an.textContent=a.a;
+    li.append(m,q,an);ul.append(li)}
+}
+$('jCopy').onclick=async()=>{const txt=answers.map(a=>`${a.name} (${fmt(a.t)}): ${a.q}\n${a.a}`).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('jCopy').textContent='Copied'}catch(e){$('jCopy').textContent='Copy blocked'}
+  setTimeout(()=>$('jCopy').textContent='Copy all',1600)};
+let armed=0;
+$('jClear').onclick=()=>{if(!armed){armed=1;$('jClear').textContent='Tap again to clear';setTimeout(()=>{armed=0;$('jClear').textContent='Clear'},2500);return}
+  answers=[];store.set('fd-answers',answers);renderJ();armed=0;$('jClear').textContent='Clear'};
+renderP();renderJ();
+setTimeout(()=>{if(!dlgOpen)$('hint').style.opacity=.0},14000);
+}
+</script>
+</body>
+</html>
