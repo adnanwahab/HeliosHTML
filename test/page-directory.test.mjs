@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildPageDirectory,decodeLabel,isInternalPageUrl} from '../scripts/build-page-directory.mjs';
 
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+3;
 const source = new URL('../',import.meta.url);
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(),'helios-pages-')),out = join(root,'dist');

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
+const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+3;
 const BILL_19='Global Consensus';
 const BILL_22='Biotech Reactors in Every City · 10× Medical Research Funding';
 const BILL_20='Longevity Clock · Zerg Biotech Research';
@@ -118,7 +118,7 @@ test('the main index opens Bill 100 and the picker preserves the authorized bill
   await expect(page.locator('#current-number')).toHaveText(String(number));
   await expect(page.locator('#law-'+number+' .law-title')).toBeInViewport();
   await expect(page.locator('#law-'+number+' a[href="/public/'+path+'.html"]')).toBeVisible();
-  await expect(page.locator('#law-'+number+' .next')).toHaveAttribute('href','#law-'+(number===MAX_SEQUENTIAL?99:number+1));
+  await expect(page.locator('#law-'+number+' .next')).toHaveAttribute('href','#law-'+(number===MAX_SEQUENTIAL?50:number+1));
  }
 
  await page.locator('#open-picker').click();
@@ -137,7 +137,7 @@ test('the main index opens Bill 100 and the picker preserves the authorized bill
 test('keyboard navigation follows sequential bills and the gap before 99 and 100',async({page})=>{
  await page.goto('/?bill='+(MAX_SEQUENTIAL-1));
  await expect(page.locator('#current-number')).toHaveText(String(MAX_SEQUENTIAL-1));
- for(const[key,number]of [['PageDown',MAX_SEQUENTIAL],['ArrowDown',99],['PageDown',100],['PageUp',99],['ArrowUp',MAX_SEQUENTIAL],['PageUp',MAX_SEQUENTIAL-1]]){
+ for(const[key,number]of [['PageDown',MAX_SEQUENTIAL],['ArrowDown',50],['ArrowDown',99],['PageDown',100],['PageUp',99],['ArrowUp',50],['ArrowUp',MAX_SEQUENTIAL],['PageUp',MAX_SEQUENTIAL-1]]){
   await page.keyboard.press(key);
   await expect(page.locator('#law-'+number+' .law-title')).toBeInViewport();
   await expect(page.locator('#current-number')).toHaveText(String(number));
@@ -325,4 +325,10 @@ test('Global Consensus keeps the project loop exploratory and loads exhibits onl
  await page.locator('#close-exhibit').click();
  await expect(page.locator('#exhibit-dialog')).toBeHidden();
  await expect(page.locator('#exhibit-frame')).not.toHaveAttribute('src');
+});
+
+test('home farms deep link skips unpublished slots',async({page})=>{
+ await page.goto('/?bill=50');
+ await expect(page.locator('#law-50 .law-title')).toBeInViewport();
+ await expect(page.locator('#law-50 .next')).toHaveAttribute('href','#law-99');
 });
