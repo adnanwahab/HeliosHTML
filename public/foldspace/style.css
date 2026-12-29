@@ -27,7 +27,8 @@ nav{gap:10px;pointer-events:auto}
 .round:hover{background:#192d43a6;color:white}
 #reveal{position:absolute;right:var(--h);top:var(--v);opacity:.36}
 #reveal:hover,#reveal:focus{opacity:1}
-.player{position:absolute;left:var(--h);right:var(--h);bottom:calc(var(--v) + env(safe-area-inset-bottom));pointer-events:none}
+/* Reserve the bottom 58px for the Helios and Netlify badges, plus a 10px gap. */
+.player{position:absolute;left:var(--h);right:var(--h);bottom:max(68px,calc(var(--v) + env(safe-area-inset-bottom)));pointer-events:none}
 .stage{align-items:end;gap:18px;margin-bottom:clamp(24px,4.5vh,50px)}
 .heading{text-shadow:0 2px 20px #0005;line-height:1}
 .kicker{font-size:.775rem;font-weight:630;letter-spacing:.18em;gap:.54em}
