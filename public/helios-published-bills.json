@@ -374,6 +374,7 @@
       "summary": "Imagine adding a dream scene to a fictional mind, joining perspectives like Nagato’s Six Paths of Pain, and giving an imagined cat its own dream view. Explore an Inception-inspired scene composer and a Honmoon-inspired shared boundary from KPop Demon Hunters.",
       "safeguards": "A science-fiction design study. The demo synchronizes software illustrations; it does not insert dreams, join human or animal perception, or produce a real energy field.",
       "demo": "/public/inception-shared-dreams.html",
+      "foldspaceDemo": "/public/foldspace/",
       "status": "editorial_draft"
     },
     {
