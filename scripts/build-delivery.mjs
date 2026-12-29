@@ -40,7 +40,7 @@ export function buildPlanManifest(catalog,pages=[],rewrites=[]) {
   for(const bill of catalog.slots||[]){
     if(!Number.isInteger(bill.number)||bill.number<1)throw Error('Invalid public bill number');
     const plan=planForBill(bill);plans[plan.id]=plan;bills[bill.number]=plan.id;
-    for(const field of ['demo','connectomeDemo','eventTreeDemo','dailyQuestDemo','dailyPicksDemo']){
+    for(const field of ['demo','connectomeDemo','eventTreeDemo','dailyQuestDemo','dailyPicksDemo','waterfallDemo','geofenceDemo','pointlineDemo']){
       const route=internalRoute(bill[field]);if(route&&!routes[route])routes[route]=plan.id;
     }
   }

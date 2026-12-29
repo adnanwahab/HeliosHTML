@@ -2,15 +2,20 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const MAX_SEQUENTIAL=46,PUBLIC_COUNT=MAX_SEQUENTIAL+3;
+const MAX_SEQUENTIAL=50,PUBLIC_COUNT=MAX_SEQUENTIAL+2;
 const catalog=JSON.parse(read('public/helios-published-bills.json'));
 
 test('public design display preserves authorized bill IDs and the open slot',()=>{
  assert.equal(catalog.capacity,100);
  assert.equal(catalog.schemaVersion,2);
  assert.equal(catalog.slots.find(s=>s.number===46).demo,'/movo');
+ const accelerator=catalog.slots.find(s=>s.number===47);
+ assert.equal(accelerator.title,'ZCOMBINATOR');
+ assert.match(accelerator.summary,/Y Combinator.*partner with every university/);
+ assert.equal(catalog.slots.find(s=>s.number===49).demo,'/daily-picks');
+ assert.equal(catalog.slots.find(s=>s.number===50).title,'Sulforaphane Farms for Every Home');
  assert.equal(catalog.slots.length,PUBLIC_COUNT);
- assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:MAX_SEQUENTIAL},(_,i)=>i+1),50,99,100]);
+ assert.deepEqual(catalog.slots.map(s=>s.number),[...Array.from({length:MAX_SEQUENTIAL},(_,i)=>i+1),99,100]);
  assert.deepEqual(catalog.slots.filter(s=>!s.title).map(s=>s.number),[15]);
  assert.equal(catalog.slots.filter(s=>s.title).length,PUBLIC_COUNT-1);
  assert.equal(catalog.publishedDraftCount,PUBLIC_COUNT-1);
@@ -89,7 +94,8 @@ test('public design display preserves authorized bill IDs and the open slot',()=
   [42,'Pachinko · Systems We Can See','pachinko-systems'],
   [43,'Subsidized Babysitting','subsidized-babysitting'],
   [44,'Dyson Sphere · A Star Forge for Civilization','dyson-star-forge'],
-  [45,'Hologram Books','hologram-books']
+  [45,'Hologram Books','hologram-books'],
+  [48,'Gap Finder','gap-finder']
  ];
  for(const[number,title,path]of newDemos){
   const bill=catalog.slots.find(slot=>slot.number===number);
