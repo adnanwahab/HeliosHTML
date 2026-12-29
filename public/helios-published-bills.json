@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
-  "asOf": "2026-12-18",
+  "asOf": "2026-12-29",
   "capacity": 100,
-  "description": "48 numbered public design slots (#1–#46, #99 and #100): 47 editorial draft concepts and one intentionally open slot (#15). Positions #47–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 47,
+  "description": "52 numbered public design slots (#1–#50, #99 and #100): 51 editorial draft concepts and one intentionally open slot (#15). Positions #51–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 51,
   "slots": [
     {
       "number": 1,
@@ -89,6 +89,7 @@
       "summary": "Support voluntary, community-designed neighborhoods combining affordable housing, green space, food growing, transit, renewable energy, and water reuse.",
       "safeguards": "Independent safety review, accessibility, community governance, cost transparency, and protections against displacement.",
       "demo": "/public/arcology-simulator.html",
+      "waterfallDemo": "/public/waterfall-garden.html",
       "status": "editorial_draft"
     },
     {
@@ -139,6 +140,8 @@
       "summary": "Explore distributed local manufacturing, training, and safe autonomous-mobility pilots in willing cities.",
       "safeguards": "Manufacturing feasibility, labor safeguards, road safety certification, emissions and accessibility assessment.",
       "demo": "/public/self-driving-world.html",
+      "geofenceDemo": "/public/geofence-rollout.html",
+      "pointlineDemo": "/public/pointline/index.html",
       "status": "editorial_draft"
     },
     {
@@ -355,6 +358,7 @@
       "summary": "Apply replay-style coaching to fictional everyday recordings: cook with your mom or inspect the last observed location of your keys. Day[9] is a creative inspiration for the review-and-learn approach.",
       "safeguards": "The examples are authored demonstrations with no active sensors, private recordings, or live inference. Ambient sensing would require explicit consent, clear recording scope, retention controls, and review before sharing.",
       "demo": "/public/replay-analyzer.html",
+      "ambientSensingDemo": "/public/ambient-sensing.html",
       "status": "editorial_draft"
     },
     {
@@ -373,6 +377,7 @@
       "summary": "Imagine adding a dream scene to a fictional mind, joining perspectives like Nagato’s Six Paths of Pain, and giving an imagined cat its own dream view. Explore an Inception-inspired scene composer and a Honmoon-inspired shared boundary from KPop Demon Hunters.",
       "safeguards": "A science-fiction design study. The demo synchronizes software illustrations; it does not insert dreams, join human or animal perception, or produce a real energy field.",
       "demo": "/public/inception-shared-dreams.html",
+      "foldspaceDemo": "/public/foldspace/",
       "status": "editorial_draft"
     },
     {
@@ -427,6 +432,42 @@
       "summary": "Pilot a robotic moving service that scans both homes with LiDAR. Preview where furniture will fit, approve the layout and track each item from pickup to its new room.",
       "safeguards": "Require consent before scanning, let residents exclude rooms and delete scans, and provide human help for missing or damaged items.",
       "demo": "/movo",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 47,
+      "title": "ZCOMBINATOR",
+      "category": "University startup accelerator",
+      "summary": "It’s like Y Combinator, but we’d partner with every university. :)\n\nMeet a cofounder on another campus. Turn a class project into a startup by demo day.",
+      "safeguards": "Who owns the work when a class project becomes a company? Each university would publish its funding, equity, and ownership terms up front. Joining would be voluntary and would never affect grades.",
+      "demo": null,
+      "status": "editorial_draft"
+    },
+    {
+      "number": 48,
+      "title": "Gap Finder",
+      "category": "Research allocation & paired learning",
+      "summary": "Find a company knowledge gap and allocate a short research spike to a pair of people with complementary perspectives. Build a timeboxed plan, inspect shared availability, and define the evidence and next decision each pair should bring back.",
+      "safeguards": "A local planning prototype using fictional companies and people. No company is contacted, employee assessment made, calendar booking created, or research completed by generating a plan; proposed assignments need human review.",
+      "demo": "/public/gap-finder.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 49,
+      "title": "Art of the Day — Game, Book & Movie",
+      "category": "Culture, arts & community",
+      "summary": "Curate and discover one video game, one book, and one film each day. Explore a five-day editorial archive, then propose future picks and optional transparent community voting.",
+      "safeguards": "Clearly label editorial recommendations separately from recorded community votes. Respect copyright and licensing, provide accessible descriptions, and avoid fabricated votes, endorsements or historical winners.",
+      "demo": "/daily-picks",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 50,
+      "title": "Sulforaphane Farms for Every Home",
+      "category": "Food & urban agriculture",
+      "summary": "Offer every household a countertop broccoli sprout farm, reusable trays and seed refills. Residents who prefer a shared garden could reserve a shelf in their building or neighborhood library. Compare cost per harvest, water use and how many families still grow after six months.",
+      "safeguards": "Participation is voluntary. Include raw sprout safety guidance, seed lot tracking and recall alerts. Offer mature broccoli as an alternative. Make no promises about sulforaphane dose or health outcomes.",
+      "demo": null,
       "status": "editorial_draft"
     },
     {

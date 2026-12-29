@@ -1333,6 +1333,64 @@
       }
     ]
   },
+  "48": {
+    "title": "Gap Finder",
+    "papers": [
+      {
+        "title": "Frameworks to identify research gaps, frame research needs, and derive research priorities from evidence syntheses: a scoping review",
+        "authors": "Dewidar et al.",
+        "year": 2026,
+        "venue": "Journal of Clinical Epidemiology",
+        "url": "https://doi.org/10.1016/j.jclinepi.2026.112342",
+        "note": "Of 14 approaches to finding gaps in health research, only four explained how to decide which questions to tackle first."
+      },
+      {
+        "title": "Finding a team of experts in social networks",
+        "authors": "Lappas et al.",
+        "year": 2009,
+        "venue": "Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+        "url": "https://doi.org/10.1145/1557019.1557074",
+        "note": "The authors model how to match people to a task using their combined skills and the ease of communication between them."
+      },
+      {
+        "title": "The effectiveness of pair programming: A meta-analysis",
+        "authors": "Hannay et al.",
+        "year": 2009,
+        "venue": "Information and Software Technology",
+        "url": "https://doi.org/10.1016/j.infsof.2009.02.001",
+        "note": "In software experiments, the trade-offs between speed, effort and quality when working in pairs varied with task complexity."
+      }
+    ]
+  },
+  "49": {
+    "title": "Art of the Day — Game, Book & Movie",
+    "papers": [
+      {
+        "title": "Do all stars shine the same? Investigating the nonlinear effects of user and critic reviews on video game sales",
+        "authors": "Kraemer et al.",
+        "year": 2025,
+        "venue": "Journal of Business Research",
+        "url": "https://doi.org/10.1016/j.jbusres.2024.115034",
+        "note": "A study of 1,642 games compared how player ratings and professional reviews related to sales."
+      },
+      {
+        "title": "Bestseller Lists and Product Variety",
+        "authors": "Sorensen",
+        "year": 2007,
+        "venue": "The Journal of Industrial Economics",
+        "url": "https://doi.org/10.1111/j.1467-6451.2007.00327.x",
+        "note": "The sales boost from appearing on the New York Times bestseller list was especially large for debut novelists."
+      },
+      {
+        "title": "Investigating serendipity in recommender systems based on real user feedback",
+        "authors": "Kotkov et al.",
+        "year": 2018,
+        "venue": "Proceedings of the ACM Symposium on Applied Computing",
+        "url": "https://doi.org/10.1145/3167132.3167276",
+        "note": "A survey of 475 MovieLens users explored which kinds of surprising film recommendations broadened their tastes."
+      }
+    ]
+  },
   "50": {
     "title": "Sulforaphane Farms for Every Home",
     "papers": [

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#090e15">
+<meta name="description" content="Move a source or sensor in a 3D room and trace how sound bounces off its walls. A Helios 50 experiment.">
+<title>Ambient Sensing · Helios 50</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' stroke='%2367f6d2' stroke-width='10' stroke-dasharray='1.4 2.52' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./ambient-sensing/lab.css">
+<script defer src="./ambient-sensing/d3.min.js"></script>
+<script defer src="./ambient-sensing/lab.js"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="./helios-published-laws.html?bill=38" aria-label="View Helios Bill 38" title="View Helios Bill 38"><svg id="sun" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"></svg><span>HELIOS <b>50</b></span></a>
+ <h1>Ambient Sensing</h1>
+ <div class="head-actions">
+  <button id="help" title="How it works" aria-label="How it works" data-i="info"><span>How it works</span></button>
+  <button id="audio" aria-pressed="false" data-i="muted" title="Hear simulated pulses and echoes"><span>Sound off</span></button>
+ </div>
+</header>
+<main>
+ <section class="stage" aria-label="3D room simulation">
+  <div class="scene" id="scene">
+   <canvas id="room" tabindex="0" aria-label="Room. Drag to orbit, or use arrow keys. Drag the source or sensor to move it."></canvas>
+   <button id="source" class="pin" aria-label="Source. Drag or use arrow keys to move." title="Drag the source or use arrow keys"><span data-i="speaker">Source</span></button>
+   <button id="sensor" class="pin" aria-label="Sensor. Drag or use arrow keys to move." title="Drag the sensor or use arrow keys"><span data-i="mic">Sensor</span></button>
+  </div>
+  <div class="hud">
+   <div class="state"><span id="running">Running</span><span class="dimensions">10 × 7 × 4 m</span></div>
+   <div class="views">
+    <div class="group">
+     <button id="perspective" aria-label="3D view" title="3D view" aria-pressed="true" data-i="cube">3D</button>
+     <button id="top" aria-label="Top view" title="Top view" aria-pressed="false" data-i="plan">Top</button>
+    </div>
+    <button class="square" id="center" aria-label="Reset camera" title="Reset camera" data-i="focus"></button>
+   </div>
+  </div>
+  <div class="guide" data-i="orbit"><span>Drag to orbit <b>·</b> Move the source or sensor</span></div>
+  <div class="transport">
+   <button class="primary" data-i="waves" id="emit" title="Start a new pulse">Send pulse</button>
+   <button class="square" id="play" data-i="pause" aria-label="Pause simulation" title="Pause simulation (Space)"></button>
+   <button class="square" id="loop" data-i="loop" aria-label="Repeat pulse" aria-pressed="true" title="Repeat pulse"></button>
+   <label class="speed"> <select id="speed" aria-label="Playback speed" title="Playback speed relative to slow motion"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><i data-i="down"></i></label>
+  </div>
+ </section>
+ <section class="response" aria-label="Impulse response">
+  <div class="charthead">
+   <h2 data-i="activity">Impulse response</h2>
+   <output id="time" for="room">0.0 ms</output>
+   <div class="legend"><span>Direct</span><span>Reflected</span></div>
+  </div>
+  <div id="chart"></div>
+ </section>
+ <aside aria-label="Simulation controls">
+  <section class="parameters">
+   <div class="row"><h2 data-i="sliders">Room settings</h2><button id="reset" title="Reset settings and positions" data-i="reset">Reset</button></div>
+   <div class="fields">
+    <label for="material">Surface material</label>
+    <div class="select"><i id="sample"></i><select id="material" aria-label="Surface material">
+     <option value="6">Glass</option><option value="12" selected>Concrete</option><option value="29">Wood</option><option value="56">Heavy curtains</option><option value="85">Acoustic foam</option><option value="custom">Custom</option>
+    </select><i data-i="down"></i></div>
+    <div class="slider"><div class="row"><label for="absorption">Absorption</label><output for="absorption" id="absval">12%</output></div>
+     <input type="range" min="0" max="100" value="12" id="absorption" aria-label="Absorption percentage"></div>
+    <div class="slider"><div class="row"><label for="order">Max reflections</label><output for="order" id="ordval">3</output></div>
+     <input type="range" min="0" max="5" value="3" id="order"></div>
+   </div>
+  </section>
+  <section class="layers">
+   <h2 data-i="layers">Layers</h2>
+   <label class="row"><span data-i="path">Ray paths</span><input id="rays" type="checkbox" role="switch" checked></label>
+   <label class="row"><span data-i="shell">Wavefronts</span><input id="waves" type="checkbox" role="switch" checked></label>
+   <label class="row"><span data-i="target">Bounce points</span><input id="hits" type="checkbox" role="switch" checked></label>
+  </section>
+  <section class="readings">
+   <h2 data-i="radar">Sensor readings</h2>
+   <dl>
+    <div class="row"><dt>Distance</dt><dd id="distance"></dd></div>
+    <div class="row"><dt>Direct arrival</dt><dd id="directTime"></dd></div>
+    <div class="row"><dt>First reflection</dt><dd id="echoTime"></dd></div>
+    <div class="row"><dt>Paths received</dt><dd id="arrivals"></dd></div>
+   </dl>
+  </section>
+ </aside>
+</main>
+<dialog aria-labelledby="help-title">
+ <div class="row"><h2 id="help-title" data-i="waves">How it works</h2><button class="square" id="close" data-i="x" aria-label="Close"></button></div>
+ <p>A sound pulse travels from the <strong>source</strong> to the <em>sensor</em>. The straight path arrives first. Each bounce adds distance, so the sensor receives a series of quieter echoes.</p>
+ <h3>Explore the room</h3>
+ <p>Drag either marker or focus it and use the arrow keys. Drag the room to orbit. Switch to Top for a floor plan. Press Space to pause, or drag the timeline to inspect an instant.</p>
+ <h3>Read the signal</h3>
+ <p>Hover over a peak to isolate its route. The chart shows all modeled arrivals and their relative amplitudes. The room highlights a selection of the paths so you can follow individual bounces.</p>
+ <h3>What the model assumes</h3>
+ <p>Sound travels at 343 m/s. The walls, floor and ceiling reflect like mirrors. Each bounce loses the selected fraction of energy. Material values are illustrative. The model leaves out diffraction and scattering.</p>
+ <p>At 1×, one simulated millisecond takes 70 milliseconds to play. Sound plays a synthesized click and its echoes at their actual spacing each time a pulse starts. No microphone or recordings are used.</p>
+ <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
