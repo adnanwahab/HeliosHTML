@@ -187,6 +187,7 @@ try {
     ['/public/inception-shared-dreams.html','body[data-dream-ready="true"]','inception-shared-dreams'],
     ['/public/replay-analyzer.html','body[data-replay-ready="true"]','replay-analyzer'],
     ['/public/ambient-sensing.html','#chart svg[aria-valuenow]','ambient-sensing'],
+    ['/public/geofence-rollout.html','body[data-map-ready="true"]','geofence-rollout'],
     ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden'],
     ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
     ['/public/subsidized-babysitting.html','body[data-babysitting-ready="true"]','subsidized-babysitting'],
