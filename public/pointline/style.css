@@ -420,3 +420,13 @@ nav button { font-size:.71rem }
  .embedded #result {font-size:.75rem;line-height:1.35}
  .embedded #ruler {left:114px}
 }
+
+/* The production build adds a delivery-plan button. Keep it off the
+   playback controls. On narrow screens the plan is available via Bill 14. */
+.embedded #idea-delivery-launcher {display:none}
+@media(max-width:800px){#idea-delivery-launcher{display:none}}
+@media(min-width:801px){
+  body:has(>#idea-delivery-launcher)>header {padding-right:78px}
+  #idea-delivery-launcher {inset:calc(var(--header)/2 - 17px) 16px auto auto;height:34px;padding:0 10px;border-radius:7px;font-size:0;box-shadow:none}
+  #idea-delivery-launcher::before {content:'ETA';font-size:.74rem}
+}

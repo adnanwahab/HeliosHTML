@@ -148,7 +148,9 @@ h1,h2,h3,p{margin-top:0}
 @media(max-width:960px){.pensieve-bill .art{height:490px;min-height:490px;max-width:640px}.pensieve-bill .art-core{width:100%;height:100%}}
 @media(max-width:580px){.pensieve-bill .art{height:480px;min-height:480px;max-width:100%}.pensieve-bill .art-core{padding:14px}.memory-module{padding:11px;min-height:78px}.memory-suite-head strong{font-size:22px}.museum-head{padding:11px}.museum-head h2{font-size:15px}.museum-tools a{font-size:10px}.museum-head p{display:none}.museum-fallback{font-size:10px}}
 #law-14 .art.pointline-view{width:100%;min-width:0;max-width:680px;height:clamp(510px,64vh,650px);perspective:none}
-#law-14 .pointline-view iframe{display:block;width:100%;height:100%;background:#080a0f;border:1px solid #c0fa6855;border-radius:20px;box-shadow:0 24px 72px #04051266}
+@media(min-width:961px){#law-14 .art.pointline-view{align-self:start;margin-top:clamp(24px,7vh,90px);height:clamp(445px,66vh,650px)}}
+#law-14 .pointline-view:before{pointer-events:none}
+#law-14 .pointline-view iframe{display:block;position:relative;width:100%;height:100%;background:#080a0f;border:1px solid #c0fa6855;border-radius:20px;box-shadow:0 24px 72px #04051266}
 @media(max-width:960px){#law-14 .art.pointline-view{height:clamp(450px,110vw,570px);margin-bottom:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art-core,.orbit{animation:none}.progress{transition:none}.action{transition:none}}
 
