@@ -355,6 +355,7 @@
       "summary": "Apply replay-style coaching to fictional everyday recordings: cook with your mom or inspect the last observed location of your keys. Day[9] is a creative inspiration for the review-and-learn approach.",
       "safeguards": "The examples are authored demonstrations with no active sensors, private recordings, or live inference. Ambient sensing would require explicit consent, clear recording scope, retention controls, and review before sharing.",
       "demo": "/public/replay-analyzer.html",
+      "ambientSensingDemo": "/public/ambient-sensing.html",
       "status": "editorial_draft"
     },
     {
