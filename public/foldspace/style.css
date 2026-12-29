@@ -125,3 +125,82 @@ h1{font-size:3.48rem}
 .embedded .actions button{width:26px}
 .embedded #play{width:36px;height:36px}
 .embedded .shade{background:linear-gradient(#07152099,transparent 25%,transparent 52%,#04111cec)}
+
+/* Shared controls for the tour and free flight. */
+.pilot{display:flex;align-items:center;gap:12px;border:1px solid #fff4;border-radius:28px;padding:5px 15px 5px 5px;pointer-events:auto;background:#0b202ede;backdrop-filter:blur(14px);box-shadow:0 3px 16px #06192525;font-size:.875rem;font-weight:560}
+#mode{gap:7px;border-radius:22px;height:35px;padding:0 13px;background:#ffcc98;color:#142432;font-weight:670}
+#mode:hover{background:#ffdfbc}
+#mode svg{width:17px;height:17px;stroke-width:2}
+#mode .keys{font-size:.65rem;letter-spacing:.05em;border:1px solid #14243250;border-radius:4px;padding:1px 4px}
+#mode .return,.flying #mode :is(.plane,.keys),.flight-guide,.touchpad{display:none}
+.flying #mode .return{display:block}
+#fold{--amount:99%;width:clamp(100px,11vw,190px);height:34px;margin:0;appearance:none;background:transparent;cursor:pointer;touch-action:none;border-radius:8px}
+#fold::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--amount),#ffffff4a var(--amount))}
+#fold::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--amount),#ffffff4a var(--amount))}
+#fold::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5px;background:#fff9f0;box-shadow:0 1px 6px #0005}
+#fold::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:#fff9f0;box-shadow:0 1px 6px #0005}
+#percent{font-variant-numeric:tabular-nums;font-size:.83rem;text-align:right;width:4ch;color:#ffd7ad}
+.flying :is(.stage,#prev,#next,.time,#timeline,#tip){display:none}
+.flying #view{cursor:crosshair;touch-action:none}
+.flying .flight-guide{display:flex;align-items:center;gap:clamp(16px,2vw,34px);margin-right:auto;font-size:.875rem;text-shadow:0 1px 5px #071422}
+.flight-guide strong{text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;color:#ffcd9c;font-weight:680}
+.flight-guide kbd{margin-right:5px;background:#0a1d2d50}
+.flying .shade{background:linear-gradient(#06142188,transparent 24%,transparent 63%,#051728f5)}
+@media(min-width:931px){.pilot{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:1210px){#tip{display:none}}
+@media(min-width:931px) and (max-width:1020px){.back span{display:none}}
+@media(max-width:930px){
+ .pilot{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;max-width:100%;width:372px}
+ #fold{flex:1;min-width:34px}
+ .flight-guide .boost{display:none}
+}
+@media(max-width:760px){
+ .pilot{font-size:.83rem;gap:10px;padding:4px 12px 4px 4px}
+ #mode{padding:0 11px;height:33px}
+ #mode .keys,.back span,.flight-guide strong{display:none}
+ .back{position:static;font-size:.8rem;padding:7px 10px}
+ .flying .flight-guide{gap:14px;font-size:.8rem}
+ .flight-guide kbd{font-size:.76rem;padding:2px 4px}
+}
+@media(max-width:560px){
+ .flight-guide .look,.flying #speed{display:none}
+ .flying .flight-guide{justify-content:center;flex:1}
+ .flying .brand{font-size:0;gap:0}
+}
+@media(max-width:385px){
+ .brand{font-size:1.04rem;gap:5px}.brand svg{width:23px}
+ nav{gap:4px}.round{width:33px;height:33px}.back{padding:7px 8px}
+ #mode{gap:4px;padding:0 8px}
+ .flying .transport{gap:6px}
+ .flying .flight-guide{gap:9px;font-size:.74rem}
+}
+@media(max-width:350px){body:not(.embedded) .brand{font-size:0;gap:0}}
+@media(max-height:440px) and (min-width:600px){
+ .pilot{top:auto;width:min(40vw,320px)}
+ #mode .keys,.back{display:none}
+ .brand{font-size:0;gap:0}
+}
+@media(max-height:360px) and (max-width:599px){
+ .stage .chapters,.stage .kicker{display:none}
+ .heading{margin:0}.stage h1{font-size:1.8rem;margin:0}
+ .pilot{top:calc(100% + 6px)}
+}
+@media(any-pointer:coarse){
+ #mode .keys,.flight-guide span{display:none}
+ .flight-guide strong{display:inline}
+ .flying .touchpad{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+ #stick,.lift{pointer-events:auto;touch-action:none}
+ #stick{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;border:1px solid #fffc;background:#0d213574;box-shadow:inset 0 0 18px #06132144}
+ #stick i{display:block;width:38px;height:38px;background:#fff5e4dd;border-radius:50%;box-shadow:0 2px 9px #0018;pointer-events:none}
+ .lift{display:grid;gap:7px}.lift .round{width:44px;height:44px;background:#0d213595;touch-action:none}
+}
+@media(any-pointer:coarse) and (max-height:400px){
+ .flying .touchpad{margin-bottom:2px}
+ .flying .flight-guide,.flying .transport{display:none}
+ #stick{width:78px;height:78px}
+ .lift .round{height:38px;width:38px}
+}
+/* Keep the thumb under the pointer when a drag switches modes. */
+#mode{width:122px;flex:none}
+@media(max-width:760px),(max-height:440px) and (min-width:600px),(any-pointer:coarse){#mode{width:78px}}
+@media(max-width:385px){#mode{width:66px}}

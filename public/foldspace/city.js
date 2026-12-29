@@ -226,12 +226,15 @@ export function createCity(scene,bend){
       varying vec3 vtex,base,light;
       varying float fog,shine;
       void main(){
-        float R=37./max(.001,bend),d=max(0.,anchor-8.),arc=min(d,116.238928);
-        float a=arc/R;
-        vec2 axis=vec2(cos(a),sin(a));
+        // Same chord and tangent as the train's warp() in world.js.
+        float d=max(0.,anchor-8.),arc=min(d,116.238928);
+        float halfAngle=arc*bend/74.;
+        vec2 dir=vec2(cos(halfAngle),sin(halfAngle));
+        float chord=halfAngle>0.?arc*dir.y/halfAngle:arc;
+        vec2 axis=vec2(1.-2.*dir.y*dir.y,2.*dir.x*dir.y);
         vec2 up=vec2(-axis.y,axis.x);
         vec3 p=position, n=normal;
-        vec2 path=vec2(min(anchor,8.),R)+axis*(d-arc)-R*up;
+        vec2 path=vec2(min(anchor,8.),0.)+dir*chord+axis*(d-arc);
         p.xy=path+axis*(position.x-anchor)+up*position.y;
         n.xy=n.x*axis+n.y*up;
         vec3 rel=p-cameraPosition;

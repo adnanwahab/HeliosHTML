@@ -5,9 +5,13 @@ import {createRail} from './rail.js';
 const clamp=x=>Math.max(0, Math.min(1,x));
 export const ease=x=>(x=clamp(x),x*x*(3-2*x));
 const bend={value:1}, clock={value:0};
-export function warp(x,y,z){
-  let r=37/Math.max(.001,bend.value),d=Math.max(0,x-8),arc=Math.min(37*Math.PI,d),a=arc/r,s=Math.sin(a),c=Math.cos(a);
-  return {x:Math.min(x,8)+(r-y)*s+c*(d-arc),y:r-(r-y)*c+s*(d-arc),z,a};
+// Match the city shader. A chord avoids subtracting nearly equal radii as the city flattens.
+export function warp(x,y,z,fold=bend.value){
+  if(x<=8||fold===0)return {x,y,z,a:0};
+  const d=x-8,arc=Math.min(37*Math.PI,d),a=arc*fold/37;
+  const u=Math.cos(a*.5),v=Math.sin(a*.5),s=2*u*v,c=1-2*v*v;
+  const chord=arc*v/(a*.5);
+  return {x:8+chord*u+c*(d-arc)-s*y,y:chord*v+s*(d-arc)+c*y,z,a};
 }
 const skyFunction=`
   uniform sampler2D panorama;
@@ -78,7 +82,7 @@ export async function world(scene,renderer){
   const paperBirds=birds(scene);
   const motes=sparks(scene);
   return (t,fold,head,build)=>{
-    bend.value=fold;
+    bend.value=clamp(fold);
     clock.value=t;
     rail(head,build,t);paperBirds(t);motes(t);
   }
