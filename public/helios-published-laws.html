@@ -158,6 +158,10 @@ h1,h2,h3,p{margin-top:0}
 .studio-newsletter{padding:65px clamp(24px,7.6vw,150px);display:grid;grid-template-columns:1fr 1fr;gap:50px;background:#24172f;border-top:1px dotted #ff87ce;scroll-snap-align:start}
 .studio-newsletter h2{font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.05em;margin:0 0 20px}.studio-newsletter p{color:#c8bed4}.studio-newsletter label{display:block;font-size:14px;margin-bottom:10px}.studio-newsletter input[type=email]{width:100%;padding:13px;border:1px solid #8e789e;border-radius:8px;background:#140f23;color:#fff;font:inherit;margin-bottom:14px}.studio-newsletter .consent{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px}.studio-newsletter .consent input{margin-top:5px;accent-color:#d5f76c;width:18px;height:18px;flex:none}.studio-newsletter button{padding:13px 25px;border:0;border-radius:100px;background:#d5f76c;color:#1a2110;font-weight:800;min-height:48px}.studio-newsletter button:disabled{opacity:.45}.studio-newsletter .status{font-size:13px;line-height:1.6;min-height:40px;margin-top:16px}.studio-newsletter .status[data-state=error]{color:#ffb29b}.studio-newsletter .honey{position:absolute;left:-9999px;width:1px;overflow:hidden}.studio-footer{padding:34px 24px 46px;text-align:center;background:#160f23}.studio-footer strong{display:block;font-size:34px;letter-spacing:-.06em}.studio-footer strong span{color:#ff9b73}.studio-footer p{margin:5px 0;font-size:14px;color:#c5bad0}
 @media(max-width:650px){.studio-newsletter{grid-template-columns:1fr;gap:20px;padding:45px 22px}.biotech-emblem{gap:7px}.biotech-emblem>span{font-size:45px}.biotech-emblem strong{font-size:70px}.biotech-emblem b,.biotech-emblem small{font-size:9px}.counter{letter-spacing:0}.sitebar{gap:7px}.brand{font-size:11px}}
+
+#law-38 .art.ambient-room{height:clamp(460px,65vh,680px);max-width:680px;min-width:0;width:100%;align-self:center;perspective:none}
+#law-38 .ambient-room iframe{position:relative;width:100%;height:100%;min-width:0;background:#0c1119;border:1px solid #a2cbef47;border-radius:20px;box-shadow:0 30px 90px #0006}
+@media(max-width:960px){#law-38 .art.ambient-room{height:clamp(370px,100vw,560px);min-height:0;margin-bottom:30px}}
 </style>
 <link rel="stylesheet" href="/public/alternate-view.css">
 <link rel="stylesheet" href="/public/pensieve-bill-exhibits.css">
@@ -267,6 +271,22 @@ function screen(b){
  for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===btn));
  s.querySelector('.note-status').textContent='Private note saved on this device; no public vote was recorded.';
  });}
+ if(n===38&&b.ambientSensingDemo==='/public/ambient-sensing.html'){
+   const sensing=document.createElement('a');
+   sensing.className='action secondary';
+   sensing.href=location.pathname.includes('/public/')?'./ambient-sensing.html':b.ambientSensingDemo;
+   sensing.textContent='Ambient Sensing';
+   s.querySelector('.actions .action').after(sensing);
+   const frame=document.createElement('iframe');
+   frame.title='Ambient Sensing interactive sound reflections';
+   frame.loading='lazy';
+   frame.src=sensing.href+'?embed=1';
+   const panel=s.querySelector('.art');
+   panel.removeAttribute('role');
+   panel.removeAttribute('aria-label');
+   panel.classList.add('ambient-room');
+   panel.replaceChildren(frame);
+ }
  if(n===14){
    const movo=document.createElement('a');
    movo.className='action secondary';
