@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirrorworld</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+html{scroll-behavior:smooth}
+a{color:#0f1115}a:hover{color:#1d2bd8;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #0f1115;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #ffffff; color: #0f1115; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Mirrorworld home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f1115; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 13V7h5v6M12 13V3h5v10M19 13V8h4v5" fill="#0f1115"></path><path d="M2 14.5h24" stroke="#0f1115" stroke-width="1.6"></path><path d="M5 16v6h5v-6M12 16v10h5V16M19 16v5h4v-5" fill="none" stroke="{{accent}}" stroke-width="1.6"></path></svg>
+<span>Mirrorworld</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #0f1115; text-decoration: none; padding: 10px 0">Places</a>
+<a href="#note" style="color: #0f1115; text-decoration: none; padding: 10px 0">A daily note</a>
+<a href="#start" style="color: #0f1115; text-decoration: none; padding: 10px 0">Import</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #0f1115; color: #ffffff">Open your mirror</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 76px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">A notebook shaped like the world</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4a4f5c; max-width: 33em">Mirrorworld pins your notes to the places they’re about. Every street, building and room gets a page with backlinks and daily notes, the way a networked notebook like Reflect works, and the mirror below the city fills in as you write.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #ffffff">Open your mirror</a>
+<a href="#note" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #0f1115; box-shadow: inset 0 0 0 1.5px #0f1115">Read a sample note</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4a4f5c">Imports Markdown, so notes you’ve already published come with you.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #ffffff 0%, #eef0f6 46%, #262a3a 54%, #0f1115 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="place" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #0f1115; color: #ffffff; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">a place</span>
+<span data-lab="note" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #0f1115; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">its note</span>
+<span data-lab="daily" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #0f1115; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">today’s note</span>
+<span data-lab="link" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #0f1115; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">backlink</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #4a4f5c">Places above the line, their notes below. Each mention in today’s note lights a backlink and the building it points to.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">Write somewhere, not just sometime</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #0f1115; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Every place is a page</h3>
+<p style="margin: 0; color: #4a4f5c">Pin a note to a street, a building or a room. The mirror grows wherever you write.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #0f1115; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Backlinks run both ways</h3>
+<p style="margin: 0; color: #4a4f5c">Mention Main St in a daily note and the street lights up with everything else that links to it.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #0f1115; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Read the world back</h3>
+<p style="margin: 0; color: #4a4f5c">Walk the mirror to browse notes by where they happened instead of when.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="note" style="background: #f3f4f8">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: center">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">A daily note, pinned to every place it mentions</h2>
+<p style="margin: 0; color: #4a4f5c">Linked words become places in the mirror, and each place keeps a list of every note that points to it. Sample note.</p>
+</div>
+<article style="flex: 1.3 1 440px; min-width: 0; background: #ffffff; border: 1px solid #dfe1ea; border-radius: 16px; padding: 28px 30px">
+<p style="margin: 0 0 12px; font-weight: 600">Tuesday, December 1</p>
+<p style="margin: 0 0 22px; font-size: 18px; line-height: 1.7">Walked down <span style="color: {{accent}}; background: #eceefd; border-radius: 5px; padding: 1px 5px; white-space: nowrap">Main St</span> to the <span style="color: {{accent}}; background: #eceefd; border-radius: 5px; padding: 1px 5px; white-space: nowrap">Library</span>. The bike lane on <span style="color: {{accent}}; background: #eceefd; border-radius: 5px; padding: 1px 5px; white-space: nowrap">5th Ave</span> is finally finished. Idea for the <span style="color: {{accent}}; background: #eceefd; border-radius: 5px; padding: 1px 5px; white-space: nowrap">Corner lot</span>: a small bioreactor, see <span style="color: {{accent}}; background: #eceefd; border-radius: 5px; padding: 1px 5px; white-space: nowrap">HappyBearLandia</span>.</p>
+<div style="border-top: 1px solid #dfe1ea; padding-top: 16px">
+<p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #4a4f5c">Backlinks</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px">
+<li>Main St <span style="color: #4a4f5c">11 notes</span></li>
+<li>Library <span style="color: #4a4f5c">4 notes</span></li>
+<li>Corner lot <span style="color: #4a4f5c">2 notes</span></li>
+</ul>
+</div>
+</article>
+</div>
+</section>
+<section id="start" style="background: #0f1115; color: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Start with one street</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #c4c8d4">Write today’s note, pin it to where you are, and watch the mirror take shape under the city.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #ffffff; color: #0f1115">Open your mirror</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #4a4f5c">
+<p style="margin: 0">Mirrorworld. A prototype by Adnan, December 2026. Sample copy. Not affiliated with Reflect.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://reflect.site/g/awahab" style="color: #4a4f5c">Adnan’s published notes</a>
+<a href="https://adnanwahab.com" style="color: #4a4f5c">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#1d2bd8","options":["#1d2bd8","#d81d6b","#0b8a6f"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#1d2bd8';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#1d2bd8', pa = prev.accent ?? '#1d2bd8';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ink":"#0f1115","building":"#e4e7ef","plane":"#c9cfdd","card":"#f2f4fa","link":"#7d87ad"},
+      accent: this.props.accent ?? '#1d2bd8',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffffff', ground: '#30354a', hemi: 1.7, dir: 2.0, pos: [5, 9, 6] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    // the mirror line
+    const plane = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.04, 7.2), new THREE.MeshStandardMaterial({ color: P.plane, transparent: true, opacity: 0.5, roughness: 0.25, metalness: 0.3, depthWrite: false }));
+    const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.2, 0.04, 7.2)), new THREE.LineBasicMaterial({ color: '#8d95b5' }));
+    scene.add(plane, rim);
+  
+    // places above: a 5 x 5 block of buildings
+    const blds = [];
+    const edgeM = new THREE.LineBasicMaterial({ color: P.ink, transparent: true, opacity: 0.35 });
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      const h = 0.45 + Math.pow(rand(), 1.4) * 2.3;
+      const geo = new THREE.BoxGeometry(0.78, h, 0.78);
+      const m = new THREE.MeshStandardMaterial({ color: P.building, roughness: 0.7, emissive: A, emissiveIntensity: 0 });
+      const b = new THREE.Mesh(geo, m);
+      const x = (i - 2) * 1.25, z = (j - 2) * 1.25;
+      b.position.set(x, h / 2 + 0.02, z);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeM);
+      e.position.copy(b.position);
+      scene.add(b, e);
+      blds.push({ b, m, x, z, h, k: 0 });
+    }
+  
+    // their notes below, hanging from the line
+    const order = blds.map((_, i) => i).sort(() => rand() - 0.5).slice(0, 13);
+    const cardG = new THREE.BoxGeometry(0.66, 0.05, 0.46);
+    const threadM = new THREE.MeshBasicMaterial({ color: P.link, transparent: true, opacity: 0.35 });
+    const notes = order.map((bi) => {
+      const B = blds[bi];
+      const y = -0.65 - B.h * 0.42;
+      const m = new THREE.MeshStandardMaterial({ color: P.card, emissive: '#9aa3c7', emissiveIntensity: 0.3, roughness: 0.6 });
+      const card = new THREE.Mesh(cardG, m);
+      card.position.set(B.x, y, B.z);
+      const th = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, -y, 6), threadM);
+      th.position.set(B.x, y / 2, B.z);
+      scene.add(card, th);
+      return { B, card, m, pos: card.position, k: 0 };
+    });
+  
+    // today's daily note, linked to each note
+    const daily = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.78), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.5 }));
+    const dPos = V(0.2, -3.05, 1.9);
+    daily.position.copy(dPos);
+    scene.add(daily);
+    const links = notes.map((n) => {
+      const a = dPos.clone().add(V(0, 0.05, 0)), b = n.pos.clone();
+      const mid = a.clone().lerp(b, 0.5).add(V(0, -0.55, 0));
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const m = new THREE.MeshBasicMaterial({ color: P.link, transparent: true, opacity: 0.45 });
+      scene.add(api.tube(curve, 0.012, m, 40, 6));
+      return { curve, m, n };
+    });
+    const pulse = api.glow(A, 0.55, 1);
+    const pulseCore = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+    scene.add(pulse, pulseCore);
+  
+    const T = 2.8;
+    let active = 0, cyc = -1, u = 0;
+    const cA = new THREE.Color(A), cL = new THREE.Color(P.link), cB = new THREE.Color(P.building);
+    const lPl = V(0, 0, 0), lN = V(0, 0, 0), lD = V(0, 0, 0), lL = V(0, 0, 0);
+    api.lab('place', () => { const B = notes[active].B; return lPl.set(B.x, B.h + 0.28, B.z); }, 'top');
+    api.lab('note', () => lN.copy(notes[active].pos).add(V(0.4, 0, 0)), 'right');
+    api.lab('daily', () => lD.copy(dPos).add(V(0, -0.15, 0)), 'bottom');
+    api.lab('link', () => (u > 0.15 ? links[active].curve.getPoint(0.45, lL) : null), 'left');
+  
+    const target = V(0, -0.45, 0), base = V(0.55, 0.2, 1).normalize(), dir = V(0, 0, 0);
+    let dist = 20;
+    return {
+      scene, camera, still: 4.4,
+      fit() { dist = api.frameBox(camera, target, base, 8.4, 7.2, 2.5); },
+      update(t, dt) {
+        dir.copy(base).applyAxisAngle(V(0, 1, 0), Math.sin(t * 0.12) * 0.22);
+        camera.position.copy(target).addScaledVector(dir, dist);
+        camera.lookAt(target);
+        const c = Math.floor(t / T);
+        u = t / T - c;
+        if (c !== cyc) { cyc = c; active = (c * 5) % notes.length; }
+        links.forEach((l, i) => {
+          const on = i === active ? 1 - api.smooth(0.7, 1, u) : 0;
+          l.m.color.copy(cL).lerp(cA, on);
+          l.m.opacity = 0.45 + 0.55 * on;
+        });
+        const L = links[active];
+        const pu = api.smooth(0, 0.55, u);
+        L.curve.getPoint(pu, pulse.position);
+        pulseCore.position.copy(pulse.position);
+        pulse.visible = pulseCore.visible = u < 0.62;
+        blds.forEach((B) => { B.k = dt ? api.damp(B.k, 0, 2.5, dt) : 0; });
+        notes.forEach((n) => { n.k = dt ? api.damp(n.k, 0, 2.5, dt) : 0; });
+        if (u > 0.5) { L.n.B.k = 1; L.n.k = 1; }
+        blds.forEach((B) => { B.m.color.copy(cB).lerp(cA, B.k * 0.85); B.m.emissiveIntensity = B.k * 0.35; });
+        notes.forEach((n) => { n.m.emissive.copy(cL).lerp(cA, n.k); n.m.emissiveIntensity = 0.3 + n.k * 0.6; });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

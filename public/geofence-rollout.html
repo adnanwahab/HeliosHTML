@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080e17">
+  <meta name="description" content="Follow one vehicle out of a Houston parking lot. Simulate expanding geofences in 10,000 cities and compare hypothetical crash rates over equal mileage.">
+  <title>Geofences in 10,000 cities · Helios 50</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./geofence-rollout/map.css">
+  <script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed');</script>
+  <script src="./world-map/vendor/d3-7.9.0.min.js" defer></script>
+  <script type="module" src="./geofence-rollout/map.js"></script>
+</head>
+<body>
+<header>
+  <a href="/?bill=14" class="back">← &nbsp; HELIOS <b>50</b> &nbsp; / &nbsp; BILL 14</a>
+  <h1>From one parking lot to 10,000 cities</h1>
+  <p>Follow one vehicle through Houston. Each new city starts with one vehicle inside a 25 m radius that grows to 800 m over a year.</p>
+</header>
+<main id="fleet-lens">
+  <section class="atlas" aria-label="Geofence rollout">
+    <div class="fl-head">
+      <div><span id="fl-route" class="kicker">Houston parking lot</span><h2 id="fl-cities">1 of 10,000 cities</h2></div>
+      <div class="legend"><strong id="fl-fleet">1 vehicle</strong>
+        <div><span>Planned</span><span>Expanding</span><span>Full radius</span></div>
+      </div>
+    </div>
+    <div id="fl-sheet">
+      <canvas id="fl-map" role="img" aria-label="10,000 city locations with a magnified street map of the Houston pilot. World markers are enlarged for visibility."></canvas>
+      <div class="fl-lot"><h3>Houston geofence</h3><strong id="fl-radius">25 m radius</strong><span id="fl-area">Parking lot</span></div>
+      <div id="fl-loading" role="status">Loading city locations…</div>
+    </div>
+    <div class="playbar">
+      <button id="fl-play" type="button"><span id="fl-action">Play rollout</span></button>
+      <div class="timeline">
+        <label for="fl-time"><strong id="fl-date">Month 0</strong><span>5-year simulation</span></label>
+        <input type="range" id="fl-time" min="0" max="60" step="0.05" value="0" aria-label="Rollout month">
+      </div>
+    </div>
+    <div class="tip">Select a city to see its start month or current radius. World markers are enlarged.</div>
+  </section>
+  <aside aria-label="Illustrative telepresence scenario">
+    <div class="kicker">Scenario</div>
+    <label class="share">Shared telepresence<input type="checkbox" id="fl-link" role="switch" checked></label>
+    <div id="fl-relay">
+      <div class="operator"><b>NVIDIA</b><span>Flags road debris</span></div>
+      <div class="fl-beam" aria-hidden="true"></div>
+      <div class="operator"><b>Waymo</b><span id="fl-second">Verifies the alert</span></div>
+      <div class="fl-beam" aria-hidden="true"></div>
+      <div class="operator"><b>Zoox</b><span id="fl-third">Routes around it</span></div>
+    </div>
+    <div class="comparison">
+      <label for="fl-factor">Assumed crash rate</label>
+      <select id="fl-factor">
+        <option value="1">Unchanged</option>
+        <option value="2">1/2 of baseline</option>
+        <option value="5">1/5 of baseline</option>
+        <option value="10">1/10 of baseline</option>
+        <option value="20">1/20 of baseline</option>
+        <option value="50">1/50 of baseline</option>
+        <option value="100" selected>1/100 of baseline</option>
+      </select>
+    </div>
+    <div class="result">
+      <span>Expected crashes over equal mileage</span>
+      <div><strong id="fl-pair">100 → 1</strong><b id="fl-delta">99% fewer</b></div>
+      <canvas id="fl-dots" role="img" aria-label="One expected crash for every 100 at baseline."></canvas>
+    </div>
+    <p class="notice">This example imagines the three companies sharing alerts. The crash rate is a scenario input. Real safety effects are unknown.</p>
+    <div id="fl-summary" class="sr-only" aria-live="polite"></div>
+  </aside>
+</main>
+<footer>
+  <div>Adapted from <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · <a href="./geofence-rollout/sources.txt" target="_blank" rel="noopener">Map notes</a></div>
+  <a class="full" href="./geofence-rollout.html" target="_blank" rel="noopener">Open full map</a>
+  <a class="guide" href="./self-driving-world.html#geofence">Self Driving World</a>
+</footer>
+</body>
+</html>

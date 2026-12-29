@@ -4,6 +4,7 @@
 // Netlify scheduled function that calls tick() (see netlify/functions/email-tick.mjs).
 import {Problem, hash} from './store.js';
 import {createHmac, randomBytes, timingSafeEqual} from 'node:crypto';
+import {createPersonalEmail} from './personal-email.js';
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 const MAX_ATTEMPTS = 8;              // 1+2+4+…+128 min of backoff stays inside Resend's 24h idempotency window
@@ -28,6 +29,14 @@ export function emailConfig(env = process.env) {
     autoReply: !['0', 'false', 'off', 'no'].includes(text(env.EMAIL_AUTO_REPLY).toLowerCase()),
     autoReplyPerDay: Math.max(1, Math.floor(Number(env.EMAIL_AUTO_REPLY_PER_DAY) || 3)),
   };
+}
+
+// Public capability discovery exposes no addresses, credentials or webhook keys.
+export function emailPublicConfig(config, {subscriptionsEnabled = true} = {}) {
+  const deliveryEnabled = subscriptionsEnabled && Boolean(config?.apiKey && config?.from);
+  return {subscriptionsEnabled, deliveryEnabled, delayHours: (config?.delayMs ?? 72 * HOUR) / HOUR,
+    reason: !subscriptionsEnabled ? 'Email subscriptions require the configured shared database.'
+      : deliveryEnabled ? null : 'Email delivery is not configured. A saved signup has no confirmed delivery date.'};
 }
 
 export function normalizeEmail(value) {
@@ -240,13 +249,14 @@ const cleanSource = value => {
   try { const url = new URL(String(value)); return /^https?:$/.test(url.protocol) ? url.origin.slice(0, 200) : null; } catch { return null; }
 };
 
-export function createEmail({store, origins = [], adminToken = null, config = emailConfig(), fetch: fetchImpl = globalThis.fetch, now = () => Date.now(), log = console, sendGapMs = 150} = {}) {
+export function createEmail({store, origins = [], adminToken = null, config = emailConfig(), fetch: fetchImpl = globalThis.fetch, now = () => Date.now(), log = console, sendGapMs = 150, deploymentContext = null} = {}) {
   if (!store?.db) throw Error('Store required');
   const db = store.db;
   const iso = () => new Date(now()).toISOString();
   const json = (data, status = 200, extra = {}) => Response.json(data, {status, headers: {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra}});
   const sleep = ms => (ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve());
   let running = false, warned = false;
+  const personal=createPersonalEmail({store,config,adminToken,origins,normalizeEmail,Problem,readBody,fetchImpl,now,deploymentContext});
 
   async function subscribe(rawEmail, {source = null} = {}) {
     const email = normalizeEmail(rawEmail);
@@ -436,7 +446,11 @@ export function createEmail({store, origins = [], adminToken = null, config = em
 
   // Answer for browsers posting the form without JavaScript: a tiny page that fits the same iframe.
   function formResult(kind, status, inline) {
-    const text = {done: 'Thanks! Your one email arrives in about three days.', invalid: 'Enter a valid email address.', rate: 'Too many tries. Please wait a bit and try again.', failed: 'Something went wrong. Please try again.'}[kind];
+    const publicConfig = emailPublicConfig(config);
+    const done = !publicConfig.deliveryEnabled ? 'Your signup is saved. Email delivery is not configured, so no delivery date is confirmed.'
+      : publicConfig.delayHours === 72 ? 'Thanks! Your one email arrives in about three days.'
+      : 'Your signup is saved. One email is scheduled in about ' + publicConfig.delayHours + ' hours.';
+    const text = {done, invalid: 'Enter a valid email address.', rate: 'Too many tries. Please wait a bit and try again.', failed: 'Something went wrong. Please try again.'}[kind];
     const back = kind === 'done' ? '' : ` <a href="/signup${inline ? '?layout=inline' : ''}" style="color:#7ce4cf">Try again</a>`;
     const style = inline ? 'margin:0;height:44px;display:flex;align-items:center;padding:0 8px;white-space:nowrap' : 'margin:0;padding:22px;border:1px solid #26344e;border-radius:16px;background:#121b2d';
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Helios email signup</title></head>
@@ -460,7 +474,10 @@ export function createEmail({store, origins = [], adminToken = null, config = em
       await store.limit('email-signup:' + hash(ip), 20, HOUR);
       // "company" is a hidden field people never see; bots that fill it get the normal answer and nothing is stored.
       if (!(typeof body.company === 'string' && body.company.trim())) await subscribe(body.email, {source: cleanSource(body.source)});
-      return isForm ? formResult('done', 200, inline) : json({ok: true, message: 'Thanks! Watch your inbox in about three days.'}, 202);
+      const publicConfig = emailPublicConfig(config);
+      const message = publicConfig.deliveryEnabled ? 'Your signup is saved. One email is scheduled in about ' + publicConfig.delayHours + ' hours.'
+        : 'Your signup is saved. Email delivery is not configured, so no delivery date is confirmed.';
+      return isForm ? formResult('done', 200, inline) : json({ok: true, message, deliveryEnabled: publicConfig.deliveryEnabled, delayHours: publicConfig.delayHours}, 202);
     } catch (error) {
       if (!isForm || !(error instanceof Problem)) throw error;
       return formResult(error.status === 429 ? 'rate' : error.status === 400 ? 'invalid' : 'failed', error.status, inline);
@@ -532,6 +549,9 @@ export function createEmail({store, origins = [], adminToken = null, config = em
     const url = new URL(request.url), path = url.pathname, method = request.method;
     const only = allowed => (allowed.includes(method) ? null : json({error: 'Method not allowed'}, 405, {Allow: allowed.join(', ')}));
     try {
+      const personalResponse=await personal.handle(request,url);
+      if(personalResponse)return personalResponse;
+      if (path === '/api/email/config') return only(['GET']) ?? json(emailPublicConfig(config));
       if (path === '/api/email/subscribe') return only(['POST']) ?? await signup(request, url, ip);
       if (path === '/email/unsubscribe') return only(['GET', 'HEAD', 'POST']) ?? await unsubscribe(request, url);
       if (path === '/api/email/inbound') return only(['POST']) ?? await receive(request);
@@ -544,5 +564,5 @@ export function createEmail({store, origins = [], adminToken = null, config = em
     }
   }
 
-  return {config, handle, tick, subscribe, sendOne};
+  return {config, publicConfig: () => emailPublicConfig(config), handle, tick, subscribe, sendOne};
 }

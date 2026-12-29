@@ -9,7 +9,7 @@ async function expectCompleteArchive(page){
 }
 test('Docs drawer and three-lane workbench stay private in practice; matching is local',async({page})=>{
  const api=[];page.on('request',r=>{const u=new URL(r.url());if(u.pathname.includes('/api/')&&!(r.method()==='GET'&&!r.postData()&&/^\/api\/(catalog|laws\/[A-Z0-9-]+)$/i.test(u.pathname)&&!u.search))api.push(r.url())});
- await page.goto('/?review=practice');
+ await page.goto('/workshop?review=practice');
  await expect(page.locator('#constitution-list .clause-card')).toHaveCount(12);
  await expect(page.locator('#synthetic-people')).toHaveText('256');
  await expect(page.locator('#journal')).toBeVisible();
@@ -39,7 +39,7 @@ test('Docs drawer and three-lane workbench stay private in practice; matching is
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('connected vote counts persist across browser contexts, pending comments are private',async({page,browser})=>{
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#review-mode')).toHaveText('Shared');
  await page.locator('[data-clause-vote="support"]').click();
  await expect(page.locator('#clause-status')).toContainText('Position recorded');
@@ -61,9 +61,9 @@ test('connected vote counts persist across browser contexts, pending comments ar
 
 test('Docs opens a full archive with one toggled iframe and preserves the journal',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.goto('/');
+ await page.goto('/workshop');
  await page.locator('#journal').fill('Private journal draft retained across archive views.');
- await expect(page.locator('iframe')).toHaveCount(0);
+ await expect(page.locator('#docs-drawer iframe')).toHaveCount(0);
  await page.locator('#docs-open').click();
  await expect(page.locator('#docs-drawer')).toHaveAttribute('data-view','tabs');
  await expectCompleteArchive(page);
@@ -97,4 +97,29 @@ test('Docs opens a full archive with one toggled iframe and preserves the journa
  expect(await page.locator('#docs-drawer').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await page.locator('#docs-close').click();
  await expect(page.locator('#journal')).toHaveValue('Private journal draft retained across archive views.');
+});
+
+test('workshop opens on the three-lane workshop with the law links below',async({page})=>{
+ await page.setViewportSize({width:1664,height:878});
+ await page.goto('/workshop');
+ await expect(page.locator('#mode-citizen')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#docs-open')).toBeInViewport();
+ for(const href of ['./grid.html','./lunch.html','./public/mystery.html']) {
+   await expect(page.locator(`header a[href="${href}"]`)).toHaveCount(0);
+   await expect(page.locator(`footer a[href="${href}"]`)).toHaveCount(1);
+ }
+ for(const id of ['heading-1','constitution-title','review-title','journal']) {
+   await expect(page.locator('#'+id)).toBeInViewport();
+ }
+ const layout=await page.evaluate(()=>{
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+   const left=rect('.citizen-main'),middle=rect('.constitution-board'),right=rect('.clause-review');
+   return {aligned:left.top===middle.top&&middle.top===right.top,ordered:left.right<middle.left&&middle.right<right.left,lawsBelow:rect('#first-law').top>Math.max(left.bottom,middle.bottom,right.bottom)};
+ });
+ expect(layout).toEqual({aligned:true,ordered:true,lawsBelow:true});
+ await expect(page.locator('#first-law a')).toHaveAttribute('href','/laws?bill=1');
+ await expect(page.locator('footer #mystery-link')).toBeAttached();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('#heading-1')).toBeInViewport();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

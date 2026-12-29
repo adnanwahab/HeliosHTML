@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c20">
+  <meta name="description" content="A Helios policy sketch for free therapy: individual care, chosen journal and Pensieve sharing, and therapist-assisted support through a rainbow-glass conversation.">
+  <meta property="og:title" content="Free Therapy for Everyone · Helios">
+  <meta property="og:description" content="Two people. A rainbow-glass screen. A proposed right to care, with sharing that stays in your hands.">
+  <link rel="canonical" href="https://helioshtml.com/public/free-therapy.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./free-therapy.css">
+  <title>Free Therapy for Everyone · Helios</title>
+  <script defer src="./world-map/vendor/d3-7.9.0.min.js"></script>
+  <script defer src="./free-therapy.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the proposal</a>
+  <header class="page-header shell">
+    <a class="brand" href="../heliosai_acts_orbit.html?bill=Act%204"><span class="brand-sun" aria-hidden="true">✳</span><span>helios<span class="brand-divider"> / </span><span class="brand-note">care, imagined</span></span></a>
+    <nav class="site-nav" aria-label="Page navigation"><a href="#sharing">What you share</a><a href="#care-model">A circle of care</a><a href="../heliosai_acts_orbit.html?bill=Act%204">Back to the bill ↗</a></nav>
+    <span class="prototype-label"><i aria-hidden="true"></i> Policy prototype</span>
+  </header>
+  <main id="main">
+    <h1 class="embed-title shell" hidden>Free Therapy for Everyone</h1>
+    <section class="hero shell" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">ACT 004 / HEALTH &amp; HUMAN CONNECTION</p>
+        <h1 id="page-title">Free Therapy<br>for <em>Everyone.</em></h1>
+        <p class="hero-deck">A place to speak.<br>A person who listens.</p>
+        <p class="hero-body">A proposal for qualified therapy free at the point of use, with individual sessions, accessible formats, and support that meets people where they are.</p>
+      </div>
+      <aside class="proposal-card" aria-label="Proposed care model">
+        <span class="small-label">THE IDEA, IN THREE PARTS</span>
+        <div class="proposal-line"><span class="proposal-number">01</span><p><strong>Care without a fee at the door.</strong><span>Public funding, a qualified therapist, and a choice of accessible ways to meet.</span></p></div>
+        <div class="proposal-line"><span class="proposal-number">02</span><p><strong>Context, when you choose.</strong><span>Publish selected journal excerpts and Pensieve moments to your therapist.</span></p></div>
+        <div class="proposal-line"><span class="proposal-number">03</span><p><strong>Someone in your corner.</strong><span>Your therapist can help review a concern and coordinate a next step with you.</span></p></div>
+        <p class="proposal-foot">An editorial bill and interactive sketch, not an available clinical service.</p>
+      </aside>
+    </section>
+
+    <section class="conversation shell" aria-labelledby="conversation-title">
+      <div class="scene-heading"><div><p class="eyebrow">01 / ACROSS THE GLASS</p><h2 id="conversation-title">Two people. Room to be heard.</h2></div><button id="motion-toggle" class="text-button" type="button" aria-pressed="false">Pause scene</button></div>
+      <div class="scene-surface">
+        <span class="scene-corner"><i aria-hidden="true"></i> One-to-one conversation</span>
+        <svg id="conversation-scene" viewBox="0 0 1080 620" role="img" aria-labelledby="conversation-svg-title conversation-svg-desc"><title id="conversation-svg-title">Two people talking through a screen made of rainbow glass</title><desc id="conversation-svg-desc">A person and a therapist sit on opposite sides of a translucent rainbow screen; gentle colored dots illustrate conversation, not recorded speech or real patient information.</desc></svg>
+        <p id="visual-fallback" class="visual-fallback" hidden>The conversation illustration could not load. The sharing and support previews below remain available.</p>
+        <div class="scene-names"><span><b>You</b><small>Choose what crosses the glass.</small></span><span class="glass-caption">Rainbow glass / a visual metaphor</span><span><b>Your therapist</b><small>A person, with time to listen.</small></span></div>
+      </div>
+      <p class="scene-note">Illustration only · no video call, microphone, camera, or recording · the examples below are fictional.</p>
+    </section>
+
+    <section class="sharing-section shell" id="sharing" aria-labelledby="sharing-title">
+      <div class="section-heading"><div><p class="eyebrow">02 / THE THINGS YOU CHOOSE TO SHARE</p><h2 id="sharing-title">Your words. Your memories.<br><em>Your decision.</em></h2></div><p>Under this proposal, care would be available without sharing a journal or Pensieve. Select a fictional example to see how publication could work.</p></div>
+      <div class="sharing-grid">
+        <section class="permission-card" aria-labelledby="permission-title">
+          <div class="card-head"><span class="card-index">A</span><div><span class="small-label">BEFORE PUBLICATION</span><h3 id="permission-title">Private until you choose.</h3></div></div>
+          <label class="share-option" for="share-journal"><input id="share-journal" type="checkbox"><span class="option-mark" aria-hidden="true">▤</span><span><strong>Selected journal excerpt</strong><small>“I want help making room for rest this week.”</small><span class="fiction-tag">Fictional example · one chosen excerpt</span></span></label>
+          <label class="share-option" for="share-pensieve"><input id="share-pensieve" type="checkbox"><span class="option-mark memory-mark" aria-hidden="true">✧</span><span><strong>Selected Pensieve moment</strong><small>“A quiet walk beside the water.”</small><span class="fiction-tag">Fictional example · one chosen memory artifact</span></span></label>
+          <p class="permission-note">“Publish to therapist” means the named recipient and selected items in your review—not a public post or access to your whole archive.</p>
+          <div class="button-row"><button class="primary-button" id="preview-share" type="button">Preview publication <span aria-hidden="true">↗</span></button><button class="secondary-button" id="revoke-share" type="button" disabled>Revoke demo access</button></div>
+          <p class="action-status" id="share-status" role="status" aria-live="polite">Nothing is shared by default.</p>
+        </section>
+        <section class="therapist-card" aria-labelledby="therapist-view-title">
+          <div class="card-head"><span class="card-index">B</span><div><span class="small-label">THE RECIPIENT'S VIEW</span><h3 id="therapist-view-title">What your therapist sees.</h3></div><span class="access-count" id="publication-count">0 items</span></div>
+          <div id="therapist-view" data-published="false" aria-live="polite"><div class="empty-view"><span aria-hidden="true">◇</span><h4>Nothing shared.</h4><p>Your private journal and Pensieve stay outside this view until you review and publish chosen items.</p></div></div>
+          <p class="recipient-note">Recipient: your therapist, in this fictional preview.<br>Revoking removes future access in the demo; it cannot make information already read become unseen.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="capacity-section shell" id="care-model" aria-labelledby="capacity-title">
+      <div class="capacity-heading"><div><p class="eyebrow">03 / A CIRCLE OF CARE</p><h2 id="capacity-title">One therapist.<br><em>Twenty individual connections.</em></h2></div><div class="capacity-number"><strong id="caseload-count">20</strong><span>people in a<br>proposed caseload</span></div></div>
+      <div class="care-map-surface"><svg id="care-map" viewBox="0 0 960 280" role="img" aria-labelledby="care-map-title care-map-desc"><title id="care-map-title">One therapist supporting a proposed caseload of twenty people</title><desc id="care-map-desc">Twenty separate client nodes connect to one therapist to illustrate individual care relationships, not a twenty-person group call.</desc></svg></div>
+      <div class="capacity-notes"><p><strong>Individual sessions, with chosen context.</strong> Between appointments, a therapist could review the journal excerpts or Pensieve moments a person has deliberately published to them.</p><p><strong>A proposal to evaluate, not a universal clinical ratio.</strong> Clinical needs, session time, accessibility, and workload would determine an appropriate caseload; twenty is the policy model illustrated here.</p></div>
+    </section>
+
+    <section class="support-section shell" aria-labelledby="support-title">
+      <div class="support-copy"><p class="eyebrow">04 / YOU DO NOT HAVE TO NAVIGATE ALONE</p><h2 id="support-title">A concern can become<br><em>a supported next step.</em></h2><p>Your therapist can help you understand a concern, decide who could help, and prepare a limited summary for the right support service.</p><button class="primary-button" id="preview-escalation" type="button">Preview therapist-assisted support <span aria-hidden="true">↗</span></button><p class="action-status" id="escalation-status" role="status" aria-live="polite">Fictional coordination example; no one has been contacted.</p></div>
+      <ol class="support-steps"><li><span>01</span><div><h3>Talk it through.</h3><p>You raise a concern with your therapist.</p></div></li><li><span>02</span><div><h3>Agree the next step.</h3><p>Your therapist reviews it with you and explains who could help.</p></div></li><li><span>03</span><div><h3>Choose what goes forward.</h3><p>Review the recipient and the smallest useful summary before routine coordination.</p></div></li></ol>
+      <p class="safeguarding-note">Clinician-led safeguarding follows applicable law and professional duties. This prototype does not assess risk, contact services, or provide an emergency response.</p>
+    </section>
+
+    <section class="bill-notes shell" aria-labelledby="bill-notes-title">
+      <details><summary id="bill-notes-title">Read the draft bill notes &amp; reference material</summary><div class="bill-notes-grid"><div><h3>The right to care.</h3><p>Propose therapy free at the point of use, with qualified practitioners, transparent funding, timely access, language support, disability access, and individual choice of suitable session formats.</p><h3>Publication has a recipient.</h3><p>A therapist may read only the journal excerpts and Pensieve artifacts intentionally published to them through the proposed service. Sharing is optional and is not a condition of receiving care; unshared entries remain outside that permission.</p><h3>A Pensieve is chosen context.</h3><p>Here, it is a selected memory or reflection artifact—not access to unshared thoughts. The illustration does not show a neural recording or a proven method for reading memories.</p></div><div><h3>Support is coordinated with you.</h3><p>Routine escalation means a clinician helps review a concern, select an appropriate recipient, and agree a limited summary. Separate legal safeguarding duties may apply; a live service would need clinical and legal review.</p><h3>Reference reading.</h3><p class="reference-context">United States guidance informs the consent and privacy questions; it is not a claim that this prototype is a compliant care service or that the same rules apply everywhere.</p><ul class="source-links"><li><a href="https://telehealth.hhs.gov/providers/best-practice-guides/telehealth-for-behavioral-health/preparing-patients-for-telebehavioral-health/informed-consent-for-telebehavioral-health" target="_blank" rel="noopener noreferrer">HHS: informed consent for telebehavioral health ↗</a></li><li><a href="https://www.hhs.gov/hipaa/for-professionals/faq/does-hipaa-provide-extra-protections-mental-health-information-compared-other-health.html" target="_blank" rel="noopener noreferrer">HHS: protections for psychotherapy notes ↗</a></li><li><a href="https://www.hhs.gov/hipaa/for-professionals/faq/does-hipaa-permit-a-health-care-provider-to-disclose-information-if-the-patient-is-a-danger/index.html" target="_blank" rel="noopener noreferrer">HHS: disclosures concerning serious threats ↗</a></li></ul></div></div></details>
+    </section>
+  </main>
+  <footer class="page-footer shell"><a class="brand" href="../heliosai_acts_orbit.html?bill=Act%204"><span class="brand-sun" aria-hidden="true">✳</span>helios</a><p>A policy sketch about care and choice.<br>Fictional examples · local previews · no clinical service.</p><a href="#main">Back to the top ↑</a></footer>
+
+  <dialog id="share-dialog" aria-labelledby="share-review-title">
+    <div class="dialog-top"><span class="small-label">REVIEW BEFORE PUBLICATION</span><form method="dialog"><button class="close-button" aria-label="Close publication preview">×</button></form></div>
+    <h2 id="share-review-title">Choose what crosses.</h2><p class="dialog-intro">Recipient: <strong>your therapist, in this fictional preview.</strong> Only these selected examples would be included:</p><ul id="share-items" class="review-items"></ul><p class="dialog-note">This local demonstration does not publish a public post, send information, or connect to a real journal or Pensieve.</p><div class="button-row"><button id="confirm-share" class="primary-button" type="button">Publish demo to therapist</button><form method="dialog"><button class="secondary-button">Keep private</button></form></div>
+  </dialog>
+  <dialog id="escalation-dialog" aria-labelledby="escalation-review-title">
+    <div class="dialog-top"><span class="small-label">A SUPPORTED NEXT STEP</span><form method="dialog"><button class="close-button" aria-label="Close support preview">×</button></form></div>
+    <h2 id="escalation-review-title">Decide the next step, together.</h2><p class="dialog-intro">In a live service, your therapist would assess the concern, discuss the recipient, and agree an appropriate summary with you.</p><label class="select-label" for="escalation-recipient">Proposed recipient</label><select id="escalation-recipient"><option value="care-team">Care coordination team</option><option value="support-service">Relevant support service</option><option value="caseworker">Caseworker</option></select><div class="escalation-summary"><span class="small-label">FICTIONAL, LIMITED SUMMARY</span><p>“I would like help coordinating an appointment and understanding my support options.”</p><small>No journal entry, Pensieve moment, or private archive is attached.</small></div><label class="approval-option"><input id="escalation-approval" type="checkbox"><span>I approve this recipient and this limited summary <strong>for the local demonstration.</strong></span></label><p class="dialog-note">This is a preview of consent and coordination. No actual person or service receives a request.</p><div class="button-row"><button id="confirm-escalation" class="primary-button" type="button" disabled>Approve demo pathway</button><form method="dialog"><button class="secondary-button">Go back</button></form></div>
+  </dialog>
+</body>
+</html>

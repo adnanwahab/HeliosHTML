@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Dota Patch Ballot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a balance tool for Dota players, dense like a good stats site
+   IDEA the in-game hero grid and patch-notes book, turned into a ballot paper
+   PICTURE every patch as a pulse (buffs up, nerfs down) over the hero grid lit by the chosen patch
+   COLOUR one night palette: slate ground, parchment ink; blue buff and red nerf are the only hues
+   TYPE Cinzel for titles (the game's carved lettering), Barlow and Barlow Semi Condensed for the rest
+   LAYOUT laptop: title band, pulse full width, hero grid left of the hero sheet; phone: stacked */
+:root{color-scheme:dark;--bg:#0e1115;--panel:#151a20;--panel2:#1c222a;--line:#2a313b;--ink:#ece6da;--ink2:#a9b0b9;--ink3:#7f8792;--buff:#338ced;--nerf:#eb6263;--mix:#8d939c;--oth:#4b525d;--no:#5b636e;--sel:#262e38}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.top{background:linear-gradient(180deg,#151a21,#0e1115);border-bottom:1px solid var(--line);padding-bottom:0}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end}
+h1,h2,.disp{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,46px)}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:18px;margin:0;font-weight:700}
+h4{font-size:16px;margin:0;font-weight:600}
+.sub{margin:10px 0 0;color:var(--ink2);max-width:62ch}
+.figs{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0}
+.figs div{display:flex;flex-direction:column}
+.figs dt{color:var(--ink2);font-size:13px;order:2}
+.figs dd{margin:0;font-size:26px;font-weight:700;white-space:nowrap;line-height:1.1}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.tabs{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;margin-top:18px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;min-height:44px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.view[hidden]{display:none}
+.meta{color:var(--ink2);margin:4px 0 0}
+.note{font-size:14px;color:var(--ink2)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:var(--ink);color:#12161b;border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* history */
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 24px;align-items:center;margin-bottom:12px}
+.pnav{display:flex;gap:6px}
+.pnav button{width:44px;height:44px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);font-size:20px}
+.pnav select{height:44px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);padding:0 10px;font-size:16px}
+.ptitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.ptitle h2{font-size:clamp(30px,3.4vw,40px)}
+.vc{display:inline-flex;gap:4px;flex-wrap:wrap}
+.vc button{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:38px;padding:2px 11px;font-size:15px;font-weight:600;white-space:nowrap}
+.vc button:hover{border-color:var(--ink3)}
+.vc button b{font-weight:700;margin-left:6px;font-variant-numeric:tabular-nums}
+.vc button[aria-pressed=true]{background:var(--ink);color:#12161b;border-color:var(--ink)}
+.vc button[disabled]{opacity:.5;cursor:not-allowed}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pulse{height:230px;touch-action:pan-y;cursor:pointer;border-radius:8px}
+svg text{font:13px "Barlow Semi Condensed","Barlow",system-ui,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--ink2);margin:6px 0 18px}
+.hist{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.gtools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+input[type=search],input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:16px;min-height:44px;width:min(100%,240px)}
+.chk{display:inline-flex;gap:8px;align-items:center;color:var(--ink2);min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.grp{margin-bottom:18px}
+.grp h3{font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.grp h3 span{font-weight:500;color:var(--ink3);margin-left:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid transparent;border-radius:6px;padding:6px 8px;min-height:52px;background:var(--panel);font:600 13px/1.2 "Barlow Semi Condensed","Barlow",sans-serif;color:var(--ink)}
+.tile .tc{font-weight:500;font-variant-numeric:tabular-nums;color:color-mix(in oklab,var(--ink) 80%,transparent)}
+.tile.none{background:transparent;border-color:var(--line);color:var(--ink3)}
+.tile.none .tc{color:var(--ink3)}
+.tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.tile:hover{border-color:var(--ink3)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.sheet .disp{font-size:28px}
+.sec{margin-top:16px}
+.sec h4{color:var(--ink2);font-size:14px;font-weight:600;margin-bottom:4px}
+.lines{list-style:none;margin:0;padding:0}
+.ln{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.ln .vc{grid-column:2}
+.tag{font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--oth)}
+.tag.b::before{background:var(--buff)}.tag.n::before{background:var(--nerf)}.tag.m::before{background:var(--mix)}.tag.i::before{background:transparent;border:1px solid var(--ink3)}
+.spark{height:64px;margin:10px 0 6px;cursor:pointer}
+.empty{color:var(--ink2);padding:16px 0}
+/* ballot */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.ctools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:var(--panel);border:0;padding:8px 14px;min-height:44px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--ink)}
+.cands{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cand{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px}
+.cand h3{font-size:20px}
+.cand .rank{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--ink3);margin-right:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+.chip{font:500 13px "Barlow Semi Condensed",sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px;background:var(--oth)}
+.chip i.b{background:var(--buff)}.chip i.n{background:var(--nerf)}.chip i.m{background:var(--mix)}
+.tally{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.tbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--panel2)}
+.tbar .y{background:var(--ink)}
+.tbar .n{background:var(--no)}
+.tnum{font-size:14px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cand details{grid-column:1/-1}
+.cand summary{cursor:pointer;color:var(--ink2);font-weight:600;min-height:32px}
+.plist{list-style:none;margin:6px 0 0;padding:0}
+.plist li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.plist .who{font-weight:600}
+.side h3{margin:4px 0 10px}
+.side section+section{margin-top:28px}
+.rrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rrow .pbtn{background:none;border:0;padding:0;text-align:left;font-weight:700;min-height:38px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.rrow .tally{grid-column:2;grid-template-columns:minmax(0,1fr)}
+.rrow .vc{grid-column:3;flex-wrap:nowrap}
+.rrow .tnum{font-size:13px}
+.crow{padding:10px 0;border-top:1px solid var(--line)}
+.crow p{margin:2px 0 6px;font-size:15px}
+.crow .tally{grid-template-columns:minmax(0,1fr) auto}
+/* tree */
+.thead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-top:18px}
+.miller{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.35fr);border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.miller:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.col{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.col:last-child{border-right:0}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);min-height:56px;font-weight:600;color:var(--ink2)}
+.col.on .chead{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.chead input{width:100%;min-height:36px;padding:6px 10px}
+.opts{list-style:none;margin:0;padding:4px;height:470px;overflow:auto;position:relative}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:6px;min-height:44px;cursor:pointer}
+.opt small{grid-column:1/-1;color:var(--ink2);font-size:13px}
+.opt .ct{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt:hover{background:var(--panel2)}
+.opt.cur{background:var(--sel)}
+.col.on .opt.cur{background:#303a46;box-shadow:inset 2px 0 0 var(--ink)}
+.opt .tag{grid-column:1/-1}
+.crumbs{display:none}
+.prec{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.prec ul{list-style:none;margin:8px 0 0;padding:0}
+.prec li{display:grid;grid-template-columns:4em 5.2em minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.prec li b{font-weight:700;white-space:nowrap}
+.mine{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
+.mine input{width:100%;margin:8px 0}
+.steps{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li button{width:40px;height:40px;border-radius:6px;background:none;border:1px solid var(--line);font-size:18px;line-height:1}
+.steps .who{font-weight:600}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mbal{margin-top:10px}
+textarea.copy{width:100%;min-height:140px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:14px/1.4 ui-monospace,Menlo,monospace}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;font-size:13px;margin:0 2px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#232a33;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;max-width:280px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#tip[hidden]{display:none}
+#tip strong{display:block;font-size:15px}
+#tip .k{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:6px}
+.loading{padding:40px 0;color:var(--ink2)}
+@media (max-width:1100px){.tgrid{grid-template-columns:minmax(0,1fr)}.mine{position:static}}
+@media (max-width:900px){.hist,.bgrid{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none}.phead{grid-template-columns:minmax(0,1fr)}.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.miller{display:block}.col{display:none;border-right:0}.col.on{display:flex}.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.crumbs button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:4px 10px}.opts{height:400px}}
+@media (max-width:600px){.figs dd{font-size:22px}.tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.pulse{height:190px}.cand{grid-template-columns:minmax(0,1fr)}.prec li{grid-template-columns:4em minmax(0,1fr)}.prec li .tag{display:none}}
+@media (prefers-reduced-motion:no-preference){.tile,.opt{transition:background-color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Dota 2 Patch Ballot</h1>
+      <p class="sub" id="sub">Every hero change Valve has shipped since 7.06d, a vote on what should ship next, and every next step a hero's numbers could take.</p>
+    </div>
+    <dl class="figs" id="figs"></dl>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-history" data-v="history" aria-controls="v-history">Patch history</button>
+      <button role="tab" id="tab-ballot" data-v="ballot" aria-controls="v-ballot">Ballot</button>
+      <button role="tab" id="tab-tree" data-v="tree" aria-controls="v-tree">Possibilities</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="v-history" class="view band" role="tabpanel" aria-labelledby="tab-history">
+    <div class="wrap">
+      <div class="phead">
+        <div class="pnav">
+          <button id="pPrev" aria-label="Previous patch">&#8249;</button>
+          <select id="pSel" aria-label="Choose a patch"></select>
+          <button id="pNext" aria-label="Next patch">&#8250;</button>
+        </div>
+        <div class="ptitle"><h2 id="pName">&nbsp;</h2><p class="meta" id="pMeta">Loading patch notes&hellip;</p></div>
+        <div id="pVote"></div>
+      </div>
+      <div class="fig pulse" id="pulse" tabindex="0" role="slider" aria-label="Patch timeline: left and right arrows change the patch" aria-valuemin="0"><svg id="pulseSvg"></svg></div>
+      <div class="legend"><span><span class="sw" style="background:var(--buff)"></span>Buff lines, above the line</span><span><span class="sw" style="background:var(--nerf)"></span>Nerf lines, below</span><span>Each line is sorted into buff, nerf, rescale or other from its wording, so a few are misread.</span></div>
+      <div class="hist">
+        <div>
+          <div class="gtools">
+            <input type="search" id="hSearch" placeholder="Find a hero" aria-label="Find a hero">
+            <label class="chk"><input type="checkbox" id="hChanged"> Only heroes changed in this patch</label>
+            <span class="note">Tile numbers: +buffs −nerfs ·other changes</span>
+          </div>
+          <div id="grid"><p class="loading">Loading 20,000 hero changes&hellip;</p></div>
+        </div>
+        <aside class="sheet" id="sheet"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-ballot" class="view band" role="tabpanel" aria-labelledby="tab-ballot" hidden>
+    <div class="wrap">
+      <h2 id="bTitle">What should ship next?</h2>
+      <p class="meta" id="voteNote"></p>
+      <div class="bgrid">
+        <div>
+          <div class="ctools">
+            <div class="seg" role="group" aria-label="Sort proposals">
+              <button data-sort="top" aria-pressed="true">Most approved</button>
+              <button data-sort="new" aria-pressed="false">Newest</button>
+            </div>
+            <button class="btn" id="goBuild">Build your own proposal</button>
+          </div>
+          <ol class="cands" id="cands"></ol>
+        </div>
+        <div class="side">
+          <section><h3>Recent patches, rated</h3><div id="rated"></div></section>
+          <section><h3>Most-voted changes</h3><div id="contested"></div></section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-tree" class="view band" role="tabpanel" aria-labelledby="tab-tree" hidden>
+    <div class="wrap">
+      <div class="thead">
+        <div>
+          <h2 id="tTitle">Possible next steps</h2>
+          <p class="meta">Every current value, one step up or down. <span class="kbd">&uarr;</span><span class="kbd">&darr;</span> move, <span class="kbd">&rarr;</span> opens, <span class="kbd">&larr;</span> goes back, <span class="kbd">Enter</span> adds a step to your patch, <span class="kbd">Backspace</span> removes the last.</p>
+        </div>
+      </div>
+      <div class="tgrid">
+        <div>
+          <div class="miller" id="miller" tabindex="0" role="group" aria-label="Possibility tree">
+            <div class="crumbs" id="crumbs"></div>
+            <div class="col" data-c="0"><div class="chead"><input type="search" id="tSearch" placeholder="Filter heroes" aria-label="Filter heroes"></div><ul class="opts" id="c0" role="listbox" aria-label="Heroes"></ul></div>
+            <div class="col" data-c="1"><div class="chead">Part</div><ul class="opts" id="c1" role="listbox" aria-label="Part"></ul></div>
+            <div class="col" data-c="2"><div class="chead">Value now</div><ul class="opts" id="c2" role="listbox" aria-label="Value"></ul></div>
+            <div class="col" data-c="3"><div class="chead">Possible change</div><ul class="opts" id="c3" role="listbox" aria-label="Possible change"></ul></div>
+          </div>
+          <div class="prec" id="prec" aria-live="polite"></div>
+        </div>
+        <aside class="mine">
+          <h3>Your patch</h3>
+          <input type="text" id="mName" maxlength="70" placeholder="Name it" aria-label="Patch name">
+          <ol class="steps" id="steps"></ol>
+          <div class="mbal" id="mbal"></div>
+          <div class="mact">
+            <button class="btn primary" id="mSubmit">Put it on the ballot</button>
+            <button class="btn" id="mCopy">Copy as patch notes</button>
+            <button class="btn" id="mClear">Clear</button>
+          </div>
+          <p class="meta" id="mMsg" role="status"></p>
+          <div id="mCopyBox"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-US');
+const nr = x => String(Math.round(x * 1000) / 1000);
+const KIND = {b:'Buff', n:'Nerf', m:'Rescale', o:'Change', i:'Note'};
+const ATTR = [['str','Strength'],['agi','Agility'],['int','Intelligence'],['all','Universal']];
+const ATTR_NAME = Object.fromEntries(ATTR);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${MONTHS[+m - 1]} ${+dd}, ${y}`; };
+const h32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const S = {view:'history', pi:0, hero:'nevermore', q:'', changedOnly:false, sort:'top', depth:0, sel:[0,0,0,0], tq:'', steps:[], mname:''};
+const V = {mode:'loading', db:null, user:null, uid:null, owner:false, mine:{}, agg:new Map(), props:[], names:{}, writing:false, dirty:false, readOnly:true};
+let D = null;
+
+/* ---------- data ---------- */
+async function load() {
+  const files = ['patches', 'heroes', 'abilities', 'changes'];
+  const got = await Promise.all(files.map(f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}.json: ${r.status}`); return r.json(); })));
+  const [patches, heroes, abilities, changes] = got;
+  const PI = {}; patches.forEach((p, i) => PI[p.id] = i);
+  const HK = {}; heroes.forEach(h => HK[h.k] = h);
+  const AB = Object.fromEntries(abilities);
+  const CH = {}; const PC = patches.map(() => ({b:0,n:0,m:0,o:0,i:0,h:0}));
+  const HC = {}; heroes.forEach(h => HC[h.k] = new Array(patches.length).fill(null));
+  const LINES = new Map();
+  for (const r of changes) {
+    const pi = PI[r.p]; if (pi === undefined || !HK[r.h]) continue;
+    (CH[r.p] ||= {})[r.h] = r.s;
+    const c = {b:0,n:0,m:0,o:0,i:0};
+    for (const [sk, ls] of r.s) for (const [t, k] of ls) {
+      c[k]++; PC[pi][k]++;
+      LINES.set(`C:${r.p}:${r.h}:${h32(t)}`, {p:r.p, h:r.h, s:sk, t, k});
+    }
+    PC[pi].h++; HC[r.h][pi] = c;
+  }
+  D = {patches, heroes, PI, HK, AB, CH, PC, HC, LINES, last: patches.length - 1};
+  D.total = PC.reduce((a, c) => ({b:a.b + c.b, n:a.n + c.n, m:a.m + c.m, o:a.o + c.o}), {b:0,n:0,m:0,o:0});
+}
+const secName = k => D.AB[k] || k.replace(/_/g, ' ');
+const pname = pi => D.patches[pi].n;
+const heroLines = (pid, hk) => (D.CH[pid] || {})[hk] || [];
+
+/* ---------- possibility space ---------- */
+const STATS = [
+  ['armor','Base armor',1,0,1],['dmg','Base damage',2,0,0],['str','Base strength',2,0,0],['agi','Base agility',2,0,0],['int','Base intelligence',2,0,0],
+  ['strg','Strength gain',0.2,0,0],['agig','Agility gain',0.2,0,0],['intg','Intelligence gain',0.2,0,0],['ms','Movement speed',5,0,0],
+  ['rng','Attack range',25,0,0],['bat','Base attack time',0.1,1,0],['apt','Attack point',0.05,1,0],['hpr','Health regen',0.25,0,0],
+  ['mpr','Mana regen',0.25,0,0],['nv','Night vision',100,0,0],['ps','Projectile speed',100,0,0]];
+const STAT_RX = {armor:/armor/, dmg:/damage/, str:/strength(?! gain)/, agi:/agility(?! gain)/, int:/intelligence(?! gain)/, strg:/strength gain/, agig:/agility gain/, intg:/intelligence gain/, ms:/movement speed|move speed/, rng:/attack range/, bat:/base attack time|\bbat\b/, apt:/attack point|attack animation/, hpr:/health regen/, mpr:/mana regen/, nv:/night vision/, ps:/projectile speed/};
+const LB_RX = /(^cd\b|^mc\b|cooldown|mana ?cost|manacost|health ?cost|cast ?point|cast time|delay|interval|tick ?rate|tickrate|self[_ ]?(damage|slow|root|stun)|penalty|channel ?time|fade ?time|restore ?time|recharge|required|requirement)/;
+const lowerBetter = s => { s = s.toLowerCase(); return LB_RX.test(s) && !/reduction|advance/.test(s); };
+const STOP = new Set(['per','the','of','and','to','with','on','for','bonus','base','max','min','ability','pct','total','value']);
+const words = s => s.toLowerCase().replace(/manacost/g, 'mana cost').split(/[^a-z]+/).filter(w => w.length > 2);
+function niceStep(v, frac) {
+  const t = Math.abs(v) * frac; if (!t) return 0;
+  const p = 10 ** Math.floor(Math.log10(t));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= t - 1e-12) return m * p;
+  return 10 * p;
+}
+const unitOf = (h, pct) => pct ? '%' : (/cooldown|duration|delay|time|interval/i.test(h) ? 's' : '');
+const vstr = (arr, u) => arr.map(nr).join('/') + u;
+function mkOpt(h, part, partKey, val, to, dir, scope) {
+  const u = unitOf(val.h, val.p);
+  const show = arr => val.k === 'dmg' ? arr.map(nr).join('–') : vstr(arr, u);
+  const from = show(val.v), next = show(to);
+  const verb = to.reduce((a, b) => a + b, 0) > val.v.reduce((a, b) => a + b, 0) ? 'increased' : 'decreased';
+  const text = `${part === 'Base stats' ? '' : part + ': '}${val.h} ${verb} from ${from} to ${next}`;
+  return {id: `${h.k}|${partKey}|${val.k}|${scope}|${dir}`, h: h.k, part, partKey, vk: val.k, d: dir, scope, from, to: next, text};
+}
+function valueOptions(h, part, partKey, val, isStat, step0, lb0) {
+  const out = [];
+  const mags = val.v.map(Math.abs);
+  const sign = val.v.every(x => x <= 0) && val.v.some(x => x < 0) ? -1 : 1;
+  const sorted = [...mags].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
+  if (!isStat && !med) return out;
+  const lb = isStat ? lb0 : lowerBetter(`${val.k} ${val.h}`) && sign > 0;
+  const step = isStat ? step0 : niceStep(med, /cooldown|mana/i.test(val.h) ? 0.06 : 0.1);
+  if (!step) return out;
+  const apply = (k, idxs) => mags.map((m, i) => idxs.includes(i) ? Math.round((m + k * step) * 1000) / 1000 : m);
+  const ok = to => to.every((x, i) => (val.k === 'armor') || x > 0 || (x === 0 && mags[i] === 0));
+  const every = [...val.v.keys()];
+  const shapes = (val.v.length > 1 && !isStat)
+    ? [['all', every, 1, 'all levels'], ['early', [0], 1, 'level 1 only'], ['late', [val.v.length - 1], 1, 'max level only']]
+    : [['one', every, 1, ''], ['big', every, 2, 'double step']];
+  for (const dir of ['b', 'n']) for (const [scope, idxs, mult, label] of shapes) {
+    const k = (dir === 'b' ? 1 : -1) * (lb ? -1 : 1) * mult;
+    let to = val.k === 'armor' ? val.v.map((x, i) => idxs.includes(i) ? x + k * step : x) : apply(k, idxs).map(x => x * sign);
+    if (val.k !== 'armor' && !ok(to.map(Math.abs))) continue;
+    if (val.k === 'dmg') to = val.v.map(x => x + k * step);
+    const o = mkOpt(h, part, partKey, val, to, dir, scope); o.label = label; out.push(o);
+  }
+  return out;
+}
+function talentOptions(h, lvl, name, idx) {
+  if (/\d\s*\/\s*\d/.test(name)) return [];
+  const m = name.match(/[+-]?\d+(\.\d+)?/); if (!m) return [];
+  const v = parseFloat(m[0]); const mag = Math.abs(v); if (!mag) return [];
+  const step = niceStep(mag, 0.15);
+  const out = [];
+  for (const dir of ['b', 'n']) {
+    const nm = Math.round((mag + (dir === 'b' ? step : -step)) * 1000) / 1000; if (nm <= 0) continue;
+    const s = (m[0].startsWith('-') ? '-' : (m[0].startsWith('+') ? '+' : '')) + nr(nm);
+    const after = name.slice(0, m.index) + s + name.slice(m.index + m[0].length);
+    out.push({id: `${h.k}|talents|${lvl}-${idx}|one|${dir}`, h: h.k, part: 'Talents', partKey: 'talents', vk: `${lvl}-${idx}`, d: dir, scope: 'one', from: name, to: after, label: '', text: `Level ${lvl} Talent ${dir === 'b' ? 'increased' : 'decreased'} from ${name} to ${after}`});
+  }
+  return out;
+}
+function heroTree(h) {
+  if (h.tree) return h.tree;
+  const parts = [];
+  const statVals = [];
+  for (const [k, label, step, lb, neg] of STATS) {
+    const x = h.s[k]; if (x === null || x === undefined) continue;
+    if ((k === 'rng' || k === 'ps') && h.r !== 'Ranged') continue;
+    const val = {k, h: label, v: Array.isArray(x) ? x : [x]};
+    if (k === 'dmg') val.disp = `${x[0]}–${x[1]}`;
+    statVals.push({val, opts: valueOptions(h, 'Base stats', 'general', val, true, step, !!lb), rx: STAT_RX[k], sec: ['general']});
+  }
+  parts.push({key: 'general', name: 'Base stats', vals: statVals});
+  for (const a of h.ab) {
+    const vals = a.vals.map(val => ({val, opts: valueOptions(h, a.n, a.k, val, false), sec: [a.k, 'hero_innate_' + a.k], w: (() => { const nameW = new Set(words(a.n)); let w = words(val.k === 'cd' ? 'cooldown' : val.k === 'mc' ? 'mana cost' : val.h).filter(x => !STOP.has(x) && !nameW.has(x)); return w.length ? w : words(val.h).filter(x => !STOP.has(x)); })()})).filter(x => x.opts.length);
+    if (vals.length) parts.push({key: a.k, name: a.n, vals});
+  }
+  const tv = h.t.map(([lvl, name], i) => ({val: {k: `${lvl}-${i}`, h: `Level ${lvl}`, v: [], disp: name}, opts: talentOptions(h, lvl, name, i), sec: ['talents'], lvl})).filter(x => x.opts.length);
+  if (tv.length) parts.push({key: 'talents', name: 'Talents', vals: tv});
+  for (const p of parts) p.count = p.vals.reduce((a, v) => a + v.opts.length, 0);
+  h.tree = {parts, count: parts.reduce((a, p) => a + p.count, 0)};
+  return h.tree;
+}
+function precedent(h, part, v) {
+  const out = [];
+  for (let pi = D.last; pi >= 0; pi--) {
+    for (const [sk, ls] of heroLines(D.patches[pi].id, h.k)) {
+      if (!v.sec.includes(sk)) continue;
+      for (const [t, k] of ls) {
+        const low = t.toLowerCase().replace(/manacost/g, 'mana cost');
+        let hit;
+        if (v.rx) hit = v.rx.test(low);
+        else if (v.lvl) hit = low.startsWith(`level ${v.lvl} talent`);
+        else hit = v.w.length > 0 && v.w.every(w => low.includes(w));
+        if (hit) out.push({pi, t, k});
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------- votes ---------- */
+function tally(id) { const a = V.agg.get(id) || {y:0, n:0}; let {y, n} = a; const me = V.mine[id]; if (me === 1) y++; else if (me === -1) n++; return {y, n}; }
+function voteCtl(id, yes, no) {
+  const t = tally(id), me = V.mine[id], dis = V.readOnly ? ' disabled' : '';
+  return `<span class="vc"><button data-vote="${esc(id)}" data-val="1" aria-pressed="${me === 1}"${dis}>${yes}<b>${t.y}</b></button><button data-vote="${esc(id)}" data-val="-1" aria-pressed="${me === -1}"${dis}>${no}<b>${t.n}</b></button></span>`;
+}
+function tallyBar(id, yesWord) {
+  const {y, n} = tally(id), tot = y + n;
+  const at = `data-tally="${esc(id)}" data-word="${esc(yesWord)}"`;
+  if (!tot) return `<div class="tally" ${at}><div class="tbar" aria-hidden="true"></div><span class="tnum">No votes yet</span></div>`;
+  const yp = Math.round(100 * y / tot);
+  return `<div class="tally" ${at}><div class="tbar" role="img" aria-label="${yp}% ${yesWord}">${y ? `<span class="y" style="width:${100 * y / tot}%"></span>` : ''}${n ? `<span class="n" style="width:${100 * n / tot}%"></span>` : ''}</div><span class="tnum">${yp}% ${yesWord} · ${fmt(tot)} vote${tot === 1 ? '' : 's'}</span></div>`;
+}
+function castVote(id, val) {
+  if (V.readOnly) return;
+  if (V.mine[id] === val) delete V.mine[id]; else V.mine[id] = val;
+  saveVotes(); renderVotesEverywhere();
+}
+function saveVotes() {
+  if (V.mode !== 'shared') { store.set('pb-votes', V.mine); return; }
+  V.dirty = true; clearTimeout(V.t); V.t = setTimeout(flushVotes, 450);
+}
+async function flushVotes() {
+  if (V.writing || !V.dirty) return;
+  V.writing = true; V.dirty = false;
+  try { await V.db.doc(`votes/${V.uid}`).set({v: {...V.mine}, t: Date.now()}); }
+  catch (e) { if (e && e.code === 'invalid_argument') { V.readOnly = true; noteMode(); renderVotesEverywhere(); } }
+  V.writing = false;
+  if (V.dirty) flushVotes();
+}
+function rebuildAgg(docs) {
+  const agg = new Map();
+  for (const d of docs) {
+    if (d.id === V.uid) continue;
+    const v = (d.data() || {}).v; if (!v || typeof v !== 'object') continue;
+    for (const [id, x] of Object.entries(v)) { if (x !== 1 && x !== -1) continue; const a = agg.get(id) || {y:0, n:0}; if (x === 1) a.y++; else a.n++; agg.set(id, a); }
+  }
+  V.agg = agg;
+}
+function noteMode() {
+  const el = $('#voteNote'); if (!el) return;
+  const mine = Object.keys(V.mine).length;
+  const msg = {
+    loading: 'Connecting to the shared ballot…',
+    shared: `Votes are shared live with everyone who can open this page. You have cast ${fmt(mine)}. Click a pressed button again to take a vote back.`,
+    readonly: 'You can see everyone’s votes here, but your access to this page doesn’t include voting.',
+    local: `Shared voting isn’t available in this view, so your ${fmt(mine)} vote${mine === 1 ? '' : 's'} stay in this browser.`
+  }[V.readOnly && V.mode === 'shared' ? 'readonly' : V.mode];
+  el.textContent = msg;
+}
+async function initShared() {
+  const use = window.claude && window.claude.use;
+  if (!use) { localMode(); return; }
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch (e) {}
+  if (!db) { localMode(); return; }
+  V.db = db; V.user = user;
+  try { V.uid = user ? await user.id() : null; } catch (e) {}
+  try { V.owner = user ? !!(await user.isOwner()) : false; } catch (e) {}
+  let can = null; try { can = user ? await user.can('data.write') : null; } catch (e) {}
+  V.mode = 'shared'; V.readOnly = !V.uid || can === false; V.mine = {};
+  noteMode();
+  let first = true;
+  const timer = setTimeout(() => { if (first) $('#voteNote').textContent = 'The shared ballot can’t be reached yet; tallies may be missing.'; }, 10000);
+  db.collection('votes').onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (first) { first = false; noteMode(); } }
+    rebuildAgg(snap.docs);
+    const me = snap.docs.find(d => d.id === V.uid);
+    if (me && !V.dirty && !V.writing) V.mine = {...((me.data() || {}).v || {})};
+    renderVotesEverywhere();
+  }, () => { clearTimeout(timer); $('#voteNote').textContent = 'The shared ballot stopped answering; reload the page to reconnect.'; });
+  db.collection('proposals').onSnapshot(snap => {
+    const list = [];
+    for (const d of snap.docs) { const l = (d.data() || {}).list; if (Array.isArray(l)) for (const p of l) { const c = cleanProp(p); if (c) list.push({...c, uid: d.id}); } }
+    V.props = list; nameAuthors(); if (S.view === 'ballot') renderBallot();
+  }, () => {});
+}
+function cleanProp(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.items)) return null;
+  const str = (x, n) => String(x == null ? '' : x).slice(0, n);
+  return {id: str(p.id, 60) || 'x', title: str(p.title, 80) || 'Untitled', at: +p.at || 0,
+    items: p.items.slice(0, 80).map(it => ({h: str(it && it.h, 40), part: str(it && it.part, 80), text: str(it && it.text, 300), d: ['b', 'n', 'm', 'o'].includes(it && it.d) ? it.d : 'o'}))};
+}
+async function nameAuthors() {
+  if (!V.user || !V.user.profiles) return;
+  const ids = [...new Set(V.props.map(p => p.uid))].filter(id => !(id in V.names));
+  if (!ids.length) return;
+  try { const ps = await V.user.profiles(ids); for (const id of ids) V.names[id] = (ps && ps[id] && ps[id].name) || 'Someone'; } catch (e) { for (const id of ids) V.names[id] = 'Someone'; }
+  if (S.view === 'ballot') renderBallot();
+}
+function localMode() {
+  V.mode = 'local'; V.mine = store.get('pb-votes') || {};
+  V.props = (store.get('pb-props') || []).map(cleanProp).filter(Boolean).map(p => ({...p, uid: 'me'}));
+  V.readOnly = false;
+  V.names.me = 'You';
+  noteMode(); renderVotesEverywhere();
+}
+function renderVotesEverywhere() {
+  if (!D) return;
+  document.querySelectorAll('[data-vote]').forEach(b => {
+    const id = b.dataset.vote, val = +b.dataset.val, t = tally(id);
+    b.setAttribute('aria-pressed', V.mine[id] === val); b.disabled = V.readOnly;
+    const n = b.querySelector('b'); if (n) n.textContent = val === 1 ? t.y : t.n;
+  });
+  document.querySelectorAll('[data-tally]').forEach(el => { el.outerHTML = tallyBar(el.dataset.tally, el.dataset.word); });
+  if (S.view === 'ballot') renderContested();
+  noteMode();
+}
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+function patchTip(pi) {
+  const p = D.patches[pi], c = D.PC[pi];
+  return `<strong>${esc(p.n)}</strong>${p.d ? esc(day(p.d)) + '<br>' : ''}<span class="k" style="background:var(--buff)"></span>${fmt(c.b)} buffs<br><span class="k" style="background:var(--nerf)"></span>${fmt(c.n)} nerfs<br>${fmt(c.m + c.o)} other changes · ${fmt(c.h)} heroes`;
+}
+
+/* ---------- history view ---------- */
+function colPath(x, y0, w, h, up) {
+  const r = Math.min(3, w / 2, h);
+  if (up) { const t = y0 - h; return `M${x},${y0}V${t + r}Q${x},${t} ${x + r},${t}H${x + w - r}Q${x + w},${t} ${x + w},${t + r}V${y0}Z`; }
+  const b = y0 + h; return `M${x},${y0}V${b - r}Q${x},${b} ${x + r},${b}H${x + w - r}Q${x + w},${b} ${x + w},${b - r}V${y0}Z`;
+}
+const niceCeil = v => { const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
+function drawColumns(svg, series, opts) {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const small = W < 520;
+  const ml = opts.axis ? (small ? 8 : 78) : 2, mr = 4, mt = opts.axis ? 22 : 4, mb = opts.axis ? 24 : 4;
+  const n = series.length, band = (W - ml - mr) / n, bw = Math.max(1, Math.min(14, band - 2));
+  const max = niceCeil(Math.max(1, ...series.map(s => Math.max(s.b, s.n))));
+  const half = (H - mt - mb) / 2, y0 = mt + half;
+  const sc = v => v / max * (half - 1);
+  let g = '';
+  const sx = ml + opts.sel * band;
+  g += `<rect x="${sx}" y="${mt - (opts.axis ? 18 : 0)}" width="${band}" height="${H - mt - mb + (opts.axis ? 18 : 0)}" fill="var(--sel)" rx="2"/>`;
+  if (opts.axis) {
+    for (const f of [1, 0.5]) for (const s of [-1, 1]) g += `<line x1="${ml}" x2="${W - mr}" y1="${y0 - s * sc(max * f)}" y2="${y0 - s * sc(max * f)}" stroke="var(--line)" stroke-width="1"/>`;
+    if (!small) { for (const f of [1, 0.5]) g += `<text x="${ml - 8}" y="${y0 - sc(max * f) + 4}" text-anchor="end">${fmt(max * f)} buffs</text><text x="${ml - 8}" y="${y0 + sc(max * f) + 4}" text-anchor="end">${fmt(max * f)} nerfs</text>`; g += `<text x="${ml - 8}" y="${y0 + 4}" text-anchor="end">0</text>`; }
+  }
+  for (let i = 0; i < n; i++) {
+    const s = series[i], x = ml + i * band + (band - bw) / 2;
+    if (s.b) g += `<path d="${colPath(x, y0 - 1, bw, Math.max(1, sc(s.b)), true)}" fill="var(--buff)"/>`;
+    if (s.n) g += `<path d="${colPath(x, y0 + 1, bw, Math.max(1, sc(s.n)), false)}" fill="var(--nerf)"/>`;
+  }
+  g += `<line x1="${ml}" x2="${W - mr}" y1="${y0}" y2="${y0}" stroke="#474f5a" stroke-width="1"/>`;
+  if (opts.axis) {
+    let lastX = -99; const gap = small ? 44 : 36;
+    for (let i = 0; i < n; i++) {
+      const p = D.patches[i]; if (!p.major) continue;
+      const cx = ml + i * band + band / 2;
+      if (cx - lastX < gap || Math.abs(i - opts.sel) < 2) continue;
+      g += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(p.n)}</text>`; lastX = cx;
+    }
+    const cx = Math.min(W - mr - 18, Math.max(ml + 18, sx + band / 2));
+    g += `<text x="${cx}" y="${mt - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(D.patches[opts.sel].n)}</text>`;
+  }
+  for (let i = 0; i < n; i++) g += `<rect x="${ml + i * band}" y="0" width="${band}" height="${H}" fill="transparent" data-tip="${opts.tip}:${i}"/>`;
+  svg.innerHTML = g;
+  svg.dataset.ml = ml; svg.dataset.band = band;
+}
+function drawPulse() { drawColumns($('#pulseSvg'), D.PC, {axis: true, sel: S.pi, tip: 'p'}); const p = $('#pulse'); p.setAttribute('aria-valuemax', D.last); p.setAttribute('aria-valuenow', S.pi); p.setAttribute('aria-valuetext', pname(S.pi)); }
+function scrub(el, e, cb) {
+  const svg = el.querySelector('svg'), r = svg.getBoundingClientRect();
+  const i = Math.floor((e.clientX - r.left - +svg.dataset.ml) / +svg.dataset.band);
+  if (i >= 0 && i <= D.last) cb(i);
+}
+function setPatch(i) { i = Math.max(0, Math.min(D.last, i)); if (i === S.pi) return; S.pi = i; renderHistory(); }
+function renderPatchHead() {
+  const p = D.patches[S.pi], c = D.PC[S.pi];
+  $('#pName').textContent = p.n;
+  const when = p.d ? `Released ${day(p.d)}.` : `Follow-up to ${p.n.replace(/[a-z]$/, '')}.`;
+  $('#pMeta').textContent = `${when} Changed ${c.h} of ${D.heroes.length} heroes: ${fmt(c.b)} buffs, ${fmt(c.n)} nerfs, ${fmt(c.m)} rescales, ${fmt(c.o)} other changes.`;
+  $('#pSel').value = S.pi;
+  $('#pPrev').disabled = S.pi === 0; $('#pNext').disabled = S.pi === D.last;
+  renderPatchVote();
+}
+function renderPatchVote() { $('#pVote').innerHTML = voteCtl(`P:${D.patches[S.pi].id}`, 'Good patch', 'Bad patch'); }
+function tileStyle(c) {
+  if (!c) return '';
+  const bn = c.b + c.n;
+  if (!bn) return 'background:color-mix(in oklab,var(--mix) 30%,var(--panel2))';
+  const net = (c.b - c.n) / bn, vol = Math.min(1, bn / 8);
+  const pct = Math.round(14 + 48 * Math.abs(net) * (0.4 + 0.6 * vol));
+  if (Math.abs(net) < 0.15) return `background:color-mix(in oklab,var(--mix) 30%,var(--panel2))`;
+  return `background:color-mix(in oklab,var(${net > 0 ? '--buff' : '--nerf'}) ${pct}%,var(--panel2))`;
+}
+function renderGrid() {
+  const q = S.q.trim().toLowerCase();
+  let html = '';
+  for (const [a, label] of ATTR) {
+    const hs = D.heroes.filter(h => h.a === a);
+    const changed = hs.filter(h => D.HC[h.k][S.pi]).length;
+    const shown = hs.filter(h => (!q || h.n.toLowerCase().includes(q)) && (!S.changedOnly || D.HC[h.k][S.pi]));
+    if (!shown.length) continue;
+    html += `<div class="grp"><h3>${label}<span>${changed} of ${hs.length} changed</span></h3><div class="tiles">`;
+    for (const h of shown) {
+      const c = D.HC[h.k][S.pi];
+      html += `<button class="tile${c ? '' : ' none'}" data-h="${esc(h.k)}" data-tip="t:${esc(h.k)}" aria-pressed="${h.k === S.hero}" style="${tileStyle(c)}"><span>${esc(h.n)}</span><span class="tc">${c ? `+${c.b} −${c.n}${c.m + c.o ? ` ·${c.m + c.o}` : ''}` : '—'}</span></button>`;
+    }
+    html += `</div></div>`;
+  }
+  $('#grid').innerHTML = html || `<p class="empty">No hero matches “${esc(S.q)}”.</p>`;
+}
+function renderSheet() {
+  const h = D.HK[S.hero]; if (!h) return;
+  const p = D.patches[S.pi], c = D.HC[h.k][S.pi];
+  const secs = heroLines(p.id, h.k);
+  let html = `<div class="disp">${esc(h.n)}</div><p class="meta">${ATTR_NAME[h.a]} · ${esc(h.r)} · ${esc(p.n)}: ${c ? `${c.b} buff${c.b === 1 ? '' : 's'}, ${c.n} nerf${c.n === 1 ? '' : 's'}, ${c.m + c.o} other` : 'no changes'}</p>`;
+  if (!secs.length) html += `<p class="empty">${esc(h.n)} wasn’t touched in ${esc(p.n)}. The strip below shows every patch that did change them.</p>`;
+  for (const [sk, ls] of secs) {
+    html += `<div class="sec"><h4>${esc(secName(sk))}</h4><ul class="lines">`;
+    for (const [t, k] of ls) {
+      const id = `C:${p.id}:${h.k}:${h32(t)}`;
+      html += `<li class="ln"><span class="tag ${k}">${KIND[k]}</span><span>${esc(t)}</span>${k === 'i' ? '' : voteCtl(id, 'Keep', 'Revert')}</li>`;
+    }
+    html += `</ul></div>`;
+  }
+  const hc = D.HC[h.k];
+  const tot = hc.reduce((a, x) => x ? {b:a.b + x.b, n:a.n + x.n, all:a.all + x.b + x.n + x.m + x.o} : a, {b:0, n:0, all:0});
+  let lb = -1, ln = -1; hc.forEach((x, i) => { if (x && x.b) lb = i; if (x && x.n) ln = i; });
+  html += `<div class="sec"><h4>${esc(h.n)} in every patch</h4><div class="fig spark" id="spark"><svg id="sparkSvg" aria-label="${esc(h.n)}'s buffs and nerfs per patch; click to open a patch"></svg></div>`;
+  html += `<p class="note">${fmt(tot.all)} changes since ${esc(pname(0))}: ${fmt(tot.b)} buffs, ${fmt(tot.n)} nerfs. Last buffed in ${lb < 0 ? '—' : esc(pname(lb))}, last nerfed in ${ln < 0 ? '—' : esc(pname(ln))}.</p>`;
+  html += `<button class="btn" data-explore="${esc(h.k)}">Explore possible changes for ${esc(h.n)} &rarr;</button></div>`;
+  $('#sheet').innerHTML = html;
+  drawColumns($('#sparkSvg'), hc.map(x => x || {b:0, n:0}), {axis: false, sel: S.pi, tip: 's'});
+}
+function renderHistory() { renderPatchHead(); drawPulse(); renderGrid(); renderSheet(); }
+
+/* ---------- ballot view ---------- */
+function starterProposals() {
+  const L = D.last, lp = D.patches[L];
+  const out = [{id: 's-keep', title: `Keep ${lp.n} exactly as it is`, by: 'Starter option', items: [], at: 0, starter: true}];
+  const nerfed = D.heroes.map(h => ({h, c: D.HC[h.k][L]})).filter(x => x.c && x.c.n).sort((a, b) => b.c.n - a.c.n || a.h.n.localeCompare(b.h.n)).slice(0, 6);
+  const undo = [];
+  for (const {h} of nerfed) { let k = 0; for (const [sk, ls] of heroLines(lp.id, h.k)) for (const [t, c] of ls) if (c === 'n' && k < 8) { undo.push({h: h.k, part: secName(sk), text: `Undo: ${t}`, d: 'b'}); k++; } }
+  out.push({id: `s-undo-${lp.id}`, title: `Undo ${lp.n}’s nerfs to its six most-nerfed heroes`, by: `Starter option built from the ${lp.n} notes`, items: undo, at: 0, starter: true});
+  const lastBuff = D.heroes.map(h => { let lb = -1; D.HC[h.k].forEach((x, i) => { if (x && x.b) lb = i; }); return {h, lb}; }).sort((a, b) => a.lb - b.lb || a.h.n.localeCompare(b.h.n)).slice(0, 8);
+  const fb = [];
+  for (const {h} of lastBuff) {
+    const t = heroTree(h); let best = null;
+    for (const p of t.parts) for (const v of p.vals) if (v.val.k === 'cd' && (!best || Math.max(...v.val.v) > Math.max(...best.val.v))) best = v;
+    const o = best ? best.opts.find(o => o.d === 'b' && (o.scope === 'all' || o.scope === 'one')) : null;
+    const ms = t.parts[0].vals.find(v => v.val.k === 'ms');
+    const pick = o || (ms && ms.opts.find(o => o.d === 'b' && o.scope === 'one'));
+    if (pick) fb.push({h: h.k, part: pick.part, text: pick.text, d: 'b'});
+  }
+  out.push({id: `s-forgot-${lp.id}`, title: 'A cooldown buff for the eight heroes buffed least recently', by: 'Starter option built from every patch since 7.06d', items: fb, at: 0, starter: true});
+  return out;
+}
+function candidateHTML(p, rank) {
+  const heroes = [...new Map(p.items.map(it => [it.h, it])).keys()];
+  const chips = heroes.map(k => { const its = p.items.filter(i => i.h === k); const b = its.filter(i => i.d === 'b').length, n = its.filter(i => i.d === 'n').length; const cls = b && n ? 'm' : b ? 'b' : n ? 'n' : ''; return `<span class="chip"><i class="${cls}"></i>${esc((D.HK[k] || {n: k}).n)}</span>`; }).join('');
+  const author = p.starter ? p.by : `Proposed by ${esc(V.names[p.uid] || 'Someone')}`;
+  const canRemove = !p.starter && (p.uid === V.uid || p.uid === 'me' || V.owner) && !V.readOnly;
+  const items = p.items.map(it => `<li><span class="tag ${it.d}">${KIND[it.d] || 'Change'}</span><span><span class="who">${esc((D.HK[it.h] || {n: it.h}).n)}</span> · ${esc(it.text)}</span></li>`).join('');
+  return `<li class="cand" id="cand-${esc(p.id)}"><div><h3><span class="rank">${rank}</span>${esc(p.title)}</h3><p class="meta">${p.starter ? esc(author) : author} · ${p.items.length ? `${p.items.length} change${p.items.length === 1 ? '' : 's'} to ${heroes.length} hero${heroes.length === 1 ? '' : 'es'}` : 'no changes'}</p></div>
+  <div>${voteCtl(`X:${p.id}`, 'Approve', 'Reject')}</div>
+  ${chips ? `<div class="chips">${chips}</div>` : ''}${tallyBar(`X:${p.id}`, 'approve')}
+  ${p.items.length ? `<details><summary>Show the ${p.items.length} change${p.items.length === 1 ? '' : 's'}</summary><ul class="plist">${items}</ul>${canRemove ? `<p><button class="btn" data-remove="${esc(p.id)}" data-uid="${esc(p.uid)}">Remove this proposal</button></p>` : ''}</details>` : ''}</li>`;
+}
+function renderBallot() {
+  const open = new Set([...document.querySelectorAll('.cand details[open]')].map(d => d.closest('.cand').id));
+  const all = [...starterProposals(), ...V.props];
+  const score = p => { const t = tally(`X:${p.id}`); return [t.y - t.n, t.y + t.n]; };
+  all.sort(S.sort === 'new' ? (a, b) => (b.at || 0) - (a.at || 0) : (a, b) => { const [sa, ta] = score(a), [sb, tb] = score(b); return sb - sa || tb - ta || (b.at || 0) - (a.at || 0); });
+  $('#bTitle').textContent = `What should ship after ${pname(D.last)}?`;
+  $('#cands').innerHTML = all.map((p, i) => candidateHTML(p, i + 1)).join('');
+  for (const id of open) { const d = document.getElementById(id); if (d) d.querySelector('details') && (d.querySelector('details').open = true); }
+  document.querySelectorAll('.seg [data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === S.sort));
+  const recent = []; for (let i = D.last; i >= 0 && recent.length < 10; i--) recent.push(i);
+  for (let i = D.last - 10; i >= 0; i--) { const t = tally(`P:${D.patches[i].id}`); if (t.y + t.n) recent.push(i); }
+  $('#rated').innerHTML = recent.map(i => `<div class="rrow"><button class="pbtn" data-goto="${i}">${esc(pname(i))}</button>${tallyBar(`P:${D.patches[i].id}`, 'good')}${voteCtl(`P:${D.patches[i].id}`, 'Good', 'Bad')}</div>`).join('');
+  renderContested();
+  noteMode();
+}
+function renderContested() {
+  const ids = new Set([...V.agg.keys(), ...Object.keys(V.mine)].filter(id => id.startsWith('C:') && D.LINES.has(id)));
+  const top = [...ids].map(id => ({id, t: tally(id)})).filter(x => x.t.y + x.t.n).sort((a, b) => (b.t.y + b.t.n) - (a.t.y + a.t.n)).slice(0, 8);
+  $('#contested').innerHTML = top.length ? top.map(({id}) => { const L = D.LINES.get(id); return `<div class="crow"><span class="tag ${L.k}">${KIND[L.k]}</span> <b>${esc(D.HK[L.h].n)}</b> · ${esc(pname(D.PI[L.p]))} · ${esc(secName(L.s))}<p>${esc(L.t)}</p>${tallyBar(id, 'keep')}</div>`; }).join('') : `<p class="note">No change has a vote yet. Open a hero in Patch history and press Keep or Revert on any line.</p>`;
+}
+async function removeProposal(id, uid) {
+  if (V.mode !== 'shared') { V.props = V.props.filter(p => p.id !== id); store.set('pb-props', V.props.map(({uid, ...p}) => p)); renderBallot(); return; }
+  const keep = V.props.filter(p => p.uid === uid && p.id !== id).map(({uid: _u, ...p}) => p);
+  try { await V.db.doc(`proposals/${uid}`).set({list: keep}); } catch (e) { $('#voteNote').textContent = 'That proposal couldn’t be removed.'; }
+}
+
+/* ---------- possibilities view ---------- */
+function treeHeroes() { const q = S.tq.trim().toLowerCase(); return D.heroes.filter(h => !q || h.n.toLowerCase().includes(q)); }
+function treeState() {
+  const hs = treeHeroes();
+  const h = hs[Math.min(S.sel[0], hs.length - 1)];
+  const t = h ? heroTree(h) : null;
+  const part = t ? t.parts[Math.min(S.sel[1], t.parts.length - 1)] : null;
+  const val = part ? part.vals[Math.min(S.sel[2], part.vals.length - 1)] : null;
+  const opt = val ? val.opts[Math.min(S.sel[3], val.opts.length - 1)] : null;
+  return {hs, h, t, part, val, opt};
+}
+function optLi(col, i, cur, inner, extra = '') { return `<li class="opt${cur ? ' cur' : ''}" role="option" id="o${col}-${i}" aria-selected="${cur}" data-col="${col}" data-i="${i}"${extra}>${inner}</li>`; }
+function renderTree() {
+  const st = treeState();
+  const cols = [0, 1, 2, 3].map(c => document.querySelector(`.col[data-c="${c}"]`));
+  cols.forEach((c, i) => c.classList.toggle('on', i === S.depth));
+  $('#c0').innerHTML = st.hs.map((h, i) => optLi(0, i, i === S.sel[0], `<span>${esc(h.n)}</span><span class="ct">${fmt(heroTree(h).count)}</span>`)).join('') || `<li class="empty">No hero matches.</li>`;
+  $('#c1').innerHTML = st.t ? st.t.parts.map((p, i) => optLi(1, i, i === S.sel[1], `<span>${esc(p.name)}</span><span class="ct">${fmt(p.count)}</span>`)).join('') : '';
+  $('#c2').innerHTML = st.part ? st.part.vals.map((v, i) => { const n = precedent(st.h, st.part, v).length; return optLi(2, i, i === S.sel[2], `<span>${esc(v.val.h)}</span><span class="ct">${n ? `${n}× before` : 'never changed'}</span><small>${esc(v.val.disp || vstr(v.val.v, unitOf(v.val.h, v.val.p)))}</small>`); }).join('') : '';
+  const inPatch = new Set(S.steps.map(s => s.id));
+  $('#c3').innerHTML = st.val ? st.val.opts.map((o, i) => optLi(3, i, i === S.sel[3], `<span class="tag ${o.d}">${o.d === 'b' ? 'Buff' : 'Nerf'}${o.label ? ', ' + esc(o.label) : ''}</span><span>${esc(o.from)} &rarr; ${esc(o.to)}</span><span class="ct">${inPatch.has(o.id) ? 'in your patch' : 'add'}</span>`, ` data-add="1"`)).join('') : '';
+  const names = [st.h && st.h.n, st.part && st.part.name, st.val && st.val.val.h, st.opt && st.opt.to];
+  $('#crumbs').innerHTML = S.depth ? `<button data-back="1">&larr; Back</button>` + names.slice(0, S.depth).map(n => `<span>${esc(n)}</span>`).join(' › ') : '';
+  const active = document.getElementById(`o${S.depth}-${S.sel[S.depth]}`);
+  $('#miller').setAttribute('aria-activedescendant', active ? active.id : '');
+  for (let c = 0; c < 4; c++) { const el = document.getElementById(`o${c}-${S.sel[c]}`); if (el) { const ul = el.parentElement; if (el.offsetTop < ul.scrollTop || el.offsetTop + el.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = el.offsetTop - ul.clientHeight / 2; } }
+  renderPrecedent(st);
+}
+function renderPrecedent(st) {
+  const el = $('#prec');
+  if (!st.h) { el.innerHTML = ''; return; }
+  if (!st.val || S.depth < 2) {
+    const counts = st.t.parts.map(p => { let n = 0; for (const v of p.vals) n += precedent(st.h, p, v).length; return [p.name, n]; }).sort((a, b) => b[1] - a[1]);
+    el.innerHTML = `<h3>${esc(st.h.n)}</h3><p class="meta">${fmt(st.t.count)} possible single steps across ${st.t.parts.length} parts. The values patched most often before: ${counts.slice(0, 3).map(([n, c]) => `${esc(n)} (${c})`).join(', ')}.</p>`;
+    return;
+  }
+  const hist = precedent(st.h, st.part, st.val);
+  const b = hist.filter(x => x.k === 'b').length, n = hist.filter(x => x.k === 'n').length;
+  el.innerHTML = `<h3>${esc(st.part.name)} · ${esc(st.val.val.h)}: ${hist.length ? `changed ${hist.length} time${hist.length === 1 ? '' : 's'} before` : 'no change on record'}</h3><p class="meta">${hist.length ? `${b} buff${b === 1 ? '' : 's'} and ${n} nerf${n === 1 ? '' : 's'} among them; newest first.` : `Nothing in the patch notes since ${esc(pname(0))} matches this value, so any step here would be new ground.`}</p>${hist.length ? `<ul>${hist.slice(0, 6).map(x => `<li><b>${esc(pname(x.pi))}</b><span class="tag ${x.k}">${KIND[x.k]}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>` : ''}`;
+}
+function treeMove(c, i) {
+  S.depth = c; S.sel[c] = i;
+  for (let k = c + 1; k < 4; k++) S.sel[k] = 0;
+  renderTree();
+}
+function addStep(o) {
+  const same = S.steps.findIndex(s => s.h === o.h && s.partKey === o.partKey && s.vk === o.vk);
+  let msg;
+  if (same >= 0 && S.steps[same].id === o.id) { msg = 'Already in your patch.'; }
+  else if (same >= 0) { S.steps[same] = o; msg = `Replaced the earlier step on ${o.part === 'Base stats' ? '' : o.part + ' '}${o.text.split(' from ')[0].split(': ').pop()}.`; }
+  else { S.steps.push(o); msg = `Added: ${(D.HK[o.h] || {}).n} · ${o.text}`; }
+  $('#mMsg').textContent = msg; saveDraft(); renderSteps(); renderTree();
+}
+function renderSteps() {
+  const ul = $('#steps');
+  ul.innerHTML = S.steps.length ? S.steps.map((s, i) => `<li><span><span class="tag ${s.d}">${s.d === 'b' ? 'Buff' : 'Nerf'}</span> <span class="who">${esc(D.HK[s.h].n)}</span> · ${esc(s.text)}</span><button data-rm="${i}" aria-label="Remove this step">&times;</button></li>`).join('') : `<li><span class="note">No steps yet. Walk the tree and press Enter, or click a possible change.</span></li>`;
+  const b = S.steps.filter(s => s.d === 'b').length, n = S.steps.length - b;
+  $('#mbal').innerHTML = S.steps.length ? `<div class="tally"><div class="tbar" role="img" aria-label="${b} buffs, ${n} nerfs">${b ? `<span class="y" style="width:${100 * b / S.steps.length}%;background:var(--buff)"></span>` : ''}${n ? `<span class="n" style="width:${100 * n / S.steps.length}%;background:var(--nerf)"></span>` : ''}</div><span class="tnum">${b} buff${b === 1 ? '' : 's'} · ${n} nerf${n === 1 ? '' : 's'}</span></div>` : '';
+  $('#mSubmit').disabled = !S.steps.length || V.readOnly;
+  $('#mCopy').disabled = $('#mClear').disabled = !S.steps.length;
+}
+function patchNotesText() {
+  const by = new Map(); for (const s of S.steps) { if (!by.has(s.h)) by.set(s.h, []); by.get(s.h).push(s); }
+  const name = S.mname.trim() || 'My patch';
+  return `${name}\n\n` + [...by].map(([h, ss]) => `${D.HK[h].n}\n` + ss.map(s => `- ${s.text}`).join('\n')).join('\n\n');
+}
+function saveDraft() { store.set('pb-draft', {steps: S.steps, mname: S.mname}); }
+async function submitProposal() {
+  if (!S.steps.length || V.readOnly) return;
+  if (S.steps.length > 60) { $('#mMsg').textContent = 'A proposal can hold up to 60 steps; remove a few first.'; return; }
+  const heroes = [...new Set(S.steps.map(s => D.HK[s.h].n))];
+  const title = (S.mname.trim() || `${heroes.slice(0, 3).join(', ')}${heroes.length > 3 ? ` and ${heroes.length - 3} more` : ''}: ${S.steps.length} change${S.steps.length === 1 ? '' : 's'}`).slice(0, 70);
+  const prop = {id: `${(V.uid || 'local').slice(0, 10).replace(/[^A-Za-z0-9]/g, '')}-${Date.now().toString(36)}`, title, at: Date.now(), items: S.steps.map(s => ({h: s.h, part: s.part, text: s.text, d: s.d}))};
+  if (V.mode === 'shared') {
+    const mine = V.props.filter(p => p.uid === V.uid).map(({uid, ...p}) => p);
+    const list = [...mine, prop].slice(-6);
+    $('#mMsg').textContent = 'Sending…';
+    try { await V.db.doc(`proposals/${V.uid}`).set({list}); }
+    catch (e) { $('#mMsg').textContent = e && e.code === 'quota_exceeded' ? 'The ballot is full, so this proposal wasn’t saved.' : 'That didn’t save. Your access may not include proposing.'; return; }
+    $('#mMsg').textContent = `“${title}” is on the ballot.${mine.length >= 6 ? ' Your oldest proposal made room for it.' : ''}`;
+  } else {
+    V.props = [...V.props, {...prop, uid: 'me'}];
+    store.set('pb-props', V.props.map(({uid, ...p}) => p));
+    $('#mMsg').textContent = `“${title}” is on the ballot in this browser.`;
+  }
+  S.steps = []; S.mname = ''; $('#mName').value = ''; saveDraft(); renderSteps(); renderTree();
+}
+
+/* ---------- routing & events ---------- */
+const VIEWS = ['history', 'ballot', 'tree'];
+function show(v) {
+  if (!VIEWS.includes(v)) v = 'history';
+  S.view = v;
+  scrollTo({top: 0});
+  for (const x of VIEWS) { $('#v-' + x).hidden = x !== v; $('#tab-' + x).setAttribute('aria-selected', x === v); }
+  hideTip();
+  if (!D) return;
+  if (v === 'history') renderHistory();
+  if (v === 'ballot') renderBallot();
+  if (v === 'tree') { renderTree(); renderSteps(); }
+}
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else show(v); }
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-vote],[data-h],[data-explore],[data-goto],[data-sort],[data-remove],[data-rm],.opt,[data-back]');
+  if (!t || !D) return;
+  if (t.dataset.vote) return castVote(t.dataset.vote, +t.dataset.val);
+  if (t.dataset.h) { S.hero = t.dataset.h; renderGrid(); renderSheet(); if (innerWidth <= 900) $('#sheet').scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  if (t.dataset.explore) { S.tq = ''; $('#tSearch').value = ''; S.sel = [Math.max(0, D.heroes.findIndex(h => h.k === t.dataset.explore)), 0, 0, 0]; S.depth = 1; go('tree'); return; }
+  if (t.dataset.goto) { S.pi = +t.dataset.goto; go('history'); return; }
+  if (t.dataset.sort) { S.sort = t.dataset.sort; renderBallot(); return; }
+  if (t.dataset.remove) { removeProposal(t.dataset.remove, t.dataset.uid); return; }
+  if (t.dataset.rm) { S.steps.splice(+t.dataset.rm, 1); saveDraft(); renderSteps(); renderTree(); return; }
+  if (t.dataset.back) { S.depth = Math.max(0, S.depth - 1); renderTree(); $('#miller').focus({preventScroll: true}); return; }
+  if (t.classList.contains('opt')) {
+    const c = +t.dataset.col, i = +t.dataset.i;
+    if (c === 3) { S.depth = 3; S.sel[3] = i; const st = treeState(); if (st.opt) addStep(st.opt); }
+    else { treeMove(c, i); if (innerWidth <= 760 && c < 3) { S.depth = c + 1; renderTree(); } }
+    $('#miller').focus({preventScroll: true});
+  }
+});
+$('#miller').addEventListener('keydown', e => {
+  if (!D || e.target.id === 'tSearch') return;
+  const st = treeState();
+  const lens = [st.hs.length, st.t ? st.t.parts.length : 0, st.part ? st.part.vals.length : 0, st.val ? st.val.opts.length : 0];
+  const k = e.key;
+  if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); const i = Math.max(0, Math.min(lens[S.depth] - 1, S.sel[S.depth] + (k === 'ArrowDown' ? 1 : -1))); treeMove(S.depth, i); }
+  else if (k === 'ArrowRight' || ((k === 'Enter' || k === ' ') && S.depth < 3)) { e.preventDefault(); if (S.depth < 3 && lens[S.depth + 1]) { S.depth++; renderTree(); } }
+  else if (k === 'ArrowLeft') { e.preventDefault(); if (S.depth > 0) { S.depth--; renderTree(); } }
+  else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (st.opt) addStep(st.opt); }
+  else if (k === 'Backspace') { e.preventDefault(); if (S.steps.length) { const s = S.steps.pop(); $('#mMsg').textContent = `Removed: ${D.HK[s.h].n} · ${s.text}`; saveDraft(); renderSteps(); renderTree(); } }
+  else if (k === 'Home' || k === 'End') { e.preventDefault(); treeMove(S.depth, k === 'Home' ? 0 : lens[S.depth] - 1); }
+});
+$('#tSearch').addEventListener('input', e => { S.tq = e.target.value; S.sel = [0, 0, 0, 0]; S.depth = 0; renderTree(); });
+$('#tSearch').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); $('#miller').focus(); } });
+$('#hSearch').addEventListener('input', e => { S.q = e.target.value; renderGrid(); });
+$('#hChanged').addEventListener('change', e => { S.changedOnly = e.target.checked; renderGrid(); });
+$('#pSel').addEventListener('change', e => setPatch(+e.target.value));
+$('#pPrev').addEventListener('click', () => setPatch(S.pi - 1));
+$('#pNext').addEventListener('click', () => setPatch(S.pi + 1));
+$('#pulse').addEventListener('keydown', e => {
+  const m = {ArrowLeft: -1, ArrowRight: 1, Home: -1e9, End: 1e9}[e.key];
+  if (m !== undefined) { e.preventDefault(); setPatch(S.pi + m); }
+});
+let dragging = false;
+$('#pulse').addEventListener('pointerdown', e => { if (!D) return; dragging = true; scrub($('#pulse'), e, setPatch); });
+addEventListener('pointerup', () => { dragging = false; });
+document.addEventListener('pointermove', e => {
+  if (!D) return;
+  if (dragging) scrub($('#pulse'), e, setPatch);
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (!el) { hideTip(); return; }
+  const [kind, key] = el.dataset.tip.split(':');
+  if (kind === 'p') showTip(patchTip(+key), e.clientX, e.clientY);
+  else if (kind === 's') { const h = D.HK[S.hero], c = D.HC[h.k][+key]; showTip(`<strong>${esc(h.n)} · ${esc(pname(+key))}</strong>${c ? `${c.b} buffs, ${c.n} nerfs, ${c.m + c.o} other` : 'No changes'}`, e.clientX, e.clientY); }
+  else if (kind === 't') { const h = D.HK[key], c = D.HC[key][S.pi]; showTip(`<strong>${esc(h.n)} in ${esc(pname(S.pi))}</strong>${c ? `<span class="k" style="background:var(--buff)"></span>${c.b} buffs<br><span class="k" style="background:var(--nerf)"></span>${c.n} nerfs<br>${c.m} rescales, ${c.o} other` : 'Not changed'}`, e.clientX, e.clientY); }
+});
+document.addEventListener('focusin', e => {
+  const el = e.target.closest && e.target.closest('.tile');
+  if (!el || !D) return;
+  const r = el.getBoundingClientRect(), h = D.HK[el.dataset.h], c = D.HC[h.k][S.pi];
+  showTip(`<strong>${esc(h.n)} in ${esc(pname(S.pi))}</strong>${c ? `${c.b} buffs, ${c.n} nerfs, ${c.m} rescales, ${c.o} other` : 'Not changed'}`, r.right - 10, r.bottom - 10);
+});
+document.addEventListener('focusout', hideTip);
+$('#sheet').addEventListener('pointerdown', e => { const s = e.target.closest('#spark'); if (s) scrub(s, e, i => { S.pi = i; renderHistory(); }); });
+$('#goBuild').addEventListener('click', () => go('tree'));
+$('#mName').addEventListener('input', e => { S.mname = e.target.value; saveDraft(); });
+$('#mClear').addEventListener('click', () => { S.steps = []; saveDraft(); renderSteps(); renderTree(); $('#mMsg').textContent = 'Cleared.'; $('#mCopyBox').innerHTML = ''; });
+$('#mSubmit').addEventListener('click', submitProposal);
+$('#mCopy').addEventListener('click', async () => {
+  const text = patchNotesText();
+  try { await navigator.clipboard.writeText(text); $('#mMsg').textContent = 'Copied as patch notes.'; $('#mCopyBox').innerHTML = ''; }
+  catch (e) { $('#mMsg').textContent = 'Copying is blocked here; select the text below instead.'; $('#mCopyBox').innerHTML = `<textarea class="copy" readonly aria-label="Patch notes">${esc(text)}</textarea>`; $('#mCopyBox textarea').select(); }
+});
+let rz; const ro = new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (D && S.view === 'history') { drawPulse(); const s = $('#sparkSvg'); if (s) drawColumns(s, D.HC[S.hero].map(x => x || {b:0, n:0}), {axis: false, sel: S.pi, tip: 's'}); } }); });
+ro.observe($('#pulse'));
+
+/* ---------- boot ---------- */
+function start(snap) {
+  const draft = (snap && snap.steps) ? snap : store.get('pb-draft');
+  load().then(() => {
+    S.pi = D.last;
+    if (!D.HK[S.hero]) S.hero = D.heroes[0].k;
+    if (draft && Array.isArray(draft.steps)) { S.steps = draft.steps.filter(s => s && D.HK[s.h]); S.mname = draft.mname || ''; $('#mName').value = S.mname; }
+    S.sel[0] = Math.max(0, D.heroes.findIndex(h => h.k === S.hero));
+    $('#pSel').innerHTML = D.patches.map((p, i) => [i, p]).reverse().map(([i, p]) => `<option value="${i}">${esc(p.n)}${p.d ? ` · ${esc(day(p.d))}` : ''}</option>`).join('');
+    const t = D.total, possible = D.heroes.reduce((a, h) => a + heroTree(h).count, 0);
+    $('#figs').innerHTML = [[fmt(D.patches.length), 'patches'], [fmt(t.b + t.n + t.m + t.o), 'hero changes'], [fmt(t.b), '<span class="sw" style="background:var(--buff)"></span>buffs'], [fmt(t.n), '<span class="sw" style="background:var(--nerf)"></span>nerfs'], [fmt(possible), 'possible next steps']].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+    $('#sub').textContent = `Every hero change Valve has shipped from ${pname(0)} to ${pname(D.last)}, a vote on what should ship next, and every next step a hero’s numbers could take.`;
+    $('#tTitle').textContent = `${fmt(possible)} possible next steps from ${pname(D.last)}`;
+    V.mine = store.get('pb-votes') || {};
+    show(location.hash.slice(1) || 'history');
+    initShared();
+  }).catch(err => {
+    $('#grid').innerHTML = `<p class="empty">The patch data didn’t load (${esc(err.message)}). Reload the page to try again.</p>`;
+    $('#pMeta').textContent = '';
+  });
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({steps: S.steps, mname: S.mname}));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start(window.claude && window.claude.hot && window.claude.hot.data || {});
+}
+</script>
+</body>
+</html>

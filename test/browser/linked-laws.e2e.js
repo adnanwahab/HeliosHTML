@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('constitution selection updates the database law view and scenario',async({page},info)=>{
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#ll-status')).toContainText('Database connected');
  await expect(page.locator('#ll-tiles .ll-tile')).toHaveCount(100);
  await page.locator('[data-clause-id="S-002"]').click();
@@ -26,7 +26,7 @@ test('two-answer quiz previews generated scenario; publishing persists the new l
  await page.route('**/api/law-drafts/config',r=>r.fulfill({json:{enabled:true,model:'test-transformer'}}));
  let generated=0;
  await page.route('**/api/law-drafts/generate',r=>{generated++;expect(r.request().postDataJSON()).toEqual({problem:'Uncomfortable stops.',change:'Pilot shaded stops.',consent:true});return r.fulfill({json:{draft,source:'openai',model:'test-transformer'}})});
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#ll-status')).toContainText('Database connected');
  await page.locator('[data-clause-id="S-001"]').click();
  await page.locator('#ll-propose-clause').click();

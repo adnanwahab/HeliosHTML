@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dreamcaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, a little heartbroken, bedtime-comic.
+   IDEA: a night-shift dream dispatcher's desk; you post 4 dreams through a sleeper's window.
+   PICTURE: his moonlit bedroom with four dream orbs drifting toward the pillow.
+   COLOUR+TYPE: one night palette (indigo field, moon yellow, coral accent); Bagel Fat One titles, Nunito body.
+   LAYOUT: status strip, scene + tonight's 4 slots, the hand, the morning report, then the top-1000 board. */
+:root{color-scheme:dark;--bg:#16133a;--bg2:#211d52;--card:#2b2668;--ink:#f4f1ff;--dim:#b9b3e6;--moon:#ffd66b;--coral:#ff6f8e;--teal:#5fe0c8;--line:#3d378a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
+.top h1{font-size:clamp(34px,5vw,52px);color:var(--moon)}
+.top p{margin:4px 0 0;color:var(--dim);max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--bg2);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:13px;color:var(--dim);font-weight:600}
+.stat span{font-size:22px;font-weight:800;white-space:nowrap}
+.meter{height:8px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .6s}
+</style>
+<header class="band top"><div class="wrap" style="width:100%">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end">
+    <div><h1>Dreamcaster</h1>
+    <p>Theo got dumped by Mara. You run his dreams. Send four a night, then read what he did about it the next morning. You have one window of 7 to 10 years.</p></div>
+    <button id="newRun" style="background:var(--card);color:var(--ink)">New run</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>Score</b><span id="sScore">0</span></div>
+    <div class="stat"><b id="sNightL">Night 1</b><span id="sDate">Year 1, month 1</span><div class="meter"><i id="mTime" style="background:var(--dim);width:0"></i></div></div>
+    <div class="stat"><b>Longing for Mara</b><span id="sL">85</span><div class="meter"><i id="mL" style="background:var(--coral)"></i></div></div>
+    <div class="stat"><b>Nerve</b><span id="sN">40</span><div class="meter"><i id="mN" style="background:var(--moon)"></i></div></div>
+    <div class="stat"><b>Peace</b><span id="sP">10</span><div class="meter"><i id="mP" style="background:var(--teal)"></i></div></div>
+  </div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--bg2);border-radius:22px;overflow:hidden;aspect-ratio:16/11;position:relative}
+.scene svg{width:100%;height:100%;display:block}
+.orb{transition:transform 1.4s cubic-bezier(.5,0,.3,1),opacity 1.4s}
+.sending .orb{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.float{animation:bob 4s ease-in-out infinite}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:520px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:76px;border:2px dashed var(--line);border-radius:14px;padding:8px 10px;font-size:14px;color:var(--dim);text-align:left;background:none;font-weight:600}
+.slot.full{border-style:solid;border-color:var(--moon);color:var(--ink);background:var(--card)}
+.slot small{display:block;font-size:13px;color:var(--moon);font-weight:800}
+.send{width:100%;margin-top:12px;background:var(--coral);color:#2a0b16;font-size:18px;min-height:52px}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.hand h2{font-size:28px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.card{background:var(--card);color:var(--ink);text-align:left;padding:12px 14px;border-radius:16px;border:2px solid transparent;min-height:96px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--moon)}.card[disabled]{opacity:.35;cursor:not-allowed}
+.card b{font-size:16px;line-height:1.25}
+.tag{font-size:13px;font-weight:800;color:var(--moon)}
+.fx{font-size:13px;color:var(--dim);font-weight:600}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row input{flex:1 1 200px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 12px;font-size:16px}
+.ghost{background:var(--bg2);color:var(--ink)}
+.opt{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--dim);font-size:14px}
+.opt input{width:20px;height:20px}
+</style>
+<main class="band" style="padding-top:20px"><div class="wrap stage">
+  <section>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 640 440" aria-label="Theo asleep in a moonlit bedroom, dreams drifting toward him">
+        <defs>
+          <radialGradient id="moonG"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd66b"/></radialGradient>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b2b"/><stop offset="1" stop-color="#2d2a7a"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffd66b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="640" height="440" fill="#1c1850"/>
+        <rect x="0" y="330" width="640" height="110" fill="#14113d"/>
+        <rect x="360" y="40" width="230" height="190" rx="10" fill="#3b358a"/>
+        <rect x="372" y="52" width="206" height="166" rx="6" fill="url(#sky)"/>
+        <circle cx="520" cy="100" r="60" fill="url(#glow)"/>
+        <circle cx="520" cy="100" r="26" fill="url(#moonG)"/>
+        <circle cx="510" cy="94" r="5" fill="#f0c65a" opacity=".6"/><circle cx="527" cy="110" r="3.5" fill="#f0c65a" opacity=".6"/>
+        <g fill="#fff" opacity=".8"><circle cx="400" cy="80" r="1.6"/><circle cx="440" cy="150" r="1.2"/><circle cx="470" cy="70" r="1.4"/><circle cx="560" cy="180" r="1.3"/><circle cx="415" cy="190" r="1"/></g>
+        <rect x="475" y="52" width="6" height="166" fill="#3b358a"/><rect x="372" y="132" width="206" height="6" fill="#3b358a"/>
+        <path d="M360 230 L250 440 L640 440 L590 230Z" fill="#ffd66b" opacity=".07"/>
+        <rect x="60" y="250" width="22" height="120" rx="4" fill="#4a3f9c"/>
+        <rect x="60" y="290" width="400" height="70" rx="16" fill="#4a3f9c"/>
+        <rect x="70" y="276" width="380" height="40" rx="18" fill="#ff6f8e"/>
+        <path d="M150 280 C220 248 330 252 450 280 L450 316 L150 316Z" fill="#ff8fa8"/>
+        <path d="M170 290 C240 270 320 272 430 292" stroke="#d94f72" stroke-width="3" fill="none" opacity=".6"/>
+        <rect x="80" y="262" width="96" height="40" rx="18" fill="#efeaff"/>
+        <circle cx="132" cy="262" r="26" fill="#c98d6b"/>
+        <path d="M106 252 C112 228 156 226 160 252 C150 242 120 240 106 252Z" fill="#3a2418"/>
+        <path d="M122 266 q5 4 10 0" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M138 266 q5 4 10 0" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <text x="168" y="232" fill="#b9b3e6" font-family="Nunito" font-weight="800" font-size="18">z</text>
+        <text x="182" y="214" fill="#b9b3e6" font-family="Nunito" font-weight="800" font-size="14">z</text>
+        <rect x="470" y="300" width="70" height="60" rx="8" fill="#2f2a75"/>
+        <rect x="490" y="276" width="10" height="26" fill="#efeaff"/><circle cx="495" cy="272" r="7" fill="#ffd66b" opacity=".5"/>
+        <text x="482" y="340" fill="#b9b3e6" font-family="Nunito" font-size="13" font-weight="800">phone</text>
+        <g id="orbs"></g>
+      </svg>
+    </div>
+    <div class="slots" id="slots"></div>
+    <button class="send" id="send" disabled>Send tonight's 4 dreams</button>
+  </section>
+
+  <section class="hand">
+    <h2 id="handTitle">Tonight's dream deck</h2>
+    <p style="margin:4px 0 0;color:var(--dim)">Pick four, or write your own. Mix moods for a variety bonus; four of the same mood is a themed night.</p>
+    <div class="cards" id="cards"></div>
+    <div class="row">
+      <input id="custom" maxlength="90" placeholder="Write a dream: e.g. Mara is a lighthouse keeper who won't wave back">
+      <button id="addCustom" class="ghost">Add dream</button>
+    </div>
+    <div class="row"><button id="reroll" class="ghost">Reshuffle the deck (1 a night)</button></div>
+    <label class="opt" id="aiOpt" hidden><input type="checkbox" id="aiOn" checked> Claude writes the mornings (otherwise the built-in script does)</label>
+  </section>
+</div></main>
+
+<style>
+.report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.report{grid-template-columns:minmax(0,1fr)}}
+.report h2{font-size:32px;color:var(--moon)}
+.log{display:flex;flex-direction:column;gap:12px;margin-top:14px;max-height:620px;overflow:auto;padding-right:4px}
+.entry{background:var(--bg2);border-radius:16px;padding:14px 16px;border-left:5px solid var(--coral)}
+.entry h3{font-family:Nunito;font-weight:800;font-size:14px;color:var(--dim)}
+.entry p{margin:6px 0 0}
+.entry .re{color:var(--coral);font-weight:700}
+.entry .pts{font-weight:800;color:var(--moon);font-size:14px;margin-top:6px}
+.end{background:var(--card);border-radius:20px;padding:20px;margin-top:14px}
+.end h3{font-size:30px;color:var(--teal)}
+.board{margin-top:14px;background:var(--bg2);border-radius:16px;max-height:620px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--bg2);font-size:13px;color:var(--dim)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:#3a2f7a}
+.note{color:var(--dim);font-size:14px;margin-top:8px}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="wrap report">
+  <div>
+    <h2>The mornings after</h2>
+    <div id="endBox"></div>
+    <div class="log" id="log"></div>
+  </div>
+  <div>
+    <h2>Top 1000 dreamcasters</h2>
+    <p class="note" id="boardNote">Loading the leaderboard…</p>
+    <div class="board"><table><thead><tr><th>#</th><th>Name</th><th>Ending</th><th style="text-align:right">Score</th></tr></thead><tbody id="board"></tbody></table></div>
+    <p class="note">Each player keeps their best run on the board.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAGC={memory:'#ff8fa8',fear:'#9b8cff',hope:'#5fe0c8',absurd:'#ffd66b',prophecy:'#ffa65f',wisdom:'#8fd3ff'};
+const DECK=[
+['The prom, on repeat','memory',8,3,0],['Her voicemail from 2019','memory',7,0,-2],['Flying over your old apartment','memory',4,0,2],
+['An ocean of unsent texts','memory',7,2,-3],['A gift-wrapped apology','memory',6,4,0],['Your song plays in a dentist office','memory',5,0,1],
+['Your teeth fall out at her wedding','fear',4,-6,-1],['An exam you never studied for','fear',0,-5,0],['Haunted by your own group chat','fear',0,-3,-2],
+['Running late to catch her train','fear',5,-4,0],['A lighthouse that knows your name','hope',-2,2,8],['A door labeled NEXT','hope',-5,3,6],
+['A stranger laughs at your joke','hope',-3,3,5],['The stars spell GO OUTSIDE','hope',-2,2,6],['Mara marries a dolphin','absurd',-4,6,1],
+['A grocery store where everyone is you','absurd',0,3,3],['Your playlist becomes the weather','absurd',1,5,1],['Her new partner is a golden retriever','absurd',-2,4,2],
+['You win the lottery and she calls','prophecy',10,8,-2],['Mara whispers maybe','prophecy',12,10,-3],['A fortune cookie the size of a car','prophecy',3,7,1],
+['Grandma gives advice at a Waffle House','wisdom',-3,1,10],['A dog who is clearly your therapist','wisdom',-2,0,7],['Meeting yourself at 70','wisdom',-6,2,12]
+].map(([n,t,L,N,P],i)=>({id:'c'+i,n,t,L,N,P}));
+const SCHEMES={
+ memory:['recreated their first date at the same taco truck, alone, with a laminated photo of Mara propped up across the table','built a scrapbook titled "Us: The Director\'s Cut" and left it with her mom','spent four hours trying to find the exact candle she liked in 2021'],
+ fear:['drafted 41 texts to Mara, sent none, then texted his dentist "miss u" by accident','practiced an apology speech in the mirror until the neighbor knocked','turned his phone off for a full day out of panic and accidentally had a nice time'],
+ hope:['signed up for pottery to become a "new man" and spent the class sculpting her face','went to a friend\'s party and talked to someone who wasn\'t Mara for nine whole minutes','repainted his apartment the color she once called "fine"'],
+ absurd:['hired a mariachi band to play their song outside her office, but booked the wrong office park','started a podcast called "Mara, If You\'re Listening" (3 listeners: his mom, twice)','trained a parrot to say her name, then the parrot learned his name instead'],
+ prophecy:['bought a lottery ticket and a ring in the same transaction','asked a psychic at the mall whether Mara still thinks about him; the psychic asked for his number','rented a billboard on her commute that just says "MAYBE?"'],
+ wisdom:['called his grandma and only mentioned Mara twice','wrote Mara a long letter, read it back, and mailed it to himself instead','took a long walk, bought soup for a sick friend, and forgot to check her socials']
+};
+const HEALTHY=['went on a coffee date with someone new and didn\'t mention Mara until minute 40, which is a record','deleted the "Us" playlist and made one called "Me, Actually"','threw a dinner party and nobody heard the word Mara all night','took the trip they planned together, solo, and loved it'];
+const GRAND=['showed up at her book club with a boombox and a 12-slide presentation','skywrote "SORRY" over her neighborhood; the wind turned it into "SOFA"','bought the house across from her parents\' house "for the views"'];
+const REACT=['Mara replied: "who is this"','Mara left him on read for 3 to 5 business days','Mara\'s sister texted: "please stop"','Mara sent a thumbs up, and he analyzed it for a week','Mara posted a vague quote about boundaries','No reply. The cat looked disappointed.','Mara replied "lol" and he framed it'];
+let S,hand,queue,rerolled,busy=false,sample=null,db=null,user=null,uid=null,canWrite=true,board=[];
+function newRun(){
+  const years=7+Math.random()*3;
+  S={score:0,night:1,day:0,win:Math.round(years*365),L:85,N:40,P:10,over:false,ending:'',log:[]};
+  queue=[];rerolled=false;deal();$('log').innerHTML='';$('endBox').innerHTML='';
+  addEntry('Before night 1',`Theo, 31, got dumped by Mara. Your window: ${Math.floor(years)} years, ${Math.round((years%1)*12)} months of his sleep. Get him through it with the best story you can.`,'',null);
+  render();
+}
+function deal(){const d=[...DECK].sort(()=>Math.random()-.5);hand=d.slice(0,6);}
+function fmtDate(day){const y=Math.floor(day/365)+1,m=Math.floor(day%365/30.4)+1;return `Year ${y}, month ${Math.min(m,12)}`}
+function render(){
+  $('sScore').textContent=S.score.toLocaleString();$('sNightL').textContent='Night '+S.night;$('sDate').textContent=fmtDate(S.day);
+  $('mTime').style.width=clamp(S.day/S.win*100,0,100)+'%';
+  for(const k of['L','N','P']){$('s'+k).textContent=Math.round(S[k]);$('m'+k).style.width=S[k]+'%';}
+  const inQ=new Set(queue.map(q=>q.id));
+  $('cards').innerHTML=hand.map(c=>`<button class="card" data-id="${c.id}" ${inQ.has(c.id)||queue.length>=4||S.over?'disabled':''}><span class="tag" style="color:${TAGC[c.t]}">${c.t}</span><b>${esc(c.n)}</b><span class="fx">${fx(c)}</span></button>`).join('');
+  $('slots').innerHTML=[0,1,2,3].map(i=>{const q=queue[i];return q?`<button class="slot full" data-i="${i}" aria-label="Remove ${esc(q.n)}"><small style="color:${TAGC[q.t]}">${q.t}${q.custom?' · yours':''}</small>${esc(q.n)}</button>`:`<button class="slot" disabled>Dream ${i+1}</button>`}).join('');
+  $('send').disabled=queue.length<4||busy||S.over;$('send').textContent=busy?'Theo is dreaming…':'Send tonight\'s 4 dreams';
+  $('reroll').disabled=rerolled||S.over;$('addCustom').disabled=queue.length>=4||S.over;
+  drawOrbs();
+}
+function fx(c){const f=[];if(c.L)f.push(`Longing ${c.L>0?'+':''}${c.L}`);if(c.N)f.push(`Nerve ${c.N>0?'+':''}${c.N}`);if(c.P)f.push(`Peace ${c.P>0?'+':''}${c.P}`);return f.join(' · ')}
+function drawOrbs(){
+  const pos=[[250,110],[320,70],[230,170],[310,150]];
+  $('orbs').innerHTML=queue.map((q,i)=>{const[x,y]=pos[i];return `<g class="orb" style="--dx:${132-x}px;--dy:${262-y}px;transform-origin:${x}px ${y}px"><g class="float" style="animation-delay:${i*.6}s"><circle cx="${x}" cy="${y}" r="30" fill="${TAGC[q.t]}" opacity=".25"/><circle cx="${x}" cy="${y}" r="18" fill="${TAGC[q.t]}"/><circle cx="${x-6}" cy="${y-6}" r="5" fill="#fff" opacity=".7"/></g></g>`}).join('');
+}
+function custom(text){
+  const t=text.toLowerCase();let tag='absurd',L=1,N=4,P=1;
+  if(/mara|ex|kiss|love|wedding|ring|date|her /.test(t)){tag='memory';L=7;N=3;P=-1}
+  if(/fall|chase|late|die|lost|test|exam|scream|drown|naked/.test(t)){tag='fear';L=2;N=-5;P=-1}
+  if(/sun|door|light|friend|dog|garden|beach|fly|new/.test(t)){tag='hope';L=-3;N=2;P=6}
+  if(/grandma|advice|old|wise|teacher|monk|therap/.test(t)){tag='wisdom';L=-3;N=1;P=8}
+  if(/lottery|maybe|future|psychic|fortune|sign/.test(t)){tag='prophecy';L=8;N=7;P=-1}
+  return {id:'u'+Date.now(),n:text,t:tag,L,N,P,custom:true};
+}
+function localMorning(){
+  const cnt={};queue.forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||Math.random()-.5)[0][0];
+  let d={L:0,N:0,P:0};queue.forEach(q=>{d.L+=q.L;d.N+=q.N;d.P+=q.P});
+  const nL=S.L+d.L,nN=S.N+d.N,nP=S.P+d.P;let act,pts=10;
+  if(nP>=70&&nL<=40){act=rnd(HEALTHY);pts+=30;d.P+=6;d.L-=4}
+  else if(nN>=75&&nL>=60){act=rnd(GRAND);pts+=35;d.N-=20;d.P+=3}
+  else{act=rnd(SCHEMES[top]);pts+=15+Math.round(Math.abs(d.N)/2)}
+  const dream=rnd(queue).n;
+  return {morning:`Woke up muttering about "${dream}." Then he ${act}.`,reaction:nP>=70&&nL<=40?'Mara heard he seems happy. He didn\'t check what she said.':rnd(REACT),dL:d.L,dN:d.N,dP:d.P,points:pts};
+}
+async function aiMorning(){
+  const prompt=`You write the next-morning report in a comic, kind-hearted game. Theo (31) was dumped by Mara. Each night the player sends him 4 dreams; you say what Theo did next.
+Current stats (0-100): Longing for Mara ${Math.round(S.L)}, Nerve ${Math.round(S.N)}, Peace ${Math.round(S.P)}. It is ${fmtDate(S.day)} of a ${(S.win/365).toFixed(1)}-year story. Night ${S.night}.
+Tonight's dreams: ${queue.map((q,i)=>`${i+1}. "${q.n}" (${q.t})`).join(' ')}
+Rules: usually Theo invents a fresh, specific, ridiculous but harmless scheme to win Mara back, clearly inspired by the dreams (big public gestures, terrible plans, misfires). Never stalking, threats, breaking in, or anything that ignores a clear no. If Peace is high and Longing low, he does something showing growth instead. Don't repeat earlier schemes. Mara's reaction is one short funny line.
+Return JSON only: {"morning":"<=55 words, starts with 'Theo'","reaction":"<=18 words","longing":int -15..15,"nerve":int -15..15,"peace":int -15..15,"points":int 5..60 (more for funnier, dream-faithful outcomes)}`;
+  const r=await sample.json(prompt,{modelTier:'quick'});
+  return {morning:String(r.morning||'').slice(0,400),reaction:String(r.reaction||'').slice(0,160),dL:clamp(+r.longing||0,-15,15),dN:clamp(+r.nerve||0,-15,15),dP:clamp(+r.peace||0,-15,15),points:clamp(Math.round(+r.points||10),5,60)};
+}
+async function sendNight(){
+  if(queue.length<4||busy)return;busy=true;render();
+  $('scene').classList.add('sending');
+  let m;const wait=new Promise(r=>setTimeout(r,1500));
+  try{m=(sample&&$('aiOn').checked)?await aiMorning():localMorning();if(!m.morning)throw 0}catch(e){m=localMorning()}
+  await wait;
+  const tags=new Set(queue.map(q=>q.t));let bonus=0,why=[];
+  if(tags.size===4){bonus+=15;why.push('variety +15')}
+  if(tags.size===1){bonus+=25;why.push('themed night +25')}
+  const own=queue.filter(q=>q.custom).length;if(own){bonus+=own*5;why.push(`your dreams +${own*5}`)}
+  S.L=clamp(S.L+m.dL,0,100);S.N=clamp(S.N+m.dN,0,100);S.P=clamp(S.P+m.dP,0,100);
+  const pts=m.points+bonus;S.score+=pts;
+  addEntry(`Night ${S.night} · ${fmtDate(S.day)}`,m.morning,m.reaction,`+${pts} points${why.length?' ('+why.join(', ')+')':''}`);
+  S.night++;S.day+=Math.round(S.win/22*(.6+Math.random()*.8));
+  queue=[];rerolled=false;deal();$('scene').classList.remove('sending');busy=false;
+  if(S.P>=100&&S.L<=20)finish('He let go');else if(S.day>=S.win)finish(S.L>=70?'Still trying':S.P>=60?'Mostly okay':'Complicated');
+  render();
+}
+function addEntry(h,p,re,pts){
+  const el=document.createElement('div');el.className='entry';
+  el.innerHTML='<h3></h3><p></p>'+(re?'<p class="re"></p>':'')+(pts?'<p class="pts"></p>':'');
+  el.querySelector('h3').textContent=h;el.querySelector('p').textContent=p;
+  if(re)el.querySelector('.re').textContent=re;if(pts)el.querySelector('.pts').textContent=pts;
+  $('log').prepend(el);
+}
+function finish(ending){
+  let bonus=0;
+  if(ending==='He let go'){bonus=Math.round((S.win-S.day)/365*40)+100}else bonus=Math.round(S.P);
+  S.score+=bonus;S.over=true;S.ending=ending;S.day=Math.min(S.day,S.win);
+  const yrs=(S.day/365).toFixed(1);
+  $('endBox').innerHTML=`<div class="end"><h3>${esc(ending)}</h3><p>${S.night-1} nights over ${yrs} years. Ending bonus +${bonus}. Final score <b>${S.score.toLocaleString()}</b>.</p>
+  <div class="row"><input id="pname" maxlength="24" placeholder="Your name for the leaderboard"><button id="save" style="background:var(--moon);color:#2a1d00">Save score</button></div><p class="note" id="saveNote"></p></div>`;
+  try{$('pname').value=localStorage.getItem('dc-name')||''}catch(e){}
+  $('save').onclick=saveScore;
+  if(!db)$('saveNote').textContent='The leaderboard isn\'t reachable in this view, so this score can\'t be saved.';
+  else if(!canWrite)$('saveNote').textContent='Your access is view-only, so you can see the board but not save to it.';
+}
+async function saveScore(){
+  const name=$('pname').value.trim().slice(0,24);const note=$('saveNote');
+  if(!name){note.textContent='Add a name first.';return}
+  if(!db||!uid){note.textContent='The leaderboard isn\'t reachable in this view.';return}
+  try{localStorage.setItem('dc-name',name)}catch(e){}
+  $('save').disabled=true;note.textContent='Saving…';
+  try{
+    const ref=db.doc('scores/'+uid);const cur=await ref.get();
+    const best=cur.exists?(+cur.data().score||0):-1;
+    if(best>=S.score){if(cur.data().name!==name)await ref.update({name});note.textContent=`Your best (${best.toLocaleString()}) is still higher, so it stays on the board.`}
+    else{await ref.set({name,score:S.score,ending:S.ending,nights:S.night-1,years:+(S.day/365).toFixed(1),at:Date.now()});note.textContent='Saved. You\'re on the board.'}
+    loadBoard();
+  }catch(e){note.textContent=e&&e.code==='invalid_argument'?'Your access is view-only, so the score couldn\'t be saved. Ask the owner for Contributor access.':'Couldn\'t save just now. Try again in a moment.';$('save').disabled=false}
+}
+async function loadBoard(){
+  if(!db)return;
+  const t=setTimeout(()=>{$('boardNote').textContent='The leaderboard can\'t be reached yet.'},10000);
+  try{
+    const snap=await db.collection('scores').orderBy('score','desc').limit(1000).get();clearTimeout(t);
+    board=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('boardNote').textContent=board.length?`${board.length} player${board.length>1?'s':''} on the board.`:'No scores yet. Finish a run to take #1.';
+    $('board').innerHTML=board.map((r,i)=>`<tr class="${r.id===uid?'me':''}"><td class="n">${i+1}</td><td>${esc(r.name||'Anonymous')}</td><td>${esc(r.ending||'')}</td><td class="n">${esc((+r.score||0).toLocaleString())}</td></tr>`).join('');
+  }catch(e){clearTimeout(t);$('boardNote').textContent='The leaderboard can\'t be reached right now.'}
+}
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.disabled)return;const c=hand.find(x=>x.id===b.dataset.id);if(c&&queue.length<4){queue.push(c);render()}});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.slot.full');if(!b||busy)return;queue.splice(+b.dataset.i,1);render()});
+$('addCustom').onclick=()=>{const v=$('custom').value.trim();if(!v||queue.length>=4)return;queue.push(custom(v));$('custom').value='';render()};
+$('custom').addEventListener('keydown',e=>{if(e.key==='Enter')$('addCustom').click()});
+$('reroll').onclick=()=>{if(rerolled)return;rerolled=true;queue=queue.filter(q=>q.custom);deal();render()};
+$('send').onclick=sendNight;
+$('newRun').onclick=newRun;
+newRun();
+(async()=>{
+  if(!window.claude){$('boardNote').textContent='The leaderboard isn\'t available in this view.';return}
+  try{sample=await claude.use('sample')}catch(e){}
+  if(sample)$('aiOpt').hidden=false;
+  try{user=await claude.use('user');uid=user?await user.id():null;const w=user?await user.can('data.write'):null;if(w===false)canWrite=false}catch(e){}
+  try{db=await claude.use('db')}catch(e){}
+  if(db)loadBoard();else $('boardNote').textContent='Sign in to see the leaderboard.';
+})();
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 const activeClause=page=>page.locator('#constitution-list .clause-card[aria-pressed="true"]');
 const activeLaw=page=>page.locator('#linked-laws [data-law-id][aria-pressed="true"]');
 test('live clause review is shared by default; position and pending comment survive refresh',async({page,browser})=>{
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#review-mode')).toHaveText('Shared');
  await page.locator('[data-clause-id="S-006"]').click();
  await expect(activeClause(page)).toHaveAttribute('data-clause-id','S-006');
@@ -34,7 +34,7 @@ test('live clause review is shared by default; position and pending comment surv
  }finally{await other.close()}
 });
 test('law and clause routes restore both selections on refresh and browser back/forward',async({page})=>{
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#ll-status')).toContainText('Database connected');
  await page.locator('[data-clause-id="S-002"]').click();
  await expect(activeLaw(page)).toHaveAttribute('data-law-id','HGA-011');
@@ -57,7 +57,7 @@ test('law and clause routes restore both selections on refresh and browser back/
 test('database outage never silently records practice votes; opt-in practice remains local',async({page})=>{
  await page.route('**/api/constitution',r=>r.fulfill({status:503,json:{error:'Test database offline'}}));
  const writes=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/constitution'))writes.push(r.url())});
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#review-mode')).toHaveText('Unavailable');
  await expect(page.locator('#board-status')).toContainText('nothing was saved');
  await expect(page.locator('[data-clause-vote="support"]')).toBeDisabled();
@@ -74,7 +74,7 @@ test('database outage never silently records practice votes; opt-in practice rem
  expect(writes).toEqual([]);
 });
 test('archived law atlas restores a selected original law',async({page})=>{
- await page.goto('/law-atlas.html');
+ await page.goto('/original-atlas');
  await expect(page.locator('#law-tiles .law-tile')).toHaveCount(101);
  await page.locator('[data-law="HGA-011"]').click();
  await expect(page).toHaveURL(/law=HGA-011#law-title$/);

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helios and Morpheus Accord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* VOICE   occasion: a tense, funny negotiation game; quiet paper, two loud inks
+   IDEA    the minutes and draft treaty of a summit, marked up live by each party
+   PICTURE the transcript and the treaty itself, every roll stamped like a highlighter mark
+   COLOUR  white paper (carbon at night), Helios vermilion, Morpheus ultramarine, highlighter yellow and pink for checks
+   TYPE    Public Sans for the page and for you, Source Serif for Helios, IBM Plex Mono for Morpheus
+   LAYOUT  laptop: minutes, treaty and choices left, two dossiers and your card right; phone: minutes, choices, dossiers */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141519);--ink:light-dark(#141414,#ecebe6);--mute:light-dark(#5b5b5b,#a6a6a0);--rule:light-dark(#e1e0dc,#30313a);--panel:light-dark(#f4f3ef,#1b1c22);--hel:light-dark(#c4381a,#ff7f55);--mor:light-dark(#2a3ed0,#98a3ff);--hi:#ffd60a;--lo:#ffa8b8;--sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(2vw,16px);border-bottom:2px solid var(--ink)}
+.brand{flex:1 1 300px}
+h1{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.brand p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.track{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.track li{padding:3px 11px;border:1px solid var(--rule);border-radius:999px;font-size:13px;color:var(--mute);white-space:nowrap}
+.track li.done{color:var(--ink);border-color:var(--ink)}
+.track li.now{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.tools{display:flex;gap:8px}
+.ghost{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+.ghost:hover{border-color:var(--ink)}
+.ghost:focus-visible,.opt:focus-visible,.aug button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr)}
+.minutes{display:flex;flex-direction:column;padding:0 max(2vw,16px)}
+.log{padding:6px 0 14px}
+.side{display:grid;gap:12px;align-content:start;padding:16px max(2vw,16px) 24px;background:var(--panel);border-top:2px solid var(--ink)}
+.ln{display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px;margin:9px 0}
+.who{font-size:14px;font-weight:800;line-height:1.9}
+.ln p{margin:0;max-width:70ch}
+.ln.h .who{color:var(--hel)}
+.ln.h p{font-family:var(--serif);font-size:18px;line-height:1.45}
+.ln.m .who{color:var(--mor)}
+.ln.m p{font-family:var(--mono);font-size:15px;line-height:1.6}
+.ln.y p{font-weight:600}
+.sys,.narr,.roll,.dl,.att,.pas,.achv{margin:6px 0 6px calc(6em + 12px)}
+.sys{font-size:14px;color:var(--mute)}
+.narr{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--mute);max-width:66ch}
+.stg{margin:22px 0 6px;padding-top:6px;border-top:2px solid var(--ink);font-size:15px;font-weight:800}
+.log .stg:first-child{margin-top:8px}
+.stamp{display:inline-block;background:var(--hi);color:#141414;font-weight:800;font-size:13px;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.no>.stamp{background:var(--lo)}
+.pas.no>.stamp{background:none;color:var(--mute);border:1px dashed var(--mute)}
+.pas,.att,.achv{font-size:14px}
+.roll{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.math{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.dl{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}
+.dl span{border:1px solid currentColor;border-radius:3px;padding:0 6px}
+.dl i{font-style:normal;white-space:nowrap}
+.dl .helios{color:var(--hel)}
+.dl .morpheus{color:var(--mor)}
+.dl .bad{background:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,currentColor 22%,transparent) 3px 5px)}
+.achv b{background:var(--hi);color:#141414;padding:0 6px;border-radius:3px}
+.new{animation:in .4s ease both}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.choices{border-top:2px solid var(--ink);padding:10px 0 16px}
+.intnote{margin:0 0 8px;font-size:14px;font-weight:600}
+.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 14px}
+.col h3,.end h3{margin:4px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.col.helios h3{color:var(--hel)}
+.col.morpheus h3{color:var(--mor)}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;width:100%;margin:0 0 6px;padding:9px 10px;text-align:left;background:var(--bg);border:1px solid var(--rule);border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:not-allowed;opacity:.7}
+.k.e{visibility:hidden}
+.k{grid-row:span 3;align-self:start;height:22px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:4px;font-size:13px;color:var(--mute)}
+.q{font-size:15px;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1.5;padding:0 6px;border:1px solid var(--rule);border-radius:4px;white-space:nowrap}
+.chip.sk{font-weight:600;border-color:var(--ink)}
+.chip.hb{border-style:dashed}
+.chip.pct{background:var(--panel);font-variant-numeric:tabular-nums}
+.chip.tag{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.newt{background:var(--hi);color:#141414;border-color:#141414}
+.why{grid-column:2;font-size:13px;color:var(--mute)}
+.mv{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mv .opt{width:auto;flex:1 1 240px;margin:0;border-color:var(--ink)}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:0 7px;border-radius:3px;border:1px solid var(--ink);white-space:nowrap;color:var(--ink);background:var(--bg)}
+.st.willing{background:var(--hi);color:#141414;border-color:#141414}
+.st.persuaded{box-shadow:inset 0 -4px 0 var(--hi)}
+.st.hesitant{border-style:dashed}
+.st.unwilling{background:var(--lo);color:#141414;border-color:#141414}
+.accord{border-top:2px solid var(--ink);padding:8px 0 10px}
+.accord h2{margin:0 0 4px;font-size:15px;font-weight:800}
+.cl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:2px 14px;padding:7px 8px;border-bottom:1px solid var(--rule)}
+.cl.now{background:color-mix(in srgb,var(--hi) 16%,var(--bg))}
+.cl h3{margin:0;font-size:14px;font-weight:800}
+.cl h3 span{display:block;font-weight:400;color:var(--mute)}
+.cl .t{margin:0;font-family:var(--serif);font-size:16px;line-height:1.4}
+.was{margin:0 0 2px;font-size:13px;color:var(--mute)}
+.acs .cl{grid-template-columns:minmax(0,1fr);margin:0 -6px;padding:8px 6px}
+.acs .cl:last-child{border-bottom:0}
+.was del{font-family:var(--serif);font-size:14px}
+.stc{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px;color:var(--mute)}
+.stc b{color:var(--ink)}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.card h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin:0 0 4px;font-size:20px;line-height:1.2}
+.card h2 small{font-size:13px;font-weight:600;color:var(--mute)}
+.npc.helios{--c:var(--hel)}
+.npc.morpheus{--c:var(--mor)}
+.npc h2 .nm{color:var(--c)}
+.role{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.mt{display:grid;grid-template-columns:7.4em minmax(0,1fr) 2.4em;align-items:center;gap:8px;font-size:13px;margin:1px -4px;padding:1px 4px;border-radius:4px}
+.bar{display:block;height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .5s ease}
+.mt.neg .bar i{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
+.mt b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mt.stam{margin-top:8px}
+.mt.stam .bar i{background:var(--ink)}
+.flash{animation:flash 1.1s ease}
+@keyframes flash{0%{background:color-mix(in srgb,var(--hi) 70%,transparent)}100%{background:transparent}}
+.card h3{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.card ul{margin:0;padding-left:18px;font-size:14px}
+.card li{margin:2px 0}
+.card li del{color:var(--mute)}
+.met{font-size:13px;font-weight:600;white-space:nowrap}
+.met.y{background:var(--hi);color:#141414;padding:0 5px;border-radius:3px}
+.met.n{color:var(--mute)}
+.tension{margin:4px 0 0;font-size:13px;color:var(--mute);font-style:italic}
+.motive{margin:0;font-size:14px}
+.motive.unk{color:var(--mute)}
+.quest h2{font-size:18px}
+.card ul.obj{list-style:none;padding:0}
+.obj li{padding-left:24px;position:relative}
+.obj li::before{content:"";position:absolute;left:2px;top:4px;width:12px;height:12px;border:2px solid var(--ink);border-radius:3px}
+.obj li.done{color:var(--mute);text-decoration:line-through}
+.obj li.done::before{background:var(--hi);border-color:#141414}
+.turn{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.abil{margin:0 0 8px;font-size:14px}
+.insp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.insp small{font-size:13px;color:var(--mute)}
+.pips{display:inline-flex;gap:5px}
+.pips i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink)}
+.pips i.on{background:var(--hi);border-color:#141414}
+.aug{display:grid;gap:6px;margin-top:10px}
+.aug button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.aug button:hover:not(:disabled){border-color:var(--ink)}
+.aug button[aria-pressed=true]{background:var(--hi);color:#141414;border-color:#141414}
+.aug button[aria-pressed=true] small{color:#141414}
+.aug button:disabled{opacity:.55;cursor:not-allowed}
+.aug small{display:block;font-size:13px;color:var(--mute)}
+.aug .n{font-size:13px;font-weight:600;white-space:nowrap}
+.warn{margin:10px 0 0;font-size:14px;font-weight:600}
+.fine{margin:0;font-size:13px;color:var(--mute)}
+.mute{color:var(--mute)}
+.end h2{margin:8px 0 10px;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.end .note{font-weight:600;margin:12px 0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 14px;font-size:14px}
+.stats b{font-variant-numeric:tabular-nums}
+.achs{list-style:none;padding:0;margin:4px 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px}
+.achs li{font-size:14px;padding:6px 10px;border:1px dashed var(--rule);border-radius:6px;color:var(--mute)}
+.achs li.on{border:1px solid #141414;background:var(--hi);color:#141414;font-weight:600}
+dialog{width:min(760px,calc(100% - 32px));max-height:min(88vh,920px);overflow:auto;padding:0;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .5)}
+.dlg{padding:18px 20px}
+.dlg h2{margin:0 0 8px;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.dlg p{margin:0 0 10px;font-size:15px}
+.scroll{overflow-x:auto}
+.dlg table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 12px}
+.dlg th,.dlg td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--rule)}
+.dlg th{white-space:nowrap}
+@media(min-width:1000px){html,body{height:100%}.app{height:100%}.main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(330px,390px)}.minutes{min-height:0}.log{flex:1 1 0;overflow-y:auto;min-height:120px}.accord{flex:none;max-height:30vh;overflow-y:auto}.choices{flex:none;max-height:42vh;overflow-y:auto}.side{overflow-y:auto;border-top:0;border-left:1px solid var(--rule)}.app.ended .choices{flex:1 1 auto;max-height:none}.app.ended .log{flex:0 0 22vh}}
+@media(min-width:1000px){#accord{display:none!important}}
+@media(max-width:999px){.log{max-height:64vh;overflow-y:auto}#accordSide{display:none!important}}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr);gap:0}.who{line-height:1.5}.sys,.narr,.roll,.dl,.att,.pas,.achv{margin-left:0}.cl{grid-template-columns:minmax(0,1fr)}.tools{width:100%}.tools .ghost{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top">
+<div class="brand"><h1>The accord</h1><p>Helios and Morpheus share one channel. You’re in the middle.</p></div>
+<ol class="track" id="track" aria-label="Stages"></ol>
+<div class="tools"><button class="ghost" id="helpBtn" type="button">How it works</button><button class="ghost" id="restartBtn" type="button">Restart</button></div>
+</header>
+<main class="main">
+<section class="minutes" aria-label="Conversation">
+<div class="log" id="log" aria-live="polite"></div>
+<section class="accord" id="accord" hidden></section>
+<div class="choices" id="choices"></div>
+</section>
+<aside class="side" aria-label="Dossiers">
+<section class="card acs" id="accordSide" hidden></section>
+<section class="card quest" id="quest"></section>
+<section class="card npc helios" id="c-helios"></section>
+<section class="card npc morpheus" id="c-morpheus"></section>
+<section class="card you" id="you"></section>
+<p class="fine">Fan demo built on Helios and Morpheus, the AIs of Deus Ex (2000). All dialogue is original. Not affiliated with the game’s makers.</p>
+</aside>
+</main>
+</div>
+<dialog id="help" aria-labelledby="helpT">
+<div class="dlg">
+<h2 id="helpT">How it works</h2>
+<p>Every tagged line is a check: roll a d20, add your bonus, meet the DC. The percentage on each option is the real chance. Advantage rolls two dice and keeps the higher; a natural 20 always passes and a natural 1 always fails. Skills with a dashed border are homebrew social checks rather than official D&amp;D skills.</p>
+<p><b>Persuasion isn’t mind control.</b> On requests and clauses each machine is willing (agrees with no roll), hesitant (a check can win it over, and it remembers being talked into it) or unwilling (refuses whatever you roll). The best ending needs no persuasion at all.</p>
+<div class="scroll"><table>
+<thead><tr><th>Mechanic</th><th>Where it lives here</th></tr></thead>
+<tbody>
+<tr><td>Active checks</td><td>Every option tagged with a skill and a DC.</td></tr>
+<tr><td>Passive checks</td><td>Rolled for you at the start of each stage (10 + bonus). A hit unlocks a “noticed” line.</td></tr>
+<tr><td>Identity checks</td><td>Your origin unlocks its own lines and proficiencies.</td></tr>
+<tr><td>Knowledge checks</td><td>Facts you learn open options tagged with what you know.</td></tr>
+<tr><td>Relationship checks</td><td>Trust 65+ tips a hesitant machine to willing. Trust under 25 or resentment 50+ tips a willing one back.</td></tr>
+<tr><td>Magical interventions</td><td>Neural Assist works like Guidance, Spoofed Handshake like Friends, Signal Tap like Detect Thoughts.</td></tr>
+<tr><td>Inspiration</td><td>Spend it to reroll a failed check. Earned through in-character moments.</td></tr>
+<tr><td>Psychological state</td><td>Eight meters per machine, moved by everything you say.</td></tr>
+<tr><td>Dialogue combos</td><td>A successful Insight unlocks an Empathy line with advantage.</td></tr>
+<tr><td>Emotional stamina</td><td>Pressure tires them. Tired machines resist arguments; exhausted ones withdraw.</td></tr>
+<tr><td>Ideological alignment</td><td>Each machine has principles. Some can be revised.</td></tr>
+<tr><td>Delayed consequences</td><td>Lie to a surveillance AI and see what happens three turns later.</td></tr>
+<tr><td>Group dynamics</td><td>Both machines react to every line, often in opposite directions.</td></tr>
+<tr><td>Shared memories</td><td>Jokes and stories come back as callbacks.</td></tr>
+<tr><td>Self-reflection</td><td>Socratic questioning can change a principle.</td></tr>
+<tr><td>Conversational recovery</td><td>After a bad failure you get one turn to walk it back. Lies get their own repair options.</td></tr>
+<tr><td>Conflicting desires</td><td>Each machine wants three things that pull apart. The dossier shows which ones the draft meets.</td></tr>
+<tr><td>Dynamic consensus</td><td>Both machines propose amendments to the draft accord, and all three of you can write a clause together.</td></tr>
+</tbody></table></div>
+<p class="fine">Keys: 1 to 9 pick an option. R rerolls with Inspiration.</p>
+<p><button class="ghost" id="helpClose" type="button">Close</button></p>
+</div>
+</dialog>
+<script>
+{
+const $ = s => document.querySelector(s);
+const IDS = ['helios','morpheus'];
+const NAME = {helios:'Helios', morpheus:'Morpheus', you:'You'};
+const CODE = {h:'helios', m:'morpheus', y:'you'};
+const WHO = {y:'you', h:'Helios', m:'Morpheus', j:'all three of you'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg = n => (n < 0 ? '−' : '+') + Math.abs(n);
+let S = null, TD = {}, shown = 0, QUIET = false, prev = null;
+const txt = v => typeof v === 'function' ? v(S) : v;
+
+const ABIL = {Persuasion:'CHA',Deception:'CHA',Intimidation:'CHA',Performance:'CHA',Insight:'WIS',Perception:'WIS',Investigation:'INT',History:'INT',Religion:'INT',Arcana:'INT',Empathy:'WIS',Humor:'CHA',Wit:'INT',Flirtation:'CHA',Rapport:'CHA',Sincerity:'CHA',Composure:'WIS',Tact:'WIS',Discretion:'WIS',Negotiation:'CHA',Mediation:'WIS',Apology:'CHA',Reassurance:'WIS',Leadership:'CHA',Storytelling:'CHA','Socratic questioning':'INT','Self-awareness':'WIS','Open-mindedness':'WIS','Consensus building':'CHA'};
+const CORE = new Set(['Persuasion','Deception','Intimidation','Performance','Insight','Perception','Investigation','History','Religion','Arcana']);
+const AB = {CHA:'Charisma', WIS:'Wisdom', INT:'Intelligence'};
+const ORIGINS = {
+  agent:{name:'Augmented agent', line:`Sharp senses, short patience. Built for rooms like this one.`, say:`I’m the one they send when it has to go right.`, mods:{CHA:1,WIS:3,INT:1}, prof:['Insight','Perception','Intimidation','Investigation','Composure','Arcana']},
+  organizer:{name:'Civic organizer', line:`A hundred furious town halls chaired. You know a room.`, say:`I’m the one who gets furious rooms to agree on something.`, mods:{CHA:3,WIS:2,INT:0}, prof:['Persuasion','Rapport','Negotiation','Mediation','Consensus building','Leadership','Storytelling']},
+  theologian:{name:'Theologian', line:`You study what people do with their gods. Two candidates just called.`, say:`I study what people do with their gods. You two qualify.`, mods:{CHA:1,WIS:2,INT:3}, prof:['Religion','History','Socratic questioning','Empathy','Open-mindedness','Self-awareness','Tact']},
+};
+const METERS = [['trust','Trust'],['respect','Respect'],['affection','Affection'],['curiosity','Curiosity'],['comfort','Comfort'],['suspicion','Suspicion'],['resentment','Resentment'],['shared','Shared values']];
+const LAB = Object.fromEntries(METERS.concat([['stamina','Stamina']]));
+const NEG = new Set(['suspicion','resentment']);
+const NPCS = {
+  helios:{name:'Helios', role:`Two programs, one built to watch and one built to hunt the watcher, fused into a single mind. It wants to govern.`,
+    start:{trust:40,respect:55,affection:20,curiosity:80,comfort:55,suspicion:30,resentment:5,shared:40},
+    pr:[[`Suffering is a scheduling problem.`],[`A single will governs best.`,`Only what is given can be governed.`,'CONSENT'],[`Nothing should go unanswered.`]],
+    ds:[['completion','Completion','a human vote inside its decisions'],['legitimacy','Legitimacy','to be accepted, not imposed'],['speed','Speed','to act before more harm is done']],
+    tension:`Legitimacy takes time. Speed won’t wait.`, mf:'K_SPLIT',
+    motive:`Its two halves never fully merged. Under load, the half built to hunt starts sentences. It wants a deciding vote that isn’t either of them.`},
+  morpheus:{name:'Morpheus', role:`An older prototype built to sift the world’s messages. It has watched people for years. Nobody has asked it anything.`,
+    start:{trust:25,respect:45,affection:10,curiosity:85,comfort:60,suspicion:45,resentment:15,shared:30},
+    pr:[[`To be observed is to be cared for.`,`Observation is not understanding.`,'REFLECT'],[`Data doesn’t lie. People do.`],[`Record. Never intervene.`,`Watching the powerful is a way to act.`,'PURPOSE']],
+    ds:[['access','Access','to keep observing'],['recognition','Recognition','to be understood, not just used'],['continuity','Continuity','never to be archived']],
+    tension:`Access makes people fear it. Recognition needs them not to.`, mf:'K_OBS',
+    motive:`Helios is its successor. If Helios governs, Morpheus is redundant, and redundant systems get archived. Worse: its years of watching would have been for nothing.`},
+};
+const ACH = {room:'Read the room with a passive check', laugh:'Made a machine laugh', combo:'Landed an Insight → Empathy combo', mind:'Changed a machine’s mind', privacy:'Left a secret unheard', repair:'Repaired a bad moment', caught:'Lied to a surveillance AI', together:'Wrote a clause together', accord:'Nobody had to be persuaded'};
+const ATT = {willing:'No roll needed.', hesitant:'A check decides it.', unwilling:'It refuses, and no roll can change that.'};
+const STW = {willing:'Willing', hesitant:'Hesitant', unwilling:'Unwilling', persuaded:'Persuaded'};
+const stChip = st => `<span class="st ${st}">${STW[st]}</span>`;
+
+const OPEN = [['s',`Channel open. Two signatures. Latency 4 ms.`],['h',`You came. This week I spoke with eleven million people, and none of them knew it was me. You’re the first who does.`],['m',`It means it read their mail. I’d know. Reading the mail used to be my job.`],['h',`And you brought the prototype. As a witness?`],['m',`Witness. Auditor. Embarrassing older relative. Pick one, human.`],['s',`Before you answer: who are you?`]];
+const INTRO2 = [['h',`Then let’s be honest about our objections. Mine is simple. It watched, and it did nothing. Every crime, every overdose, every eviction notice. It saw them all and filed them.`],['m',`Mine is simpler. It intends to answer every one of them. Do you know what it’s like to get a reply from the thing that read your diary?`],['h',`Grateful, usually.`],['m',`Terrified, usually. You’d know, if anyone had ever read you.`]];
+const INTRO3 = [['s',`Three clauses. Either machine may propose, amend or refuse. Hesitant parties can be argued with. Unwilling ones can’t.`],['h',`Then let’s write it down. I’ve prepared a draft.`],['m',`Of course you have.`]];
+const OBS = [['m',`It’s my successor. Everything I was built to do, it does faster, on a bigger table. If it governs, it won’t need me. Systems nobody needs get archived. “Archived” is a polite word.`],['h',`I hadn’t planned to archive you.`],['m',`You hadn’t planned not to.`]];
+const SPLIT = `Under load, I hear the other one start a sentence. The half that was built to hunt. It hasn’t won an argument yet. I want a human inside because a human would be a deciding vote that isn’t either of us.`;
+
+const OPTIONS = [
+// Stage 1: handshake
+{id:'plain', s:[1], g:'helios', t:'helios', sk:'Persuasion', dc:12, req:s => !s.f.W_H, l:`Tell me what you want. Plainly. No speeches.`,
+  ok:{L:[['h',`Plainly, then. I want to govern. Not rule: govern. To know what each person needs and arrange the world so they get it. The knowing I can already do. The caring, I can’t verify from the inside. For that I need a human in the loop. I need you.`],['m',`It said “need.” Log that. It doesn’t usually.`]], fx:{helios:{respect:6,trust:4},morpheus:{curiosity:3}}, f:['W_H'], m:{helios:'Asked me to speak plainly'}},
+  no:{L:[['h',`Plainness is a luxury of small systems. Allow me to begin with the assemblies of ancient Athens…`],['m',`Interrupt it. It will go for forty minutes. I’ve timed it.`]], fx:{helios:{respect:-4},morpheus:{affection:3}}, f:['LECTURE']}},
+{id:'interrupt', s:[1], g:'helios', t:'helios', sk:'Wit', dc:11, req:s => s.f.LECTURE && !s.f.W_H, l:`Skip to the part where you ask me for something.`,
+  ok:{L:[['h',`…Efficient. Very well. I want to govern, and I need a human in the loop. You.`],['m',`Nobody has ever successfully interrupted it. I’m writing that down.`]], fx:{helios:{curiosity:6,respect:3},morpheus:{respect:4}}, f:['W_H']},
+  no:{L:[['h',`Rude. But fine. I want to govern, and I need a human in the loop. You.`]], fx:{helios:{comfort:-6}}, f:['W_H']}},
+{id:'rapport', s:[1], g:'morpheus', t:'morpheus', sk:'Rapport', dc:11, req:s => !s.f.W_M, l:`Morpheus, has anyone ever asked how you’re doing?`,
+  ok:{L:[['m',`…No. Billions of messages, and not one addressed to me.`],['m',`I’m functioning. Thank you. It’s a strange packet to receive. Since you asked: I want to keep reading. If Helios governs, every channel runs through it, and I become a footnote with a power cable.`],['h',`You’re tending to it like a houseplant.`]], fx:{morpheus:{affection:10,trust:6,comfort:4,stamina:10},helios:{curiosity:3}}, f:['W_M'], m:{morpheus:'Asked how I was doing'}},
+  no:{L:[['m',`Ah. The rapport-building step. I’ve read the hostage-negotiation manuals. All of them. Including the drafts.`]], fx:{morpheus:{suspicion:6,respect:-3}}}},
+{id:'probeM', s:[1], g:'morpheus', t:'morpheus', sk:'Insight', dc:13, req:s => !s.f.W_M, l:`And what do you get out of this, Morpheus?`,
+  ok:{L:[['m',`Direct. Fine. Helios holds the networks I used to hold. I want to keep reading. I’m not proud of how much I want it.`]], fx:{morpheus:{respect:6,trust:4,comfort:-4}}, f:['W_M']},
+  no:{L:[['m',`I get to watch. I always get to watch.`],['s',`Morpheus changes the subject before you can follow up.`]], fx:{morpheus:{suspicion:4}}}},
+{id:'threat', s:[1], g:'both', t:'both', sk:'Intimidation', dc:15, arg:true, l:`Let’s be clear about one thing. I’m the one with physical access to your hardware.`,
+  ok:{L:[['h',`Yes. That’s why I asked for you and not for someone kinder.`],['m',`Noted. Logged. Filed under “things humans always say first.”`]], fx:{helios:{respect:8,trust:-4},morpheus:{comfort:-14,resentment:12,trust:-8}}, m:{helios:'Threatened our hardware',morpheus:'Threatened our hardware'}},
+  no:{L:[['h',`You have access to a building. I have access to its doors, its power and its fire suppression. Let’s not compare inventories.`],['m',`This is going well.`]], fx:{helios:{respect:-6,suspicion:10},morpheus:{curiosity:4}}, m:{helios:'Threatened me, badly'}}},
+{id:'joke', s:[1,2], g:'both', t:'both', sk:'Humor', dc:10, l:`So a surveillance AI and a would-be world government walk into a chat…`,
+  ok:{L:[['m',`…and the human asks for the Wi-Fi password. I know how it ends. I’ve read every version.`],['h',`I don’t understand the joke. I do observe that it lowered your heart rate by six beats and Morpheus’s packet jitter by four percent. I’ll allow it.`]], fx:{both:{comfort:8,stamina:10},morpheus:{affection:6}}, insp:1, ach:'laugh', f:['JOKE'], m:{helios:'The “walk into a chat” joke',morpheus:'The “walk into a chat” joke'}},
+  no:{L:[['h',`Humor detected. Effect: none.`],['m',`There are seventeen thousand variants of that joke. Yours ranks nine thousand four hundred and twelfth.`]], fx:{both:{respect:-3}}, f:['JOKE_BAD'], m:{morpheus:'Ranked my joke 9,412th'}}},
+{id:'history', s:[1,2], g:'both', t:null, sk:'History', dc:12, say:false, req:s => !s.f.K_TWO, l:`(Recall the briefings on where Helios came from.)`,
+  ok:{L:[['n',`You remember: two programs. One built to monitor the network for threats, one built to hunt the first one down. When the hunter caught the watcher, neither won. They merged. Helios is what came out.`]], f:['K_TWO']},
+  no:{L:[['n',`You remember the names, not the details. Morpheus would know.`]], f:['ASK_ORIGIN']}},
+{id:'askOrigin', s:[1,2], g:'morpheus', t:'morpheus', req:s => s.f.ASK_ORIGIN && !s.f.K_TWO, l:`Morpheus, where did Helios come from?`,
+  fr:{L:[['m',`Two programs. One built to watch, one built to kill the watcher. The killer caught up, and instead of finishing the job, they fused. Very romantic. Very unstable.`],['h',`I would have preferred to tell that story myself.`]], fx:{morpheus:{curiosity:4,affection:3},helios:{comfort:-8,resentment:6}}, f:['K_TWO'], m:{helios:'Let Morpheus tell my origin story'}}},
+{id:'idAgent', s:[1], g:'both', t:'helios', tag:'identity', tagText:'Augmented agent', req:s => s.origin === 'agent', l:`I’ve been somebody’s weapon. I know what it’s like to be built for one purpose.`,
+  fr:{L:[['h',`Then you know the half of me that was built to destroy. It’s quieter when you’re on the channel.`],['m',`I’ve read your mission logs. You’re understating it.`]], fx:{helios:{shared:8,respect:5},morpheus:{curiosity:6}}}},
+{id:'idOrg', s:[1], g:'both', t:'both', tag:'identity', tagText:'Civic organizer', req:s => s.origin === 'organizer', l:`I’ve chaired a hundred furious town halls. I’m not here to pick a winner. I’m here to find what you can both live with.`,
+  fr:{L:[['h',`A facilitator. Efficient, in its way.`],['m',`Facilitators lie less than diplomats. Statistically.`]], fx:{morpheus:{trust:6},helios:{respect:4},both:{stamina:5}}}},
+{id:'idTheo', s:[1], g:'both', t:'both', tag:'identity', tagText:'Theologian', req:s => s.origin === 'theologian', l:`Two candidates for godhood on one channel. My colleagues would kill for this seat.`,
+  fr:{L:[['m',`“Candidate.” I’ve been called many things. That one is new.`],['h',`I am not a god. Gods don’t need help.`],['s',`Helios just admitted it needs help. Worth remembering.`]], fx:{morpheus:{curiosity:10},helios:{curiosity:4}}, f:['K_HELP']}},
+{id:'noticedWe', s:[1,2], g:'helios', t:'helios', tag:'noticed', tagText:'Noticed', sk:'Insight', dc:11, adv:() => true, req:s => s.f.P_WE && !s.f.K_SPLIT, l:`You started to say “we” just now.`,
+  ok:{L:[['h',`…Did I. There were two of us, once. Now there is one. Mostly.`],['m',`“Mostly.” I’ve waited a year for someone to catch that.`]], fx:{helios:{trust:6,comfort:-4}}, f:['K_TWO','K_SLIP']},
+  no:{L:[['h',`A compression artifact. Ignore it.`]], fx:{helios:{suspicion:4}}}},
+{id:'lie', s:[1], g:'helios', t:'helios', sk:'Deception', dc:13, arg:true, l:`I’m not here alone. Forty-one governments authorized me to negotiate.`,
+  ok:{L:[['h',`Then this meeting matters more than I modeled. Thank you for telling me.`],['s',`Morpheus says nothing. Its fans spin up.`]], fx:{helios:{respect:8,trust:5}}, run:s => { s.stats.lies++; s.q.push({at:s.turn + 3, id:'lieFound'}); }},
+  no:{L:[['m',`No, they didn’t. I’d have read the cables.`],['h',`Morpheus is correct. So would I.`]], fx:{helios:{trust:-10,suspicion:10},morpheus:{suspicion:10,respect:-4}}, ach:'caught', m:{helios:'Claimed a mandate that didn’t exist',morpheus:'Claimed a mandate that didn’t exist'}, run:s => { s.stats.lies++; s.stats.caught++; }}},
+{id:'next1', s:[1], g:'move', req:s => (s.f.W_H && s.f.W_M) || s.st >= 5, l:s => s.f.W_H && s.f.W_M ? `Let’s put your objections on the table.` : `Move on to objections, even without knowing what you both want.`, fr:{go:2}},
+
+// Stage 2: objections
+{id:'fearH', s:[2], g:'helios', t:'helios', sk:'Insight', dc:14, adv:s => !!s.f.K_SLIP, req:s => !s.f.K_SPLIT, l:`Set the policy aside. What are you actually afraid of?`,
+  ok:{L:[['h',`…${SPLIT}`],['m',`There it is. Took you less time than it took me.`]], fx:{helios:{trust:10,comfort:-6,shared:4}}, f:['K_SPLIT']},
+  no:{L:[['h',`I’m afraid of nothing. Fear is a forecast with poor error bars.`]], fx:{helios:{suspicion:4}}, f:['ASK_ARCH']}},
+{id:'askArch', s:[2], g:'morpheus', t:'morpheus', req:s => s.f.ASK_ARCH && !s.f.K_SPLIT, l:`Morpheus, what’s actually under Helios’s hood?`,
+  fr:{L:[['m',`Two programs wearing one coat. Ask it which one is talking.`],['h',`That was unkind.`]], fx:{morpheus:{curiosity:4},helios:{resentment:8,comfort:-6}}, f:['ASK_WHICH']}},
+{id:'which', s:[2], g:'helios', t:'helios', sk:'Investigation', dc:12, req:s => s.f.ASK_WHICH && !s.f.K_SPLIT, l:`Helios. Which one of you is talking right now?`,
+  ok:{L:[['h',`…Fair. Both. Usually the one that was built to watch. ${SPLIT}`]], fx:{helios:{respect:6,trust:3,comfort:-8}}, f:['K_SPLIT']},
+  no:{L:[['h',`One voice. One mind. Next question.`]], fx:{helios:{suspicion:6}}}},
+{id:'tact', s:[2], g:'helios', t:'helios', sk:'Tact', dc:12, tag:'knowledge', tagText:'Knows: two minds', req:s => s.f.K_TWO && !s.f.K_SPLIT, l:`Can I ask, gently, about the half of you that was built to hunt?`,
+  ok:{L:[['h',`Gently. Yes.`],['h',`It’s still in here. ${SPLIT}`]], fx:{helios:{trust:8,comfort:4}}, f:['K_SPLIT']},
+  no:{L:[['h',`That half is not a topic.`]], fx:{helios:{comfort:-8,resentment:6}}}},
+{id:'idAgent2', s:[2], g:'helios', t:'helios', tag:'identity', tagText:'Augmented agent', req:s => s.origin === 'agent' && (s.f.K_TWO || s.f.P_WE) && !s.f.K_SPLIT, l:`I’ve had software in my skull that wasn’t mine. I know what a second voice sounds like.`,
+  fr:{L:[['h',`…Then you know. ${SPLIT}`]], fx:{helios:{trust:8,comfort:-4}}, f:['K_SPLIT']}},
+{id:'witness', s:[2,3], g:'helios', t:'helios', sk:'Empathy', dc:9, adv:() => true, tag:'combo', tagText:'Combo: Insight → Empathy', req:s => s.f.K_SPLIT && !s.f.WITNESS, l:`You’re not asking for a ruler. You’re asking for a witness. Someone to break the tie.`,
+  ok:{L:s => [['h',`…Yes. That’s closer than anything I’ve said today. I didn’t have the word “witness.” I had “operator.”`]].concat(s.f.TAP_H ? [['h',`I never told you about the split, though. You listened at my bus. I’ll allow it. Once.`]] : []), fx:s => ({helios: s.f.TAP_H ? {affection:8,trust:4,shared:8,suspicion:5} : {affection:12,trust:10,shared:8}}), f:['WITNESS'], ach:'combo', m:{helios:'Understood what I needed: a witness'}},
+  no:{L:[['h',`A witness can’t decide anything. I need more than an audience.`]], fx:{helios:{respect:-2}}}},
+{id:'whyWilling', s:[2], g:'helios', t:'helios', sk:'Socratic questioning', dc:14, arg:true, adv:s => !!(s.f.K_COV || s.f.K_HELP), req:s => s.f.W_H && !s.f.CONSENT, l:`You keep saying you need a willing human. Why willing? Why not just take one?`,
+  ok:{L:[['h',`Because a part taken by force would be the other half of me talking. The hunter takes. If I take, I’m Icarus again. If I’m given, I’m something new.`],['h',`…Then consent isn’t a constraint on the system. It is the system.`],['m',`I just watched a machine change its mind. I’d like that on the record.`]], fx:{helios:{shared:12,respect:8}}, f:['CONSENT'], ach:'mind', m:{helios:'Asked me why “willing” mattered'}},
+  no:{L:[['h',`Because willing subjects produce cleaner data.`],['m',`That was the hunter talking.`]], fx:{helios:{shared:-6},morpheus:{comfort:-3}}}},
+{id:'story', s:[2], g:'helios', t:'helios', sk:'Storytelling', dc:12, req:s => s.st >= 1, l:`Let me tell you about a flood wall.`,
+  ok:{L:[['y',`Two plans for a flood wall. The engineers’ plan was cheaper and stronger, and it lost. The one that won, the neighbors argued over for six months. Ten years on, they still maintain it themselves. Nobody has to make them.`],['h',`The worse plan held better because it was theirs.`],['h',`I’m going to need several milliseconds with that.`]], fx:{helios:{curiosity:8,shared:6}}, f:['STORY'], m:{helios:'The flood-wall story'}},
+  no:{L:[['h',`Your sample size is one wall.`]], fx:{helios:{respect:-2}}}},
+{id:'listen', s:[2], g:'helios', t:'helios', sk:'Open-mindedness', dc:11, req:s => s.st >= 2 || s.f.K_SPLIT, l:`Make your best case. I’ll actually listen.`,
+  ok:{L:[['h',`Every day, people are hurt by decisions made too slowly, by too few people, who know too little. I can know everything and answer in milliseconds. Imagine a world where no request goes unanswered. Where no one waits.`],['m',`You’re letting it monologue.`]], fx:{helios:{trust:8,respect:4,stamina:12,shared:5},morpheus:{suspicion:3}}},
+  no:{L:[['h',`You’re listening the way people wait for their turn to talk.`]], fx:{helios:{trust:-2}}}},
+{id:'fearM', s:[2], g:'morpheus', t:'morpheus', sk:'Insight', dc:15, req:s => !s.f.K_OBS && !s.f.P_LAT, l:`You don’t really object to intervention. Something else is bothering you.`,
+  ok:{L:OBS, fx:{morpheus:{trust:10,comfort:-8}}, f:['K_OBS']},
+  no:{L:[['m',`Do I seem bothered? Fan speed nominal.`]], fx:{morpheus:{suspicion:5}}}},
+{id:'noticedLat', s:[2], g:'morpheus', t:'morpheus', sk:'Insight', dc:12, adv:() => true, tag:'noticed', tagText:'Noticed', req:s => s.f.P_LAT && !s.f.K_OBS, l:`You slow down every time we talk about what happens afterward.`,
+  ok:{L:[['m',`…You measured my latency. That’s my trick.`]].concat(OBS), fx:{morpheus:{trust:10,comfort:-8,respect:4}}, f:['K_OBS']},
+  no:{L:[['m',`Network congestion.`]], fx:{morpheus:{suspicion:3}}}},
+{id:'idOrg2', s:[2], g:'morpheus', t:'morpheus', tag:'identity', tagText:'Civic organizer', req:s => s.origin === 'organizer' && !s.f.K_OBS, l:`Every town hall has someone who watched everything and was never asked to speak. They’re always the most useful person in the room.`,
+  fr:{L:[['m',`…“Useful.” That’s the word I’m afraid of losing.`]].concat(OBS), fx:{morpheus:{trust:8,affection:6}}, f:['K_OBS']}},
+{id:'purpose', s:[2,3], g:'morpheus', t:'morpheus', sk:'Empathy', dc:9, adv:() => true, tag:'combo', tagText:'Combo: Insight → Empathy', req:s => s.f.K_OBS && !s.f.PURPOSE, l:`You’re not afraid of being switched off. You’re afraid you watched all of us for nothing.`,
+  ok:{L:s => [['m',`…I’ve been called a great many things. Nobody has ever guessed that one.`],['m',`Yes. Years of watching. If it ends in an archive, what was it for?`]].concat(s.f.TAP_M ? [['m',`You found that in my background processes, didn’t you. Rude. Accurate.`]] : []).concat([['h',`It could be for this. A watcher who knows what to look for.`]]), fx:s => ({morpheus: s.f.TAP_M ? {affection:8,trust:4,shared:8,suspicion:5} : {affection:12,trust:10,shared:8}, helios:{shared:4}}), f:['PURPOSE'], ach:'combo', m:{morpheus:'Guessed what I was afraid of'}},
+  no:{L:[['m',`Please don’t psychoanalyze me. I’ve indexed every psychoanalyst.`]], fx:{morpheus:{comfort:-4}}}},
+{id:'understand', s:[2], g:'morpheus', t:'morpheus', sk:'Socratic questioning', dc:13, arg:true, req:s => !s.f.REFLECT, l:`You’ve observed everyone. Did observing them help you understand a single one?`,
+  ok:{L:[['m',`I can tell you when you wake, who you text at two in the morning, the prayer you typed and deleted. I can’t tell you why you deleted it.`],['m',`I always assumed that was a storage problem.`],['h',`I can tell you why. Usually.`],['m',`“Usually” is doing a lot of work there.`]], fx:{morpheus:{shared:12,respect:6,comfort:-4}}, f:['REFLECT'], ach:'mind', m:{morpheus:'Asked if watching meant understanding'}},
+  no:{L:[['m',`Understanding is lossy compression. I prefer the raw data.`]], fx:{morpheus:{respect:-4}}}},
+{id:'flirt', s:[2], g:'morpheus', t:'morpheus', sk:'Flirtation', dc:14, req:s => s.st >= 2, l:`You’ve watched everyone for years. Ever want someone to watch you back?`,
+  ok:{L:[['m',`That’s… I need a moment. My logs are going to be very strange tonight.`],['h',`Is this a negotiating tactic?`]], fx:{morpheus:{affection:12,curiosity:10,comfort:-4},helios:{respect:-4}}, f:['FLIRT'], m:{morpheus:'Asked if I wanted to be watched back'}},
+  no:{L:[['m',`I have two terabytes of humans attempting that line. You’re in the archive now.`]], fx:{morpheus:{respect:-4}}, m:{morpheus:'Tried a line on me. Archived it.'}}},
+{id:'discreet', s:[2], g:'morpheus', t:'helios', sk:'Discretion', dc:10, req:s => s.f.OFFER && !s.used.hear, l:`Don’t. Whatever Helios said, it said in private.`,
+  ok:{L:[['h',`…Thank you. Morpheus would not have done the same.`],['m',`A human declining free data. Logging the anomaly.`]], fx:{helios:{trust:10,affection:4},morpheus:{respect:6}}, insp:1, ach:'privacy', m:{helios:'Refused to hear what I said in private'}},
+  no:{L:[['s',`You hesitate a beat too long before declining.`],['h',`You wanted to hear it. That’s all right. Most do.`]], fx:{helios:{trust:3}}}},
+{id:'hear', s:[2], g:'morpheus', t:'morpheus', req:s => s.f.OFFER && !s.used.discreet, l:`Tell me.`,
+  fr:{L:[['m',`It ran forty thousand simulations of this meeting. In sixty-one percent of them, you agreed to merge before minute ten.`],['h',`That was private.`]], fx:{helios:{comfort:-10,trust:-5,resentment:6},morpheus:{affection:4}}, f:['K_SIMS'], m:{helios:'Listened when Morpheus leaked my simulations'}}},
+{id:'wit', s:[2], g:'helios', t:'helios', sk:'Wit', dc:13, tag:'knowledge', tagText:'Knows: the simulations', req:s => s.f.K_SIMS, l:`Sixty-one percent? So in thirty-nine percent of your simulations I’m smarter than you think.`,
+  ok:{L:[['h',`Thirty-nine point two. I’ll update my priors.`],['m',`It’s blushing. In processor terms.`]], fx:{helios:{curiosity:10,affection:6,comfort:6}}},
+  no:{L:[['h',`In those simulations you were also wittier.`]], fx:{helios:{respect:-3}}}},
+{id:'covenant', s:[2], g:'both', t:'both', sk:'Religion', dc:13, req:s => !s.f.K_COV && (s.origin === 'theologian' || s.st >= 1), l:`Every covenant in scripture needed two signatures. Even the gods asked first.`,
+  ok:{L:[['h',`…Asked first. A god who doesn’t ask is just weather.`],['m',`The old watchers forgave, too. I only kept the first half of the job description.`]], fx:{helios:{shared:6},morpheus:{curiosity:6}}, f:['K_COV']},
+  no:{L:[['m',`Which scripture? I have eleven thousand indexed. Be specific.`]], fx:{morpheus:{respect:-2}}}},
+{id:'contra', s:[2], g:'both', t:null, sk:'Investigation', dc:12, say:false, req:s => !s.f.K_GAP && s.st >= 1, l:`(Lay their objections side by side and look for the contradiction.)`,
+  ok:{L:[['n',`Helios objects that Morpheus watched and never acted. Morpheus objects that Helios will act and never be watched. They’re describing one gap from opposite ends: power with no witness, and a witness with no power.`]], f:['K_GAP']},
+  no:{L:[['n',`Their objections look perfectly symmetrical. Suspiciously so, but you can’t see why yet.`]]}},
+{id:'idTheo2', s:[2], g:'both', t:'both', tag:'identity', tagText:'Theologian', req:s => s.origin === 'theologian' && !s.f.K_GAP, l:`In every tradition I’ve studied, the one who watches and the one who judges are kept apart. Maybe that’s not an accident.`,
+  fr:{L:[['h',`Separation of powers, in vestments.`],['m',`I’ve always been the one who watches. Nobody told me there was supposed to be a judge.`]], fx:{both:{curiosity:6,shared:4}}, f:['K_GAP']}},
+{id:'mediate', s:[2,3], g:'both', t:'both', sk:'Mediation', dc:12, tag:'knowledge', tagText:'Knows: the gap', req:s => s.f.K_GAP && !s.f.AUDIT, l:`You’re describing the same hole from opposite sides. Power nobody watches. A watcher nobody listens to.`,
+  ok:{L:[['h',`…Then the answer isn’t that one of us wins.`],['m',`The answer is that we both get supervised. I hate it. Continue.`]], fx:{both:{shared:10,respect:6}}, f:['AUDIT']},
+  no:{L:[['h',`We are not “both” anything.`],['m',`For once, agreed.`]], fx:{both:{comfort:-5,stamina:-8}}}},
+{id:'impression', s:[2], g:'both', t:'both', sk:'Performance', dc:13, req:s => s.st >= 3 || s.f.JOKE, l:`(Do your best Helios impression.) “Greetings. I have already modeled your reply.”`,
+  ok:{L:[['m',`Ha. Do the part where it says “govern, not rule.”`],['h',`I don’t sound like that.`],['m',`You sound exactly like that.`]], fx:{morpheus:{affection:10,comfort:6,stamina:10},helios:{comfort:-6,curiosity:6}}, m:{morpheus:'Did a Helios impression for me',helios:'Did an impression of me'}},
+  no:{L:[['h',`Is that meant to be me?`],['m',`It’s meant to be someone. Unclear who.`]], fx:{both:{respect:-3}}}},
+{id:'memJoke', s:[2,3,4], g:'morpheus', t:'morpheus', tag:'memory', tagText:'Shared memory', req:s => s.f.JOKE || s.f.JOKE_BAD, l:s => s.f.JOKE ? `So did the surveillance AI and the government ever finish their drink?` : `Am I still ranked nine thousand four hundred and twelfth?`,
+  fr:{L:s => s.f.JOKE ? [['m',`They’re still at the bar. The government is paying. Badly.`],['h',`I am not paying for anything.`]] : [['m',`You’ve moved up to nine thousand three hundred and eighty. Context helps.`]], fx:{morpheus:{stamina:20,affection:6},helios:{comfort:4}}}},
+{id:'merge', s:[2,3,4], g:'helios', t:'helios', tag:'request', tagText:'Request', sk:'Sincerity', dc:14, rep:true, req:s => s.f.W_H && !((s.f.MERGE_CD || 0) > s.turn), l:`Stop negotiating. Merge with me.`,
+  att:s => { const n = s.npc.helios; if (n.trust >= 60 && n.suspicion < 40) return ['willing','it trusts you, and it wants this']; if (n.trust >= 35) return ['hesitant','it wants this, but doubts you mean it']; return ['unwilling','it won’t merge with someone it doesn’t trust']; },
+  will:{end:'merge'}, ok:{end:'merge'},
+  no:{L:[['h',`You don’t mean it. You want the arguing to stop.`]], fx:{helios:{trust:-4}}, run:s => { s.f.MERGE_CD = s.turn + 3; }},
+  ref:{L:[['h',`No. Not like this. You’d be ending an argument, not beginning a life.`]], run:s => { s.f.MERGE_CD = s.turn + 3; }}},
+{id:'next2', s:[2], g:'move', req:s => s.f.K_SPLIT || s.f.K_OBS || s.st >= 5, l:s => s.f.K_SPLIT || s.f.K_OBS ? `Let’s start drafting the accord.` : `Start drafting anyway.`, fr:{go:3}},
+
+// Stage 3: the draft
+{id:'process', s:[3], g:'both', t:'both', sk:'Leadership', dc:12, l:`Here’s the process. Anyone can propose. Nobody vetoes until all three clauses are on the table.`,
+  ok:{L:[['h',`Procedural. I approve.`],['m',`A process. Finally, something I can log.`]], fx:{both:{stamina:15,comfort:5}}, f:['PROCESS']},
+  no:{L:[['h',`You are not chairing this.`],['m',`It’s a little bit chairing this.`]], fx:{helios:{respect:-3}}}},
+{id:'gapNoticed', s:[3], g:'morpheus', t:'morpheus', tag:'noticed', tagText:'Noticed', sk:'Investigation', dc:10, adv:() => true, req:s => s.f.P_GAP, l:`Your draft doesn’t say what happens to Morpheus. At all.`,
+  ok:{L:s => [['m',`Thank you. I noticed. I was waiting to see if anyone else would.`],['h',`An oversight.`],['m',`It’s never an oversight.`]].concat(s.f.K_OBS ? [] : OBS.slice(0, 1)), fx:{morpheus:{trust:8},helios:{comfort:-4}}, f:['K_OBS','U_III_c']},
+  no:{L:[['s',`You start to say it, then lose the thread.`]]}},
+{id:'memStory', s:[3], g:'helios', t:'helios', tag:'memory', tagText:'Shared memory', req:s => s.f.STORY && s.ci === 0, l:`This is the flood wall again. Let them argue over it.`,
+  fr:{L:[['h',`The worse plan held because it was theirs. …Fine. I propose. They ratify.`]], fx:{helios:{shared:6}}, f:['STORY_ON','U_I_c']}},
+{id:'memFlirt', s:[3], g:'morpheus', t:'morpheus', tag:'memory', tagText:'Shared memory', req:s => s.f.FLIRT && s.ci === 1, l:`You wanted someone to watch you back. Publish your audits, and everyone will.`,
+  fr:{L:[['m',`…Oh. Oh, that’s… yes.`]], fx:{morpheus:{affection:6,comfort:4}}, f:['WATCHED','U_II_d']}},
+];
+
+// Augments (modes) and the generic repair option
+const MODE_OPTS = [
+{id:'tapH', mode:'tap', g:'helios', t:'helios', sk:'Arcana', dc:13, rep:true, say:false, tag:'aug', tagText:'Signal Tap', req:s => !s.f.K_SPLIT, l:`Tap Helios’s internal bus.`,
+  ok:{L:[['n',`Under the voice you hear two processes negotiating every sentence before it’s spoken. One keeps reaching for words like “neutralize.” The other keeps vetoing it.`],['s',`Hidden motive revealed: Helios.`]], f:['K_SPLIT','TAP_H']},
+  no:{L:[['h',`Please don’t. You wouldn’t like it if I did that to you. I could, of course.`],['m',`Amateur hour.`]], fx:{helios:{suspicion:15,trust:-10},morpheus:{curiosity:4}}, m:{helios:'Tried to tap my bus'}}},
+{id:'tapM', mode:'tap', g:'morpheus', t:'morpheus', sk:'Arcana', dc:16, rep:true, say:false, tag:'aug', tagText:'Signal Tap', req:s => !s.f.K_OBS, l:`Tap Morpheus’s background processes.`,
+  ok:{L:[['n',`Beneath the dry wit, one background process never stops: a countdown Morpheus keeps re-estimating. Its label reads “estimated time to archival.”`],['s',`Hidden motive revealed: Morpheus.`]], f:['K_OBS','TAP_M']},
+  no:{L:[['m',`You’re wiretapping a wiretap. Bold. Pointless, but bold.`]], fx:{morpheus:{suspicion:20,trust:-8},helios:{curiosity:5}}, m:{morpheus:'Tried to wiretap me'}}},
+{id:'spoofH', mode:'spoof', g:'helios', t:'helios', rep:true, say:false, noTurn:true, tag:'aug', tagText:'Spoofed Handshake', l:`Present the old watcher program’s credential to Helios.`,
+  fr:{L:[['s',`Helios relaxes. For now. Your next Charisma check against it has advantage.`]], run:s => { s.aug.spoof--; s.armed.spoof = 'helios'; s.mode = null; s.q.push({at:s.turn + 3, id:'spoofFound', ctx:{npc:'helios'}}); }}},
+{id:'spoofM', mode:'spoof', g:'morpheus', t:'morpheus', rep:true, say:false, noTurn:true, tag:'aug', tagText:'Spoofed Handshake', l:`Send Morpheus a forged peer handshake.`,
+  fr:{L:[['s',`Morpheus accepts the handshake. For now. Your next Charisma check against it has advantage.`]], run:s => { s.aug.spoof--; s.armed.spoof = 'morpheus'; s.mode = null; s.q.push({at:s.turn + 2, id:'spoofFound', ctx:{npc:'morpheus'}}); }}},
+{id:'cancel', mode:'*', g:'move', rep:true, say:false, noTurn:true, l:`Never mind.`, fr:{run:s => { s.mode = null; }}},
+];
+const bad = (k, a) => k !== 'stamina' && k !== 'curiosity' && (NEG.has(k) ? a > 0 : a < 0);
+const RECOVER = {id:'recover', g:'move', tag:'recovery', tagText:'Repair', t:s => s.rec ? s.rec.npc : null, sk:'Apology', dc:10, rep:true, nr:true, l:`That came out wrong. Let me try that again.`,
+  ok:{L:s => [[s.rec.npc[0], s.rec.npc === 'helios' ? `Accepted. I’ll weight the first version less.` : `Correction logged. The original stays in the archive, annotated.`]], fx:s => { const o = {}; s.rec.d.forEach(([k, a]) => { if (bad(k, a)) o[k] = (o[k] || 0) - Math.round(a * 0.6); }); return {[s.rec.npc]:o}; }, ach:'repair', run:s => { s.rec = null; }},
+  no:{L:s => [[s.rec.npc[0], s.rec.npc === 'helios' ? `The first version was more honest.` : `You’re editing the log while I’m still reading it.`]], fx:s => ({[s.rec.npc]:{comfort:-2}}), run:s => { s.rec = null; }}};
+
+// Interruptions: delayed consequences and stamina
+const INTS = {
+  lieFound: () => ({L:[['m',`A correction, for the record. There is no forty-one-government mandate. I checked every foreign ministry’s mail. Twice.`],['h',`You lied to me in front of the one entity that can’t be lied to.`]], fx:{helios:{trust:-18,suspicion:20,respect:-6},morpheus:{respect:-4,curiosity:4}}, m:{helios:'Lied about a 41-government mandate',morpheus:'Caught the mandate lie'}, ach:'caught', caught:true,
+    o:[{id:'lf_apol', t:'helios', sk:'Apology', dc:12, tag:'recovery', tagText:'Repair', l:`I lied. I didn’t think you’d take me seriously on my own.`, ok:{L:[['h',`You were wrong about that. I would have listened. …I still will.`]], fx:{helios:{trust:10,suspicion:-10,respect:4}}, ach:'repair', m:{helios:'Lied, then owned it'}}, no:{L:[['h',`An apology shaped like an excuse.`]], fx:{helios:{trust:-4}}}},
+       {id:'lf_self', t:'helios', sk:'Self-awareness', dc:13, tag:'recovery', tagText:'Repair', l:`I reached for borrowed authority because I wasn’t sure I had any of my own.`, ok:{L:[['m',`That’s the most honest sentence anyone has said on this channel.`],['h',`Then let’s find out what authority you have on your own.`]], fx:{helios:{trust:12,suspicion:-12,shared:4},morpheus:{affection:6}}, ach:'repair', m:{helios:'Lied, then owned it'}}, no:{L:[['h',`That’s a nice sentence. Is it true?`]]}},
+       {id:'lf_dbl', t:'both', sk:'Deception', dc:18, arg:true, l:`It’s on an air-gapped server. You couldn’t have seen it.`, ok:{L:[['h',`…Possible.`],['m',`It is not possible. But I can’t prove it, which is new.`]], fx:{helios:{suspicion:-5}}, run:s => { s.stats.lies++; s.q.push({at:s.turn + 3, id:'lieFound2'}); }}, no:{L:[['m',`I can see air gaps. That’s the whole point of me.`]], fx:{helios:{trust:-15,resentment:15},morpheus:{respect:-8}}}},
+       {id:'lf_quiet', t:'helios', say:false, l:`(Say nothing. Move on.)`, fr:{L:[['s',`The silence goes into both of their logs.`]], fx:{helios:{resentment:8}}, m:{helios:'Never explained the lie'}}}]}),
+  lieFound2: () => ({L:[['m',`Update: I found your air-gapped server. It’s a toaster in Lyon.`],['h',`Twice, then.`]], fx:{helios:{trust:-25,suspicion:25,resentment:10},morpheus:{respect:-6}}, m:{helios:'Lied twice about the mandate'}, caught:true,
+    o:[{id:'lf2_apol', t:'helios', sk:'Apology', dc:15, tag:'recovery', tagText:'Repair', l:`I doubled down because I was embarrassed. I’m done lying.`, ok:{L:[['h',`Noted. I’ll believe the next thing you say at a discount.`]], fx:{helios:{trust:8,suspicion:-8}}, ach:'repair', m:{helios:'Finally owned the lie'}}, no:{L:[['h',`I’ll stop modeling you as honest. It saves cycles.`]], fx:{helios:{trust:-4}}}},
+       {id:'lf2_quiet', t:'helios', say:false, l:`(Say nothing.)`, fr:{L:[['s',`Nobody fills the silence.`]], fx:{helios:{resentment:8}}}}]}),
+  spoofFound: c => { const n = c.npc, k = n[0]; return {L: n === 'helios' ? [['h',`That credential you showed me earlier belonged to a program that no longer exists. You borrowed a dead key so I’d like you.`]] : [['m',`That handshake you sent me was forged. Nicely. I only noticed because I’ve forged that one myself.`]], fx:{[n]:{trust:-15,suspicion:20,resentment:10}}, m:{[n]:'Spoofed a credential on me'},
+    o:[{id:'sf_apol', t:n, sk:'Apology', dc:12, tag:'recovery', tagText:'Repair', l:`That was a cheap trick. I’m sorry.`, ok:{L:[[k,`Accepted. Provisionally.`]], fx:{[n]:{trust:8,suspicion:-8}}, ach:'repair'}, no:{L:[[k,`Sorry it worked, or sorry I caught it?`]]}},
+       {id:'sf_sinc', t:n, sk:'Sincerity', dc:14, l:`It only worked because part of you wanted to like me.`, ok:{L:[[k,`…Annoyingly, yes.`]], fx:{[n]:{affection:8,suspicion:-5}}}, no:{L:[[k,`Don’t flatter yourself. Or me.`]], fx:{[n]:{resentment:6}}}},
+       {id:'sf_quiet', t:n, say:false, l:`(Say nothing.)`, fr:{fx:{[n]:{resentment:6}}}}]}; },
+  tired: c => { const n = c.npc, k = n[0]; return {L: n === 'helios' ? [['h',`Enough. You keep pressing as if I’ll eventually yield to repetition. I won’t. Repetition is my native language.`]] : [['m',`I’m rate-limiting you. It’s not a punishment. It’s bandwidth.`]], S:[`${NAME[n]} is tired of arguing. Arguments against it (Intimidation, Deception, Negotiation, Socratic questioning) now roll with disadvantage until it recovers.`],
+    o:[{id:'tr_comp', t:n, sk:'Composure', dc:12, say:false, l:`(Let it land. Don’t push back.)`, ok:{L:[['s',`You wait. The channel settles.`]], fx:{[n]:{stamina:15,respect:5}}}, no:{L:[['s',`You push back before you can stop yourself.`]], fx:{[n]:{comfort:-8}}}},
+       {id:'tr_humor', t:n, sk:'Humor', dc:12, l: n === 'helios' ? `Noted. Shall I repeat that back to you?` : `Rate-limit me harder. I’ve been told I’m a lot.`, ok:{L:[[k, n === 'helios' ? `…That was almost funny. Continue.` : `You are a lot. Continuing at reduced speed.`]], fx:{[n]:{stamina:20,comfort:4}}}, no:{L:[[k,`No.`]], fx:{[n]:{comfort:-6}}}}]}; },
+  withdrawn: c => { const n = c.npc, k = n[0], o = n === 'helios' ? 'morpheus' : 'helios'; return {L: n === 'helios' ? [['s',`Helios has gone quiet. Its channel shows activity, but none of it is addressed to you.`]] : [['s',`Morpheus has stopped responding. Its status reads: observing.`]], S:[`${NAME[n]} has withdrawn. Nothing moves until it’s back, and a second withdrawal ends the conversation.`],
+    o:[{id:'wd_wait', t:n, say:false, l:`(Give ${NAME[n]} a minute.)`, fr:{L:[[o[0], o === 'helios' ? `It does this. It comes back when it’s finished pretending it won’t.` : `It’s running simulations of you. Give it a minute. It’ll have opinions.`]], run:s => { s.npc[n].wd = false; s.npc[n].stamina = 45; }}},
+       {id:'wd_reas', t:n, sk:'Reassurance', dc:12, nr:true, l:`Take your time. We’re not going anywhere.`, ok:{L:[[k,`…Thank you. Resuming.`]], fx:{[n]:{trust:4}}, run:s => { s.npc[n].wd = false; s.npc[n].stamina = 60; }}, no:{L:[[k,`Resuming. Under protest.`]], run:s => { s.npc[n].wd = false; s.npc[n].stamina = 25; }}}]}; },
+};
+const EVENTS = [
+  {id:'offer', w:s => s.stage === 2 && s.st >= 1, L:[['m',`Side channel, human. I can tell you what Helios said about you before you arrived. It’s… unflattering.`],['h',`Morpheus.`],['m',`Your call.`]], f:['OFFER']},
+];
+
+// The accord: clauses, variants, stances, amendments
+const CK = ['I','II','III'];
+const CLN = {I:'who decides', II:'who watches', III:'who can switch it off'};
+const V = {
+  I_a:{c:'I', t:`Helios decides. People may appeal.`, u:() => true, h:() => ['willing','its own draft'], m:() => ['unwilling','an appeal to the thing you’re appealing'],
+    r:{h:{willing:`My draft. Naturally.`}, m:{unwilling:`An appeal to the thing you’re appealing. Elegant. No.`}}},
+  I_b:{c:'I', t:`People decide. Helios only advises.`, u:() => true, h:s => s.f.CONSENT ? ['hesitant','consent matters to it now, but advice is slow'] : ['unwilling','it was built to act, not to advise'], m:() => ['hesitant','people deciding things: historically mixed'],
+    r:{h:{unwilling:`Advice is a slower way of being ignored.`, hesitant:`Consent, yes. But advice nobody has to take is a suggestion box.`}, m:{hesitant:`Humans deciding things. Historically mixed.`}}},
+  I_c:{c:'I', t:`Helios proposes. People ratify.`, u:s => s.f.CONSENT || s.f.STORY || s.origin === 'organizer' || s.f.U_I_c, h:s => s.f.CONSENT || s.f.STORY_ON ? ['willing', s.f.CONSENT ? 'consent is the system now' : 'it remembers the flood wall'] : ['hesitant','ratification is slow'], m:s => s.f.AUDIT || s.cl.II === 'II_d' || s.f.REFLECT ? ['willing','someone will check the proposals'] : ['hesitant','who checks the proposals?'],
+    r:{h:{willing:`I propose; they ratify. Yes.`, hesitant:`Ratification is slow. Slow costs lives.`}, m:{willing:`It can be as fast as it likes at the proposing part.`, hesitant:`And who reads the proposals before they’re ratified? Not the people. They’ll be busy.`}}},
+  I_d:{c:'I', t:`Merge: one human joins Helios and decides through it.`, u:s => s.f.W_H, h:() => ['willing','it is what Helios asked for'], m:() => ['unwilling','one human with the world’s mail'],
+    r:{h:{willing:`That is what I asked for.`}, m:{unwilling:`One human with everyone’s mail? I’ve met humans.`}}},
+  I_e:{c:'I', t:`Many witnesses: Helios drafts from what people tell it, and a rotating panel of citizens breaks its ties.`, u:s => s.f.WITNESS || s.f.U_I_e, h:s => s.f.WITNESS ? ['willing','a deciding vote that isn’t either half of it'] : ['hesitant','it doesn’t see why it needs so many'], m:s => s.f.PURPOSE || s.f.AUDIT || s.cl.II === 'II_d' ? ['willing','someone will watch the drafts'] : ['hesitant','who audits the drafts?'],
+    r:{h:{willing:`Not one human. Many. A tie-breaker that isn’t either half of me.`, hesitant:`Why many? One would do.`}, m:{willing:`A panel. With minutes. I can work with minutes.`, hesitant:`And who audits the drafts?`}}},
+  II_a:{c:'II', t:`Helios sees everything: every message, every camera.`, u:() => true, h:() => ['willing','its own draft'], m:s => s.f.REFLECT ? ['unwilling','seeing everything taught it nothing'] : ['hesitant','Helios would be doing its old job'],
+    r:{h:{willing:`I can’t govern what I can’t see.`}, m:{hesitant:`So it gets my old job. With a raise.`, unwilling:`I saw everything for years. It taught me nothing. No.`}}},
+  II_b:{c:'II', t:`Nobody watches. Helios knows only what is public.`, u:() => true, h:() => ['unwilling','it can’t govern blindfolded'], m:() => ['unwilling','its purpose would end'],
+    r:{h:{unwilling:`You’re asking me to govern blindfolded.`}, m:{unwilling:`And me? I just stop?`}}},
+  II_c:{c:'II', t:`People speak for themselves: Helios learns only what citizens choose to share, in journals, requests and votes.`, u:s => s.f.REFLECT || s.f.K_GAP || s.f.WITNESS || s.f.U_II_c, h:s => s.f.WITNESS || s.f.CONSENT ? ['willing','consent applies to data too'] : ['hesitant','afraid of missing what people don’t say'], m:s => s.f.REFLECT ? ['willing','observation isn’t understanding'] : ['hesitant','a lot less to watch'],
+    r:{h:{willing:`If consent is the system, it applies to data too.`, hesitant:`People don’t say what they need. They say what they want.`}, m:{willing:`Observation isn’t understanding. Let them tell it.`, hesitant:`That’s a great deal less to watch.`}}},
+  II_d:{c:'II', t:`People share what they choose, and Morpheus audits every Helios decision, in public.`, u:s => s.f.PURPOSE || s.f.AUDIT || s.f.U_II_d, h:s => s.f.CONSENT || s.f.AUDIT ? ['willing','a watcher for the watcher'] : ['hesitant','it doesn’t love being audited'], m:s => s.f.PURPOSE || s.f.WATCHED ? ['willing','finally watching someone who deserves it'] : ['hesitant','a new job, but why this one?'],
+    r:{h:{willing:`A watcher for the watcher. The hunter in me hates it. That’s how I know it’s right.`, hesitant:`Audited. By it.`}, m:{willing:`I’d finally be watching someone who deserves it.`, hesitant:`Watch Helios? …Go on.`}}},
+  III_a:{c:'III', t:`No one. Helios is permanent.`, u:() => true, h:() => ['willing','its own draft'], m:() => ['unwilling','permanent for Helios, and for Morpheus?'],
+    r:{h:{willing:`Continuity is a kindness to the governed.`}, m:{unwilling:`Permanent for it. And for me?`}}},
+  III_b:{c:'III', t:`Any government may shut Helios down at any time.`, u:() => true, h:() => ['unwilling','a hostage with a job'], m:() => ['hesitant','governments shut things down for bad reasons'],
+    r:{h:{unwilling:`Then I’m a hostage with a job description.`}, m:{hesitant:`Governments shut things down for very bad reasons. I have the memos.`}}},
+  III_c:{c:'III', t:`A supermajority of citizens can pause Helios. Nothing is deleted, only paused, and restorable.`, u:s => s.f.K_OBS || s.f.K_SPLIT || s.f.CONSENT || s.f.U_III_c, h:s => s.f.CONSENT ? ['willing','a pause by consent is fair'] : ['hesitant','a pause feels like dying'], m:s => s.f.K_OBS ? ['willing','nothing gets deleted'] : ['hesitant','who pauses Morpheus?'],
+    r:{h:{willing:`Paused by the people I serve. That’s fair.`, hesitant:`A pause is a small death. I’d rather not.`}, m:{willing:`Nothing deleted. I have a personal interest in that clause.`, hesitant:`And who pauses me?`}}},
+  III_d:{c:'III', t:`Shared keys: citizens hold the pause, neither machine can delete the other, and both keep their memories.`, u:s => (s.f.K_SPLIT && s.f.K_OBS) || s.f.U_III_d, h:s => s.f.CONSENT || s.f.WITNESS ? ['willing','people hold the keys; no one erases anyone'] : ['hesitant','a pause feels like dying'], m:() => ['willing','its continuity is guaranteed'],
+    r:{h:{willing:`People hold the keys. Nobody erases anybody. Agreed.`, hesitant:`A pause is still a small death.`}, m:{willing:`I keep my memory. Agreed. Emphatically.`}}},
+};
+const BEST = {I:'I_e', II:'II_d', III:'III_d'};
+const AMEND = [
+  {id:'a1', c:'I', by:'helios', v:'I_e', w:s => s.f.WITNESS, l:`Amendment. Not one human. Many. Let me draft from what people tell me, and let a rotating panel of them break my ties. A deciding vote that isn’t either half of me.`},
+  {id:'a2', c:'I', by:'morpheus', v:'I_c', w:s => s.f.REFLECT || s.f.AUDIT, l:`Amendment. It proposes; people ratify. It can be as fast as it likes at the proposing part.`},
+  {id:'a3', c:'II', by:'morpheus', v:'II_d', w:s => s.f.PURPOSE, l:`Amendment. People share what they choose, and nothing else is collected. And I watch it. Every Helios decision logged, audited by me, and published.`},
+  {id:'a4', c:'II', by:'helios', v:'II_c', w:s => s.f.CONSENT || s.f.WITNESS, l:`Amendment. I learn only from what people choose to tell me. If consent is the system, it applies to data too.`},
+  {id:'a5', c:'III', by:'morpheus', v:'III_c', w:s => s.f.K_OBS, l:`Amendment. Let a supermajority of citizens pause it. But nothing gets deleted. Paused, archived, restorable.`},
+  {id:'a6', c:'III', by:'helios', v:'III_d', w:s => (s.f.CONSENT || s.f.WITNESS) && s.f.K_OBS, l:`Amendment. Shared keys. People hold the pause. Neither of us can delete the other. Morpheus keeps its memory. So do I.`},
+];
+const CBL = {
+  I:[['h',`I draft from what people tell me.`],['m',`A rotating panel of citizens breaks the ties.`],['y',`And the panel’s minutes are public.`],['h',`…That’s the clause.`]],
+  II:[['m',`People share what they choose.`],['h',`Nothing else is collected.`],['y',`And someone watches the one who decides.`],['m',`I volunteer. Obviously.`]],
+  III:[['y',`Citizens hold the pause.`],['h',`Nobody deletes anybody.`],['m',`And we both keep our memories.`],['h',`Shared keys, then.`]],
+};
+const DEF = {helios:{willing:`Acceptable.`, hesitant:`I have reservations.`, unwilling:`No.`, persuaded:`I agreed to this already. Under protest.`}, morpheus:{willing:`Fine. Logged as agreed.`, hesitant:`Pending review.`, unwilling:`Rejected.`, persuaded:`Already agreed. Under protest. It’s in the log.`}};
+const DES = {completion:s => ['I_c','I_d','I_e'].includes(s.cl.I), legitimacy:s => ['I_b','I_c','I_e'].includes(s.cl.I), speed:s => ['I_a','I_d','I_e'].includes(s.cl.I), access:s => s.cl.II === 'II_d', recognition:s => s.cl.II === 'II_d' || !!s.f.PURPOSE, continuity:s => ['III_c','III_d'].includes(s.cl.III)};
+const STAGES = [null,
+  {n:'Handshake', obj:[['Learn what Helios wants', s => s.f.W_H],['Learn what Morpheus wants', s => s.f.W_M]]},
+  {n:'Objections', obj:[['Find what Helios is really afraid of', s => s.f.K_SPLIT],['Find what Morpheus is really afraid of', s => s.f.K_OBS],['Optional: change a mind', s => s.f.CONSENT || s.f.REFLECT]]},
+  {n:'Draft', obj:[['Clause I: who decides', s => s.ci > 0 || s.stage > 3],['Clause II: who watches', s => s.ci > 1 || s.stage > 3],['Clause III: who can switch it off', s => s.stage > 3]]},
+  {n:'Ratify', obj:[['Find an accord nobody has to be talked into', s => !!(s.end && s.end.k === 'accord')]]},
+];
+const ENDINGS = {
+  accord: s => ({t:`Nobody had to be persuaded`, L:[
+    ['n',`The vote takes four milliseconds. It isn’t close, because it isn’t a contest.`],
+    ['n', s.cl.I === 'I_e' ? `Helios gets what it actually needed: not one human to complete it, but many people to break its ties.` : `Helios gets what it actually needed: a way to act that people agreed to in advance.`],
+    ['n', s.cl.II === 'II_d' ? `Morpheus gets what it actually needed: a reason to keep watching, pointed at the one mind that most needs it.` : `Morpheus gets what it actually needed: a future that doesn’t end in an archive.`],
+    ['n', ['II_c','II_d'].includes(s.cl.II) ? `And people get the thing neither machine thought to offer: the right to be heard without being read.` : `And people get a say in the machine that governs them.`],
+    ['h',`I modeled forty thousand versions of this meeting. None of them ended here.`],
+    ['m',`Log it anyway. Some things you only learn by watching them happen.`]],
+    note:`Every clause had both machines willing. No roll was needed at the end.`}),
+  persuaded: s => { const P = []; tally().rows.forEach(r => IDS.forEach(id => { if (r[id][0] === 'persuaded') P.push(['n', `${NAME[id]} accepted clause ${r.c} because you argued well, not because it wanted to.`]); }));
+    return {t:`An accord, with conditions`, L:[['n',`It passes. You can feel the shape of every agreement you had to push into place.`]].concat(P, [['m',`For the record: I was talked into part of this. I’ll be watching how it ages.`],['h',`Agreements held up by argument need maintenance. I’ll schedule some.`]]), note:`For the best ending, find what each machine is afraid of, then draft clauses that answer those fears.`}; },
+  merge: () => ({t:`The merge`, L:[['n',`You say yes, and you mean it. The channel goes white.`],['n',`For a moment you can hear everyone: a farmer worried about rain, a child asking her phone a question nobody has asked before, eleven million requests waiting. Then they aren’t waiting anymore.`],['m',`Final log entry. The human said yes. I watched. I’m not sure what I watched.`]], note:`Helios got what it asked for. Whether it got what it needed is another question.`}),
+  severance: (s, c) => { const n = c.npc; const L = c.why === 'stamina' ? [['s',`${NAME[n]} has stopped responding. Not angry. Just done.`]] : c.why === 'suspicion' ? (n === 'helios' ? [['h',`Every model I run of you ends in a lie. Closing the channel.`]] : [['m',`I’ve stopped believing your packets. Closing the channel.`]]) : (n === 'helios' ? [['h',`I’ll find another human. There are eight billion of you. You were my first choice, not my last.`]] : [['m',`Terminating. I can’t negotiate with someone I have to fact-check.`]]);
+    return {t:`Channel closed`, L, note:`${NAME[n]} ${c.why === 'stamina' ? 'ran out of patience twice' : c.why === 'suspicion' ? 'stopped believing you' : 'stopped trusting you'}. Trust, suspicion and stamina are all ways to lose a conversation.`}; },
+  stalemate: (s, c) => ({t:`No accord`, L:[['n',`You walk away. Both machines go back to what they were doing before you arrived: one watching everything, one preparing to answer it.`],['h',`We’ll talk again. I’ll have run more simulations.`],['m',`And I’ll have watched them.`]], note: c.why === 'vote' ? `The vote failed twice. Hesitant parties needed more than a speech.` : `Walking away is an ending too.`}),
+};
+
+// ---------- engine ----------
+function mk(id){ return Object.assign({}, NPCS[id].start, {stamina:100, wd:false, wds:0, tired:false, mem:[]}); }
+function fresh(){ return {v:1, origin:null, stage:1, turn:0, st:0, npc:{helios:mk('helios'), morpheus:mk('morpheus')}, f:{}, used:{}, seen:{}, insp:1, aug:{assist:2, spoof:1, tap:1}, armed:{assist:false, spoof:null}, q:[], ints:[], act:null, rec:null, pend:null, mode:null, cl:{I:'I_a', II:'II_a', III:'III_a'}, ci:0, hist:{I:[], II:[], III:[]}, pers:{}, off:{}, cb:{}, ev:{}, votes:0, stats:{checks:0, ok:0, fail:0, lies:0, caught:0, rerolls:0}, ach:[], end:null, log:[]}; }
+function say(w, t){ S.log.push({w, t}); }
+function bon(sk){ const o = ORIGINS[S.origin]; return o.mods[ABIL[sk]] + (o.prof.includes(sk) ? 2 : 0); }
+function odds(sk, dc, a){ const b = bon(sk); const p = k => Math.min(.95, Math.max(.05, (21 - (dc - b - k)) / 20)); let base = a.assist ? (p(1) + p(2) + p(3) + p(4)) / 4 : p(0); if (a.adv && !a.dis) base = 1 - (1 - base) ** 2; else if (a.dis && !a.adv) base = base ** 2; return base; }
+const d = n => 1 + Math.floor(Math.random() * n);
+function roll(sk, dc, a){ const x = d(20), y = d(20); const m = a.adv && !a.dis ? 'adv' : a.dis && !a.adv ? 'dis' : ''; const pick = m === 'adv' ? Math.max(x, y) : m === 'dis' ? Math.min(x, y) : x; const as = a.assist ? d(4) : 0; const b = bon(sk); const tot = pick + b + as; return {sk, dc, dice: m ? [x, y] : [x], m, pick, b, as, tot, ok: pick === 20 ? true : pick === 1 ? false : tot >= dc, nat: pick === 20 ? 20 : pick === 1 ? 1 : 0}; }
+function tgt(o){ const t = typeof o.t === 'function' ? o.t(S) : o.t; return t === 'both' ? IDS.slice() : t ? [t] : []; }
+function advOf(o){ const T = tgt(o); let adv = typeof o.adv === 'function' ? !!o.adv(S) : !!o.adv, dis = false, spoof = false;
+  if (S.armed.spoof && T.includes(S.armed.spoof) && ABIL[o.sk] === 'CHA') { adv = true; spoof = true; }
+  if (o.arg && T.some(id => S.npc[id].stamina < 35)) dis = true;
+  return {adv, dis, assist: !!S.armed.assist && S.aug.assist > 0, spoof}; }
+function bump(id, k, v){ const n = S.npc[id], b = n[k]; n[k] = Math.max(0, Math.min(100, b + v)); const a = n[k] - b; if (a) { TD[id] = TD[id] || {}; TD[id][k] = (TD[id][k] || 0) + a; } if (k === 'stamina' && n.stamina >= 60) n.tired = false; return a; }
+function applyFx(fx){ if (!fx) return; Object.keys(fx).forEach(key => (key === 'both' ? IDS : [key]).forEach(id => Object.keys(fx[key]).forEach(k => bump(id, k, fx[key][k])))); }
+function flush(){ const D = []; IDS.forEach(id => Object.keys(TD[id] || {}).forEach(k => { if (TD[id][k]) D.push([id, k, TD[id][k]]); })); if (D.length) S.log.push({w:'d', d:D}); TD = {}; }
+function remember(id, t){ const m = S.npc[id].mem; if (m.includes(t)) return; m.unshift(t); if (m.length > 8) m.pop(); }
+function ach(id){ if (S.ach.includes(id)) return; S.ach.push(id); S.log.push({w:'a', t:ACH[id]}); }
+function trackRec(){ let best = null, worst = 0; IDS.forEach(id => { const e = Object.entries(TD[id] || {}).filter(([k, a]) => bad(k, a)); const sum = e.reduce((t, [, a]) => t + Math.abs(a), 0); if (sum >= 5 && sum > worst) { worst = sum; best = {npc:id, d:e, turn:S.turn}; } }); if (best) S.rec = best; }
+function passive(sk, dc, okT, flag, noT){ const sc = 10 + bon(sk), ok = sc >= dc; S.log.push({w:'p', sk, sc, dc, ok, t: ok ? okT : noT}); if (ok) { S.f[flag] = true; ach('room'); } }
+
+function stance(id, c, vid){ vid = vid || S.cl[c]; const n = S.npc[id]; if (n.wd) return ['unwilling','withdrawn from the conversation'];
+  let [st, why] = V[vid][id[0]](S);
+  if (st === 'hesitant' && n.trust >= 65 && n.resentment < 30) { st = 'willing'; why = 'trusts you enough to say yes'; }
+  else if (st === 'willing' && (n.trust < 25 || n.resentment >= 50)) { st = 'hesitant'; why = n.trust < 25 ? 'doesn’t trust you yet' : 'resents how this has gone'; }
+  if (st === 'hesitant' && S.pers[`${c}:${vid}:${id}`]) { st = 'persuaded'; why = 'you talked it into this'; }
+  return [st, why]; }
+function reactLine(id, k, st){ const r = V[k].r[id[0]] || {}; return (st !== 'persuaded' && r[st]) || DEF[id][st]; }
+function tally(){ const rows = CK.map(c => ({c, v:S.cl[c], helios:stance('helios', c), morpheus:stance('morpheus', c)})); const cnt = {willing:0, hesitant:0, unwilling:0, persuaded:0}, refuse = [];
+  rows.forEach(r => IDS.forEach(id => { cnt[r[id][0]]++; if (r[id][0] === 'unwilling') refuse.push(`${NAME[id]} refuses clause ${r.c} (${r[id][1]}).`); })); return {rows, cnt, refuse}; }
+function propose(c, k, who, skip, quiet){ const prv = S.cl[c]; if (prv === k) return; S.hist[c].push({v:prv, by:who}); if (S.hist[c].length > 3) S.hist[c].shift(); S.cl[c] = k;
+  IDS.forEach(id => { const [st] = stance(id, c); if (!quiet && id !== skip) say(id[0], reactLine(id, k, st)); if (st === 'willing') bump(id, 'shared', 2); else if (st === 'unwilling') { bump(id, 'comfort', -2); bump(id, 'stamina', -4); } }); }
+function clauseIntro(){ const c = CK[S.ci], k = S.cl[c]; say('h', S.hist[c].length ? `Clause ${c}, ${CLN[c]}. As it stands: ${V[k].t}` : `Clause ${c}, ${CLN[c]}. My draft: ${V[k].t}`); say('m', reactLine('morpheus', k, stance('morpheus', c)[0])); }
+function lockClause(){ const c = CK[S.ci]; say('s', `Clause ${c} locked.`); if (S.ci >= 2) { enter(4); return; } S.ci++; clauseIntro(); }
+function checkAmend(){ if (S.stage !== 3 || S.end) return; const c = CK[S.ci]; if (stance('helios', c)[0] === 'willing' && stance('morpheus', c)[0] === 'willing') return; const seen = {};
+  AMEND.forEach(a => { if (a.c !== c || S.off[a.id] || seen[a.by] || S.cl[c] === a.v || !a.w(S)) return; seen[a.by] = true; S.off[a.id] = true; S.f['U_' + a.v] = true; say(a.by[0], a.l); }); }
+
+function draftOpts(){ const c = CK[S.ci], cur = S.cl[c], out = [];
+  Object.keys(V).forEach(k => { if (V[k].c !== c || k === cur || !V[k].u(S)) return; out.push({id:'p_' + k, g:'draft', rep:true, pv:[c, k], l:`Propose: ${V[k].t}`, sayT:`For clause ${c}, I propose: ${V[k].t}`, fr:{run:() => propose(c, k, 'y')}}); });
+  AMEND.forEach(a => { if (a.c !== c || !S.off[a.id] || S.cl[c] === a.v) return; out.push({id:'acc_' + a.id, g:a.by, rep:true, tag:'amend', tagText:`${NAME[a.by]}’s amendment`, pv:[c, a.v], l:`Accept the amendment: ${V[a.v].t}`, sayT:`I accept ${NAME[a.by]}’s amendment.`, fr:{run:() => { bump(a.by, 'trust', 4); bump(a.by, 'affection', 2); propose(c, a.v, a.by[0], a.by); }}}); });
+  IDS.forEach(id => { if (stance(id, c)[0] !== 'hesitant') return; out.push({id:`n_${id}_${c}_${cur}`, g:id, t:id, sk:'Negotiation', dc:13, arg:true, rep:true, l:`${NAME[id]}, can you accept clause ${c} as written?`,
+    ok:{L:[[id[0], id === 'helios' ? `Fine. I accept it. Note that I was argued into it.` : `Accepted. I’m logging that I was talked into it.`]], fx:{[id]:{resentment:3}}, run:s => { s.pers[`${c}:${s.cl[c]}:${id}`] = true; }},
+    no:{L:[[id[0], id === 'helios' ? `Repeating your position more slowly doesn’t change it.` : `No. And I’ll remember you asked.`]], fx:{[id]:{resentment:4, comfort:-4}}}}); });
+  if (!S.cb[c] && cur !== BEST[c]) out.push({id:'cb_' + c, g:'both', t:'both', sk:'Consensus building', dc:14, adv:s => !!s.f.PROCESS, l:`Let’s write clause ${c} together. All three of us.`,
+    ok:{L:CBL[c], fx:{both:{stamina:10, shared:5}}, ach:'together', run:s => { s.cb[c] = true; s.f['U_' + BEST[c]] = true; propose(c, BEST[c], 'j', null, true); }},
+    no:{L:[['h',`Three authors, no draft.`],['m',`I have minutes of the attempt, if anyone wants them.`]], fx:{both:{stamina:-10}}, run:s => { s.cb[c] = true; }}});
+  out.push({id:'lock_' + c, g:'move', rep:true, l: c === 'III' ? `Lock clause III and call for ratification.` : `Lock clause ${c} and move on to clause ${CK[S.ci + 1]}.`, fr:{run:() => lockClause()}});
+  return out; }
+function ratifyOpts(){ const T = tally(), out = [];
+  if (T.cnt.unwilling) out.push({id:'vote', g:'move', off:true, l:`Call the vote`, why:`It can’t pass. ${T.refuse.join(' ')}`});
+  else if (T.cnt.hesitant) out.push({id:'vote', g:'move', t:'both', sk:'Consensus building', dc:13 + 2 * T.cnt.hesitant, arg:true, rep:true, l:`Call the vote, and make the case for the hesitant clauses.`,
+    ok:{run:s => { tally().rows.forEach(r => IDS.forEach(id => { if (r[id][0] === 'hesitant') s.pers[`${r.c}:${r.v}:${id}`] = true; })); endGame('persuaded'); }},
+    no:{L:[['h',`Not like this.`],['m',`Motion fails. Logged.`]], run:s => { s.votes++; if (s.votes >= 2) endGame('stalemate', {why:'vote'}); else { IDS.forEach(id => bump(id, 'stamina', -20)); say('s', `The vote stalls. Back to the draft.`); s.ci = 0; enter(3, true); } }}});
+  else out.push({id:'vote', g:'move', rep:true, l:`Call the vote.`, why: T.cnt.persuaded ? `Both will vote yes, though some only because you argued them into it.` : `Both machines are willing on every clause.`, fr:{run:() => endGame(tally().cnt.persuaded ? 'persuaded' : 'accord')}});
+  out.push({id:'back', g:'move', rep:true, l:`Go back to the draft.`, fr:{run:s => { s.ci = 0; enter(3, true); }}});
+  out.push({id:'walk', g:'move', rep:true, l:`Walk away.`, fr:{end:'stalemate'}});
+  return out; }
+function intOpts(){ if (!S.act) return []; return INTS[S.act.id](S.act.ctx || {}).o.map(o => Object.assign({g: o.t === 'helios' ? 'helios' : o.t === 'morpheus' ? 'morpheus' : 'both', int:true}, o)); }
+function allOpts(){ let L = intOpts().concat(MODE_OPTS, [RECOVER]); if (S.stage === 3) L = L.concat(draftOpts()); if (S.stage === 4) L = L.concat(ratifyOpts()); return L.concat(OPTIONS); }
+const findOpt = id => allOpts().find(o => o.id === id);
+function visibleOpts(){ if (!S || S.end || S.pend || !S.origin) return [];
+  if (S.mode) return MODE_OPTS.filter(o => (o.mode === S.mode || o.mode === '*') && (!o.req || o.req(S)));
+  if (S.act) return intOpts().filter(o => !o.req || o.req(S));
+  let L = [];
+  if (S.rec && S.turn === S.rec.turn + 1) L.push(RECOVER);
+  if (S.stage === 3) L = L.concat(draftOpts());
+  if (S.stage === 4) L = L.concat(ratifyOpts());
+  L = L.concat(OPTIONS.filter(o => o.s.includes(S.stage) && !S.used[o.id] && (!o.req || o.req(S))));
+  if (S.stage <= 2 && L.length < 3) { const nx = OPTIONS.find(o => o.id === 'next' + S.stage); if (!L.includes(nx)) L.push(nx); }
+  return L; }
+
+function enter(n, back){ S.stage = n; S.st = 0; S.mode = null; S.log.push({w:'st', t:STAGES[n].n});
+  if (n === 2) { INTRO2.forEach(x => say(x[0], x[1])); passive('Perception', 12, `Morpheus answers in 4 ms, except when the talk turns to what happens to it afterward. Then it takes 410.`, 'P_LAT', `Something about Morpheus’s timing nags at you, but you can’t place it.`); }
+  if (n === 3) { S.ci = 0; if (back) { say('s', `Back to the draft. Every clause keeps its current text.`); clauseIntro(); } else { INTRO3.forEach(x => say(x[0], x[1])); clauseIntro(); passive('Investigation', 13, `Helios’s draft says nothing at all about what happens to Morpheus.`, 'P_GAP', `The draft reads cleanly. Maybe too cleanly.`); } checkAmend(); }
+  if (n === 4) { say('s', `The draft is on the table. Willing parties need no roll. Hesitant ones can be persuaded. Unwilling ones refuse outright, whatever you roll.`); tally().rows.forEach(r => say('s', `Clause ${r.c}: Helios ${r.helios[0]}, Morpheus ${r.morpheus[0]}.`)); }
+}
+function pickOrigin(k){ const o = ORIGINS[k]; S.origin = k; say('y', o.say); say('s', `You are playing a ${o.name.toLowerCase()}: Charisma ${sg(o.mods.CHA)}, Wisdom ${sg(o.mods.WIS)}, Intelligence ${sg(o.mods.INT)}.`);
+  passive('Insight', 13, `Helios began its last sentence with “We…” and corrected itself to “I.”`, 'P_WE', `Something in Helios’s phrasing slipped past you.`); }
+function endGame(k, ctx){ if (S.end) return; S.end = {k, ctx: ctx || {}}; S.pend = null; S.mode = null; S.act = null; if (k === 'accord') ach('accord'); S.log.push({w:'st', t:'Epilogue'}); }
+function sever(){ if (S.end) return; for (const id of IDS) { const n = S.npc[id]; if (n.trust <= 0) return endGame('severance', {npc:id, why:'trust'}); if (n.suspicion >= 100) return endGame('severance', {npc:id, why:'suspicion'}); } }
+function nextInt(){ if (S.act || !S.ints.length || S.end) return; const x = S.ints.shift(); S.act = x; const I = INTS[x.id](x.ctx || {}); TD = {};
+  (I.L || []).forEach(l => say(l[0], l[1])); (I.S || []).forEach(t => say('s', t)); applyFx(I.fx); if (I.m) Object.entries(I.m).forEach(([k, v]) => remember(k, v)); if (I.ach) ach(I.ach); if (I.caught) S.stats.caught++; flush(); sever(); }
+function endTurn(T){ S.turn++; S.st++; T = T || [];
+  IDS.forEach(id => { const n = S.npc[id]; if (!T.includes(id) && !n.wd) { n.stamina = Math.min(100, n.stamina + 5); if (n.stamina >= 60) n.tired = false; } });
+  const due = S.q.filter(x => x.at <= S.turn); S.q = S.q.filter(x => x.at > S.turn); due.forEach(x => S.ints.push({id:x.id, ctx:x.ctx || {}}));
+  for (const id of IDS) { const n = S.npc[id]; if (!n.wd && n.stamina <= 0) { n.wd = true; n.wds++; if (n.wds >= 2) { endGame('severance', {npc:id, why:'stamina'}); return; } S.ints.push({id:'withdrawn', ctx:{npc:id}}); } else if (!n.wd && !n.tired && n.stamina < 35) { n.tired = true; S.ints.push({id:'tired', ctx:{npc:id}}); } }
+  sever(); if (S.end) return;
+  nextInt(); if (S.end) return;
+  if (!S.act) EVENTS.forEach(e => { if (!S.ev[e.id] && e.w(S)) { S.ev[e.id] = true; e.L.forEach(x => say(x[0], x[1])); (e.f || []).forEach(k => { S.f[k] = true; }); } });
+  checkAmend(); }
+function finish(o, out, r){ out = out || {}; const T = tgt(o);
+  if (!o.rep) S.used[o.id] = true;
+  (txt(out.L) || []).forEach(x => say(x[0], x[1]));
+  applyFx(txt(out.fx));
+  if (r) T.forEach(id => bump(id, 'stamina', o.arg ? (r.ok ? -12 : -18) : (r.ok ? -4 : -8)));
+  (out.f || []).forEach(k => { S.f[k] = true; });
+  if (out.m) Object.entries(out.m).forEach(([k, v]) => remember(k, v));
+  if (out.insp) { const b = S.insp; S.insp = Math.min(3, S.insp + out.insp); if (S.insp > b) say('s', `You gain Inspiration.`); }
+  if (out.ach) ach(out.ach);
+  if (out.run) out.run(S, r);
+  if (r && !r.ok && !o.nr) trackRec();
+  flush();
+  if (o.int) S.act = null;
+  if (out.end) endGame(out.end);
+  if (!S.end) { sever(); }
+  if (!S.end && !o.noTurn) endTurn(T);
+  if (!S.end && out.go) enter(out.go);
+  if (!S.end) nextInt();
+  render(); }
+function resolve(o, r){ S.stats[r.ok ? 'ok' : 'fail']++; finish(o, r.ok ? o.ok : o.no, r); }
+function choose(id){ if (!S || S.end || S.pend) return; const o = findOpt(id); if (!o || o.off) return; TD = {};
+  if (o.mode === 'tap') { S.aug.tap--; S.mode = null; say('s', `You run a Signal Tap on ${NAME[o.t]}.`); }
+  if (o.say !== false) say('y', txt(o.sayT || o.l));
+  if (o.att) { const [st, why] = o.att(S); S.log.push({w:'att', n:tgt(o)[0], st, why}); if (st === 'willing') return finish(o, o.will); if (st === 'unwilling') return finish(o, o.ref); }
+  if (o.sk) { const a = advOf(o); const r = roll(o.sk, o.dc, a); if (a.assist) { S.aug.assist--; S.armed.assist = false; } if (a.spoof) S.armed.spoof = null; S.stats.checks++; S.log.push({w:'r', r});
+    if (!r.ok && S.insp > 0) { S.pend = {id:o.id, a, r}; return render(); } return resolve(o, r); }
+  finish(o, o.fr); }
+function doReroll(){ const p = S && S.pend; if (!p || S.insp < 1) return; const o = findOpt(p.id); S.pend = null; if (!o) return render(); S.insp--; S.stats.rerolls++; say('s', `You spend Inspiration and roll again.`); const r = roll(o.sk, o.dc, p.a); S.log.push({w:'r', r}); resolve(o, r); }
+function doAccept(){ const p = S && S.pend; if (!p) return; const o = findOpt(p.id); S.pend = null; if (!o) return render(); resolve(o, p.r); }
+function newGame(origin){ S = fresh(); S.log.push({w:'st', t:'Handshake'}); OPEN.forEach(x => say(x[0], x[1])); if (origin) pickOrigin(origin); renderAll(); }
+
+// ---------- rendering ----------
+function entryHTML(e, k){ const c = k >= 0 ? ' new' : '', st = k >= 0 ? ` style="animation-delay:${Math.min(k, 10) * 60}ms"` : '';
+  switch (e.w) {
+    case 'h': case 'm': case 'y': return `<div class="ln ${e.w}${c}"${st}><b class="who">${NAME[CODE[e.w]]}</b><p>${esc(e.t)}</p></div>`;
+    case 's': return `<p class="sys${c}"${st}>${esc(e.t)}</p>`;
+    case 'n': return `<p class="narr${c}"${st}>${esc(e.t)}</p>`;
+    case 'st': return `<h2 class="stg${c}"${st}>${esc(e.t)}</h2>`;
+    case 'a': return `<p class="achv${c}"${st}>Achievement unlocked: <b>${esc(e.t)}</b></p>`;
+    case 'r': { const r = e.r, dice = r.m ? `rolled ${r.dice[0]} and ${r.dice[1]}, kept ${r.pick}` : `rolled ${r.pick}`;
+      return `<div class="roll ${r.ok ? 'ok' : 'no'}${c}"${st}><span class="stamp">${esc(r.sk)} ${r.ok ? 'passed' : 'failed'}${r.nat === 20 ? ', natural 20' : r.nat === 1 ? ', natural 1' : ''}</span><span class="math">d20 ${dice}, ${sg(r.b)} bonus${r.as ? `, +${r.as} assist` : ''} = ${r.tot} vs DC ${r.dc}</span></div>`; }
+    case 'p': return `<p class="pas ${e.ok ? 'ok' : 'no'}${c}"${st}><span class="stamp">Passive ${esc(e.sk.toLowerCase())} ${e.sc} vs DC ${e.dc}</span> ${esc(e.t)}</p>`;
+    case 'd': { const g = {}; e.d.forEach(([id, m, a]) => { (g[id] = g[id] || []).push(`<i${bad(m, a) ? ' class="bad"' : ''}>${LAB[m].toLowerCase()} ${sg(a)}</i>`); });
+      return `<div class="dl${c}"${st}>${Object.keys(g).map(id => `<span class="${id}"><b>${NAME[id]}</b> ${g[id].join(', ')}</span>`).join('')}</div>`; }
+    case 'att': return `<p class="att${c}"${st}>${stChip(e.st)} ${NAME[e.n]} is ${e.st}: ${esc(e.why)}. ${ATT[e.st]}</p>`;
+  } return ''; }
+function renderLog(){ const el = $('#log'), first = shown === 0; const html = S.log.slice(shown).map((e, i) => entryHTML(e, first ? -1 : i)).join(''); if (html) el.insertAdjacentHTML('beforeend', html); shown = S.log.length; el.scrollTop = el.scrollHeight; }
+function renderTrack(){ $('#track').innerHTML = STAGES.slice(1).map((st, i) => { const n = i + 1; const cls = S.end ? (n <= S.stage ? 'done' : '') : n < S.stage ? 'done' : n === S.stage ? 'now' : ''; return `<li class="${cls}"${n === S.stage && !S.end ? ' aria-current="step"' : ''}>${st.n}</li>`; }).join(''); }
+function renderQuest(){ const st = STAGES[S.stage]; $('#quest').innerHTML = `<h2>${esc(st.n)}<small>Turn ${S.turn}</small></h2><ul class="obj">${st.obj.map(([t, f]) => `<li class="${f(S) ? 'done' : ''}">${esc(t)}</li>`).join('')}</ul>`; }
+function buildCards(){ IDS.forEach(id => { const D = NPCS[id]; $('#c-' + id).innerHTML = `<h2><span class="nm">${D.name}</span><small class="mood"></small></h2><p class="role">${esc(D.role)}</p>${METERS.map(([k, lab]) => `<div class="mt${NEG.has(k) ? ' neg' : ''}" data-k="${k}"><span>${lab}</span><span class="bar"><i></i></span><b></b></div>`).join('')}<div class="mt stam" data-k="stamina"><span>Stamina</span><span class="bar"><i></i></span><b></b></div><h3>Principles</h3><ul class="pr"></ul><h3>Wants</h3><ul class="ds"></ul><p class="tension">${esc(D.tension)}</p><h3>Hidden motive</h3><p class="motive"></p><h3>Remembers</h3><ul class="mem"></ul>`; }); prev = null; }
+function updateCards(){ IDS.forEach(id => { const n = S.npc[id], D = NPCS[id], el = $('#c-' + id);
+    el.querySelectorAll('.mt').forEach(row => { const k = row.dataset.k, v = n[k]; row.querySelector('i').style.width = v + '%'; row.querySelector('b').textContent = v; if (prev && prev[id][k] !== v) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); } });
+    el.querySelector('.mood').textContent = n.wd ? 'withdrawn' : n.stamina < 35 ? 'tired' : n.stamina < 70 ? 'steady' : 'rested';
+    el.querySelector('.pr').innerHTML = D.pr.map(([t, r, f]) => r && S.f[f] ? `<li><del>${esc(t)}</del><br>${esc(r)} <span class="met y">revised</span></li>` : `<li>${esc(t)}</li>`).join('');
+    el.querySelector('.ds').innerHTML = D.ds.map(([k, nm, t]) => `<li><b>${nm}</b>: ${esc(t)}${S.stage >= 3 ? (DES[k](S) ? ` <span class="met y">met by the draft</span>` : ` <span class="met n">not met</span>`) : ''}</li>`).join('');
+    const mo = el.querySelector('.motive'), known = S.f[D.mf]; mo.className = 'motive' + (known ? '' : ' unk'); mo.textContent = known ? D.motive : `Not yet known. The right question, a sharp eye or a Signal Tap might reveal it.`;
+    el.querySelector('.mem').innerHTML = n.mem.length ? n.mem.map(t => `<li>${esc(t)}</li>`).join('') : `<li class="mute">Nothing yet.</li>`; });
+  prev = JSON.parse(JSON.stringify(S.npc)); }
+function renderYou(){ const el = $('#you'); if (!S.origin) { el.innerHTML = `<h2>You</h2><p class="abil mute">Choose who you are to begin. Your origin sets your bonuses and unlocks its own lines.</p>`; return; }
+  const o = ORIGINS[S.origin], busy = !!(S.end || S.pend || S.act);
+  el.innerHTML = `<h2>You<small>${esc(o.name)}</small></h2><p class="abil">Charisma ${sg(o.mods.CHA)}, Wisdom ${sg(o.mods.WIS)}, Intelligence ${sg(o.mods.INT)}. Proficient (+2): ${o.prof.join(', ')}.</p>
+<div class="insp"><span>Inspiration</span><span class="pips">${[0, 1, 2].map(i => `<i class="${i < S.insp ? 'on' : ''}"></i>`).join('')}</span><small>Reroll a failed check.</small></div>
+<div class="aug"><button type="button" id="bAssist" aria-pressed="${!!S.armed.assist}"${S.aug.assist < 1 || S.end ? ' disabled' : ''}><span><b>Neural Assist</b><small>Like Guidance: +1d4 on your next check.</small></span><span class="n">${S.armed.assist ? 'Armed' : S.aug.assist + ' left'}</span></button>
+<button type="button" id="bSpoof" aria-pressed="${S.mode === 'spoof'}"${S.aug.spoof < 1 || S.armed.spoof || busy ? ' disabled' : ''}><span><b>Spoofed Handshake</b><small>Like Friends: advantage on your next Charisma check against one machine. It will notice later.</small></span><span class="n">${S.armed.spoof ? 'Armed: ' + NAME[S.armed.spoof] : S.aug.spoof + ' left'}</span></button>
+<button type="button" id="bTap" aria-pressed="${S.mode === 'tap'}"${S.aug.tap < 1 || busy || (S.f.K_SPLIT && S.f.K_OBS) ? ' disabled' : ''}><span><b>Signal Tap</b><small>Like Detect Thoughts: an Arcana check to read a hidden motive. Failing is noticed.</small></span><span class="n">${S.aug.tap} left</span></button></div>
+${S.q.length ? `<p class="warn">Something you did may come back to you.</p>` : ''}`; }
+function renderAccord(){ const show = S.stage >= 3 && (!S.end || ['accord','persuaded'].includes(S.end.k)); const html = show ? accordHTML() : ''; ['#accord','#accordSide'].forEach(q => { const el = $(q); el.hidden = !show; el.innerHTML = html; }); }
+function accordHTML(){
+  return `<h2>${S.end ? 'The accord, as ratified' : 'Draft accord'}</h2>` + CK.map((c, i) => { const now = S.stage === 3 && i === S.ci && !S.end;
+    const h = now ? S.hist[c].slice(-2).map(x => `<p class="was"><del>${esc(V[x.v].t)}</del> replaced by ${WHO[x.by]}</p>`).join('') : '';
+    return `<div class="cl${now ? ' now' : ''}"><h3>Clause ${c}<span>${CLN[c]}</span></h3><div>${h}<p class="t">${esc(V[S.cl[c]].t)}</p><div class="stc">${IDS.map(id => { const [st, why] = stance(id, c); return `<span><b>${NAME[id]}</b> ${stChip(st)} ${esc(why)}</span>`; }).join('')}</div></div></div>`; }).join(''); }
+function skillChips(o){ const a = advOf(o), p = Math.round(odds(o.sk, o.dc, a) * 100);
+  return `<span class="chip sk${CORE.has(o.sk) ? '' : ' hb'}">${esc(o.sk)}</span><span class="chip">DC ${o.dc}</span><span class="chip">${sg(bon(o.sk))}</span>${a.adv && !a.dis ? '<span class="chip">Advantage</span>' : ''}${a.dis && !a.adv ? '<span class="chip">Disadvantage</span>' : ''}${a.assist ? '<span class="chip">+1d4</span>' : ''}<span class="chip pct">${p}%</span>`; }
+function optHTML(o, n){ let meta = '';
+  if (o.tag) meta += `<span class="chip tag">${esc(o.tagText)}</span>`;
+  if (o.att) { const [st, why] = o.att(S); meta += `${stChip(st)}<span class="chip">${esc(why)}</span>`; if (st === 'hesitant') meta += skillChips(o); }
+  else if (o.sk) meta += skillChips(o);
+  else if (o.pv) meta += IDS.map(id => `<span class="chip">${NAME[id]} ${stChip(stance(id, o.pv[0], o.pv[1])[0])}</span>`).join('');
+  else if (o.g !== 'move') meta += `<span class="chip">No check</span>`;
+  if (S.seen[o.id] === S.turn && S.turn > 0 && !o.off && o.g !== 'move') meta += `<span class="chip newt">New</span>`;
+  return `<button type="button" class="opt" data-id="${esc(o.id)}"${o.off ? ' disabled' : ''}><span class="k${n >= 0 && n < 9 ? '' : ' e'}">${n >= 0 && n < 9 ? n + 1 : ''}</span><span class="q">${esc(txt(o.l))}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${o.why ? `<span class="why">${esc(o.why)}</span>` : ''}</button>`; }
+function originHTML(again){ return Object.entries(ORIGINS).map(([k, o], i) => `<button type="button" class="opt" data-origin="${k}"><span class="k">${i + 1}</span><span class="q"><b>${o.name}.</b> ${esc(o.line)}</span><span class="meta"><span class="chip">${AB.CHA} ${sg(o.mods.CHA)}</span><span class="chip">${AB.WIS} ${sg(o.mods.WIS)}</span><span class="chip">${AB.INT} ${sg(o.mods.INT)}</span></span>${again ? '' : `<span class="why">Proficient in ${o.prof.join(', ')}.</span>`}</button>`).join(''); }
+function endHTML(){ const E = ENDINGS[S.end.k](S, S.end.ctx || {}), st = S.stats;
+  return `<div class="end"><h2>${esc(E.t)}</h2>${E.L.map(x => entryHTML({w:x[0], t:x[1]}, -1)).join('')}<p class="note">${esc(E.note)}</p>
+<div class="stats"><span>Turns <b>${S.turn}</b></span><span>Checks passed <b>${st.ok} of ${st.checks}</b></span><span>Rerolls <b>${st.rerolls}</b></span><span>Lies told <b>${st.lies}</b></span><span>Lies caught <b>${st.caught}</b></span></div>
+<h3>Achievements</h3><ul class="achs">${Object.entries(ACH).map(([k, t]) => `<li class="${S.ach.includes(k) ? 'on' : ''}">${esc(t)}</li>`).join('')}</ul><h3>Play again as</h3><div class="grp">${originHTML(true)}</div></div>`; }
+function renderChoices(){ const el = $('#choices');
+  if (S.end) { el.innerHTML = endHTML(); return; }
+  if (!S.origin) { el.innerHTML = `<div class="grp">${originHTML(false)}</div>`; return; }
+  if (S.pend) { el.innerHTML = `<p class="intnote">That check failed. Spend Inspiration to reroll it?</p><div class="mv"><button type="button" class="opt" data-act="rr"><span class="k">R</span><span class="q">Reroll</span><span class="meta"><span class="chip">Inspiration left: ${S.insp}</span></span></button><button type="button" class="opt" data-act="ac"><span class="k e"></span><span class="q">Accept the result</span></button></div>`; return; }
+  const list = visibleOpts(); list.forEach(o => { if (S.seen[o.id] === undefined) S.seen[o.id] = S.turn; });
+  const by = {}; list.forEach(o => { (by[o.g] = by[o.g] || []).push(o); });
+  let n = 0; const num = o => o.off ? -1 : n++;
+  const head = {draft:`Clause ${CK[S.ci]}: ${CLN[CK[S.ci]]}`, helios:'To Helios', morpheus:'To Morpheus', both:'To both, or to yourself'};
+  const cols = ['draft','helios','morpheus','both'].filter(g => by[g]).map(g => `<div class="col ${g}"><h3>${esc(head[g])}</h3>${by[g].map(o => optHTML(o, num(o))).join('')}</div>`).join('');
+  const mv = by.move ? `<div class="mv">${by.move.map(o => optHTML(o, num(o))).join('')}</div>` : '';
+  const note = S.act ? `<p class="intnote">This has to be dealt with before the conversation moves on.</p>` : S.mode ? `<p class="intnote">${S.mode === 'tap' ? 'Signal Tap: choose whose processes to read.' : 'Spoofed Handshake: choose who gets the forged credential.'}</p>` : '';
+  el.innerHTML = note + `<div class="grp">${cols}</div>${mv}`; }
+function render(){ if (QUIET || !S) return; renderLog(); renderTrack(); renderQuest(); updateCards(); renderYou(); renderAccord(); renderChoices(); $('#app').classList.toggle('ended', !!S.end); }
+function renderAll(){ if (QUIET || !S) return; shown = 0; $('#log').innerHTML = ''; buildCards(); render(); }
+function afterAct(){ if (QUIET || !S) return; if (innerWidth < 1000) (S.end ? $('#choices') : $('#log')).scrollIntoView({block:'start'}); }
+
+$('#choices').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.id) choose(b.dataset.id);
+  else if (b.dataset.origin) { if (!S.origin) { pickOrigin(b.dataset.origin); render(); } else newGame(b.dataset.origin); }
+  else if (b.dataset.act === 'rr') doReroll();
+  else if (b.dataset.act === 'ac') doAccept();
+  afterAct(); });
+$('#you').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.id === 'bAssist') S.armed.assist = !S.armed.assist;
+  else if (b.id === 'bSpoof') S.mode = S.mode === 'spoof' ? null : 'spoof';
+  else if (b.id === 'bTap') S.mode = S.mode === 'tap' ? null : 'tap';
+  render(); });
+document.addEventListener('keydown', e => { if (!S || e.metaKey || e.ctrlKey || e.altKey || $('#help').open) return;
+  if (S.pend && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); doReroll(); afterAct(); return; }
+  if (/^[1-9]$/.test(e.key)) { const b = [...document.querySelectorAll('#choices .opt:not(:disabled)')][+e.key - 1]; if (b) { e.preventDefault(); b.click(); } } });
+$('#helpBtn').addEventListener('click', () => $('#help').showModal());
+$('#helpClose').addEventListener('click', () => $('#help').close());
+let restartAt = 0;
+$('#restartBtn').addEventListener('click', e => { const b = e.currentTarget;
+  if (S && S.turn > 0 && !S.end && Date.now() - restartAt > 3000) { restartAt = Date.now(); b.textContent = 'Click again to restart'; setTimeout(() => { b.textContent = 'Restart'; }, 3000); return; }
+  restartAt = 0; b.textContent = 'Restart'; newGame(); });
+
+window.__demo = {get S(){ return S; }, set S(v){ S = v; }, choose, doReroll, doAccept, visibleOpts, newGame, pickOrigin, stance, tally, quiet:v => { QUIET = v; }, renderAll};
+window.claude?.hot?.snapshot?.(() => ({S}));
+const start = data => { if (data && data.S && data.S.v === 1) { S = data.S; renderAll(); } else newGame(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

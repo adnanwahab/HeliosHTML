@@ -5,7 +5,7 @@ import {initGlobe,voteLabel} from './consensus-world-globe.js';
 import {canonicalCatalog,sharedCatalog,featuredDraft,formatBill,originFor,validOrigin,originLabel,sameLaw,matchesLaw} from './consensus-world-catalog.js';
 const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-US'), pct=(n,d)=>d? (n/d*100).toFixed(2)+'%':'—';
 const seed=20261125, key='helios.consensus-world.v1', choices=['Yes','Not sure','No'];
-const validPops=[100000,1000000,10000000,100000000,MAX_POPULATION];
+const validPops=[100000,1000000,8000000,10000000,100000000,MAX_POPULATION];
 let effects=Array(8).fill(0),reasons=Array(8).fill('Unknown / not assessed'),history=[],archive=[],active=null,shown=null,busy=false,stop=false,gpu=null,backend='Not started',storageOK=true,dirty=false;
 const axisInputs=[],axisReasons=[];
 const query=new URLSearchParams(location.search),requestedLaw=query.get('law'),requestedVersion=query.get('version'),requestedResearchRun=query.get('researchRun');
@@ -234,7 +234,7 @@ async function refreshCatalog(initial=false){
    let laws,sourceNote;
    try{laws=sharedCatalog(await readCatalog('/api/law-board'));sourceNote='100 shared Supabase revisions';}
    catch{
-     const data=await readCatalog(new URL('./law-catalog.json',location.href));
+     const data=await readCatalog(new URL('./law-catalog.json',import.meta.url));
      laws=canonicalCatalog(data.goals);sourceNote='100 bundled editorial proposals · shared database unavailable or not configured';
    }
    catalog=[featuredDraft(),...laws];fillCatalog(initial?(requestedLaw||origin?.lawId||'HGA-001'):(origin?.lawId||$('catalog-law').value));

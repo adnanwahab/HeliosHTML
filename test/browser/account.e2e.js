@@ -51,7 +51,7 @@ test('guests start without auth or session calls and closing login preserves the
   const requests=[];
   page.on('request',request=>{if(request.url().includes('/api/')||request.url().startsWith(authOrigin))requests.push({url:request.url(),method:request.method()});});
   const sessionOrWrite=r=>r.method!=='GET'||/\/api\/(?:research\/)?session\b/.test(r.url);
-  await page.goto('/');
+  await page.goto('/workshop');
   await expect(page.locator('#constitution-list .clause-card').first()).toBeVisible();
   await expect(page.locator('#account-open')).toBeVisible();
   await expect(page.locator('#helios-account-dialog')).not.toBeVisible();
@@ -88,7 +88,7 @@ test('open_login deep link preserves selected keyframe and mobile guest editing'
 
 test('mocked verified account adds proof only to connected votes and signout preserves drafts', async ({page}) => {
   const seen=await mockAccount(page);
-  await page.goto('/');
+  await page.goto('/workshop');
   await page.locator('#journal').fill('This private thought must stay in the browser.');
   await page.locator('#clause-comment').fill('Unsent public-comment draft.');
   await page.locator('#account-open').click();
@@ -120,7 +120,7 @@ test('rejected stored session can explicitly return to guest mode', async ({page
     localStorage.setItem('helios-account-session-v1',JSON.stringify(value));
     localStorage.setItem('helios-account-present-v1','1');
   },session);
-  await page.goto('/');
+  await page.goto('/workshop');
   await page.locator('#account-open').click();
   await expect(page.locator('#helios-account-status')).toContainText(/verified|Sign in again/i);
   await page.locator('#helios-account-guest').click();
@@ -137,7 +137,7 @@ test('a returning signed-in visitor joins shared review once the account is veri
     localStorage.setItem('helios-account-session-v1',JSON.stringify(value));
     localStorage.setItem('helios-account-present-v1','1');
   },session);
-  await page.goto('/');
+  await page.goto('/workshop');
   await expect(page.locator('#review-mode')).toHaveText('Shared');
   await expect.poll(()=>boardTokens.includes(token)).toBe(true);
   expect(seen.writes).toEqual([]);
@@ -158,7 +158,7 @@ test('static preview never connects the account SDK even with a stored hint', as
 
 test('a response body completed after signout cannot restore the previous account vote', async ({page}) => {
   await mockAccount(page);
-  await page.goto('/');
+  await page.goto('/workshop');
   await signIn(page);
   await page.locator('#helios-account-guest').click();
   await expect(page.locator('#review-mode')).toHaveText('Shared');
@@ -192,7 +192,7 @@ test('a response body completed after signout cannot restore the previous accoun
 
 test('cross-tab account changes fence votes until the new identity has been verified', async ({page,context}) => {
   await mockAccount(page);
-  await page.goto('/');
+  await page.goto('/workshop');
   await signIn(page);
   await page.locator('#helios-account-guest').click();
   await expect(page.locator('#review-mode')).toHaveText('Shared');
@@ -213,7 +213,7 @@ test('cross-tab account changes fence votes until the new identity has been veri
     await mockAccount(other,{accountUser:otherUser,accountToken:otherToken});
     // Start this tab as an explicit guest so it can enter a different account.
     await other.addInitScript(()=>localStorage.setItem('helios-account-guest-v1','1'));
-    await other.goto('/');
+    await other.goto('/workshop');
     await signIn(other,otherUser.email);
     await expect.poll(()=>held).toBe(true);
     const attempt=await page.evaluate(async()=>{try{return {headers:await window.HeliosAccount.fetchHeaders('votes')};}catch(error){return {error:error.message};}});

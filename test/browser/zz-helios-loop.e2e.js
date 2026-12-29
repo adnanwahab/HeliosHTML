@@ -15,9 +15,9 @@ async function draft(page){
 test('mobile journal stays private, public draft is editable and explicit consent saves a real proposal',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  const requests=[];page.on('request',r=>{if(r.url().includes('/api/'))requests.push({url:r.url(),body:r.postData(),method:r.method()})});
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#heading-1')).toBeVisible();
- await expect(page.locator('iframe')).toHaveCount(0);
+ await expect(page.locator('#docs-drawer iframe')).toHaveCount(0);
  await expect(page.locator('#screen-2')).toBeHidden();
  await expect(page.locator('#screen-3')).toBeHidden();
  await draft(page);
@@ -34,7 +34,7 @@ test('mobile journal stays private, public draft is editable and explicit consen
  const res=await post;expect(res.status()).toBe(201);
  const result=await res.json();expect(result.law.id).toMatch(/^HGP-/);
  await expect(page.locator('#receipt')).toBeVisible();
- await expect(page.locator('#receipt-link')).toHaveAttribute('href','/laws?goal='+result.law.id);
+ await expect(page.locator('#receipt-link')).toHaveAttribute('href','/original-goals?goal='+result.law.id);
  expect(JSON.stringify(requests)).not.toContain('PRIVATE-DRAFT-ONLY');
  expect(JSON.parse(requests.find(r=>r.url.endsWith('/api/laws')).body).title).toBe('Shaded Transit Stops Initiative');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -43,9 +43,9 @@ test('mobile journal stays private, public draft is editable and explicit consen
 });
 test('static preview allows drafting and download but never offers submission',async({page})=>{
  const html=readFileSync(new URL('../../index.html',import.meta.url),'utf8').replace('name="helios-mode" content="live"','name="helios-mode" content="static"');
- await page.route('**/',route=>route.fulfill({contentType:'text/html',body:html}));
+ await page.route('**/workshop',route=>route.fulfill({contentType:'text/html',body:html}));
  const api=[];page.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url())});
- await page.goto('/');
+ await page.goto('/workshop');
  await expect(page.locator('#static-notice')).toBeVisible();
  await draft(page);
  await expect(page.locator('#publish')).toBeHidden();

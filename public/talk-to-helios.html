@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Helios</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#ffc93c}
+html{scroll-behavior:smooth}
+a{color:#1d1204}a:hover{color:#8f2409;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #1d1204;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #ffc93c; color: #1d1204; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Helios home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1d1204; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="#1d1204"></circle><g stroke="#1d1204" stroke-width="2.2" stroke-linecap="round"><path d="M14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2 2M20.5 20.5l2 2M5.5 22.5l2-2M20.5 7.5l2-2"></path></g></svg>
+<span>Helios</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#how" style="color: #1d1204; text-decoration: none; padding: 10px 0">The laws</a>
+<a href="#sample" style="color: #1d1204; text-decoration: none; padding: 10px 0">A sample</a>
+<a href="#start" style="color: #1d1204; text-decoration: none; padding: 10px 0">Email a change</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #1d1204; color: #ffc93c">Talk to Helios</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 54px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Argue with Helios, and change a law</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4a3410; max-width: 33em">Helios is the AI that drafts the city’s laws. In this conversation game you talk it through one of its 100 bills. Every reply branches the dialogue, and the ending you reach comes back to you as a pull request against the law, to approve, reject or comment on.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#sample" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #ffffff">Start a conversation</a>
+<a href="https://heliosai.lol" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #1d1204; box-shadow: inset 0 0 0 1.5px #1d1204">Read the 100 laws</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4a3410">Policy text is CC0. The code is AGPL-3.0.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(circle at 26% 46%, #ffb547 0%, #f2711c 42%, #b8380f 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="helios" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1d1204; color: #ffe7a8; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Helios</span>
+<span data-lab="bill" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1d1204; color: #ffe7a8; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">the bill</span>
+<span data-lab="line" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1d1204; color: #ffe7a8; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">your line</span>
+<span data-lab="pr" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1d1204; color: #ffe7a8; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">pull request</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #4a3410">Helios on the left; each pill is a line of dialogue. The dark path is one playthrough, ending in a pull request.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #ffc93c">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">How a conversation becomes a pull request</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1d1204; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Pick a law</h3>
+<p style="margin: 0; color: #4a3410">Start from any of HFL-001 to HFL-100, or paste a bill of your own.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1d1204; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Push back</h3>
+<p style="margin: 0; color: #4a3410">Helios answers with evidence and trade-offs. Agree, object, or ask it to simulate the change first.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1d1204; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Ship the ending</h3>
+<p style="margin: 0; color: #4a3410">The branch you finish on is written up as a pull request and emailed back with links to merge, decline or comment.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sample" style="background: #ffe08a">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">A conversation, a few lines in</h2>
+<p style="margin: 0; color: #4a3410">Sample dialogue. In the game, each of your replies is chosen from three, or typed.</p>
+</div>
+<ol style="flex: 1.6 1 480px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #4a3410">Helios</span><span style="max-width: 34em; background: #1d1204; color: #fff1d0; border-radius: 4px 18px 18px 18px; padding: 14px 18px">This bill guarantees every resident a reply from the city within one day. Where should it bend?</span></li>
+<li style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #4a3410">You</span><span style="max-width: 34em; background: #ffffff; color: #1d1204; border-radius: 18px 4px 18px 18px; padding: 14px 18px">Emergencies first. Everything else can wait three days.</span></li>
+<li style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #4a3410">Helios</span><span style="max-width: 34em; background: #1d1204; color: #fff1d0; border-radius: 4px 18px 18px 18px; padding: 14px 18px">Then the queue matters more than the deadline. Shall I simulate a week of requests under both rules?</span></li>
+<li style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #4a3410">You</span><span style="max-width: 34em; background: #ffffff; color: #1d1204; border-radius: 18px 4px 18px 18px; padding: 14px 18px">Run it.</span></li>
+<li style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #4a3410">Helios</span><span style="max-width: 34em; background: #1d1204; color: #fff1d0; border-radius: 4px 18px 18px 18px; padding: 14px 18px">Under the three-day rule, safety requests still clear the same day. I’ve drafted your change as a pull request.</span></li>
+</ol>
+</div>
+</section>
+<section id="start" style="background: #1d1204; color: #ffc93c">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Talk it through with Helios</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #e8c98a">Or skip the game: email a proposed change to hello@heliosai.lol and get the pull request back.</p>
+</div>
+<a href="https://heliosai.lol" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #ffc93c; color: #1d1204">Start a conversation</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #4a3410">
+<p style="margin: 0">Helios. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://heliosai.lol" style="color: #4a3410">heliosai.lol</a>
+<a href="https://github.com/adnanwahab/HeliosHTML" style="color: #4a3410">GitHub: HeliosHTML</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#c9340f","options":["#c9340f","#9e2a8a","#0f5c8c"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#c9340f';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#c9340f', pa = prev.accent ?? '#c9340f';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"ink":"#1d1204","node":"#ffe3b3","edge":"#ffe9c2","sun":"#fff1c2","core":"#ffd56b"},
+      accent: this.props.accent ?? '#c9340f',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE, TSL } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#fff0cc', ground: '#8a3010', hemi: 1.5, dir: 0.7, pos: [2, 4, 7] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    // Helios: a sun with moving granulation (TSL noise) and a layered corona
+    const sunPos = V(-3.75, 0.1, -0.2);
+    const { mx_noise_float, positionLocal, vec3, uniform, mix, color } = TSL;
+    const uT = uniform(0);
+    const n = mx_noise_float(positionLocal.mul(1.9).add(vec3(0, uT.mul(0.3), uT.mul(0.12)))).mul(0.5).add(0.5);
+    const sunM = new THREE.MeshBasicNodeMaterial();
+    sunM.colorNode = mix(color(P.core), color(P.sun), n);
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 64, 32), sunM);
+    sun.position.copy(sunPos);
+    scene.add(sun);
+    const g1 = api.glow('#fff3cc', 5.8, 0.95), g2 = api.glow('#ffb347', 10.5, 0.55);
+    g1.position.copy(sunPos); g2.position.copy(sunPos);
+    scene.add(g2, g1);
+    const light = new THREE.PointLight('#ffe2a0', 40, 0, 1.3);
+    light.position.copy(sunPos);
+    scene.add(light);
+  
+    // dialogue graph
+    const R = V(-1.75, 0.1, 0);
+    const L1 = [V(-0.1, 2.25, 0.25), V(-0.1, 0.1, -0.2), V(-0.1, -2.05, 0.25)];
+    const L2 = [3.25, 2.0, 0.78, -0.48, -1.72, -2.98].map((y, i) => V(1.6, y, i % 2 ? -0.22 : 0.22));
+    const E = [2.62, 0.8, -1.0, -2.68].map((y, i) => V(3.35, y, i % 2 ? 0.2 : -0.2));
+    const map2 = [0, 0, 1, 2, 3, 3];
+    const pillG = new THREE.CapsuleGeometry(0.17, 0.5, 4, 16);
+    pillG.rotateZ(Math.PI / 2);
+    const nodeM = api.std(P.node, { roughness: 0.55 });
+    const nodes = [];
+    const mk = (p) => { const m = new THREE.Mesh(pillG, nodeM); m.position.copy(p); scene.add(m); nodes.push(m); return m; };
+    const nR = mk(R), n1 = L1.map(mk), n2 = L2.map(mk), nE = E.map(mk);
+    function link(a, b) {
+      const dx = (b.x - a.x) * 0.5;
+      return new THREE.CubicBezierCurve3(V(a.x + 0.42, a.y, a.z), V(a.x + 0.42 + dx, a.y, a.z), V(b.x - 0.42 - dx, b.y, b.z), V(b.x - 0.42, b.y, b.z));
+    }
+    const edgeM = new THREE.MeshBasicMaterial({ color: P.edge, transparent: true, opacity: 0.6 });
+    L1.forEach((p) => scene.add(api.tube(link(R, p), 0.02, edgeM, 32, 6)));
+    L2.forEach((p, j) => scene.add(api.tube(link(L1[Math.floor(j / 2)], p), 0.02, edgeM, 32, 6)));
+    L2.forEach((p, j) => scene.add(api.tube(link(p, E[map2[j]]), 0.02, edgeM, 32, 6)));
+  
+    // the chosen playthrough
+    const inkM = api.std(P.ink, { roughness: 0.5 });
+    const litM = api.std('#ffffff', { roughness: 0.4, emissive: '#fff1c9', emissiveIntensity: 0.45 });
+    const endM = api.std(A, { roughness: 0.4, emissive: A, emissiveIntensity: 0.25 });
+    const token = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), inkM);
+    scene.add(token);
+    let path = null, tubes = [], curves = [], cycle = -1, choice = { i: 0, j: 0, e: 0 };
+    const T = 7.5;
+    function choose(c) {
+      tubes.forEach((m) => { scene.remove(m); m.geometry.dispose(); });
+      const rr = api.seeded(31 + c * 7);
+      const i = Math.floor(rr() * 3), j = 2 * i + (rr() < 0.5 ? 0 : 1), e = map2[j];
+      choice = { i, j, e };
+      path = [nR, n1[i], n2[j], nE[e]];
+      curves = [link(R, L1[i]), link(L1[i], L2[j]), link(L2[j], E[e])];
+      tubes = curves.map((cv) => { const m = api.tube(cv, 0.05, inkM, 48, 8); m.geometry.setDrawRange(0, 0); scene.add(m); return m; });
+    }
+    const lH = V(sunPos.x, sunPos.y - 1.85, sunPos.z), lB = V(0, 0, 0), lL = V(0, 0, 0), lP = V(0, 0, 0);
+    let s = 0;
+    api.lab('helios', () => lH, 'bottom');
+    api.lab('bill', () => lB.copy(R).add(V(0, 0.32, 0)), 'top');
+    api.lab('line', () => (s > 1.02 ? lL.copy(L1[choice.i]).add(V(0, 0.32, 0)) : null), 'top');
+    api.lab('pr', () => (s > 2.98 ? lP.copy(E[choice.e]).add(V(0, 0.32, 0)) : null), 'top');
+  
+    const target = V(-0.2, 0.1, 0), dir = V(0.06, 0.1, 1).normalize();
+    return {
+      scene, camera, still: 6.2,
+      fit() { api.frameBox(camera, target, dir, 10.0, 7.9, 2); },
+      update(t) {
+        uT.value = t;
+        const c = Math.floor(t / T), u = t - c * T;
+        if (c !== cycle) { cycle = c; choose(c); }
+        s = Math.min(3, Math.max(0, (u - 0.4) / 1.35));
+        tubes.forEach((m, k) => {
+          const f = Math.min(1, Math.max(0, s - k));
+          const per = 8 * 6;
+          const cnt = Math.floor((m.geometry.index.count / per) * f) * per;
+          m.geometry.setDrawRange(0, cnt);
+          m.visible = cnt > 0;
+        });
+        const k = Math.min(2, Math.floor(s));
+        curves[k].getPoint(Math.min(1, s - k), token.position);
+        token.visible = u > 0.4;
+        nodes.forEach((m) => { m.material = nodeM; });
+        path.forEach((m, idx) => { if (s >= idx - 0.02) m.material = idx === 3 ? endM : litM; });
+        g1.material.opacity = 0.85 + 0.1 * Math.sin(t * 1.7);
+        sun.rotation.y = t * 0.05;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

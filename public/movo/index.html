@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6faff">
+  <meta name="description" content="Explore a sample move with Movo’s LiDAR robots. See where your furniture will fit and follow each item from your old place to your new one.">
+  <title>Movo — Robotic moving, from room to room</title>
+  <link rel="icon" href="/public/movo/images/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/public/movo/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/public/movo/images/before.webp">
+  <link rel="stylesheet" href="/public/movo/style.css">
+  <script src="/public/movo/app.js" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbol-library" aria-hidden="true">
+  <symbol id="sofa" viewBox="0 0 24 24"><path d="M4.5 12V8A3.5 3.5 0 0 1 8 4.5h8A3.5 3.5 0 0 1 19.5 8v4M12 5v8.5M5 18.5V20m14-1.5V20"/><path d="M6.5 13.5h11V12a2.25 2.25 0 0 1 4.5 0v4a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16v-4a2.25 2.25 0 0 1 4.5 0Z"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M3.7 17H2V5.5c0-.8.7-1.5 1.5-1.5H15v13H8.5m6.5-9h3.5l3.5 4.5V17h-1.5M15 17h1"/><circle cx="6" cy="17.3" r="2.4"/><circle cx="18.2" cy="17.3" r="2.4"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3.5 10.4q0-1 .8-1.6l6.5-5.4a2 2 0 0 1 2.4 0l6.5 5.4q.8.6.8 1.6V19a2 2 0 0 1-2 2h-4v-7.5h-5V21h-4a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="chair" viewBox="0 0 24 24"><path d="M5 11V7q0-3 3-3h8q3 0 3 3v4m-13 8v2m12-2v2M7 14h10v-1.5a2 2 0 1 1 4 0V16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-3.5a2 2 0 1 1 4 0Z"/></symbol>
+  <symbol id="plant" viewBox="0 0 24 24"><path d="M7 15h10l-1.1 6H8.1ZM12 15V9M11.8 12C5 12 3 9 3 5c7 0 9 3 8.8 7ZM12 10c0-6 4-7.5 9-7.5 0 5-3.5 8-9 7.5Z"/></symbol>
+  <symbol id="table" viewBox="0 0 24 24"><path d="M2 8.5h20v4H2zm3 4L4 19m15-6.5 1 6.5m-9-6.5V17"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 6"/></symbol>
+  <symbol id="lidar" viewBox="0 0 48 48"><path d="M4 15V9a5 5 0 0 1 5-5h6m18 0h6a5 5 0 0 1 5 5v6m0 18v6a5 5 0 0 1-5 5h-6m-18 0H9a5 5 0 0 1-5-5v-6"/><path d="m12 18 12-6.6L36 18v13l-12 6.6L12 31Z" fill="#dfedff"/><path d="m12 18 12 6.6L36 18M24 24.6v13"/></symbol>
+  <symbol id="measure" viewBox="0 0 48 48"><path d="M5 24v-6a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v21H5Zm0 5h38M10 39v4m28-4v4M24 15v14" fill="#e3efff"/><path d="M4.5 4v5m39-5v5m-39-2.5h39"/><path d="M4 26q0-3 3-3h1a3 3 0 0 1 3 3v4h26v-4a3 3 0 0 1 3-3h1q3 0 3 3v10q0 3-3 3H7q-3 0-3-3Z" fill="#f7fbff"/></symbol>
+  <symbol id="parcel" viewBox="0 0 48 48"><path d="M24 43 6 33V14L24 4l18 10v12" fill="#e1edff"/><path d="m6 14 18 10 18-10M24 24v19m-9-34 18 10v6"/><circle cx="36.5" cy="35.5" r="9.8" fill="white"/><path d="m32.5 35.5 2.7 2.6 5.3-5.5"/></symbol>
+</svg>
+<a href="#main" class="skip">Skip to content</a>
+<div class="intro">
+  <header class="wrap main-header">
+    <a href="#top" class="brand" aria-label="Movo home"><img alt="" width="43" height="43" src="/public/movo/images/mark.svg">movo</a>
+    <nav aria-label="Main" id="nav">
+      <a href="#how-it-works">How it works</a>
+      <a href="#robots">Our robots</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn dark" data-plan>Plan my move</button>
+      <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="headline">
+      <div class="intro-copy">
+        <h1 id="headline">Moving made<br><em>effortless.</em></h1>
+        <p>Our robots scan your home with LiDAR, track every item, and show you how it all fits in your new space, down to the centimeter.</p>
+        <div class="actions">
+          <button class="btn primary" data-plan>Plan my move</button>
+          <button class="demo-link" data-tour><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" stroke-width="1.8"/><path d="M11.5 9.7a.6.6 0 0 1 .9-.5l7 4.3a.62.62 0 0 1 0 1l-7 4.3a.6.6 0 0 1-.9-.5Z" fill="currentColor" stroke="none"/></svg>Watch demo</button>
+        </div>
+      </div>
+      <div id="preview" class="preview" role="group" aria-label="Explore a sample move">
+        <div class="scene" data-scene="0">
+          <div class="images">
+            <img src="/public/movo/images/before.webp" class="on" width="1402" height="1122" alt="A Movo robot next to a cream sofa, coffee table, orange armchair and moving boxes in a bright loft." fetchpriority="high">
+            <img src="/public/movo/images/transit.webp" width="1402" height="1122" alt="The same furniture inside the moving truck." aria-hidden="true">
+            <img src="/public/movo/images/after.webp" width="1402" height="1122" alt="The furniture arranged in a new home with arched windows. The sofa now sits on the right." aria-hidden="true">
+          </div>
+          <div class="pulse"></div>
+          <div class="hotspots" role="group" aria-label="Choose an item to follow"></div>
+          <div class="callout" aria-hidden="true">
+            <svg class="item-icon"><use href="#sofa"/></svg><span class="item-name">Sofa</span><span class="divider"></span><span class="item-size">218 cm</span>
+          </div>
+        </div>
+        <div class="switcher" role="group" aria-label="Move stage">
+          <button aria-pressed="true" data-stage="0"><svg><use href="#sofa"/></svg>Before</button>
+          <button aria-pressed="false" data-stage="1"><svg><use href="#truck"/></svg>In transit</button>
+          <button aria-pressed="false" data-stage="2"><svg><use href="#home"/></svg>After</button>
+        </div>
+        <p class="sr-only" role="status" id="item-description"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<section class="how" id="how-it-works" aria-label="How it works">
+  <div class="wrap benefits">
+    <article>
+      <svg class="feature-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#lidar"/></svg>
+      <div><h2>LiDAR home scan</h2><p>Our robots meet you at home and map each room in 3D.</p></div>
+    </article>
+    <article>
+      <svg class="feature-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#measure"/></svg>
+      <div><h2>See what fits</h2><p>Preview your furniture in your new home with centimeter precision.</p></div>
+    </article>
+    <article>
+      <svg class="feature-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#parcel"/></svg>
+      <div><h2>Every item tracked</h2><p>Follow each piece from pickup to placement so nothing gets left behind.</p></div>
+    </article>
+  </div>
+</section>
+<section class="robot-section" id="robots" aria-labelledby="robot-heading">
+  <div class="wrap robot-content">
+    <img loading="lazy" class="robot-photo" src="/public/movo/images/robot.webp" width="1536" height="1024" alt="A small wheeled Movo robot with a blue LiDAR sensor next to two moving boxes.">
+    <div class="robot-text">
+      <h2 id="robot-heading">Meet your <br>moving crew.</h2>
+      <p>Our little robots roll through your rooms, measuring the space and building a list of what’s coming with you.</p>
+      <p>You can see where the sofa will sit, how much room you’ll have to walk around it, and whether that favorite chair will fit by the window. Once you’re happy with the layout, we take it from there.</p>
+      <button class="demo-link" data-tour><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" stroke-width="1.8"/><path d="M11.5 9.7a.6.6 0 0 1 .9-.5l7 4.3a.62.62 0 0 1 0 1l-7 4.3a.6.6 0 0 1-.9-.5Z" fill="currentColor" stroke="none"/></svg>Watch demo</button>
+    </div>
+  </div>
+</section>
+<section class="wrap faq" id="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">Common <br>questions</h2>
+  <div class="question-list">
+    <details><summary>What happens during a home scan?</summary><p>In this concept, a Movo robot rolls through your home and uses LiDAR to measure distances with pulses of light. You’ll see a 3D view of each room and an inventory you can review before anything leaves.</p></details>
+    <details><summary>How can I tell if my furniture will fit?</summary><p>See your belongings in a model of your new place and check the measurements in centimeters. The <a href="#preview" data-example>sample move</a> uses illustrative measurements. Select a dot to see an item’s size, then switch to After to find it in the new room.</p></details>
+    <details><summary>How do you keep track of my belongings?</summary><p>Each item on the inventory has a place in your move. You can check what’s still at home, what’s in the truck, and what’s in its new room. At the end, compare the delivered items with the original scan.</p></details>
+    <details><summary>How do I start planning my move?</summary><p>Choose your starting point, destination, home size, and moving date. You’ll get a personal checklist that you can save. <button class="inline-link" data-plan>Plan my move</button> helps you prepare without booking a visit.</p></details>
+  </div>
+</section>
+<section class="cta">
+  <div class="wrap">
+    <h2>Ready to move?</h2>
+    <p>Moving should be as easy as booking a vacation rental.</p>
+    <button class="btn primary" data-plan>Plan my move</button>
+  </div>
+</section>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top" aria-label="Movo home"><img src="/public/movo/images/mark.svg" alt="" width="43" height="43">movo</a>
+    <nav aria-label="Footer"><a href="#how-it-works">How it works</a><a href="#robots">Our robots</a><a href="#faq">FAQ</a></nav>
+    <span><a href="/?bill=14">Helios AI</a> · Concept demo</span>
+  </div>
+</footer>
+<dialog id="tour" aria-labelledby="chapter">
+  <button class="close" aria-label="Close demo" data-close><svg><use href="#close"/></svg></button>
+  <div class="movie">
+    <div class="frames">
+      <img src="/public/movo/images/robot.webp" alt="The robot arrives for a scan.">
+      <img src="/public/movo/images/before.webp" alt="The apartment before moving.">
+      <img src="/public/movo/images/transit.webp" alt="The furniture during the move.">
+      <img src="/public/movo/images/after.webp" alt="The furniture in the new apartment.">
+    </div>
+    <div class="movie-scan"></div>
+    <div class="movie-tag"><svg><use href="#sofa"/></svg><span></span></div>
+  </div>
+  <div class="caption">
+    <div class="player-controls">
+      <button class="pause" aria-label="Pause demo"><svg viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg></button>
+      <div class="progress" role="group" aria-label="Choose a demo chapter"></div>
+    </div>
+    <h2 id="chapter"></h2><p id="script"></p>
+  </div>
+</dialog>
+<dialog id="planner" aria-labelledby="plan-title">
+  <button class="close" aria-label="Close move planner" data-close><svg><use href="#close"/></svg></button>
+  <div class="plan-body">
+    <h2 id="plan-title">Plan your move</h2>
+    <form id="plan-form" method="dialog">
+      <p>Get a checklist for your move. Your details stay on this device.</p>
+      <div class="fields">
+        <label>Moving from<input name="from" required maxlength="80" type="text" placeholder="City or ZIP code" autocomplete="off" pattern=".*\S.*"></label>
+        <label>Moving to<input name="to" required maxlength="80" type="text" placeholder="City or ZIP code" autocomplete="off" pattern=".*\S.*"></label>
+        <label>Home size<span class="select"><select name="size"><option>Studio</option><option selected>1 bedroom</option><option>2 bedrooms</option><option>3 bedrooms</option><option>4+ bedrooms</option></select><svg><use href="#chevron"/></svg></span></label>
+        <label>Move date<input name="date" required type="date"></label>
+      </div>
+      <button class="btn primary wide" type="submit">Create my plan</button>
+      <small>This won’t book a move or a robot visit.</small>
+    </form>
+    <div id="ready" hidden>
+      <p class="route"></p>
+      <p class="plan-meta"></p>
+      <div class="checklist"></div>
+      <button class="btn primary wide" id="save">Download checklist</button>
+      <button class="inline-link" id="edit">Edit details</button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

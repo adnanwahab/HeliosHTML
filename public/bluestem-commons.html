@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluestem Commons HOA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<style>
+/* VOICE work: a civic tool an HOA board could actually run, calm and exact
+   IDEA the association's own papers: a resident's ruled notebook, the governing document with margin notes, the board's plat-map report
+   PICTURE the three working panes; in the dashboard, a plat of the subdivision with each street tinted by the focused need
+   COLOUR white ground, bluebonnet #2c3f99 band, Indian-paintbrush #e4572e for needs, highlighter yellow in the journal
+   TYPE Public Sans (the US civic sans) for UI and figures, Source Serif 4 for the constitution, Kalam for handwriting
+   LAYOUT laptop: journal | constitution | dashboard under a bluebonnet band; 760-1199px: journal + tabbed right pane; phone: tabs, one pane at a time */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0f20);--ink:light-dark(#161b2e,#e8ebf7);--ink2:light-dark(#545c72,#a4abc3);--rule:light-dark(#e1e4ee,#262c46);
+--band:light-dark(#2c3f99,#1a2464);--tint:light-dark(#f3f5fb,#0f142a);--panel:light-dark(#ffffff,#151b35);
+--accent:#e4572e;--blue:light-dark(#257de0,#338ced);--good:light-dark(#006c10,#53c556);--goodm:#0aac23;--crit:light-dark(#c42b2c,#ff7a7a);
+--hl:light-dark(#ffe680,#6a5a12);--hlg:light-dark(#c9efc0,#1f4b24);--prule:light-dark(#d5e1f4,#1d2847);--pmargin:light-dark(#f2ab9b,#6e2f27);
+--land:light-dark(#f4f5f8,#111632);--lot:light-dark(#ffffff,#1a2142);--lotedge:light-dark(#cdd2df,#343c60);--street:light-dark(#dde1ea,#2b3254);--road:light-dark(#c6ccda,#3a4266);
+--water:light-dark(#bad7ec,#1c3956);--park:light-dark(#d2e7c6,#1d3a25);
+--q1:light-dark(#fbdccd,#52281c);--q2:light-dark(#f6ae8b,#82361f);--q3:light-dark(#ec7b4d,#bb4a22);--q4:light-dark(#d14f22,#ec6a3a);--q5:light-dark(#9a3211,#ffa47d);
+--focus:light-dark(#2c3f99,#a9b6ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3,h4{text-wrap:balance}
+.top{flex:none;background:var(--band);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:14px max(16px,2vw)}
+.top h1{margin:0;font:800 32px/1.05 "Public Sans",sans-serif;letter-spacing:-.02em}
+.top p{margin:4px 0 0;color:#dfe4ff;font-size:14px;max-width:64ch}
+.pill{display:inline-block;padding:0 8px;border:1px solid rgba(255,255,255,.5);border-radius:999px;font-size:13px;white-space:nowrap}
+.when{margin-left:auto;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.when label{font-size:14px;color:#dfe4ff;white-space:nowrap}
+.when output{color:#fff;font-weight:700}
+#wk{width:min(240px,48vw);height:44px;accent-color:#ffb79f;background:transparent}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);font-weight:600}
+.btn.primary{background:var(--band);border-color:var(--band);color:#fff}
+.btn.primary:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:transparent}
+.top .btn{color:#fff;border-color:rgba(255,255,255,.55);background:transparent}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,.95fr) minmax(0,1.3fr) minmax(0,1.2fr);grid-template-areas:"jr con dash"}
+.pane{min-height:0;overflow:auto;overscroll-behavior:contain}
+.jr{grid-area:jr;border-right:1px solid var(--rule);padding:18px 18px 0;display:flex;flex-direction:column}
+.con{grid-area:con;border-right:1px solid var(--rule)}
+.dash{grid-area:dash;background:var(--tint)}
+.tabs{display:none;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--rule);background:var(--panel);border-radius:8px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--band);border-color:var(--band);color:#fff}
+.tabs b{display:inline-block;min-width:1.6em;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;line-height:1.6}
+@media (max-width:1199px){
+.app{grid-template-columns:minmax(290px,.9fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"jr tabs" "jr right"}
+.rtabs{display:flex;grid-area:tabs}
+.con,.dash{grid-area:right;border-right:0}
+.app[data-right=con] .dash,.app[data-right=dash] .con{display:none}}
+@media (max-width:759px){
+html,body{height:auto}
+body{display:block}
+.top h1{font-size:28px}
+.when{margin-left:0}
+.app{display:block}
+.pane{overflow:visible}
+.rtabs{display:none}
+.ptabs{display:flex;position:sticky;top:0;z-index:5}
+.app .pane{display:none}
+.app[data-one=jr] .jr,.app[data-one=con] .con,.app[data-one=dash] .dash{display:block}
+.jr{padding:16px}
+.top{padding:12px 16px;gap:8px}
+.top p{font-size:13px}
+.when{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:0 12px;align-items:center}
+.when label{grid-column:1/3}
+#wk{width:100%}
+.jr .who{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:-16px;padding:0 16px 4px}
+.jr .person{flex:none;scroll-snap-align:start}}
+h2.ph{margin:0;font:800 22px/1.1 "Public Sans",sans-serif;letter-spacing:-.01em}
+.note{margin:4px 0 12px;color:var(--ink2);font-size:14px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.person{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);text-align:left}
+.person[aria-checked=true]{border-color:var(--band);box-shadow:inset 0 0 0 1px var(--band)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font-weight:700;flex:none}
+.person b{display:block;font-size:14px;line-height:1.2}
+.person small{display:block;color:var(--ink2);font-size:13px;line-height:1.2;white-space:nowrap}
+.person .ok{color:var(--good);font-weight:700}
+.newwho{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
+.newwho label{display:flex;flex-direction:column;font-size:13px;color:var(--ink2)}
+.newwho select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:0 8px}
+.banner{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--tint);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.paper{border:1px solid var(--rule);border-radius:10px;background:var(--bg);overflow:hidden}
+.paper:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.pdate{font:700 16px/1 Kalam,"Segoe Print",cursive;color:var(--ink2);padding:14px 14px 2px 56px}
+.ed{position:relative;background:linear-gradient(90deg,transparent 43px,var(--pmargin) 43px 45px,transparent 45px),repeating-linear-gradient(transparent 0 31px,var(--prule) 31px 32px);background-position:0 0,0 6px}
+.ed textarea,.ed .hl{display:block;width:100%;margin:0;border:0;padding:6px 14px 18px 56px;font:400 19px/32px Kalam,"Segoe Print","Bradley Hand",cursive;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0;tab-size:4}
+.ed .hl{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden}
+.ed textarea{position:relative;background:transparent;resize:none;overflow:hidden;min-height:290px;outline:none;color:var(--ink)}
+.hl mark{color:transparent;border-radius:2px;background:none}
+.hl mark.n{background:linear-gradient(transparent 20%,var(--hl) 20% 88%,transparent 88%)}
+.hl mark.g{background:linear-gradient(transparent 20%,var(--hlg) 20% 88%,transparent 88%)}
+.hl mark.l{text-decoration:underline wavy var(--crit);text-decoration-skip-ink:none;text-underline-offset:6px}
+.found{margin-top:14px;display:grid;gap:8px}
+.found h3{margin:4px 0 0;font-size:14px;color:var(--ink2);font-weight:600}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.item input{width:20px;height:20px;accent-color:var(--band);margin:0}
+.item .nm{font-weight:600;font-size:15px;line-height:1.25}
+.item .nm i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:var(--hl);vertical-align:-1px}
+.item.g .nm i{background:var(--hlg)}
+.item .meta{grid-column:2/4;color:var(--ink2);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.item .meta label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.item .meta input{width:18px;height:18px}
+.go{border:0;background:none;color:var(--band);font-weight:700;font-size:14px;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .go{color:#a9b6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{color:#a9b6ff}}
+.empty{padding:12px;border:1px dashed var(--rule);border-radius:10px;color:var(--ink2);font-size:14px}
+.guard{padding:10px 12px;border:1px solid var(--crit);border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--crit) 7%,var(--panel))}
+.guard b{display:block}
+.payload{margin-top:12px;font-size:14px}
+.payload summary{cursor:pointer;color:var(--ink2);min-height:32px}
+.payload pre{margin:6px 0 0;padding:10px;border-radius:8px;background:var(--tint);border:1px solid var(--rule);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.matcher{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.sharebar{position:sticky;bottom:0;margin-top:auto;padding:12px 0 16px;background:var(--bg);display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule)}
+.jbody{padding-bottom:14px}
+.result{font-size:14px}
+.result:empty{display:none}
+.result ul{margin:8px 0 0;padding-left:18px}
+.result li{margin:4px 0}
+.doc{max-width:740px;margin:0 auto;padding:22px clamp(16px,3vw,36px) 64px}
+.doc h2{font:700 34px/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:0}
+.ver{margin:6px 0 10px;color:var(--ink2);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--rule)}
+.chip{min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.filters input{flex:1 1 140px;min-height:40px;border:1px solid var(--rule);border-radius:999px;padding:0 14px;background:var(--panel);font-size:16px}
+.pre{font:italic 400 17px/1.6 "Source Serif 4",Georgia,serif;margin:18px 0 6px}
+.art h3{font:700 22px/1.2 "Source Serif 4",Georgia,serif;margin:28px 0 6px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px 18px;padding:12px 6px;border-top:1px solid var(--rule);border-radius:6px;scroll-margin-top:70px}
+.cl h4{margin:0 0 4px;font:700 17px/1.3 "Source Serif 4",Georgia,serif}
+.cl .num{color:var(--ink2);margin-right:6px;font-variant-numeric:tabular-nums}
+.cl p.txt,.lawlist{margin:0;font:400 17px/1.6 "Source Serif 4",Georgia,serif}
+.cl p.new{color:var(--ink2);font-style:italic}
+.lawlist{padding-left:18px}
+.lawlist li{margin:4px 0}
+.amend{margin-top:6px;font-size:13px;color:var(--ink2)}
+.amend summary{cursor:pointer;min-height:28px}
+.amend p{font:15px/1.55 "Source Serif 4",Georgia,serif;color:var(--ink);margin:4px 0}
+.sig{font-size:13px;color:var(--ink2);text-align:right;border:0;background:none;padding:0;align-self:start}
+.sig b{display:block;font:700 22px/1.05 "Public Sans",sans-serif;color:var(--ink)}
+.sig svg{display:block;margin:4px 0 0 auto}
+.law{display:inline-block;margin:6px 6px 0 0;padding:1px 8px;border:1px solid var(--rule);border-radius:999px;font:600 13px/1.6 "Public Sans",sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+a.law:hover{border-color:var(--ink2)}
+ins{text-decoration:none;background:color-mix(in srgb,var(--goodm) 16%,transparent);box-shadow:inset 0 -2px var(--goodm)}
+del{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--crit)}
+.patch{margin-top:10px;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:15px}
+.patch.new{animation:flash 2s ease-out}
+.ph{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}
+.ph .pid{font-weight:800}
+.ph .tier,.ph .when2{color:var(--ink2);font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;white-space:nowrap}
+.st i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.s-comment i{background:transparent;box-shadow:inset 0 0 0 2px var(--ink2)}
+.s-vote i{background:var(--band)}
+:root[data-theme=dark] .s-vote i{background:#7f8fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .s-vote i{background:#7f8fff}}
+.s-adopted i{background:var(--blue)}
+.s-verified i{background:var(--goodm)}
+.s-blocked i{background:var(--crit);border-radius:2px}
+.diff{margin:8px 0 0;font:16px/1.6 "Source Serif 4",Georgia,serif}
+.diff.struck{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--crit)}
+.stamp{display:inline-block;margin-top:8px;border:2px solid var(--crit);color:var(--crit);font-weight:800;font-size:13px;padding:1px 8px;border-radius:6px}
+.origin{margin-top:6px;color:var(--ink2);font-size:13px}
+.tally{margin-top:10px}
+.tbar{position:relative;display:flex;gap:2px;height:12px}
+.tbar i{display:block;height:100%}
+.tbar i:first-child{border-radius:6px 0 0 6px}
+.tbar i:last-child{border-radius:0 6px 6px 0}
+.tbar .f{background:var(--blue)}
+.tbar .a{background:var(--accent)}
+.tbar .x{background:color-mix(in srgb,var(--ink2) 55%,transparent)}
+.tbar .o{background:var(--rule)}
+.tbar .mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);border-radius:1px}
+.tnum{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--ink2);margin-top:6px}
+.tnum span{white-space:nowrap}
+.tnum i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.vote{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--ink2)}
+.vote span{flex-basis:100%}
+.vote button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-weight:600}
+.vote button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.why{margin-top:8px;font-size:14px}
+.why summary{cursor:pointer;color:var(--ink2);min-height:32px}
+.why ul{margin:6px 0;padding-left:18px}
+.why li{margin:3px 0}
+.why q{font-family:"Source Serif 4",Georgia,serif;font-style:italic}
+.lawnote{margin-top:28px;font-size:13px;color:var(--ink2)}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--accent) 24%,transparent)}to{background:transparent}}
+@media (max-width:520px){.cl{grid-template-columns:minmax(0,1fr)}.sig{text-align:left;display:flex;gap:8px;align-items:baseline}.sig svg{margin:0}.doc h2{font-size:30px}}
+.dash-in{padding:20px clamp(14px,2vw,24px) 48px;display:grid;gap:14px}
+.find{font:800 28px/1.08 "Public Sans",sans-serif;letter-spacing:-.02em;margin:0}
+.fsub{margin:-6px 0 0;color:var(--ink2);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.kpi h3{margin:0;font-size:13px;font-weight:600;color:var(--ink2)}
+.kpi .v{font:700 28px/1.1 "Public Sans",sans-serif;margin-top:2px}
+.kpi .v small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px}
+.kpi p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.kpi svg{display:block;margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.card h3{margin:0;font:700 17px/1.25 "Public Sans",sans-serif}
+.cap{margin:2px 0 10px;color:var(--ink2);font-size:13px}
+.nrow{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(40px,1fr) 2.6ch 4.4ch 62px;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 6px;border:0;border-radius:8px;background:none;text-align:left}
+.nrow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.nrow[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.nlab{font-size:14px;line-height:1.2}
+.nlab small{display:block;color:var(--ink2);font-size:13px}
+.nbar{position:relative;height:12px}
+.nbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:0 4px 4px 0}
+.nval{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ndel{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:430px){.nrow{grid-template-columns:minmax(0,1.5fr) minmax(40px,1fr) 2.6ch 4.4ch}.nrow svg{display:none}}
+.mapbox{position:relative;border-radius:8px;overflow:hidden}
+#map{display:block}
+#map .st{fill:none;stroke-linecap:round;transition:stroke .3s}
+#map .st.q0{stroke:var(--street)}#map .bulb.q0{fill:var(--street)}
+#map .st.q1{stroke:var(--q1)}#map .bulb.q1{fill:var(--q1)}
+#map .st.q2{stroke:var(--q2)}#map .bulb.q2{fill:var(--q2)}
+#map .st.q3{stroke:var(--q3)}#map .bulb.q3{fill:var(--q3)}
+#map .st.q4{stroke:var(--q4)}#map .bulb.q4{fill:var(--q4)}
+#map .st.q5{stroke:var(--q5)}#map .bulb.q5{fill:var(--q5)}
+#map .st.qh{stroke:url(#hatch)}#map .bulb.qh{fill:url(#hatch)}
+#map .st.on{filter:drop-shadow(0 0 2px var(--ink))}
+#map .hit{cursor:pointer;outline:none}
+#map .sl{font:600 12px "Public Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#map .al{font:500 12px "Public Sans",sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--ink2);margin-top:8px}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fig{position:relative;height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px "Public Sans",sans-serif;fill:var(--ink2)}
+.fig .ann{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.lkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:6px}
+.lkey i{display:inline-block;width:16px;height:2px;margin-right:6px;vertical-align:4px;border-radius:1px}
+.events{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.events li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--rule)}
+.events time{color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.events .up{color:var(--ink2)}
+.nums{margin-top:8px;font-size:14px}
+.nums summary{cursor:pointer;color:var(--ink2);min-height:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.pcol h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.pcol h4 b{margin-left:auto;color:var(--ink);font-size:15px}
+.pchip{display:block;width:100%;text-align:left;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:13px;line-height:1.3;margin-bottom:6px;min-height:44px}
+.pchip b{display:block}
+.pcol .none{font-size:13px;color:var(--ink2)}
+.brow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(64px,1.2fr) 7.2ch 6.6ch;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--rule);font-size:14px;line-height:1.25}
+.brow small{display:block;color:var(--ink2);font-size:12.5px}
+.bt{position:relative;height:14px}
+.bt .ln{position:absolute;top:6px;height:2px;background:var(--ink2);opacity:.5}
+.bt .d0,.bt .d1{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;margin-left:-5px;box-shadow:0 0 0 2px var(--panel)}
+.bt .d0{background:color-mix(in srgb,var(--ink2) 70%,transparent)}
+.bt .d1{background:var(--blue)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bd{text-align:right;color:var(--ink2);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bkey{display:flex;gap:14px;font-size:13px;color:var(--ink2);margin:0 0 6px}
+.bkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.agenda{margin:6px 0 0;padding-left:20px;font-size:14px}
+.agenda li{margin:5px 0}
+.own textarea{width:100%;min-height:110px;margin-top:8px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--rule);border-radius:8px;padding:8px;background:var(--bg)}
+.own summary{cursor:pointer;font-weight:600;min-height:32px}
+.own .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink2)}
+.foot{font-size:13px;color:var(--ink2);margin:0}
+.tip{position:fixed;z-index:50;max-width:270px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.tip b{font-size:15px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,520px);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;gap:8px 10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.toast.on{display:flex}
+.toast button{min-height:40px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);padding:0 10px;font-weight:600}
+.fly{position:fixed;z-index:70;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
+.fly.g{background:var(--goodm)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Bluestem Commons</h1>
+    <p>Residents' private journals inform the neighborhood constitution and the board's dashboard. <span class="pill">Fictional Texas HOA, sample data</span></p>
+  </div>
+  <div class="when">
+    <label for="wk">Week of <output id="wkOut" for="wk">Nov 23–29</output></label>
+    <input type="range" id="wk" min="1" max="13" step="1" value="13" aria-describedby="wkHelp">
+    <span id="wkHelp" hidden>Scrub through 13 weeks of journals, patches and votes</span>
+    <button class="btn" id="play" type="button">Play 13 weeks</button>
+  </div>
+</header>
+<nav class="tabs ptabs" role="tablist" aria-label="Panes">
+  <button role="tab" id="t-jr" data-one="jr" aria-selected="true">Journal</button>
+  <button role="tab" id="t-con" data-one="con" aria-selected="false">Constitution <b id="tc1" hidden></b></button>
+  <button role="tab" id="t-dash" data-one="dash" aria-selected="false">Dashboard</button>
+</nav>
+<main class="app" id="app" data-right="con" data-one="jr">
+  <section class="pane jr" id="journal" aria-labelledby="jrH">
+    <div class="jbody">
+      <h2 class="ph" id="jrH">Journal</h2>
+      <p class="note">Private to this device. You pick which needs leave it.</p>
+      <div class="who" id="who" role="radiogroup" aria-label="Whose journal"></div>
+      <div class="newwho" id="newwho" hidden>
+        <label>Your street<select id="meSt"></select></label>
+        <label>You are<select id="meRole"><option value="owner">an owner</option><option value="renter">a renter</option></select></label>
+      </div>
+      <div id="jBanner"></div>
+      <div class="paper">
+        <div class="pdate" id="jDate">Saturday, November 28</div>
+        <div class="ed"><div class="hl" id="hl" aria-hidden="true"></div><textarea id="txt" aria-label="Journal entry" placeholder="What was hard this week, what do you need, what went well?"></textarea></div>
+      </div>
+      <p class="matcher">Highlights come from simple word patterns running in this page, standing in for an on-device model.</p>
+      <div class="found" id="found" aria-live="polite"></div>
+      <details class="payload"><summary>What leaves this device if you share</summary><pre id="payload"></pre></details>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+    <div class="sharebar"><button class="btn primary" id="share" type="button">Share</button><button class="btn ghost" id="withdraw" type="button" hidden>Withdraw my share</button></div>
+  </section>
+  <nav class="tabs rtabs" role="tablist" aria-label="Right pane">
+    <button role="tab" id="r-con" data-right="con" aria-selected="true">Constitution <b id="tc2" hidden></b></button>
+    <button role="tab" id="r-dash" data-right="dash" aria-selected="false">Dashboard</button>
+  </nav>
+  <section class="pane con" id="constitution" aria-labelledby="conH">
+    <div class="doc">
+      <h2 id="conH">Constitution of Bluestem Commons</h2>
+      <p class="ver" id="ver"></p>
+      <div class="filters" role="group" aria-label="Show">
+        <button class="chip" data-f="all" aria-pressed="true">Whole text</button>
+        <button class="chip" data-f="open" aria-pressed="false">Changing now</button>
+        <button class="chip" data-f="need" aria-pressed="false" id="fNeed">Package theft</button>
+        <input type="search" id="q" placeholder="Find a word" aria-label="Find a word in the constitution">
+      </div>
+      <p class="pre">We, the households of Bluestem Commons, keep this constitution so the neighborhood is run in the open, spends our money on what we need, and changes when our lives change. Journals inform it, votes decide it, and Texas law sets its outer limits.</p>
+      <div id="arts"></div>
+      <p class="lawnote">Law summaries reflect the Texas Property Code after the 2025 legislative session, shortened for a demo. They are not legal advice.</p>
+    </div>
+  </section>
+  <section class="pane dash" id="dashboard" aria-labelledby="find">
+    <div class="dash-in">
+      <div><h2 class="find" id="find"></h2></div>
+      <p class="fsub" id="fsub"></p>
+      <div class="kpis" id="kpis"></div>
+      <section class="card"><h3>Needs raised this week</h3><p class="cap">Households whose shared journal named each need, with the change over four weeks. Pick one to map it.</p><div id="needs"></div></section>
+      <section class="card"><h3 id="mapH"></h3><p class="cap" id="mapCap"></p><div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Plat map of Bluestem Commons"></svg></div><div class="legend" id="legend"></div></section>
+      <section class="card"><h3 id="trH"></h3><p class="cap" id="trCap"></p><div class="fig" id="trFig"><svg id="trend" aria-hidden="true"></svg></div><div class="lkey" id="trKey"></div><ul class="events" id="events"></ul>
+        <details class="nums"><summary>Numbers behind the map and chart</summary><div class="scroll" id="numsT"></div></details></section>
+      <section class="card"><h3>Patches</h3><p class="cap">Every change to the constitution, from draft to verified. Pick one to read it.</p><div class="pipe" id="pipe"></div></section>
+      <section class="card"><h3 id="budH"></h3><p class="cap">Proposed 2027 lines against 2026, with the patch behind each change.</p><div class="bkey"><span><i style="background:color-mix(in srgb,var(--ink2) 70%,transparent)"></i>2026</span><span><i style="background:var(--blue)"></i>2027 proposed</span></div><div id="budget"></div></section>
+      <section class="card"><h3 id="agH"></h3><p class="cap">Built from this week's journals and open patches, per 3.3.</p><ol class="agenda" id="agenda"></ol></section>
+      <details class="card own"><summary>Use your own numbers</summary>
+        <p class="cap">Paste rows of week (1–13), need and households to replace the sample counts. Needs: <span id="needIds"></span>.</p>
+        <textarea id="ownTxt" spellcheck="false">week,need,households
+13,traffic,40
+12,traffic,35</textarea>
+        <div class="row"><button class="btn" id="ownGo" type="button">Apply</button><button class="btn ghost" id="ownClear" type="button">Back to sample</button><span id="ownMsg"></span></div>
+      </details>
+      <p class="foot">Bluestem Commons, its residents, streets, journals, votes and budget are made up. <button class="go" id="reset" type="button">Reset the demo</button></p>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>'$'+fmt(n);
+const sgn=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'0';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NW=13,TRIG=25,DAY=864e5,W1=Date.UTC(2026,7,31);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const wS=i=>new Date(W1+(i-1)*7*DAY);
+const md=d=>MON[d.getUTCMonth()]+' '+d.getUTCDate();
+const wLab=i=>{const a=wS(i),b=new Date(+a+6*DAY);return a.getUTCMonth()===b.getUTCMonth()?md(a)+'–'+b.getUTCDate():md(a)+' – '+md(b)};
+const wEnd=i=>md(new Date(+wS(i)+6*DAY));
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
+
+/* ---------- the neighborhood ---------- */
+const ST=[
+{id:'SW',name:'Sweetgrass Dr',lots:64,part:1,lab:.53,d:'M500 690 C 498 612 468 574 470 506 C 472 440 506 404 504 338 C 502 272 470 232 474 166 C 477 112 508 78 512 26'},
+{id:'SG',name:'Switchgrass Ln',lots:70,part:1,lab:.8,d:'M500 374 C 420 374 340 362 260 362 C 170 362 112 318 112 262 C 112 206 170 176 250 178 C 330 180 410 206 477 212'},
+{id:'SO',name:'Sideoats Way',lots:66,part:1,lab:.7,d:'M474 552 C 560 556 640 566 720 558 C 820 548 880 506 880 436 C 880 366 820 324 720 324 C 630 324 560 338 503 346'},
+{id:'WR',name:'Wildrye Ln',lots:48,part:1,lab:.68,d:'M471 562 C 420 552 380 490 320 470 C 250 446 150 470 70 430'},
+{id:'MU',name:'Muhly Ct',lots:14,part:1,lab:.6,cul:1,d:'M384 508 C 388 552 392 596 398 640'},
+{id:'CF',name:'Coneflower Ct',lots:30,part:1,lab:.6,cul:1,d:'M492 630 C 600 634 700 632 810 624'},
+{id:'BB',name:'Bluebonnet Loop',lots:70,part:1,lab:.2,d:'M492 268 C 580 262 660 252 760 256 C 860 260 930 226 930 166 C 930 106 860 80 760 84 C 680 88 600 98 494 96'},
+{id:'PB',name:'Paintbrush Ln',lots:42,part:1,lab:.55,d:'M483 122 C 400 112 330 94 250 98 C 170 102 100 112 40 98'},
+{id:'WC',name:'Winecup Ct',lots:8,part:.5,lab:.45,cul:1,d:'M300 362 C 300 330 300 290 302 250'}];
+const SI=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
+const LOTS=ST.reduce((a,s)=>a+s.lots,0),QUORUM=Math.ceil(LOTS*.1),DECL=Math.ceil(LOTS*.67);
+const J=[96,104,118,131,127,136,149,158,163,160,166,169,171];
+const NEEDS=[
+{id:'lighting',label:'Streetlights & dark paths',short:'Lighting',s:[6,5,7,6,9,24,35,39,42,22,9,6,5],pos:[0,0,0,0,0,0,0,0,0,14,19,7,4],pl:'Wrote that the lights were fixed',geo:{SG:4,WR:2,PB:1.2},g0:.5},
+{id:'drainage',label:'Drainage & flooding',short:'Drainage',s:[4,3,5,38,29,14,9,8,7,12,10,8,9],pos:[0,0,0,0,0,0,0,0,0,9,5,2,3],pl:'Wrote that the pond drained fast',geo:{WR:4,MU:4,SW:1},g0:.4},
+{id:'traffic',label:'Speeding & cut-through traffic',short:'Speeding',s:[18,19,17,20,18,19,21,20,22,23,26,28,31],geo:{SW:5,SO:1.2,SG:1,BB:.8},g0:.4},
+{id:'pool',label:'Pool & clubhouse hours',short:'Pool hours',s:[31,22,8,5,4,3,3,2,2,2,1,2,1],geo:{SO:2,SW:1.5},g0:1},
+{id:'fees',label:'Fees & where the money goes',short:'Fees',s:[7,6,8,7,9,8,11,36,44,39,33,27,24],geo:{CF:1.3,BB:1.2},g0:1},
+{id:'enforce',label:'Fair rules & violation letters',short:'Violation letters',s:[9,8,10,9,11,12,41,34,19,14,12,10,9],geo:{BB:3,PB:1.5},g0:.8},
+{id:'shade',label:'Shade, trees & heat',short:'Shade',s:[27,25,21,15,12,9,7,5,4,3,3,2,2],geo:{SW:2.5,WR:1.5},g0:.8},
+{id:'storms',label:'Storms & power outages',short:'Storms',s:[8,7,26,18,9,6,5,4,4,5,11,13,14],geo:{WR:1.5,BB:1.3},g0:1},
+{id:'packages',label:'Package theft & break-ins',short:'Package theft',s:[6,5,7,6,8,7,9,10,12,13,17,21,24],geo:{SG:3,SO:1.5,SW:1.2},g0:.6},
+{id:'belonging',label:'Knowing your neighbors',short:'Neighbors',s:[14,13,15,12,16,26,19,17,22,24,15,13,16],pos:[2,3,2,4,3,3,6,8,12,18,9,8,10],pl:'Wrote about a good moment with neighbors',geo:{CF:1.5,MU:1.3},g0:1}];
+const N=Object.fromEntries(NEEDS.map(n=>[n.id,n]));
+const PEOPLE=[
+{id:'marisol',name:'Marisol',st:'SG',role:'owner',txt:'Got home from my shift at 7:40 and the box with Abuela’s birthday gift was gone from the porch. Third package on Switchgrass this month.\n\nThe lights on the trail are finally back on, so at least the walk from the car doesn’t feel like a horror movie anymore.\n\nAlso saw the dues are going up 8.4% and I still can’t find where last year’s money went.'},
+{id:'dev',name:'Dev',st:'WR',role:'owner',txt:'Rained hard Tuesday night. The pond came up to the trail again but it was down by morning, which is new. Still, the inlet at the end of Wildrye was half blocked with leaves and the gutter water sat there until noon. Mosquitoes are bad for November.\n\nSomebody’s generator ran a test at 7 am on Saturday, loud enough to wake the baby. Honestly they should just ban generators.'},
+{id:'ruth',name:'Ruth',st:'CF',role:'owner',txt:'Read the budget letter twice. Eight point four percent is a lot on a fixed income, and the letter never says what the reserve fund is for. I’d vote for anything that makes them post the expenses.\n\nOn a happier note, the welcome committee brought the new couple on Coneflower a pie and a map of the trails, and they came to book club.'},
+{id:'priya',name:'Priya',st:'SW',role:'renter',txt:'Two cars flew down Sweetgrass during school pickup again; one didn’t even slow for the crosswalk. Our kids aren’t allowed to bike to the park anymore.\n\nWe rent, so I can’t vote on HOA things, but I want somebody to know. The sidewalk by the entrance has zero shade and it’s still hot at 3 pm.'},
+{id:'tom',name:'Tom',st:'BB',role:'owner',txt:'Got a certified letter about my trash bin being visible from the street on a Tuesday, which was trash day. Half the street got the same letter.\n\nOrdered a standby generator after the September outage; the installer says the HOA can’t stop it as long as it’s screened.\n\nSomeone tried my truck door on Bluebonnet last night, camera caught it.'},
+{id:'me',name:'You',st:null,role:null,txt:''}];
+const PP=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const LAW={
+g202_019:{c:'§202.019',t:'Standby generators',x:'The HOA can’t ban a permanently installed standby generator. It can require screening where one shows, set reasonable testing times that follow the manufacturer, limit everyday use to outages, and regulate where it sits within cost limits.',u:'https://texas.public.law/statutes/tex._prop._code_section_202.019'},
+r202_007:{c:'§202.007',t:'Water-wise yards',x:'It can’t ban rain barrels, rainwater harvesting, drip irrigation, composting, drought-resistant landscaping or water-conserving turf. It can regulate how barrels that show from the street look, and review landscaping plans.',u:'https://texas.public.law/statutes/tex._prop._code_section_202.007'},
+s202_010:{c:'§202.010',t:'Solar',x:'It can’t ban solar energy devices, which since 2025 include solar roof tiles. It can limit placement only in the narrow ways the section lists.'},
+c202_023:{c:'§202.023',t:'Security measures',x:'It can’t stop an owner from installing a security camera, motion detector or perimeter fence. It can bar cameras placed off the owner’s property and regulate fence type, and since Sept. 1, 2025 it can bar fences that block a public sidewalk or a drainage easement.',u:'https://codes.findlaw.com/tx/property-code/prop-sect-202-023/'},
+p209_0041:{c:'§209.0041(h)',u:'https://texas.public.law/statutes/tex._prop._code_section_209.0041'},
+p209_0051:{c:'§209.0051',u:'https://texas.public.law/statutes/tex._prop._code_section_209.0051'},
+p209_006:{c:'§209.006',u:'https://texas.public.law/statutes/tex._prop._code_section_209.006'},
+p207_006:{c:'§207.006',u:'https://texas.public.law/statutes/tex._prop._code_section_207.006'}};
+const P=[
+{id:'P-19',cl:'5.1',need:'pool',tier:'rule',dr:1,vote:[3,3],ad:4,eff:'Takes effect with the May 2027 opening.',t:{f:112,a:23},board:'4–1',d:[['=','The pool opens Memorial Day weekend and '],['-','closes Labor Day'],['+','stays open through the last Sunday of September, with weekday hours to 9 pm'],['=','.']],q:[['Pool closed at 8 on the hottest night of the year.','SO'],['September is still summer here.','SW']]},
+{id:'P-24',cl:'5.4',need:'shade',tier:'rule',dr:1,vote:[3,4],ad:5,eff:'Planting starts February 2027.',t:{f:138,a:12},board:'5–0',d:[['=','The Association maintains landscaping in common areas'],['+',' and plants 40 native shade trees along Sweetgrass Dr and the pond trail by March 2027'],['=','.']],q:[['The sidewalk by the entrance has no shade at all.','SW'],['104 at 4 pm and not a tree on the trail.','WR']]},
+{id:'P-25',cl:'7.2',need:'storms',tier:'rule',dr:3,vote:[4,4],ad:5,eff:'First drill before June 2027.',t:{f:121,a:4},board:'5–0',d:[['=','The Association keeps an emergency contact list.'],['+',' Before each hurricane season and first freeze it runs an opt-in list of neighbors to check on, and during long outages the clubhouse opens as a cooling or warming room.']],q:[['We were out of power for 30 hours in September.','WR'],['Who checks on Mr. Ellis when the power goes out?','BB']]},
+{id:'P-15',cl:'5.3',need:'drainage',tier:'rule',dr:4,vote:[5,5],ad:6,ver:10,t:{f:154,a:9},board:'5–0',vt:'After the Nov 3 rain the outfall was cleared and the report posted; 9 households wrote that the pond drained fast.',d:[['=','The Association maintains the detention pond and drainage easements in common areas'],['+',', inspects the pond outfall and storm inlets within 72 hours after any rain over 2 inches, and posts what it found within 7 days'],['=','.']],q:[['Water came up over the curb on Wildrye and sat for two days.','WR'],['Mosquitoes everywhere since the rain.','MU']]},
+{id:'P-22',cl:'9.1',need:'belonging',tier:'rule',dr:6,vote:[7,7],ad:8,ver:12,t:{f:117,a:3},board:'5–0',vt:'7 of the 8 households that moved in since October got a welcome visit within 30 days.',d:[['+','Every new household gets a welcome visit and a neighborhood guide within 30 days of moving in.']],q:[['We’ve lived here a year and know one family.','CF'],['New neighbors moved in and nobody said hi.','MU']]},
+{id:'P-14',cl:'5.2',need:'lighting',tier:'rule',dr:7,vote:[8,8],ad:9,ver:11,t:{f:131,a:6},board:'5–0',vt:'Work order closed Nov 4 with 11 trail and street lights replaced; lighting needs fell from 42 households to 5.',d:[['=','The Association maintains streetlights and trail lights in common areas'],['+',', replaces any failed light within 7 days of a report, and posts each repair’s status on the dashboard'],['=','.']],q:[['Walked the trail at 6 am with a flashlight like it’s camping.','SG'],['Three lights out between the pond and the mailboxes.','WR']]},
+{id:'P-18',cl:'8.2',need:'enforce',tier:'rule',dr:7,vote:[12,13],boardNext:'The Board votes Dec 1.',t:{f:147,a:18},d:[['+','The first notice for a curable violation is a courtesy note with a photo and 14 days to fix it. A certified letter and any fine come only after that, with the cure period and hearing rights in 8.1.']],q:[['Got a certified letter for a bin on trash day.','BB'],['A friendly note would have fixed it the same day.','PB']]},
+{id:'P-17',cl:'4.3',need:'fees',tier:'bylaw',dr:8,vote:[11,14],t:{f:201,a:22,x:9},d:[['=','The Association keeps its governing documents on a website every member can reach, as Texas law requires of associations with 60 or more lots.'],['+',' It also posts every expense over $500 there within 7 days and publishes its reserve study each year.']],q:[['I’d like to see where the money goes before I see a bigger bill.','CF'],['The budget letter has totals but no receipts.','BB']]},
+{id:'P-23',cl:'4.1',need:'fees',tier:'decl',origin:'petition',pet:46,dr:9,vote:[11,15],t:{f:198,a:44,x:6},d:[['=','The Board sets the annual assessment with the budget.'],['+',' Starting with the 2028 budget, an increase of more than 5% over the prior year takes effect only if a majority of owners voting approve it.'],['=',' For 2027 it proposes $1,236 per lot, up 8.4% from $1,140.']],q:[['Eight point four percent is a lot on a fixed income.','CF'],['Big increases should need our vote.','PB']]},
+{id:'P-16',cl:'7.1',need:'traffic',tier:'rule',dr:11,vote:[14,15],cm:38,d:[['-','Residents are asked to drive with care.'],['+','Sweetgrass Dr is a county road, so the Association asks the county for a speed study and, where the county allows, pays for two radar speed signs ($6,400).']],q:[['Somebody does 45 down Sweetgrass every morning at 7:40.','SW'],['We stopped letting the kids bike to the park.','SO']]},
+{id:'P-20',cl:'6.3',need:'storms',tier:'rule',origin:'proposals',props:12,dr:12,blocked:'g202_019',d:[['+','Standby generators are not allowed in Bluestem Commons because of noise.']],why:'Texas law bars an HOA from banning a permanently installed standby generator, and the law’s definition already requires a manufacturer-supplied sound-dampening enclosure. P-20b drafts what the HOA may regulate instead.',q:[['Somebody’s generator tests at 7 am on Saturdays.','WR']]},
+{id:'P-20b',cl:'6.3',need:'storms',tier:'rule',origin:'law',dr:12,vote:[14,14],cm:9,d:[['+','Standby generators are welcome. Routine tests run on weekdays between 10 am and 4 pm at the interval the manufacturer recommends, and a unit that shows from the street, or from a neighbor’s home through an open or see-through fence, is screened.']],law:['g202_019'],q:[]},
+{id:'P-21',cl:'7.3',need:'packages',tier:'rule',live:1,d:[['=','The mail kiosk is lit and watched by the clubhouse camera.'],['+',' For six months the Association pilots a shared package locker at the kiosk ($4,800) and reports thefts each month.']],q:[['Third package gone from a porch on Switchgrass this month.','SG'],['Someone tried car doors on Sideoats last night.','SO']]}];
+const PI=Object.fromEntries(P.map(p=>[p.id,p]));
+const ARTS=[
+{n:'I',t:'Listening',cl:[
+{id:'1.1',t:'Journals stay private',x:'Each household’s journal stays on its own device. A household may share the needs it finds there: the kind of need, the street and the week. Its words leave only if it chooses to share a sentence as an unsigned quote.'},
+{id:'1.2',t:'Small groups stay hidden',x:'A street where fewer than five households shared a journal that week is counted only in the neighborhood total.'},
+{id:'1.3',t:'One household, one voice a week',x:'A household’s share for a week replaces any earlier share that week, and it can be withdrawn at any time.'}]},
+{n:'II',t:'Members and voting',cl:[
+{id:'2.1',t:'Who votes',x:`Each of the ${LOTS} lots carries one vote, cast by its owner. Renters journal and comment like everyone else; their needs count in every tally, and their votes on bylaws and the declaration are published as advisory.`},
+{id:'2.2',t:'How changes pass',x:`Rules are adopted by the Board after 14 days of comment, with the residents’ advisory vote published. Bylaws pass with a majority of ballots cast and at least ${QUORUM} ballots. The declaration changes only with 67% of all ${LOTS} votes, which is ${DECL} yes votes.`,law:['p209_0041']},
+{id:'2.3',t:'Ballots',x:'Owners may vote in person, by absentee ballot or by electronic ballot, as the bylaws and Texas law allow.'}]},
+{n:'III',t:'The Board',cl:[
+{id:'3.1',t:'Directors',x:'Five owners serve staggered two-year terms.'},
+{id:'3.2',t:'Open meetings',x:'Board meetings are open to owners, with advance notice. The Board may meet in closed session only on the topics Texas law allows, such as personnel, litigation, contracts, enforcement and owners’ private matters, and it summarizes any decision made there in the minutes.',law:['p209_0051']},
+{id:'3.3',t:'The week’s needs come first',x:'Each Board meeting opens with the dashboard: the needs raised that week and the status of every patch.'}]},
+{n:'IV',t:'Money',cl:[
+{id:'4.1',t:'Annual assessment',x:'The Board sets the annual assessment with the budget. For 2027 it proposes $1,236 per lot, up 8.4% from $1,140.',need:['fees']},
+{id:'4.2',t:'Budget follows needs',x:'Each budget line that changes because of a patch names that patch.'},
+{id:'4.3',t:'Open books',x:'The Association keeps its governing documents on a website every member can reach, as Texas law requires of associations with 60 or more lots.',need:['fees'],law:['p207_006']}]},
+{n:'V',t:'Common areas',cl:[
+{id:'5.1',t:'Pool and clubhouse',x:'The pool opens Memorial Day weekend and closes Labor Day.',need:['pool']},
+{id:'5.2',t:'Lights',x:'The Association maintains streetlights and trail lights in common areas.',need:['lighting']},
+{id:'5.3',t:'Drainage and the pond',x:'The Association maintains the detention pond and drainage easements in common areas.',need:['drainage']},
+{id:'5.4',t:'Trees and shade',x:'The Association maintains landscaping in common areas.',need:['shade']}]},
+{n:'VI',t:'Homes',cl:[
+{id:'6.1',t:'Architectural review',x:'Exterior changes go to a committee of owners. Its decisions are posted without names so neighbors can see how each rule is applied.'},
+{id:'6.2',t:'What Texas law protects',list:['g202_019','r202_007','s202_010','c202_023']},
+{id:'6.3',t:'Standby generators',x:null,need:['storms']}]},
+{n:'VII',t:'Safety',cl:[
+{id:'7.1',t:'Streets',x:'Residents are asked to drive with care.',need:['traffic']},
+{id:'7.2',t:'Storms and outages',x:'The Association keeps an emergency contact list.',need:['storms']},
+{id:'7.3',t:'Mail and packages',x:'The mail kiosk is lit and watched by the clubhouse camera.',need:['packages']}]},
+{n:'VIII',t:'Fair enforcement',cl:[
+{id:'8.1',t:'Notice before any fine',x:'Before any fine, suspension or charge for damage, the owner gets a certified letter that describes the violation, allows a reasonable time to cure it if it can be cured and isn’t a safety threat, and explains the right to ask for a hearing within 30 days. A violation cured in time is not fined.',need:['enforce'],law:['p209_006']},
+{id:'8.2',t:'Courtesy first',x:null,need:['enforce']}]},
+{n:'IX',t:'Neighbors',cl:[
+{id:'9.1',t:'Welcome',x:null,need:['belonging']},
+{id:'9.2',t:'Gatherings',x:'The Association hosts at least four gatherings a year, picked from what journals ask for.',need:['belonging']}]},
+{n:'X',t:'Changing this constitution',cl:[
+{id:'10.1',t:'The weekly patch',x:`Every Monday, any need raised by ${TRIG} or more households in the past week that no patch covers becomes a drafted patch.`},
+{id:'10.2',t:'Petitions',x:`Any ${QUORUM} owners, 10% of the lots, can open a patch by petition.`},
+{id:'10.3',t:'The law check',x:'Every draft is checked against Texas law before it opens for comment. A draft the law forbids is marked blocked, and the closest version the law allows is drafted in its place.'},
+{id:'10.4',t:'Comment, then vote',x:'Drafts are open for comment for 14 days, then go to the vote their kind requires under 2.2.'}]}];
+const CL=Object.fromEntries(ARTS.flatMap(a=>a.cl).map(c=>[c.id,c]));
+const BUD=[['Landscaping & mowing',121000,118500,''],['Pool & clubhouse',66000,72800,'P-19'],['Streetlights & utilities',48500,52500,'P-14'],['Drainage & pond care',15000,24000,'P-15'],['Safety & traffic',9000,15400,'P-16'],['Shade trees',0,8000,'P-24'],['Community & welcome',6000,8500,'P-22'],['Management company',58000,60000,''],['Insurance',32180,39500,''],['Reserve contribution',72000,74000,''],['Admin, legal & audit',42000,36032,'']];
+const TIER={rule:'Rule: the Board adopts after 14 days of comment; residents’ vote is advisory',bylaw:`Bylaw: majority of ballots cast, at least ${QUORUM} ballots`,decl:`Declaration: 67% of all ${LOTS} votes (${DECL} yes)`};
+const STW={comment:'In comment',vote:'In vote',adopted:'Adopted',verified:'Verified',blocked:'Blocked by law'};
+
+/* households sharing, per street per week */
+function alloc(total,wts,caps){
+  const n=wts.length,out=Array(n).fill(0);let rem=total;const act=wts.map((w,i)=>w>0&&(!caps||caps[i]>0));
+  for(let it=0;it<30&&rem>0;it++){
+    const ws=wts.reduce((a,w,i)=>a+(act[i]?w:0),0);if(!ws)break;
+    const raw=wts.map((w,i)=>act[i]?rem*w/ws:0),fl=raw.map(Math.floor);let g=fl.reduce((a,b)=>a+b,0);
+    for(const [,i] of raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0])){if(g>=rem)break;if(act[i]){fl[i]++;g++}}
+    let put=0;
+    for(let i=0;i<n;i++){if(!act[i])continue;let add=fl[i];if(caps){const room=caps[i]-out[i];if(add>=room){add=room;act[i]=false}}out[i]+=add;put+=add}
+    rem-=put;if(!put)break}
+  return out}
+const SH=J.map((j,w)=>alloc(j,ST.map(s=>s.lots*s.part*(.88+.24*hash(s.id+w))),ST.map(s=>s.lots)));
+
+/* ---------- state ---------- */
+const KEY='bluestem-demo-1';
+const fresh=()=>({week:NW,pid:'marisol',focus:'packages',right:'con',one:'jr',filter:'all',q:'',texts:{},shares:{},votes:{},drafted:{},off:{},quote:{},me:{st:'SO',role:'owner'},own:null,why:{}});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const home=pid=>pid==='me'?S.me.st:PP[pid].st;
+const roleOf=pid=>pid==='me'?S.me.role:PP[pid].role;
+const nameOf=pid=>PP[pid].name;
+const shares=()=>Object.entries(S.shares);
+const baseCnt=(id,w)=>{const o=S.own&&S.own[id];return o&&o[w]!=null?o[w]:N[id].s[w-1]};
+const cnt=(id,w)=>{let c=baseCnt(id,w);if(w===NW)for(const [,x] of shares())if(x.needs.some(i=>i.id===id))c++;return c};
+const posCnt=(id,w)=>{let c=(N[id].pos||[])[w-1]||0;if(w===NW)for(const [,x] of shares())if(x.pos.some(i=>i.id===id))c++;return c};
+const jCnt=w=>J[w-1]+(w===NW?shares().length:0);
+function streetData(id,w){
+  const n=N[id],sh=SH[w-1].slice(),nc=alloc(baseCnt(id,w),ST.map(s=>(n.geo[s.id]??n.g0)*s.lots),sh);
+  if(w===NW)for(const [pid,x] of shares()){sh[SI[home(pid)]]++;for(const i of x.needs)if(i.id===id)nc[SI[i.street]]++}
+  return {sh,nc}}
+function pStatus(p,w){
+  if(p.live)return S.drafted[p.id]&&w===NW?'comment':null;
+  if(w<p.dr)return null;if(p.blocked)return 'blocked';
+  if(p.ver&&w>=p.ver)return 'verified';if(p.ad&&w>=p.ad)return 'adopted';
+  if(p.vote&&w>=p.vote[0])return 'vote';return 'comment'}
+function tally(p,w){
+  const t=p.t||{f:0,a:0};let f=t.f,a=t.a,x=t.x||0;const st=pStatus(p,w);
+  if(st==='vote'&&w<NW){const r=(w-p.vote[0]+1)/(NW-p.vote[0]+1);f=Math.round(f*r);a=Math.round(a*r);x=Math.round(x*r)}
+  let rf=0,ra=0;
+  if(st==='vote'&&w===NW)for(const [pid,v] of Object.entries(S.votes)){const c=v[p.id];if(!c)continue;
+    if(roleOf(pid)==='renter'&&p.tier!=='rule'){if(c==='for')rf++;else if(c==='against')ra++}else{if(c==='for')f++;else if(c==='against')a++;else x++}}
+  return {f,a,x,rf,ra}}
+const newText=p=>p.d.filter(s=>s[0]!=='-').map(s=>s[1]).join('');
+const diffHTML=p=>p.d.map(([k,t])=>k==='='?esc(t):k==='+'?'<ins>'+esc(t)+'</ins>':'<del>'+esc(t)+'</del>').join('');
+const lawChip=id=>{const l=LAW[id];return l.u?`<a class="law" href="${l.u}" target="_blank" rel="noopener">Tex. Prop. Code ${l.c}</a>`:`<span class="law">Tex. Prop. Code ${l.c}</span>`};
+const spark=(vals,w,W=62,H=22,hl=true)=>{const mx=Math.max(1,...vals),X=i=>1+i*(W-6)/(vals.length-1),Y=v=>H-3-v/mx*(H-6);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-linejoin="round" opacity=".7"/>${hl?`<circle cx="${X(w-1).toFixed(1)}" cy="${Y(vals[w-1]).toFixed(1)}" r="3.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>`:''}</svg>`};
+
+/* ---------- the on-page matcher ---------- */
+const RX={
+lighting:[/\b(?:street ?lights?|lamp ?posts?|trail lights?|lights? (?:are |were |is |was )?(?:out|off|broken|dark)|pitch[- ]black|flashlight|(?:dark|unlit) (?:path|trail|street|stretch|corner|walk))/i,/\blights?\b[^.!?\n]{0,32}\b(?:back on|are back|is back|fixed|working again|on again)|\b(?:fixed|replaced|repaired) (?:the |all the )?(?:street ?|trail )?lights?/i],
+drainage:[/\b(?:flood(?:ed|ing|s)?|standing water|storm drains?|inlets?|ditch(?:es)?|puddl\w*|gutter water|water (?:sat|stood|came up)|came up to the trail|pond (?:overflow\w*|was full|backed up)|mosquito\w*|drainage)/i,/\b(?:down|drained|gone|empty) by (?:the )?(?:morning|noon|next day)|\bdrained (?:fast|quickly|in a day|overnight)|\bno (?:more )?(?:flooding|standing water)/i],
+traffic:[/\b(?:speed(?:ing|ers?)?\b|too fast|cut[- ]through|racing|cars? (?:fl(?:y|ew|ying)|speed\w*|zoom\w*)|crosswalk|stop sign|speed (?:bumps?|humps?)|school (?:pickup|traffic|drop-?off)|almost (?:hit|got hit))/i],
+pool:[/\b(?:pool|lifeguards?|clubhouse hours|splash pad)\b/i,/\b(?:loved|love) the pool|\bpool (?:was|is) (?:great|lovely|perfect)/i],
+fees:[/\b(?:fees?|dues|assessments?|budget|reserve (?:study|fund)|reserves|expenses?|management company|percent)\b|\d(?:\.\d)?%|where (?:the |our )?(?:money|dues) (?:goes|went)/i],
+enforce:[/\b(?:violations?|certified letter|warning letter|fined|fines|trash (?:bins?|cans?)|bins? (?:visible|out)|lawn (?:too|length)|deed restrictions?|nitpick\w*|selective(?:ly)? enforc\w*)\b/i],
+shade:[/\b(?:shade|shady|tree canopy|no trees?|shade trees?|heat|too hot|still hot|so hot|\d{3} degrees|sunburn\w*)\b/i],
+storms:[/\b(?:storms?|outages?|power (?:went |was )?out|lost power|no power|hurricanes?|freeze|generators?|blackouts?)\b/i],
+packages:[/\b(?:packages?|porch pirates?|stolen|theft|stole|break[- ]?ins?|broke into|tried (?:my|the|our) (?:car|truck)(?: doors?)?|car doors?|(?:gone|missing|taken) from (?:the|my|our) (?:porch|doorstep|front door))/i],
+belonging:[/\b(?:lonely|don['’]?t know (?:anyone|my neighbors|each other)|nobody (?:waves|talks|said hi)|no one (?:waves|said hi)|new (?:family|families|neighbors|couple) (?:moved|showed))/i,/\b(?:welcome committee|welcome basket|block party was|potluck was|came to book club|neighbors? (?:helped|brought|checked on|stopped by))/i]};
+const PLACES=[[/\bsweetgrass\b|\bentrance\b/i,'SW'],[/\bswitchgrass\b/i,'SG'],[/\bsideoats\b|\bpool\b|\bclubhouse\b|\bmail ?(?:kiosk|boxes)\b/i,'SO'],[/\bwildrye\b|\bpond\b|\btrail\b/i,'WR'],[/\bmuhly\b/i,'MU'],[/\bconeflower\b/i,'CF'],[/\bbluebonnet\b/i,'BB'],[/\bpaintbrush\b/i,'PB'],[/\bwinecup\b/i,'WC']];
+const BAN='\\b(?:ban|prohibit|outlaw|get rid of|shouldn[’\']?t (?:be )?allow(?:ed)?)\\b[^.!?\\n]{0,40}';
+const GUARD=[
+{id:'gen',law:'g202_019',rx:new RegExp(BAN+'\\bgenerators?\\b|\\bgenerators?\\b[^.!?\\n]{0,40}\\b(?:banned|prohibited|not allowed)\\b','i'),msg:'Texas law doesn’t let an HOA ban a permanently installed standby generator. It can set testing hours and require screening, so this note goes to the draft that does that (P-20b).'},
+{id:'rain',law:'r202_007',rx:new RegExp(BAN+'\\b(?:rain barrels?|rainwater)\\b','i'),msg:'Texas law doesn’t let an HOA ban rain barrels or rainwater harvesting. It can regulate how barrels that show from the street look.'},
+{id:'solar',law:'s202_010',rx:new RegExp(BAN+'\\bsolar\\b','i'),msg:'Texas law doesn’t let an HOA ban solar devices, roof tiles included. It can limit placement only in narrow ways.'},
+{id:'sec',law:'c202_023',rx:new RegExp(BAN+'\\b(?:cameras?|fences?|motion (?:lights?|detectors?))\\b','i'),msg:'Texas law doesn’t let an HOA stop owners installing cameras, motion detectors or perimeter fences. It can bar cameras placed off the owner’s property and fences that block a sidewalk or drainage easement.'}];
+function classify(text,hm){
+  const marks=[],needs=new Map(),pos=new Map(),guards=new Map(),re=/(?:[^.!?\n]|\.(?=\d))+[.!?]*/g;let m;
+  while((m=re.exec(text))){
+    const s=m[0],o=m.index;if(!s.trim())continue;
+    let place=null,pi=1e9;for(const [rx,id] of PLACES){const mm=s.match(rx);if(mm&&mm.index<pi){pi=mm.index;place=id}}
+    const put=(map,id)=>{const e=map.get(id);if(!e)map.set(id,{id,street:place||hm,placed:!!place,sent:s.trim()});else if(place&&!e.placed){e.street=place;e.placed=true}};
+    for(const n of NEEDS){const [neg,ps]=RX[n.id],pm=ps&&s.match(ps);
+      if(pm){marks.push([o+pm.index,o+pm.index+pm[0].length,2]);put(pos,n.id);continue}
+      const nm=s.match(neg);if(nm){marks.push([o+nm.index,o+nm.index+nm[0].length,1]);put(needs,n.id)}}
+    for(const g of GUARD){const gm=s.match(g.rx);if(gm){marks.push([o+gm.index,o+gm.index+gm[0].length,4]);guards.set(g.id,g)}}}
+  return {marks,needs:[...needs.values()],pos:[...pos.values()],guards:[...guards.values()]}}
+function backdrop(text,marks){
+  const f=new Uint8Array(text.length);for(const [a,b,k] of marks)for(let i=a;i<b;i++)f[i]|=k;
+  let out='',i=0;
+  while(i<text.length){let j=i;while(j<text.length&&f[j]===f[i])j++;const seg=esc(text.slice(i,j)),k=f[i];
+    out+=k?`<mark class="${[k&1?'n':'',k&2?'g':'',k&4?'l':''].join(' ').trim()}">${seg}</mark>`:seg;i=j}
+  return out+'\n '}
+
+/* ---------- journal ---------- */
+const ta=$('#txt'),hl=$('#hl');let R={marks:[],needs:[],pos:[],guards:[]};
+const curText=()=>S.texts[S.pid]??PP[S.pid].txt;
+const offSet=()=>new Set(S.off[S.pid]||[]),qSet=()=>new Set(S.quote[S.pid]||[]);
+function selection(){
+  const off=offSet(),qs=qSet();
+  return {needs:R.needs.filter(i=>!off.has('n:'+i.id)).map(i=>({id:i.id,street:i.street,quote:qs.has('n:'+i.id)?i.sent:null})),
+    pos:R.pos.filter(i=>!off.has('p:'+i.id)).map(i=>({id:i.id,street:i.street})),
+    props:R.guards.some(g=>g.id==='gen')&&!off.has('g:gen')?['generator ban']:[]}}
+const sig=x=>JSON.stringify([x.needs,x.pos,x.props]);
+function autosize(){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
+function renderWho(){
+  $('#who').innerHTML=PEOPLE.map(p=>{const st=p.id==='me'?S.me.st:p.st,rl=p.id==='me'?S.me.role:p.role;
+    return `<button class="person" role="radio" aria-checked="${p.id===S.pid}" data-p="${p.id}"><span class="av" aria-hidden="true">${p.name[0]}</span><span><b>${p.name}</b><small>${S.shares[p.id]?'<span class="ok">Shared</span> · ':''}${p.id==='me'?'New page':ST[SI[st]].name.replace(/ (Dr|Ln|Way|Ct|Loop)$/,'')+' · '+rl}</small></span></button>`}).join('');
+  $('#newwho').hidden=S.pid!=='me'}
+function loadEditor(){
+  ta.value=curText();autosize();
+  $('#jDate').textContent=S.week===NW?'Saturday, November 28':'Week of '+wLab(S.week);
+  analyze()}
+function analyze(){
+  R=classify(ta.value,home(S.pid));hl.innerHTML=backdrop(ta.value,R.marks);renderFound();renderShare()}
+function renderFound(){
+  const off=offSet(),qs=qSet(),el=$('#found');let h='';
+  const lnk=id=>{const n=N[id];const op=P.find(p=>p.need===id&&['comment','vote'].includes(pStatus(p,NW)));const c=op?op.cl:(ARTS.flatMap(a=>a.cl).find(c=>c.need&&c.need.includes(id))||{}).id;return c?`<button class="go" type="button" data-go="${c}">§${c}</button>`:''};
+  if(R.needs.length){h+='<h3>Needs found</h3>'+R.needs.map(i=>`<div class="item"><input type="checkbox" id="k-n-${i.id}" data-k="n:${i.id}" ${off.has('n:'+i.id)?'':'checked'}><label class="nm" for="k-n-${i.id}"><i></i>${N[i.id].label}</label>${lnk(i.id)}<div class="meta"><span>${ST[SI[i.street]].name}</span><label><input type="checkbox" data-q="n:${i.id}" ${qs.has('n:'+i.id)?'checked':''}>Also share this sentence, unsigned</label></div></div>`).join('')}
+  if(R.pos.length){h+='<h3>Going well</h3>'+R.pos.map(i=>`<div class="item g"><input type="checkbox" id="k-p-${i.id}" data-k="p:${i.id}" ${off.has('p:'+i.id)?'':'checked'}><label class="nm" for="k-p-${i.id}"><i></i>${N[i.id].short}: ${N[i.id].pl?N[i.id].pl.replace(/^Wrote (that |about )?/,''):'going well'}</label>${lnk(i.id)}<div class="meta"><span>${ST[SI[i.street]].name}</span></div></div>`).join('')}
+  for(const g of R.guards)h+=`<div class="guard"><b>Law check: ${LAW[g.law].t.toLowerCase()}</b>${g.msg} ${lawChip(g.law)}${g.id==='gen'?`<label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-k="g:gen" ${off.has('g:gen')?'':'checked'}>Send the note to P-20b</label>`:''}</div>`;
+  if(!h)h='<p class="empty">Nothing found yet. Write about what was hard or what went well; the matcher looks for things like lights, flooding, speeding, fees, letters, shade, outages and packages.</p>';
+  el.innerHTML=h}
+function renderShare(){
+  const x=selection(),n=x.needs.length,p=x.pos.length,b=$('#share'),had=S.shares[S.pid];
+  $('#withdraw').hidden=!had;
+  $('#payload').textContent=JSON.stringify({week:'2026-W'+(35+NW),household:'rotating token '+Math.floor(hash(S.pid+'w48')*0xffffff).toString(16).padStart(6,'0'),role:roleOf(S.pid),needs:x.needs.map(i=>({need:i.id,street:ST[SI[i.street]].name})),going_well:x.pos.map(i=>({need:i.id,street:ST[SI[i.street]].name})),proposals:x.props,quotes:x.needs.filter(i=>i.quote).map(i=>i.quote)},null,2);
+  if(!n&&!p&&!x.props.length){b.disabled=true;b.textContent='Nothing to share yet';return}
+  if(had&&sig(had)===sig(x)){b.disabled=true;b.textContent='Shared for this week';return}
+  b.disabled=false;
+  b.textContent=(had?'Update my share: ':'Share ')+(n?n+' need'+(n>1?'s':''):'')+(n&&p?' and ':'')+(p?p+' going well':'')+(!n&&!p?'my note':'')}
+function banner(){
+  $('#jBanner').innerHTML=S.week===NW?'':`<div class="banner"><span>You’re viewing the week of ${wLab(S.week)}. A journal shared now counts toward this week, ${wLab(NW)}.</span><button class="btn" type="button" id="backNow">Back to this week</button></div>`}
+ta.addEventListener('input',()=>{S.texts[S.pid]=ta.value;autosize();clearTimeout(ta._t);ta._t=setTimeout(()=>{analyze();save()},120)});
+$('#who').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.pid=b.dataset.p;$('#result').innerHTML='';renderWho();loadEditor();renderCon();save()});
+$('#who').addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const i=PEOPLE.findIndex(p=>p.id===S.pid),d=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;S.pid=PEOPLE[(i+d+PEOPLE.length)%PEOPLE.length].id;renderWho();loadEditor();renderCon();$(`#who [data-p="${S.pid}"]`).focus()});
+$('#found').addEventListener('change',e=>{const k=e.target.dataset.k,q=e.target.dataset.q;
+  if(k){const s=offSet();e.target.checked?s.delete(k):s.add(k);S.off[S.pid]=[...s]}
+  if(q){const s=qSet();e.target.checked?s.add(q):s.delete(q);S.quote[S.pid]=[...s]}
+  renderShare();save()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)goClause(g.dataset.go);if(e.target.id==='backNow')setWeek(NW)});
+$('#meSt').innerHTML=ST.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+$('#meSt').addEventListener('change',e=>{S.me.st=e.target.value;renderWho();analyze();save()});
+$('#meRole').addEventListener('change',e=>{S.me.role=e.target.value;renderWho();renderShare();renderCon();save()});
+
+function shareNow(){
+  if(S.week!==NW)setWeek(NW);
+  const x=selection();if(!x.needs.length&&!x.pos.length&&!x.props.length)return;
+  const before={j:jCnt(NW),c:Object.fromEntries(NEEDS.map(n=>[n.id,cnt(n.id,NW)])),p:Object.fromEntries(NEEDS.map(n=>[n.id,posCnt(n.id,NW)]))};
+  const was=S.shares[S.pid];
+  S.shares[S.pid]=x;
+  const made=[];for(const p of P.filter(p=>p.live))if(!S.drafted[p.id]&&cnt(p.need,NW)>=TRIG){S.drafted[p.id]=1;made.push(p)}
+  save();const fromEls=$$('#found .item input[data-k]:checked').map(i=>[i.closest('.item,.guard'),i.dataset.k]);
+  renderAll();
+  const lines=[];
+  if(!was)lines.push(`Households sharing this week: ${before.j} → ${jCnt(NW)}.`);
+  const pl=p=>`<button class="go" type="button" data-go="${p.cl}">${p.id}</button> (${STW[pStatus(p,NW)].toLowerCase()})`;
+  for(const i of x.needs){const n=N[i.id],a=cnt(i.id,NW),b=before.c[i.id],mk=made.find(p=>p.need===i.id),op=P.filter(p=>p.need===i.id&&['comment','vote'].includes(pStatus(p,NW))&&p!==mk),any=P.filter(p=>p.need===i.id&&pStatus(p,NW)&&p!==mk);
+    lines.push(`<b>${n.label}</b>: ${b} → ${a} households this week, yours counted on ${ST[SI[i.street]].name}.`+(mk?` That reaches ${TRIG}, so <button class="go" type="button" data-go="${mk.cl}">patch ${mk.id}</button> was drafted in §${mk.cl}.`:op.length?` It backs ${op.map(pl).join(' and ')}.`:any.length?` ${any.map(pl).join(' and ')} already ${any.length>1?'cover':'covers'} it.`:a<TRIG?` ${TRIG-a} more household${TRIG-a>1?'s':''} would draft a patch.`:''))}
+  for(const i of x.pos){const v=P.find(p=>p.need===i.id&&p.ad&&p.ad<=NW);lines.push(`<b>${N[i.id].short}</b>: `+(v?`your note confirms ${v.id} is holding (${before.p[i.id]} → ${posCnt(i.id,NW)} this week).`:`added to what’s going well.`))}
+  if(x.props.length)lines.push(`Your generator note joins ${PI['P-20'].props} others on P-20, which the law check blocked, and counts toward P-20b.`);
+  $('#result').innerHTML=`<div class="banner" style="display:block"><b>${was?'Share updated':'Shared with Bluestem Commons'}</b><ul>${lines.map(l=>'<li>'+l+'</li>').join('')}</ul></div>`;
+  fly(fromEls,made);
+  if(matchMedia('(max-width:1199px)').matches)toast((made.length?`Drafted ${made.map(p=>p.id).join(', ')}. `:'Shared. ')+'See where it went:',[['Constitution',()=>made.length?goClause(made[0].cl):showPane('con')],['Dashboard',()=>showPane('dash')]])}
+$('#share').addEventListener('click',shareNow);
+$('#withdraw').addEventListener('click',()=>{delete S.shares[S.pid];save();renderAll();$('#result').innerHTML='<div class="banner">Withdrawn. Your needs no longer count this week. Drafts already opened stay open.</div>'});
+
+/* ---------- constitution ---------- */
+function signal(c,w){if(!c.need)return '';const id=c.need[0],v=[...Array(NW)].map((_,i)=>cnt(id,i+1));
+  return `<button class="sig" type="button" data-focus="${id}" title="Map this need"><b>${cnt(id,w)}</b>households this week${spark(v,w,92,24)}</button>`}
+function patchHTML(p,w){
+  const st=pStatus(p,w),t=st==='vote'||st==='adopted'||st==='verified'?tally(p,w):null;let h='';
+  const close=st==='comment'?(p.vote?`Comments close ${wEnd(p.vote[0]-1)}`:`Comments close ${wEnd(NW+2)}`):st==='vote'?`Voting closes ${wEnd(p.vote[1])}`:'';
+  h+=`<div class="ph"><span class="pid">${p.id}</span><span class="st s-${st}"><i></i>${STW[st]}</span><span class="tier">${TIER[p.tier]}</span>${close?`<span class="when2">${close}${p.cm&&st==='comment'?` · ${p.cm} comments`:''}</span>`:''}</div>`;
+  if(st==='blocked')h+=`<p class="diff struck">${esc(newText(p))}</p><span class="stamp">Blocked by Tex. Prop. Code ${LAW[p.blocked].c}</span><p class="origin">${p.why}</p>`;
+  else h+=`<p class="diff">${diffHTML(p)}</p>`;
+  const tw=p.dr?cnt(p.need,p.dr):TRIG;
+  h+=`<p class="origin">${p.live?`Drafted Nov 28 from ${cnt(p.need,NW)} households’ journals this week, the first week ${N[p.need].short.toLowerCase()} reached ${TRIG}.`:p.origin==='petition'?`Opened ${md(wS(p.dr))} by a petition of ${p.pet} owners, after fee worries filled journals.`:p.origin==='proposals'?`Proposed in ${p.props+shares().filter(([,x])=>x.props.length).length} journals asking for a ban.`:p.origin==='law'?'Drafted by the law check as the allowed version of P-20.':`Drafted ${md(wS(p.dr))} from ${tw} households’ journals naming ${N[p.need].short.toLowerCase()}.`}</p>`;
+  if(t)h+=tallyHTML(p,t,st);
+  if(st==='adopted'&&p.eff)h+=`<p class="origin">${p.eff}</p>`;
+  if(st==='vote'&&w===NW){const v=(S.votes[S.pid]||{})[p.id],adv=roleOf(S.pid)==='renter'&&p.tier!=='rule';
+    h+=`<div class="vote"><span>Your vote as ${esc(nameOf(S.pid))} (${roleOf(S.pid)}${adv?', counted as advisory':''})</span>${['for','against','abstain'].map(k=>`<button type="button" data-vote="${k}" data-p="${p.id}" aria-pressed="${v===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`}
+  const qs=p.q.map(([q,s])=>`<li><q>${esc(q)}</q> — a household on ${ST[SI[s]].name}</li>`).concat(shares().flatMap(([,x])=>x.needs.filter(i=>i.id===p.need&&i.quote).map(i=>`<li><q>${esc(i.quote)}</q> — a household on ${ST[SI[i.street]].name}, this week</li>`)));
+  const sd=p.dr||NW,top=streetData(p.need,sd).nc.map((v,i)=>[v,i]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
+  h+=`<details class="why" data-why="${p.id}" ${S.why[p.id]?'open':''}><summary>Why this patch</summary>${qs.length?`<ul>${qs.join('')}</ul>`:''}<p>${top.length?`Streets most named that week: ${top.map(([v,i])=>`${ST[i].name} ${v}`).join(' · ')}.`:''} Law check: ${p.blocked?'blocked, see above.':'no conflict with Texas Property Code chapters 202 and 209.'}${(p.law||[]).map(lawChip).join('')}</p></details>`;
+  return `<div class="patch${p.live&&S.justDrafted===p.id?' new':''}" id="p-${p.id}">${h}</div>`}
+function tallyHTML(p,t,st){
+  const tot=t.f+t.a+t.x,pc=v=>(v/Math.max(1,p.tier==='decl'?LOTS:tot)*100).toFixed(2)+'%';
+  let bar,txt;
+  if(p.tier==='decl'){bar=`<div class="tbar" role="img" aria-label="${t.f} yes of ${DECL} needed"><i class="f" style="width:${pc(t.f)}"></i><i class="a" style="width:${pc(t.a)}"></i><i class="x" style="width:${pc(t.x)}"></i><i class="o" style="flex:1"></i><span class="mk" style="left:${(DECL/LOTS*100).toFixed(2)}%"></span></div>`;
+    txt=`<span><i style="background:var(--blue)"></i>${t.f} yes</span><span><i style="background:var(--accent)"></i>${t.a} no</span><span><i style="background:color-mix(in srgb,var(--ink2) 55%,transparent)"></i>${t.x} abstain</span><span>${t.f>=DECL?'Passes':`${DECL-t.f} more yes votes needed of ${LOTS-tot} not yet voted`}</span>`}
+  else{bar=`<div class="tbar" role="img" aria-label="${t.f} for, ${t.a} against"><i class="f" style="width:${pc(t.f)}"></i><i class="a" style="width:${pc(t.a)}"></i>${t.x?`<i class="x" style="width:${pc(t.x)}"></i>`:''}</div>`;
+    txt=`<span><i style="background:var(--blue)"></i>${t.f} for</span><span><i style="background:var(--accent)"></i>${t.a} against</span>${t.x?`<span><i style="background:color-mix(in srgb,var(--ink2) 55%,transparent)"></i>${t.x} abstain</span>`:''}`+
+      (p.tier==='bylaw'?`<span>${tot} ballots, ${QUORUM} needed · ${tot>=QUORUM&&t.f>t.a?'passing':'not passing yet'}</span>`:`<span>${st==='vote'?'Advisory so far. '+(p.boardNext||''):'Advisory · Board '+p.board}</span>`)}
+  if(t.rf||t.ra)txt+=`<span>Renters, advisory: ${t.rf} for, ${t.ra} against</span>`;
+  return `<div class="tally">${bar}<div class="tnum">${txt}</div></div>`}
+function renderCon(){
+  const w=S.week,q=S.q.trim().toLowerCase();let h='',open=0;
+  for(const a of ARTS){let body='';
+    for(const c of a.cl){
+      const ps=P.filter(p=>p.cl===c.id&&pStatus(p,w)),done=ps.filter(p=>['adopted','verified'].includes(pStatus(p,w))),live=ps.filter(p=>['comment','vote','blocked'].includes(pStatus(p,w)));
+      if(c.x==null&&!c.list&&!ps.length)continue;
+      open+=live.filter(p=>pStatus(p,w)!=='blocked').length;
+      if(S.filter==='open'&&!live.length)continue;
+      if(S.filter==='need'&&!(c.need||[]).includes(S.focus))continue;
+      const am=done[done.length-1];let text=am?newText(am):c.x;
+      const hay=(c.t+' '+(text||'')+' '+ps.map(newText).join(' ')+' '+(c.list||[]).map(id=>LAW[id].x).join(' ')).toLowerCase();
+      if(q&&!hay.includes(q))continue;
+      let inner=`<h4><span class="num">${c.id}</span>${c.t}</h4>`;
+      if(c.list)inner+=`<ul class="lawlist">${c.list.map(id=>`<li><b>${LAW[id].t}.</b> ${LAW[id].x} ${lawChip(id)}</li>`).join('')}</ul>`;
+      else if(text)inner+=`<p class="txt">${esc(text)}</p>`;
+      else inner+=`<p class="txt new">New section. ${live.length>1?'Drafts':'A draft'} below.</p>`;
+      if(am)inner+=`<details class="amend"><summary>${am.id} · adopted ${md(wS(am.ad))}${pStatus(am,w)==='verified'?' · verified '+md(wS(am.ver)):''}</summary><p>${diffHTML(am)}</p>${am.vt&&pStatus(am,w)==='verified'?`<p>${esc(am.vt)}</p>`:''}${tallyHTML(am,tally(am,w),'adopted')}</details>`;
+      inner+=(c.law||[]).map(lawChip).join('')+live.map(p=>patchHTML(p,w)).join('');
+      body+=`<div class="cl" id="c-${c.id}"><div>${inner}</div>${signal(c,w)}</div>`}
+    if(body)h+=`<article class="art"><h3>Article ${a.n} · ${a.t}</h3>${body}</article>`}
+  $('#arts').innerHTML=h||'<p class="empty">No section matches. Try another word or show the whole text.</p>';
+  const ad=P.filter(p=>p.ad&&p.ad<=w).length;
+  $('#ver').textContent=`Version 2026-W${35+w} · ${ad} amendment${ad===1?'':'s'} adopted since Aug 31`;
+  $$('.filters .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.filter));
+  $('#fNeed').textContent='Linked to '+N[S.focus].short.toLowerCase();
+  for(const id of ['tc1','tc2']){const b=$('#'+id);b.hidden=!open;b.textContent=open}
+  S.justDrafted=null}
+$('.filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;renderCon();save()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderCon()});
+$('#arts').addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(v){const m=S.votes[S.pid]||(S.votes[S.pid]={});m[v.dataset.p]=m[v.dataset.p]===v.dataset.vote?undefined:v.dataset.vote;save();renderCon();renderDash();return}
+  const f=e.target.closest('[data-focus]');if(f){setFocus(f.dataset.focus);showPane('dash');$('#mapbox').scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'})}});
+$('#arts').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.why){S.why[d.dataset.why]=d.open;save()}},true);
+
+/* ---------- dashboard ---------- */
+const MW=1000,MH=712;let LG=[],LB={},PN={},built=false;
+function measure(){
+  const ns='http://www.w3.org/2000/svg',m=document.createElementNS(ns,'svg');m.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden';document.body.appendChild(m);
+  for(const s of ST){const p=document.createElementNS(ns,'path');p.setAttribute('d',s.d);m.appendChild(p);
+    const L=p.getTotalLength(),per=Math.ceil(s.lots/2),m0=22,m1=s.cul?30:22,step=(L-m0-m1)/per;s.step=step;
+    const at=t=>{const a=p.getPointAtLength(Math.max(0,t-1)),b=p.getPointAtLength(Math.min(L,t+1)),c=p.getPointAtLength(t);return [c,Math.atan2(b.y-a.y,b.x-a.x)]};
+    for(let i=0;i<s.lots;i++){const side=i%2?1:-1,[c,an]=at(m0+step*((i>>1)+.5)),off=19;LG.push({x:c.x-side*off*Math.sin(an),y:c.y+side*off*Math.cos(an),a:an*180/Math.PI,w:Math.min(step*.84,18)})}
+    const [lc,la]=at(s.lab*L);let deg=la*180/Math.PI;if(deg>90)deg-=180;if(deg<-90)deg+=180;LB[s.id]={x:lc.x,y:lc.y,a:deg};
+    const [pc]=at(L*.4);PN[s.id]={x:pc.x,y:pc.y};if(s.cul){const e=p.getPointAtLength(L);s.end={x:e.x,y:e.y}}}
+  m.remove();built=true}
+const AL=[['Detention pond',215,590],['Pool & clubhouse',704,486],['Mail kiosk',596,418],['Bluebonnet Park',716,176],['Prairie Pkwy',905,690],['Lark Rd',925,26],['Entrance',548,668]];
+function drawMap(){
+  if(!built)measure();const box=$('#mapbox'),W=box.clientWidth;if(!W)return;const k=W/MW,H=Math.round(MH*k),sw=Math.max(16,6/k),svg=$('#map');
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const nv='vector-effect="non-scaling-stroke"';
+  svg.innerHTML=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--street)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink2)" stroke-width="2.5"/></pattern></defs>
+<g transform="scale(${k})"><rect width="${MW}" height="${MH}" fill="var(--land)"/>
+<ellipse cx="692" cy="438" rx="148" ry="74" fill="var(--park)"/><ellipse cx="716" cy="170" rx="150" ry="50" fill="var(--park)"/>
+<ellipse cx="215" cy="585" rx="128" ry="64" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7" ${nv}/>
+<ellipse cx="215" cy="585" rx="112" ry="50" fill="var(--water)"/>
+<rect x="652" y="414" width="66" height="40" rx="8" fill="var(--water)" stroke="var(--blue)" ${nv}/><rect x="726" y="404" width="46" height="60" rx="3" fill="var(--lot)" stroke="var(--lotedge)" ${nv}/><rect x="588" y="430" width="16" height="16" rx="2" fill="var(--lot)" stroke="var(--ink2)" ${nv}/>
+<path d="M0 690 H1000 M0 26 H1000" stroke="var(--road)" stroke-width="${sw+8}"/>
+<g>${LG.map(l=>`<rect x="${(-l.w/2).toFixed(1)}" y="-10" width="${l.w.toFixed(1)}" height="20" rx="1.5" transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.a.toFixed(1)})" fill="var(--lot)" stroke="var(--lotedge)" ${nv}/>`).join('')}</g>
+${ST.filter(s=>s.cul).map(s=>`<circle cx="${s.end.x.toFixed(1)}" cy="${s.end.y.toFixed(1)}" r="${(sw*.95).toFixed(1)}" data-s="${s.id}" class="bulb q0"/>`).join('')}
+${ST.map(s=>`<path d="${s.d}" data-s="${s.id}" class="st q0" stroke-width="${sw.toFixed(1)}"/>`).join('')}
+${ST.map(s=>`<path d="${s.d}" data-h="${s.id}" class="hit" fill="none" stroke="transparent" stroke-width="${(sw+16/k).toFixed(1)}" tabindex="0" role="button" aria-label="${s.name}"/>`).join('')}</g>
+<g>${ST.map(s=>{const l=LB[s.id],x=(l.x*k).toFixed(1),y=(l.y*k).toFixed(1);return `<text class="sl" x="${x}" y="${y}" dy=".35em" text-anchor="middle" transform="rotate(${l.a.toFixed(1)} ${x} ${y})">${W<480?s.name.replace(/ (Dr|Ln|Way|Ct|Loop)$/,''):s.name}</text>`}).join('')}
+${AL.filter((a,i)=>W>=420||i<2).map(([t,x,y])=>`<text class="al" x="${(x*k).toFixed(1)}" y="${(y*k).toFixed(1)}" dy=".35em" text-anchor="middle">${t}</text>`).join('')}
+<g id="pin"></g></g>`;
+  paintMap()}
+const bin=v=>v<=0?0:v<=2?1:v<=5?2:v<=10?3:v<=20?4:5;
+const BINS=['None','1–2','3–5','6–10','11–20','21+'];
+function paintMap(){
+  const svg=$('#map');if(!svg.firstChild)return;const {sh,nc}=streetData(S.focus,S.week);
+  for(const s of ST){const i=SI[s.id],q=sh[i]<5?'h':bin(nc[i]);for(const el of $$(`[data-s="${s.id}"]`,svg))el.setAttribute('class',(el.tagName==='circle'?'bulb':'st')+' q'+q)}
+  const k=svg.clientWidth/MW,p=PN[home(S.pid)];
+  if(p)$('#pin',svg).innerHTML=`<circle cx="${(p.x*k).toFixed(1)}" cy="${(p.y*k).toFixed(1)}" r="7" fill="var(--band)" stroke="var(--bg)" stroke-width="2.5"><title>${esc(nameOf(S.pid))}’s street</title></circle>`}
+function mapTip(e,id){const i=SI[id],s=ST[i],{sh,nc}=streetData(S.focus,S.week);
+  tipAt(e,`<b>${s.name}</b><br>${sh[i]<5?`Hidden: only ${sh[i]} household${sh[i]===1?'':'s'} here shared a journal, under the 5 that 1.2 requires.`:`${nc[i]} household${nc[i]===1?'':'s'} raised ${N[S.focus].short.toLowerCase()} about this street.<br>${sh[i]} of ${s.lots} households here shared a journal.`}`);
+  $$('#map .st').forEach(p=>p.classList.toggle('on',p.dataset.s===id))}
+$('#map').addEventListener('pointermove',e=>{const h=e.target.closest('[data-h]');if(h)mapTip(e,h.dataset.h);else hideTip()});
+$('#map').addEventListener('pointerleave',hideTip);
+$('#map').addEventListener('focusin',e=>{const h=e.target.closest('[data-h]');if(h)mapTip(null,h.dataset.h,h)});
+$('#map').addEventListener('focusout',hideTip);
+function drawTrend(){
+  const svg=$('#trend'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const n=N[S.focus],a=[...Array(NW)].map((_,i)=>cnt(n.id,i+1)),b=[...Array(NW)].map((_,i)=>posCnt(n.id,i+1)),hasB=b.some(v=>v>0);
+  const ml=30,mr=14,mt=14,mb=24,iw=W-ml-mr,ih=H-mt-mb,ym=Math.max(10,Math.ceil(Math.max(...a,...b)/10)*10);
+  const X=i=>ml+i*iw/(NW-1),Y=v=>mt+ih-v/ym*ih,pth=v=>v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('');
+  let g='';
+  for(const t of [0,ym/2,ym])g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${ml-6}" y="${Y(t)}" dy=".35em" text-anchor="end">${t}</text>`;
+  for(const i of (W<520?[0,12]:[0,4,8,12]))g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===12?'end':'middle'}">${md(wS(i+1))}</text>`;
+  const ann=P.filter(p=>p.need===n.id&&p.ad&&p.ad<=S.week).pop()||P.filter(p=>p.need===n.id&&pStatus(p,S.week)).pop();
+  if(ann){const wk=ann.ad&&ann.ad<=S.week?ann.ad:(ann.dr||NW),x=X(wk-1),right=x<W/2;
+    g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink2)" stroke-dasharray="0" opacity=".6"/><text class="ann" x="${right?x+6:x-6}" y="${mt+8}" text-anchor="${right?'start':'end'}">${ann.id} ${ann.ad&&ann.ad<=S.week?'adopted':'drafted'}</text>`}
+  g+=`<path d="${pth(a)}L${X(NW-1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--accent)" opacity=".1"/><path d="${pth(a)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(hasB)g+=`<path d="${pth(b)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const cx=X(S.week-1);g+=`<line x1="${cx}" x2="${cx}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)" opacity=".25"/><circle cx="${cx}" cy="${Y(a[S.week-1])}" r="4.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`+(hasB?`<circle cx="${cx}" cy="${Y(b[S.week-1])}" r="4.5" fill="var(--blue)" stroke="var(--panel)" stroke-width="2"/>`:'');
+  g+=`<line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ih}" stroke="var(--ink2)" visibility="hidden"/><rect x="${ml}" y="0" width="${iw}" height="${H}" fill="transparent" id="xhit"/>`;
+  svg.innerHTML=g;
+  const hit=$('#xhit',svg),xh=$('#xh',svg);
+  hit.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(NW-1,Math.round((e.clientX-r.left-ml)/iw*(NW-1))));xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.setAttribute('visibility','visible');
+    tipAt(e,`<b>${a[i]}</b> raised it${hasB?`<br><b>${b[i]}</b> ${n.pl.toLowerCase()}`:''}<br>Week of ${wLab(i+1)}`)};
+  hit.onpointerleave=()=>{xh.setAttribute('visibility','hidden');hideTip()};
+  $('#trKey').innerHTML=hasB?`<span><i style="background:var(--accent)"></i>Raised it as a need</span><span><i style="background:var(--blue)"></i>${n.pl}</span>`:''}
+function renderDash(){
+  const w=S.week,w0=Math.max(1,w-4);
+  let best=null;for(const n of NEEDS){const d=cnt(n.id,w)-cnt(n.id,w0);if(!best||d>best.d)best={n,d}}
+  const top=[...NEEDS].sort((a,b)=>cnt(b.id,w)-cnt(a.id,w))[0];
+  if(best.d>0){$('#find').textContent=`${best.n.short} is rising fastest`;$('#fsub').textContent=`${cnt(best.n.id,w)} households raised it in the week of ${wLab(w)}, up ${best.d} from the week of ${md(wS(w0))}. ${jCnt(w)} of ${LOTS} households shared a journal.`}
+  else{$('#find').textContent=`${top.short} leads the week`;$('#fsub').textContent=`${cnt(top.id,w)} households raised it in the week of ${wLab(w)}. ${jCnt(w)} of ${LOTS} households shared a journal.`}
+  const j=jCnt(w),needsSum=NEEDS.reduce((s,n)=>s+cnt(n.id,w),0),prevSum=w>1?NEEDS.reduce((s,n)=>s+cnt(n.id,w-1),0):null;
+  const st=P.map(p=>pStatus(p,w)),c=k=>st.filter(s=>s===k).length,kept=c('verified'),adopted=c('adopted')+kept;
+  $('#kpis').innerHTML=[
+    ['Households journaling',`${fmt(j)}<small>of ${LOTS}</small>`,`${Math.round(j/LOTS*100)}% of lots${w>1?` · ${sgn(j-jCnt(w-1))} vs last week`:''}`,spark(J.map((v,i)=>jCnt(i+1)),w,120,26)],
+    ['Needs raised',fmt(needsSum),prevSum==null?'first week':`${sgn(needsSum-prevSum)} vs last week`,''],
+    ['Open patches',String(c('comment')+c('vote')),`${c('vote')} in vote, ${c('comment')} in comment`,''],
+    ['Promises kept',`${kept}<small>of ${adopted}</small>`,'adopted patches verified in practice','']
+  ].map(([h,v,p,s])=>`<div class="kpi"><h3>${h}</h3><div class="v">${v}</div><p>${p}</p>${s}</div>`).join('');
+  const mx=Math.max(45,...NEEDS.map(n=>cnt(n.id,w)));
+  $('#needs').innerHTML=[...NEEDS].sort((a,b)=>cnt(b.id,w)-cnt(a.id,w)).map(n=>{const v=cnt(n.id,w),d=v-cnt(n.id,w0),ps=P.filter(p=>p.need===n.id&&pStatus(p,w)),lead=ps.find(p=>['comment','vote','blocked'].includes(pStatus(p,w)))||ps[ps.length-1];
+    const sub=lead?`${lead.id} ${STW[pStatus(lead,w)].toLowerCase()}`:v>=TRIG?'patch drafts Monday':`${TRIG-v} more to draft a patch`;
+    return `<button class="nrow" type="button" data-focus="${n.id}" aria-pressed="${n.id===S.focus}"><span class="nlab">${n.label}<small>${sub}</small></span><span class="nbar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="nval">${v}</span><span class="ndel">${w0===w?'':(d>0?'▲':d<0?'▼':'')+Math.abs(d)}</span>${spark([...Array(NW)].map((_,i)=>cnt(n.id,i+1)),w)}</button>`}).join('');
+  const fn=N[S.focus];
+  $('#mapH').textContent=`Where: ${fn.short.toLowerCase()}, week of ${wLab(w)}`;
+  $('#mapCap').textContent='Households raising it about each street. The pin marks the journal writer’s street.';
+  $('#legend').innerHTML=BINS.map((b,i)=>`<span><i style="background:var(--${i?'q'+i:'street'})"></i>${b}</span>`).join('')+'<span><i style="background:repeating-linear-gradient(45deg,var(--street) 0 3px,var(--ink2) 3px 5px)"></i>Hidden (under 5 sharing)</span>';
+  paintMap();
+  $('#trH').textContent=`${fn.label}: households each week`;
+  const ps=P.filter(p=>p.need===fn.id&&(p.live?S.drafted[p.id]:true));
+  $('#trCap').textContent=ps.length?`What the journals said before and after ${ps.map(p=>p.id).join(' and ')}.`:`No patch yet. One drafts the week ${TRIG} households raise it.`;
+  drawTrend();
+  const ev=[];for(const p of ps){if(p.live){if(pStatus(p,w))ev.push([NW,`${p.id} drafted from ${cnt(p.need,NW)} journals, including this week’s shares`]);continue}
+    ev.push([p.dr,`${p.id} ${p.origin==='petition'?'opened by petition':p.origin==='law'?'drafted by the law check':p.origin==='proposals'?'proposed in journals':'drafted from '+cnt(p.need,p.dr)+' journals'}`]);
+    if(p.blocked)ev.push([p.dr,`${p.id} blocked by Tex. Prop. Code ${LAW[p.blocked].c}`]);
+    if(p.vote)ev.push([p.vote[0],`${p.id} vote opens`]);if(p.ad)ev.push([p.ad,`${p.id} adopted${p.board?', Board '+p.board:''}`]);if(p.ver)ev.push([p.ver,`${p.id} verified: ${p.vt}`]);if(p.vote&&!p.ad)ev.push([p.vote[1],`${p.id} vote closes`])}
+  ev.sort((a,b)=>a[0]-b[0]);
+  $('#events').innerHTML=ev.map(([k,t])=>`<li class="${k>w?'up':''}"><time>${md(wS(k))}</time><span>${k>w?'Coming: ':''}${esc(t)}</span></li>`).join('');
+  const sd=streetData(fn.id,w);
+  $('#numsT').innerHTML=`<table><thead><tr><th>Week of</th><th>Raised it</th>${fn.pos?'<th>Going well</th>':''}<th>Journals</th></tr></thead><tbody>${[...Array(NW)].map((_,i)=>`<tr><td>${md(wS(i+1))}</td><td>${cnt(fn.id,i+1)}</td>${fn.pos?`<td>${posCnt(fn.id,i+1)}</td>`:''}<td>${jCnt(i+1)}</td></tr>`).join('')}</tbody></table><table style="margin-top:10px"><thead><tr><th>Street, week of ${md(wS(w))}</th><th>Lots</th><th>Shared</th><th>Raised it</th></tr></thead><tbody>${ST.map((s,i)=>`<tr><td>${s.name}</td><td>${s.lots}</td><td>${sd.sh[i]}</td><td>${sd.sh[i]<5?'hidden':sd.nc[i]}</td></tr>`).join('')}</tbody></table>`;
+  const cols=['comment','vote','adopted','verified','blocked'];
+  $('#pipe').innerHTML=cols.map(k=>{const ps=P.filter(p=>pStatus(p,w)===k);return `<div class="pcol"><h4><span class="st s-${k}"><i></i></span>${STW[k]}<b>${ps.length}</b></h4>${ps.map(p=>`<button class="pchip" type="button" data-go="${p.cl}"><b>${p.id} · §${p.cl}</b>${CL[p.cl].t}</button>`).join('')||'<span class="none">None</span>'}</div>`}).join('');
+  const t26=BUD.reduce((a,r)=>a+r[1],0),t27=BUD.reduce((a,r)=>a+r[2],0),bm=Math.max(...BUD.map(r=>Math.max(r[1],r[2])))*1.04,moved=BUD.filter(r=>r[3]&&r[1]!==r[2]).length;
+  $('#budH').textContent=`2027 budget: ${money(t27)}, up ${((t27/t26-1)*100).toFixed(1)}%, with ${moved} lines moved by patches`;
+  $('#budget').innerHTML=[...BUD].sort((a,b)=>b[2]-a[2]).map(([l,a,b,p])=>{const x0=a/bm*100,x1=b/bm*100,ps=p&&PI[p],s=ps&&pStatus(ps,w);
+    return `<div class="brow" tabindex="0" data-tip="${esc(`<b>${l}</b><br>2026 ${money(a)} → 2027 ${money(b)} (${sgn(b-a)})${p?'<br>'+p+(s?' · '+STW[s].toLowerCase():''):''}`)}"><span>${l}${p?`<small>${p}${s?' · '+STW[s].toLowerCase():''}</small>`:''}</span><span class="bt"><span class="ln" style="left:${Math.min(x0,x1).toFixed(1)}%;width:${Math.abs(x1-x0).toFixed(1)}%"></span><span class="d0" style="left:${x0.toFixed(1)}%"></span><span class="d1" style="left:${x1.toFixed(1)}%"></span></span><span class="bv">${money(b)}</span><span class="bd">${sgn(b-a)}</span></div>`}).join('');
+  const mt=new Date(+wS(w+1)+DAY);$('#agH').textContent=`Board meeting, Tuesday ${md(mt)}, 7 pm at the clubhouse`;
+  const ag=[`Hear this week’s top needs: ${[...NEEDS].sort((a,b)=>cnt(b.id,w)-cnt(a.id,w)).slice(0,3).map(n=>`${n.short.toLowerCase()} (${cnt(n.id,w)})`).join(', ')}.`];
+  for(const p of P){const s=pStatus(p,w);if(!s)continue;const t=s==='vote'?tally(p,w):null;
+    if(s==='vote'&&p.tier==='rule')ag.push(`Decide ${p.id}, ${CL[p.cl].t.toLowerCase()}: advisory vote ${t.f} for, ${t.a} against.`);
+    else if(s==='vote')ag.push(`Report on ${p.id}, ${CL[p.cl].t.toLowerCase()}: ${t.f} for, ${t.a} against so far; closes ${wEnd(p.vote[1])}.`);
+    else if(s==='comment'&&(p.live||p.dr>=w-1))ag.push(`Review the new draft ${p.id}, ${CL[p.cl].t.toLowerCase()}.`);
+    else if(s==='blocked'&&p.dr>=w-1)ag.push(`Note ${p.id} was blocked by Tex. Prop. Code ${LAW[p.blocked].c}; P-20b is the allowed version.`);
+    else if(s==='verified'&&p.ver===w)ag.push(`Confirm ${p.id} is verified.`)}
+  $('#agenda').innerHTML=ag.map(a=>'<li>'+esc(a)+'</li>').join('')}
+$('#needs').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b)setFocus(b.dataset.focus)});
+$('#budget').addEventListener('pointermove',e=>{const r=e.target.closest('[data-tip]');if(r)tipAt(e,r.dataset.tip);else hideTip()});
+$('#budget').addEventListener('pointerleave',hideTip);
+$('#budget').addEventListener('focusin',e=>{const r=e.target.closest('[data-tip]');if(r)tipAt(null,r.dataset.tip,r)});
+$('#budget').addEventListener('focusout',hideTip);
+$('#needIds').textContent=NEEDS.map(n=>n.id).join(', ');
+$('#ownGo').addEventListener('click',()=>{let ok=0,bad=0;const o={};
+  for(const line of $('#ownTxt').value.split(/\r?\n/)){const c=line.split(',').map(s=>s.trim());if(!c[0]||/^week$/i.test(c[0]))continue;
+    const w=+c[0],id=c[1],v=+c[2];if(Number.isInteger(w)&&w>=1&&w<=NW&&N[id]&&Number.isFinite(v)&&v>=0&&v<=LOTS){(o[id]||(o[id]={}))[w]=Math.round(Math.min(v,J[w-1]));ok++}else bad++}
+  S.own=ok?o:null;$('#ownMsg').textContent=`${ok} row${ok===1?'':'s'} applied${bad?`, ${bad} skipped`:''}.`;renderAll();save()});
+$('#ownClear').addEventListener('click',()=>{S.own=null;$('#ownMsg').textContent='Back to the sample numbers.';renderAll();save()});
+
+/* ---------- shared bits ---------- */
+const tip=$('#tip');
+function tipAt(e,html,el){tip.innerHTML=html;tip.hidden=false;const r=tip.getBoundingClientRect();let x,y;
+  if(e){x=e.clientX+14;y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14}
+  else{const b=(el||document.activeElement).getBoundingClientRect();x=Math.min(innerWidth-r.width-8,Math.max(8,b.left));y=b.top-r.height-8<8?b.bottom+8:b.top-r.height-8}
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+function hideTip(){tip.hidden=true;$$('#map .st.on').forEach(p=>p.classList.remove('on'))}
+function toast(msg,acts){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>`;for(const [l,f] of acts){const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{t.classList.remove('on');f()};t.appendChild(b)}
+  t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),7000)}
+const visible=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
+function fly(from,made){
+  const targets=[];
+  for(const [el,k] of from){const [t,id]=k.split(':');if(t==='g')continue;const row=$(`#needs [data-focus="${id}"]`),cl=made.find(p=>p.need===id)?$('#p-'+made.find(p=>p.need===id).id):(P.find(p=>p.need===id&&['comment','vote'].includes(pStatus(p,NW)))?$('#p-'+P.find(p=>p.need===id&&['comment','vote'].includes(pStatus(p,NW))).id):null);
+    for(const tg of [row,cl])if(tg)targets.push([el,tg,t==='p'])}
+  for(const [,tg] of targets)tg.classList.add('flash');
+  setTimeout(()=>targets.forEach(([,tg])=>tg.classList.remove('flash')),1700);
+  if(reduced)return;
+  targets.forEach(([el,tg,g],i)=>{if(!visible(el)||!visible(tg))return;const a=el.getBoundingClientRect(),b=tg.getBoundingClientRect(),d=document.createElement('div');d.className='fly'+(g?' g':'');document.body.appendChild(d);
+    const x0=a.left+20,y0=a.top+a.height/2,x1=b.left+Math.min(40,b.width/2),y1=b.top+Math.min(22,b.height/2);
+    d.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-60}px)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px)`,opacity:.2}],{duration:800,delay:i*90,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).onfinish=()=>d.remove();
+    d.style.left='0';d.style.top='0'})}
+function showPane(v){const app=$('#app');if(matchMedia('(max-width:759px)').matches){S.one=v;app.dataset.one=v;$$('.ptabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.one===v))}
+  else if(v!=='jr'&&matchMedia('(max-width:1199px)').matches){S.right=v;app.dataset.right=v;$$('.rtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.right===v))}
+  if(v==='dash')requestAnimationFrame(()=>{drawMap();drawTrend()})}
+function goClause(id){const c=CL[id];if(S.filter!=='all'||S.q){S.filter='all';S.q='';$('#q').value=''}
+  renderCon();showPane('con');const el=$('#c-'+CSS.escape(id));if(!el)return;el.scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}
+function setFocus(id){S.focus=id;renderDash();if(S.filter==='need')renderCon();else $('#fNeed').textContent='Linked to '+N[id].short.toLowerCase();save()}
+function setWeek(w){S.week=w;$('#wk').value=w;$('#wkOut').textContent=wLab(w);banner();$('#jDate').textContent=w===NW?'Saturday, November 28':'Week of '+wLab(w);renderCon();renderDash();renderShare();save()}
+$('#wk').addEventListener('input',e=>{stop();setWeek(+e.target.value)});
+let timer=null;const stop=()=>{if(timer){clearInterval(timer);timer=null;$('#play').textContent='Play 13 weeks'}};
+$('#play').addEventListener('click',()=>{if(timer)return stop();if(S.week===NW)setWeek(1);$('#play').textContent='Pause';timer=setInterval(()=>{if(S.week>=NW)return stop();setWeek(S.week+1)},reduced?1400:950)});
+$$('.ptabs [role=tab]').forEach(b=>b.addEventListener('click',()=>showPane(b.dataset.one)));
+$$('.rtabs [role=tab]').forEach(b=>b.addEventListener('click',()=>showPane(b.dataset.right)));
+$('#reset').addEventListener('click',()=>{stop();S=fresh();try{localStorage.removeItem(KEY)}catch(e){}$('#result').innerHTML='';$('#q').value='';$('#ownMsg').textContent='';boot2()});
+function renderAll(){renderWho();renderShare();banner();renderCon();renderDash()}
+const ro=new ResizeObserver(()=>{drawMap();drawTrend()});
+function boot2(){const app=$('#app');app.dataset.right=S.right;app.dataset.one=S.one;$('#wk').value=S.week;$('#wkOut').textContent=wLab(S.week);$('#meSt').value=S.me.st;$('#meRole').value=S.me.role;$('#q').value=S.q;
+  $$('.ptabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.one===S.one));$$('.rtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.right===S.right));
+  renderWho();loadEditor();banner();renderCon();renderDash();drawMap()}
+function start(d){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  const src=d&&d.week?d:saved;if(src&&typeof src==='object')S=Object.assign(fresh(),src,{why:src.why||{}});
+  if(!N[S.focus])S.focus='packages';if(!PP[S.pid])S.pid='marisol';if(!(S.week>=1&&S.week<=NW))S.week=NW;
+  boot2();ro.observe($('#mapbox'));ro.observe($('#trFig'));
+  if(document.fonts)document.fonts.ready.then(()=>{autosize();drawMap();drawTrend()});
+  window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

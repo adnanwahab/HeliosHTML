@@ -37,6 +37,61 @@ The merged homepage now includes a **Mail · Resend** tab, embedding `/embed/mai
 
 The inbound webhook still requires `RESEND_WEBHOOK_SECRET`, a configured receiving address, and a Resend `email.received` webhook. Receiving is not activated just by adding the frame.
 
+## Personal invitation workspace
+
+`/email` opens a private composer linked from the Helios Blog. The static mirror
+also serves `/email/` beneath its repository base. The public page contains only
+the invitation template; recipient addresses, access tokens and private receipts
+are never bundled into it.
+
+- Enter `HELIOS_ADMIN_TOKEN` to unlock the existing maintainer boundary. The
+  browser keeps this token in memory only. Ordinary Helios sign-in does not grant
+  mail administration.
+- Save an incomplete draft privately, or explicitly save a copy on the current
+  device. Supabase-backed drafts and receipts live in the existing private
+  schema with RLS enabled.
+- Send once uses the saved draft, shows a final recipient/message review, sends
+  separately to each recipient, and reports Resend acceptance only when a
+  provider identifier exists. GIFs use validated HTTPS image links in escaped
+  HTML; the server does not fetch arbitrary image URLs.
+- An optional Gmail copy is BCC'd for each individual invitation. These are
+  received copies in Gmail; this service does not create Gmail Sent records.
+- Daily sending starts disabled. Saving changes pauses a schedule. Activation
+  requires complete addresses/message, a daily local time and time zone, daily
+  recipient permission, configured Resend delivery, and an actual native
+  automation identifier.
+- Recipient stop links suppress future personal-email sends to that address.
+  GET displays confirmation; POST applies the stop. Failed or uncertain provider
+  calls never become successful receipts without confirmation. Uncertain sends
+  older than the provider retry window require review rather than another send.
+
+The authenticated service paths are `/api/email/personal/schedules`,
+`/api/email/personal/history`, and schedule actions `send`, `run`, `pause` and
+`activate`. Public `/api/email/personal/config` returns configuration booleans
+only. All private operations use the maintainer Bearer token; writes also require
+same-origin JSON, and dispatches require `Idempotency-Key`.
+
+### Daily native automation
+
+After the exact recipients, content, GIF links and time are confirmed, create the
+daily task using Codex's native Automations action, then link its actual identifier
+and activate the saved schedule. Do not create a second scheduled function for
+the same invitation. Keep notification policy to failures if routine chat updates
+are not wanted.
+
+The automation can invoke `node scripts/run-personal-email.mjs SCHEDULE_UUID`.
+Set `HELIOS_ADMIN_TOKEN` privately in its execution environment; the optional
+`HELIOS_EMAIL_SITE` defaults to the canonical Helios origin. Credentials must not
+be placed in automation prompts or command arguments. The bridge calls the
+server's daily dispatcher, which checks the saved local time, pause state and
+recipient opt-outs and deduplicates the local-calendar-day occurrence. Its output
+contains counts and status only, rather than addresses or message contents.
+
+The screenshot control previews an image locally. It does not upload or publish
+Gmail images. Any public screenshot is a separate reviewed publication of the
+selected message, cropped/redacted to exclude unrelated mail and private
+addresses. Do not substitute a generated Gmail image for a real capture.
+
 ## Setup
 
 1. **Sending domain.** In Resend, add and verify a domain you own (for example `helioshtml.com`) by adding the DNS records it shows.

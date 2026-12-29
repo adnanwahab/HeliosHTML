@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bioreactor Motion Transfer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical lab instrument, calm and precise
+   IDEA: a motion-capture console in a biotech lab — subject tank on the left, robot cell on the right
+   PICTURE: live three.js scene, a floating person in teal fluid driving a robot through a signal cable
+   COLOUR and TYPE: deep lab green-black, bioreactor teal, one servo orange; IBM Plex Sans
+   LAYOUT: title band, then scene + control console side by side, stacking under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f1,#0a1110);--ink:light-dark(#0f1a18,#e3efec);--mute:light-dark(#4d5f5b,#8fa6a0);--line:light-dark(#cfdcd8,#1e2d2a);--card:light-dark(#ffffff,#101a18);--teal:light-dark(#11806b,#5fd8bd);--orange:light-dark(#c94e1c,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding-bottom:14px}.top p{margin:0;color:var(--mute);max-width:68ch}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:0 max(4vw,16px) 40px}
+.stage{position:relative;height:clamp(440px,72vh,780px);border-radius:14px;overflow:hidden;background:#0a1211;touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;font-weight:600;color:#e3efec;background:rgba(10,18,17,.72);border:1px solid rgba(95,216,189,.45);padding:4px 10px;border-radius:999px;white-space:nowrap;transform:translate(-50%,-100%)}
+.tag.r{border-color:rgba(255,122,61,.6)}
+.status{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.status span{font-size:13px;color:#cfe3de;background:rgba(10,18,17,.75);padding:5px 10px;border-radius:8px}
+.status b{color:#5fd8bd;font-weight:600}.status b.o{color:#ff9a66}
+.hint{position:absolute;right:12px;top:12px;font-size:13px;color:#8fa6a0;pointer-events:none}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(380px,62vh,600px)}}
+</style>
+<section class="band top">
+<h1>A person in a bioreactor, and a robot that moves like them</h1>
+<p>Markers on the subject's joints stream angles down the cable. The robot replays them after a set delay, within its own joint limits. Drag to orbit, scroll to zoom, press 1–8 to change the action.</p>
+</section>
+<main class="lab">
+<div class="stage" id="stage">
+  <div class="tag" id="tagH">Subject · bioreactor</div>
+  <div class="tag r" id="tagR">Robot · replica</div>
+  <div class="hint">Drag to orbit</div>
+  <div class="status"><span>Subject: <b id="stH">Float</b></span><span>Robot: <b class="o" id="stR">Float</b></span><span id="stL">350 ms behind</span></div>
+</div>
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:18px}
+.panel h2{font-size:17px;margin:0 0 8px;font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1.2 inherit;font-family:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 12px}
+.acts button kbd{font:13px/1 inherit;font-family:inherit;color:var(--mute)}
+.acts button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.acts button[aria-pressed=true] kbd{color:inherit;opacity:.8}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.row label{font-size:15px}.row output{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--orange);height:32px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.err{display:flex;align-items:baseline;gap:10px}
+.err strong{font-size:40px;line-height:1;font-variant-numeric:tabular-nums;color:var(--orange)}
+.err span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.lim{color:var(--orange);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<aside class="panel">
+  <div>
+    <h2>Subject action</h2>
+    <div class="acts" id="acts"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="auto" checked> Cycle actions automatically</label>
+  </div>
+  <div>
+    <h2>Transfer</h2>
+    <div class="row"><label for="lat">Signal delay</label><output id="latO">350 ms</output></div>
+    <input type="range" id="lat" min="0" max="1500" step="25" value="350">
+    <div class="row"><label for="stf">Servo stiffness</label><output id="stfO">9</output></div>
+    <input type="range" id="stf" min="2" max="25" step="1" value="9">
+    <label class="chk"><input type="checkbox" id="mir"> Mirror (robot faces subject as a reflection)</label>
+    <label class="chk"><input type="checkbox" id="lims" checked> Enforce robot joint limits</label>
+  </div>
+  <div>
+    <h2>Tracking</h2>
+    <div class="err"><strong id="err">0.0°</strong><span>mean joint error, subject vs robot right now</span></div>
+    <table><thead><tr><th>Joint</th><th>Subject</th><th>Robot</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <p class="note">Simulated: the subject's movements are generated sample motion, not real capture data. Orange values mean the robot hit a joint limit.</p>
+</aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const S=Math.sin,PI=Math.PI,DEG=180/PI;
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1211);scene.fog=new THREE.Fog(0x0a1211,9,18);
+const cam=new THREE.PerspectiveCamera(42,1,.05,60);
+
+// lights
+scene.add(new THREE.HemisphereLight(0xbfeee4,0x0b1413,.55));
+const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-2});scene.add(sun);
+const tankLight=new THREE.PointLight(0x5fffd8,1.6,3.5);tankLight.position.set(-1.4,1.5,0);scene.add(tankLight);
+const warm=new THREE.SpotLight(0xffb27a,1.2,8,.5,.6);warm.position.set(3,4.5,2.5);warm.target.position.set(1.4,1,0);scene.add(warm,warm.target);
+
+// floor
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x0e1716,roughness:.92}));
+floor.rotation.x=-PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(16,32,0x1d3a35,0x14231f);grid.position.y=.002;scene.add(grid);
+
+// materials
+const steel=new THREE.MeshStandardMaterial({color:0x2a3436,metalness:.75,roughness:.35});
+const skin=new THREE.MeshStandardMaterial({color:0xd9a58c,roughness:.55,emissive:0x0a2a24,emissiveIntensity:.35});
+const metal=new THREE.MeshStandardMaterial({color:0xd8dde0,metalness:.55,roughness:.32});
+const dark=new THREE.MeshStandardMaterial({color:0x2b3335,metalness:.6,roughness:.45});
+const jointM=new THREE.MeshStandardMaterial({color:0xff7a3d,emissive:0xff5a1a,emissiveIntensity:.35,roughness:.4});
+const limM=new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1a1a,emissiveIntensity:1.2});
+const markM=new THREE.MeshBasicMaterial({color:0x9fffe6});
+const glowT=new THREE.MeshBasicMaterial({color:0x5fffd8});
+
+// bioreactor tank
+const TX=-1.4;
+const tank=new THREE.Group();tank.position.x=TX;scene.add(tank);
+const mk=(geo,mat,x,y,z,p=tank)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m};
+mk(new THREE.CylinderGeometry(.92,.98,.3,48),steel,0,.15,0);
+mk(new THREE.CylinderGeometry(.9,.9,.22,48),steel,0,2.93,0);
+mk(new THREE.CylinderGeometry(.3,.4,.18,24),dark,0,3.12,0);
+for(const y of [.36,2.78]){const r=mk(new THREE.TorusGeometry(.8,.035,10,64),steel,0,y,0);r.rotation.x=PI/2}
+for(let i=0;i<4;i++){const a=i*PI/2+PI/4;mk(new THREE.CylinderGeometry(.03,.03,2.5,8),steel,Math.cos(a)*.84,1.57,Math.sin(a)*.84)}
+const liquid=mk(new THREE.CylinderGeometry(.76,.76,2.36,48,1,true),new THREE.MeshStandardMaterial({color:0x1fa58a,emissive:0x0b5a4a,emissiveIntensity:.8,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}),0,1.48,0);
+liquid.renderOrder=2;liquid.castShadow=false;
+const surf=mk(new THREE.CircleGeometry(.76,48),new THREE.MeshBasicMaterial({color:0x7fffe0,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}),0,2.66,0);surf.rotation.x=-PI/2;surf.renderOrder=3;
+const glass=mk(new THREE.CylinderGeometry(.79,.79,2.5,48,1,true),new THREE.MeshStandardMaterial({color:0xcff7ef,metalness:.1,roughness:.05,transparent:true,opacity:.12,depthWrite:false}),0,1.55,0);
+glass.renderOrder=4;glass.castShadow=false;
+const scan=mk(new THREE.TorusGeometry(.77,.012,8,80),glowT,0,1,0);scan.rotation.x=PI/2;scan.castShadow=false;
+
+// bubbles
+const NB=240,bp=new Float32Array(NB*3),bs=new Float32Array(NB);
+for(let i=0;i<NB;i++){const a=Math.random()*PI*2,r=Math.sqrt(Math.random())*.7;bp[i*3]=Math.cos(a)*r;bp[i*3+1]=.35+Math.random()*2.3;bp[i*3+2]=Math.sin(a)*r;bs[i]=.2+Math.random()*.45}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');
+const gr=cx.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(190,255,240,.5)');gr.addColorStop(1,'rgba(190,255,240,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);
+const bubbles=new THREE.Points(bg,new THREE.PointsMaterial({size:.05,map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,color:0xcffff4}));
+bubbles.renderOrder=5;tank.add(bubbles);
+
+// robot pedestal + console
+const RX=1.4;
+mk(new THREE.CylinderGeometry(.75,.8,.12,48),steel,RX,.06,0,scene);
+const rim=mk(new THREE.TorusGeometry(.76,.015,8,80),new THREE.MeshBasicMaterial({color:0xff7a3d}),RX,.125,0,scene);rim.rotation.x=PI/2;
+mk(new THREE.BoxGeometry(.5,.9,.3),dark,RX+1.05,.45,-.55,scene);
+mk(new THREE.BoxGeometry(.42,.25,.02),new THREE.MeshBasicMaterial({color:0x1fa58a}),RX+1.05,.72,-.39,scene);
+
+// signal cable
+const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(TX+.85,.08,.35),new THREE.Vector3(-.3,.04,.85),new THREE.Vector3(.4,.04,.85),new THREE.Vector3(RX-.7,.08,.35)]);
+const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.03,8),new THREE.MeshStandardMaterial({color:0x263133,roughness:.6}));cable.receiveShadow=true;scene.add(cable);
+const pulses=[];for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),glowT);m.visible=false;scene.add(m);pulses.push({m,t0:0,dur:1,on:false})}
+
+// rig builder (shared skeleton for human and robot)
+function rig(H){
+  const g=new THREE.Group(),J={};
+  const add=(par,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m};
+  const node=(par,x,y,z)=>{const n=new THREE.Group();n.position.set(x,y,z);par.add(n);return n};
+  const mark=n=>{if(H)add(n,new THREE.SphereGeometry(.02,8,6),markM,0,0,.06)};
+  const limb=(par,len,r)=>{
+    if(H){add(par,new THREE.CylinderGeometry(r*.85,r,len,14),skin,0,-len/2);add(par,new THREE.SphereGeometry(r,14,10),skin)}
+    else{add(par,new THREE.BoxGeometry(r*1.9,len*.82,r*1.9),metal,0,-len/2);J._j.push(add(par,new THREE.SphereGeometry(r*1.2,16,12),jointM))}
+    return node(par,0,-len,0)};
+  J._j=[];
+  const pel=node(g,0,0,0);J.pelvis=pel;
+  if(H){add(pel,new THREE.SphereGeometry(.15,18,14),skin).scale.set(1.15,.75,.8)}else{add(pel,new THREE.BoxGeometry(.34,.16,.2),dark)}
+  J.spine=node(pel,0,.06,0);
+  if(H){add(J.spine,new THREE.CylinderGeometry(.13,.135,.26,18),skin,0,.13);add(J.spine,new THREE.CylinderGeometry(.17,.14,.26,18),skin,0,.37).scale.z=.75;add(J.spine,new THREE.SphereGeometry(.17,18,12),skin,0,.48).scale.set(1,.35,.75)}
+  else{add(J.spine,new THREE.BoxGeometry(.24,.24,.17),dark,0,.12);add(J.spine,new THREE.BoxGeometry(.42,.3,.24),metal,0,.38);add(J.spine,new THREE.BoxGeometry(.16,.08,.01),glowT,0,.42,.125)}
+  const top=node(J.spine,0,.5,0);
+  J.neck=node(top,0,0,0);
+  add(J.neck,new THREE.CylinderGeometry(.045,.05,.1,12),H?skin:dark,0,.05);
+  const head=node(J.neck,0,.1,0);J.head=head;
+  if(H){add(head,new THREE.SphereGeometry(.11,20,16),skin,0,.1).scale.set(.9,1.1,1);J.mask=add(head,new THREE.CylinderGeometry(.035,.045,.07,12),dark,0,.05,.1);J.mask.rotation.x=PI/2;mark(head)}
+  else{add(head,new THREE.BoxGeometry(.2,.22,.2),metal,0,.1);add(head,new THREE.BoxGeometry(.16,.04,.01),glowT,0,.12,.101);add(head,new THREE.CylinderGeometry(.006,.006,.12,6),dark,.06,.26)}
+  for(const s of [1,-1]){
+    const k=s>0?'l':'r';
+    const sh=node(top,.2*s,-.04,0);J[k+'Sh']=sh;mark(sh);
+    if(!H)add(sh,new THREE.BoxGeometry(.14,.1,.16),metal,0,.02);
+    const el=limb(sh,.29,H?.045:.05);J[k+'El']=el;mark(el);
+    const wr=limb(el,.26,H?.038:.045);mark(wr);
+    if(H)add(wr,new THREE.SphereGeometry(.045,10,8),skin,0,-.04).scale.set(.8,1.3,.6);else{add(wr,new THREE.BoxGeometry(.07,.1,.04),dark,0,-.06)}
+    const hp=node(pel,.1*s,-.04,0);J[k+'Hip']=hp;mark(hp);
+    const kn=limb(hp,.42,.065);J[k+'Kn']=kn;mark(kn);
+    const an=limb(kn,.41,H?.05:.055);J[k+'Foot']=an;mark(an);
+    add(an,new THREE.BoxGeometry(.09,.06,.22),H?skin:dark,0,-.03,.05);
+  }
+  return {g,J};
+}
+const human=rig(true);human.g.scale.setScalar(.88);human.g.position.set(TX,1.5,0);scene.add(human.g);
+const robot=rig(false);robot.g.position.set(RX,0,0);scene.add(robot.g);
+
+// breathing hose
+const hoseN=24,hp=new Float32Array(hoseN*3),hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));
+const hose=new THREE.Line(hg,new THREE.LineBasicMaterial({color:0x9db8b2}));scene.add(hose);
+const hoseTop=new THREE.Vector3(TX+.1,2.82,0),mpos=new THREE.Vector3();
+
+// poses: each joint [flex, abduct/side, twist]
+const KEYS=['spine','neck','lSh','lEl','rSh','rEl','lHip','lKn','rHip','rKn'];
+function idle(t){return{spine:[.06+.03*S(t*.8),.02*S(t*.5),.05*S(t*.5)],neck:[.08,0,.12*S(t*.4)],
+  lSh:[.15+.1*S(t*.7),.35+.08*S(t*.9),0],lEl:[.45+.12*S(t*.7+1),0,0],rSh:[.15+.1*S(t*.7+2),.35+.08*S(t*.9+2),0],rEl:[.45+.12*S(t*.7+3),0,0],
+  lHip:[.18+.08*S(t*.6),.1,0],lKn:[.35+.1*S(t*.6+1),0,0],rHip:[.18+.08*S(t*.6+2),.1,0],rKn:[.35+.1*S(t*.6+3),0,0]}}
+const ACTS=[
+ {name:'Float',f:idle},
+ {name:'Wave',f:t=>{const p=idle(t);p.rSh=[.25,2.45+.28*S(t*7),0];p.rEl=[.3+.25*S(t*7+1),0,0];p.neck=[.05,0,-.3];return p}},
+ {name:'Reach up',f:t=>{const p=idle(t),a=.5+.5*S(t*1.6),b=1-a;p.lSh=[.25,2.3+.7*a,0];p.rSh=[.25,2.3+.7*b,0];p.lEl=[.15*b,0,0];p.rEl=[.15*a,0,0];p.spine=[-.12,.12*(a-b),0];p.neck=[-.3,0,0];p.lHip=[.05,.08,0];p.rHip=[.05,.08,0];p.lKn=[.1,0,0];p.rKn=[.1,0,0];return p}},
+ {name:'Point',f:t=>{const p=idle(t);p.lSh=[1.5+.12*S(t*.9),.15+.35*S(t*.6),0];p.lEl=[.05,0,0];p.neck=[0,0,.25+.3*S(t*.6)];p.spine[2]=.15*S(t*.6);return p}},
+ {name:'Swim',f:t=>{const p=idle(t),c=S(t*2.2),u=.5-.5*c;for(const k of['l','r']){p[k+'Sh']=[1.6+c,.8-.6*c,0];p[k+'El']=[.2+.8*u,0,0];p[k+'Hip']=[.3+.5*u,.1+.35*u,0];p[k+'Kn']=[.2+1.6*u,0,0]}p.spine=[.2,0,0];p.neck=[-.25,0,0];return p}},
+ {name:'March',f:t=>{const p=idle(t),a=S(t*3),L=Math.max(0,a),R=Math.max(0,-a);p.lHip=[.1+1.1*L,.06,0];p.lKn=[.15+1.5*L,0,0];p.rHip=[.1+1.1*R,.06,0];p.rKn=[.15+1.5*R,0,0];p.lSh=[-.7*a,.15,0];p.rSh=[.7*a,.15,0];p.lEl=[.6,0,0];p.rEl=[.6,0,0];p.spine=[.04,0,.08*a];return p}},
+ {name:'Tuck',f:t=>{const k=.04*S(t*1.2),p={spine:[.55+k,0,0],neck:[.45,0,0]};for(const s of['l','r']){p[s+'Hip']=[1.85+k,.15,0];p[s+'Kn']=[2.25,0,0];p[s+'Sh']=[1.15,.25,.25];p[s+'El']=[1.7,0,0]}return p}},
+ {name:'Calibrate',f:()=>{const p={spine:[0,0,0],neck:[0,0,0]};for(const s of['l','r']){p[s+'Sh']=[0,1.57,0];p[s+'El']=[0,0,0];p[s+'Hip']=[.02,.05,0];p[s+'Kn']=[.02,0,0]}return p}}
+];
+const LIM={spine:[[-.4,.6],[-.3,.3],[-.5,.5]],neck:[[-.5,.6],[-.3,.3],[-.8,.8]],Sh:[[-.8,2.6],[-.3,2.6],[-.6,.6]],El:[[0,2.4],[0,0],[0,0]],Hip:[[-.6,1.9],[-.2,.8],[0,0]],Kn:[[0,2.1],[0,0],[0,0]]};
+const lerpP=(A,B,w)=>{const o={};for(const k of KEYS)o[k]=A[k].map((v,i)=>v+(B[k][i]-v)*w);return o};
+const mirrorP=P=>{const o={};for(const k of KEYS){const m=k[0]==='l'?'r'+k.slice(1):k[0]==='r'?'l'+k.slice(1):k;o[m]=P[k].slice()}for(const k of['spine','neck']){o[k][1]*=-1;o[k][2]*=-1}return o};
+function clampP(P){const o={},hit={};for(const k of KEYS){const L=LIM[k.length>4?k:k.slice(1)]||LIM[k];o[k]=P[k].map((v,i)=>{const c=Math.min(L[i][1],Math.max(L[i][0],v));if(Math.abs(c-v)>.01)hit[k]=1;return c})}return{o,hit}}
+function apply(J,P){
+  J.spine.rotation.set(P.spine[0],P.spine[2],P.spine[1]);J.neck.rotation.set(P.neck[0],P.neck[2],P.neck[1]);
+  for(const [k,s] of [['l',1],['r',-1]]){const sh=P[k+'Sh'],hp=P[k+'Hip'];
+    J[k+'Sh'].rotation.set(-sh[0],sh[2]*s,sh[1]*s);J[k+'El'].rotation.set(-P[k+'El'][0],0,0);
+    J[k+'Hip'].rotation.set(-hp[0],0,hp[1]*s);J[k+'Kn'].rotation.set(P[k+'Kn'][0],0,0)}
+}
+
+// UI
+const $=id=>document.getElementById(id);
+let cur=0,prev=0,tSwitch=-10,autoT=0;
+$('acts').innerHTML=ACTS.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${a.name}<kbd>${i+1}</kbd></button>`).join('');
+const setAct=(i,manual)=>{if(i===cur)return;prev=cur;cur=i;tSwitch=clock;if(manual){$('auto').checked=false}
+  for(const b of $('acts').children)b.setAttribute('aria-pressed',String(+b.dataset.i===cur));$('stH').textContent=ACTS[cur].name};
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAct(+b.dataset.i,true)});
+addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=ACTS.length&&!e.target.matches('input'))setAct(n-1,true)});
+const latV=()=>+$('lat').value/1000,stfV=()=>+$('stf').value;
+$('lat').addEventListener('input',()=>{$('latO').textContent=$('lat').value+' ms';$('stL').textContent=$('lat').value+' ms behind'});
+$('stf').addEventListener('input',()=>{$('stfO').textContent=$('stf').value});
+const ROWS=[['Spine bend','spine',0],['L shoulder raise','lSh',1],['L shoulder fwd','lSh',0],['L elbow','lEl',0],['R shoulder raise','rSh',1],['R shoulder fwd','rSh',0],['R elbow','rEl',0],['L hip','lHip',0],['L knee','lKn',0],['R hip','rHip',0],['R knee','rKn',0]];
+$('tb').innerHTML=ROWS.map((r,i)=>`<tr><td>${r[0]}</td><td id="h${i}">0°</td><td id="r${i}">0°</td></tr>`).join('');
+
+// camera orbit
+let th=.0,ph=1.28,rad=6.2,drag=null;const tgt=new THREE.Vector3(0,1.3,0);
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing'});
+stage.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag.x)*.006;ph=Math.min(1.55,Math.max(.35,ph-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}});
+const endDrag=()=>{drag=null;stage.style.cursor='grab'};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(10,Math.max(3,rad*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+
+const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?55:42;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+// loop
+const buf=[];let clock=0,last=performance.now(),robotP=idle(0),spawnT=0,uiT=0,hits={};
+const v=new THREE.Vector3(),fl=new THREE.Vector3(),fr=new THREE.Vector3();
+function sample(t){
+  if(!buf.length)return null;if(t<=buf[0].t)return buf[0];
+  for(let i=buf.length-1;i>0;i--){const a=buf[i-1],b=buf[i];if(a.t<=t){const w=Math.min(1,(t-a.t)/Math.max(1e-4,b.t-a.t));return{p:lerpP(a.p,b.p,w),a:w<.5?a.a:b.a}}}
+  return buf[0];
+}
+function label(el,x,y,z){v.set(x,y,z).project(cam);const w=stage.clientWidth,h=stage.clientHeight;el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;el.style.opacity=v.z<1?1:0}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;const t=clock;
+  if($('auto').checked){autoT+=dt;if(autoT>6){autoT=0;setAct((cur+1)%ACTS.length,false)}}else autoT=0;
+  // subject pose
+  const w=Math.min(1,(t-tSwitch)/.9),sw=w*w*(3-2*w);
+  const hP=lerpP(ACTS[prev].f(t),ACTS[cur].f(t),sw);
+  apply(human.J,hP);human.g.position.y=1.5+.05*S(t*.8);human.g.rotation.y=.12*S(t*.3);
+  buf.push({t,p:hP,a:ACTS[cur].name});while(buf.length&&buf[0].t<t-2)buf.shift();
+  // robot pose: delayed sample, mirror, limits, servo smoothing
+  const s=sample(t-latV());let target=s.p;if($('mir').checked)target=mirrorP(target);
+  hits={};if($('lims').checked){const c=clampP(target);target=c.o;hits=c.hit}
+  robotP=lerpP(robotP,target,1-Math.exp(-stfV()*dt));
+  apply(robot.J,robotP);
+  robot.g.position.y=0;robot.g.updateMatrixWorld(true);
+  robot.J.lFoot.getWorldPosition(fl);robot.J.rFoot.getWorldPosition(fr);
+  robot.g.position.y=.12+.06-Math.min(fl.y,fr.y);
+  const anyHit=Object.keys(hits).length>0;
+  for(const m of robot.J._j)m.material=anyHit?limM:jointM;
+  if(!anyHit)jointM.emissiveIntensity=.3+.15*S(t*4);
+  // tank effects
+  for(let i=0;i<NB;i++){bp[i*3+1]+=bs[i]*dt;bp[i*3]+=S(t*2+i)*.0008;if(bp[i*3+1]>2.62)bp[i*3+1]=.35}
+  bg.attributes.position.needsUpdate=true;
+  scan.position.y=1.5+1.05*S(t*.9);tankLight.intensity=1.4+.25*S(t*1.7);
+  human.J.mask.getWorldPosition(mpos);
+  for(let i=0;i<hoseN;i++){const u=i/(hoseN-1),a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
+    hp[i*3]=a*mpos.x+b*(mpos.x+.25)+c*hoseTop.x;hp[i*3+1]=a*mpos.y+b*(mpos.y+.1)+c*hoseTop.y;hp[i*3+2]=a*mpos.z+b*(mpos.z+.3)+c*hoseTop.z}
+  hg.attributes.position.needsUpdate=true;
+  // signal pulses travel for exactly the delay
+  spawnT+=dt;if(spawnT>.07){spawnT=0;const p=pulses.find(q=>!q.on);if(p){p.on=true;p.t0=t;p.dur=Math.max(.15,latV());p.m.visible=true}}
+  for(const p of pulses)if(p.on){const u=(t-p.t0)/p.dur;if(u>=1){p.on=false;p.m.visible=false}else p.m.position.copy(curve.getPointAt(u))}
+  // camera + labels
+  cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);
+  renderer.render(scene,cam);
+  label($('tagH'),TX,3.35,0);label($('tagR'),RX,2.15,0);
+  // panel
+  uiT+=dt;if(uiT>.1){uiT=0;$('stR').textContent=s.a;
+    const shown=$('mir').checked?mirrorP(robotP):robotP;let e=0,n=0;
+    for(const k of KEYS)for(let i=0;i<3;i++){e+=Math.abs(hP[k][i]-shown[k][i]);n++}
+    $('err').textContent=(e/n*DEG).toFixed(1)+'°';
+    ROWS.forEach((r,i)=>{$('h'+i).textContent=Math.round(hP[r[1]][r[2]]*DEG)+'°';const rc=$('r'+i);rc.textContent=Math.round(robotP[r[1]][r[2]]*DEG)+'°';rc.className=hits[r[1]]?'lim':''})}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

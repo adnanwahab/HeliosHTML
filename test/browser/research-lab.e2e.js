@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('homepage keeps civic workflow and opens the 100-proposal workshop on demand', async ({page}) => {
-  await page.goto('/');
+test('workshop keeps civic workflow and opens the 100-proposal workshop on demand', async ({page}) => {
+  await page.goto('/workshop');
   await expect(page.locator('#journal')).toBeVisible();
+  await expect(page.locator('#communal-science-lab')).toBeHidden();
+  await page.locator('#archived-lab > summary').click();
   await expect(page.locator('#communal-science-lab')).toBeVisible();
   await expect(page.locator('#research-workshop-panel')).toBeHidden();
   await page.locator('[data-research-feature="HGA-051"]').click();
@@ -26,7 +28,7 @@ test('homepage keeps civic workflow and opens the 100-proposal workshop on deman
 });
 
 test('research planner has twenty slots; exported mission is local and unscheduled', async ({page}) => {
-  await page.goto('/?law=HGA-051&labView=research');
+  await page.goto('/workshop?law=HGA-051&labView=research');
   await expect(page.locator('#research-research-panel')).toBeVisible();
   await expect(page.locator('.research-bench')).toHaveCount(4);
   await expect(page.locator('.research-agent')).toHaveCount(20);
@@ -50,8 +52,9 @@ test('research planner has twenty slots; exported mission is local and unschedul
 });
 
 test('the lab shares ?law= with the linked-law workshop and stays closed until opened', async ({page}) => {
-  await page.goto('/?law=HGA-012');
+  await page.goto('/workshop?law=HGA-012');
   await expect(page.locator('#research-workshop-panel')).toBeHidden();
+  await page.locator('#archived-lab > summary').click();
   await page.locator('#research-workshop-tab').click();
   await expect(page.locator('#law-id')).toContainText('HGA-012');
   await page.locator('#law-tiles [data-law="HGA-091"]').click();

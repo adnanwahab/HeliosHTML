@@ -4,6 +4,10 @@ import {quizInput} from './law-drafts.js';
 import {timingSafeEqual} from 'node:crypto';
 import {createResearchApi} from './research-api.js';
 import {AccountError, createAccountService} from './account.js';
+import {createFeatureApi} from './feature-api.js';
+import {createDraftingService} from './drafting.js';
+import {createGitHubProposalService} from './github-proposals.js';
+import {featureStatus} from './feature-status.js';
 
 // Static files, redirects and embed routes are served by Netlify's CDN (netlify.toml).
 // This module only handles the dynamic paths: /api/*, the email endpoints and the YCR proxy.
@@ -21,10 +25,23 @@ const rewriteYcrText = text => text
   .replace(/(["'`])\/api\//g, `$1${YCR_PROXY_PREFIX}/api/`)
   .replace(/https?:\/\/(?:www\.)?(?:ycr\.org|openresearchlab\.org)\//gi, `${YCR_PROXY_PREFIX}/`);
 
-export function createApp({store, email, notion = null, morphlab = null, lawDrafts = null, moderator = null, account = createAccountService(), origins = [], adminToken = null, researchWorkerToken = null, secure = true, health = {storage: 'unknown', runtime: 'unknown'}} = {}) {
+export function createApp({store, email, notion = null, morphlab = null, lawDrafts = null, moderator = null, account = createAccountService(), drafting = createDraftingService({env: {}}), github = createGitHubProposalService({env: {}}), origins = [], adminToken = null, researchWorkerToken = null, secure = true, health = {storage: 'unknown', runtime: 'unknown'}} = {}) {
   if (!store) throw Error('Store required');
   const response = (data, status = 200, extra = {}) => Response.json(data, {status, headers: {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra}});
   const research = createResearchApi({store, health, workerToken: researchWorkerToken, Problem, hash, response});
+  const features = createFeatureApi({store, health, github, drafting, Problem, response, hash});
+  const capturePostsPath = '/api/capture-the-flag/posts';
+  const captureWritable = url => {
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (health.storage === 'pglite' && health.runtime === 'node-server' && local && !health.deploymentContext) return true;
+    // Netlify's trusted request wrapper rejects preview writes before calling
+    // this runtime. CONTEXT is not guaranteed in function environment variables;
+    // a canonical production host and the real adapter are still required here.
+    const production = health.deploymentContext === 'production' || !health.deploymentContext && health.runtime === 'netlify-functions';
+    return health.storage === 'supabase-postgres' && production &&
+      ['helioshtml.com', 'www.helioshtml.com', 'heliosailol.netlify.app'].includes(url.hostname);
+  };
+  const captureUnavailable = () => new Problem(503, 'Public blog publishing is unavailable on this deployment. Open the live Helios page to publish.');
 
   async function ycr(request, url) {
     const path = url.pathname, method = request.method;
@@ -52,6 +69,15 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
 
   async function api(request, url, remoteIP) {
     const method = request.method, path = url.pathname;
+    const featureConfig = features.publicRead(request, path);
+    if (featureConfig) return featureConfig;
+    if (path === '/api/features') {
+      if (method !== 'GET') return response({error: 'Use GET'}, 405, {Allow: 'GET'});
+      const writable = health.storage === 'supabase-postgres' || (health.storage === 'pglite' && health.runtime === 'node-server');
+      const workerState = store.research.workerStatus ? await store.research.workerStatus() : {};
+      return response(featureStatus({health, writable, github: features.githubConfig(), drafting: features.draftingConfig(),
+        email: email?.publicConfig?.() || {}, research: {...workerState, workerConfigured: writable && typeof researchWorkerToken === 'string' && researchWorkerToken.length >= 32}}));
+    }
     const cookie = request.headers.get('cookie')?.split(';').map(x => x.trim()).find(x => x.startsWith('helios_session='))?.slice(15);
     const accountRoute = path.match(/^\/api\/(research\/)?account\/(config|me)$/);
     let accountContext;
@@ -68,6 +94,19 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
     // guest activity. New signed-in writes use a stable, server-verified actor.
     const identity = await account.identify(request);
     if (accountRoute) return response(account.me(identity, accountContext));
+    const captureDelete = path.match(/^\/api\/capture-the-flag\/posts\/([a-f0-9-]{36})\/delete$/i);
+    const captureRoute = path === capturePostsPath || Boolean(captureDelete);
+    if (captureRoute) {
+      if (method === 'GET' && path === capturePostsPath) {
+        const session = await store.authenticate(cookie);
+        try { return response({...(await store.capturePosts.list(identity.actorId ?? session?.id, url.searchParams.get('cursor'))), writable: captureWritable(url)}); }
+        catch (error) { if (error instanceof Problem) throw error; throw new Problem(503, 'The public blog is temporarily unavailable. Please try again later.'); }
+      }
+      if (method !== 'POST') return response({error: 'Method not allowed'}, 405, {Allow: path === capturePostsPath ? 'GET, POST' : 'POST'});
+      if (!captureWritable(url) || !store.capturePosts) throw captureUnavailable();
+    }
+    const featureRead = await features.read(request, path, identity);
+    if (featureRead) return featureRead;
     const researchResponse = await research.readOrWorker(request, url, cookie, identity.actorId);
     if (researchResponse) return researchResponse;
 
@@ -135,6 +174,16 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
       if (!adminToken || !equal(request.headers.get('authorization'), 'Bearer ' + adminToken)) throw new Problem(403, 'Maintainer authorization required.');
       return response(await store.constitution.moderationQueue());
     }
+    // A public culture ballot, separate from law votes. The database is the
+    // only source of vote counts; preview deployments refuse writes upstream.
+    if(path==='/api/daily-picks' && method==='GET') {
+      const session=await store.authenticate(cookie);
+      return response({...await store.dailyPicks.board(identity.actorId??session?.id),
+        writable:health.storage==='supabase-postgres'||(health.storage==='pglite'&&health.runtime==='node-server')});
+    }
+    if(path==='/api/daily-picks/vote'&&method==='POST'&&
+      !(health.storage==='supabase-postgres'||(health.storage==='pglite'&&health.runtime==='node-server')))
+      throw new Problem(503,'Shared daily voting requires the configured database.');
     // Shared law votes and updates are enabled on Supabase. Local PGlite
     // development may exercise the contract; deployed Fly PGlite is read-only
     // for these new endpoints, avoiding a second public voting database.
@@ -146,6 +195,26 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
     }
     if(method==='GET'&&lawBoardPath&&!lawBoardPath[2])return response(await store.lawHistory(lawBoardPath[1]));
     if(method==='POST'&&lawBoardPath?.[2]&&!lawBoardWritable)throw new Problem(503,'Shared law votes and updates require the configured Supabase database.');
+    // Blogs vote by writing a Helios line in a post (docs/blogroll.md). Anyone
+    // can read the tally. Blog votes follow the law board's database rule.
+    if (method === 'GET' && path === '/api/blogroll') {
+      const session = await store.authenticate(cookie);
+      return response({writable: lawBoardWritable, ...(await store.blogroll.overview(identity.actorId ?? session?.id))});
+    }
+    if (method === 'GET' && path === '/api/blogroll/opml') {
+      return new Response(await store.blogroll.opml(), {headers: {'Content-Type': 'text/x-opml; charset=utf-8', 'Content-Disposition': 'attachment; filename="helios-blogroll.opml"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'}});
+    }
+    if (path === '/api/blogroll/poll' || path === '/api/blogroll/hide') {
+      if (method !== 'POST') return response({error: 'Use POST'}, 405);
+      if (!adminToken || !equal(request.headers.get('authorization'), 'Bearer ' + adminToken)) throw new Problem(403, 'Maintainer authorization required.');
+      if (!lawBoardWritable) throw new Problem(503, 'Blog votes are kept in the shared law-board database, which this deployment does not have.');
+      if (path === '/api/blogroll/poll') return response(await store.blogroll.poll({max: Number(url.searchParams.get('max')) || 25}));
+      if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new Problem(415, 'Use application/json.');
+      let input;
+      try { input = JSON.parse((await request.text()).slice(0, 2048)); } catch { throw new Problem(400, 'Invalid JSON.'); }
+      return response(await store.blogroll.hide(input));
+    }
+    if (method === 'POST' && path === '/api/blogroll/blogs' && !lawBoardWritable) throw new Problem(503, 'Blog votes are kept in the shared law-board database, which this deployment does not have.');
     if (method === 'GET' && ['/api/catalog', '/api/laws'].includes(path)) return response(await store.catalog());
     if (path === '/api/notion/preview' && method === 'GET') {
       if (!notion) throw new Problem(503, 'Notion preview is not configured.');
@@ -189,14 +258,15 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
       if (path === '/api/research/rooms') await store.limit('research-create:' + session.id, 10, 3600000);
       if (identity.actorId) await store.limit('account:' + identity.actorId, 60, 60000);
     }else await store.limit('contribution-operator:'+hash(remoteIP),120,60000);
-    if (Number(request.headers.get('content-length') || 0) > 32768) throw new Problem(413, 'Submission is too large.');
+    const maxBodyBytes = captureRoute ? 65536 : 32768;
+    if (Number(request.headers.get('content-length') || 0) > maxBodyBytes) throw new Problem(413, 'Submission is too large.');
     const reader = request.body?.getReader();
     let size = 0; const chunks = [];
     if (reader) while (true) {
       const {done, value} = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 32768) { await reader.cancel(); throw new Problem(413, 'Submission is too large.'); }
+      if (size > maxBodyBytes) { await reader.cancel(); throw new Problem(413, 'Submission is too large.'); }
       chunks.push(value);
     }
     let body;
@@ -209,7 +279,40 @@ export function createApp({store, email, notion = null, morphlab = null, lawDraf
     // A browser can switch accounts without changing its CSRF session. Bind
     // retry receipts to the verified actor to prevent cross-account replays.
     const writeHash = hash((identity.actorId ? identity.actorId + '\n' : '') + path + JSON.stringify(body));
+    const featureWrite = await features.write(path, body, session, identity, request.headers.get('idempotency-key'), writeHash, remoteIP);
+    if (featureWrite) return featureWrite;
 
+    if(path==='/api/daily-picks/vote') {
+      const key=request.headers.get('idempotency-key');
+      if(!key||!/^[a-zA-Z0-9-]{16,80}$/.test(key))throw new Problem(400,'A unique Idempotency-Key is required.');
+      const value=await store.idempotent(actor,key,writeHash,q=>store.dailyPicks.voteIn(q,body,actor));
+      return response(value,201);
+    }
+    if (captureRoute) {
+      const key = request.headers.get('idempotency-key');
+      if (!key || !/^[a-zA-Z0-9-]{16,80}$/.test(key)) throw new Problem(400, 'A unique Idempotency-Key is required.');
+      try {
+        if (captureDelete) return response(await store.idempotent(session.id, key, writeHash, q => store.capturePosts.deleteIn(q, captureDelete[1], body, actor)));
+        const receipt = await store.idempotent(session.id, key, writeHash, q => store.capturePosts.createIn(q, body, actor, session.id));
+        const post = await store.capturePosts.get(receipt.id, actor);
+        if (!post) throw new Problem(410, 'This blog post was deleted. It has not been republished.');
+        return response({post}, 201);
+      } catch (error) {
+        if (error instanceof Problem) throw error;
+        throw new Problem(503, 'The blog could not confirm publication. Keep your draft and retry the unchanged post with the same request ID.');
+      }
+    }
+
+    if (path === '/api/blogroll/blogs') {
+      const key = request.headers.get('idempotency-key');
+      if (!key || !/^[a-zA-Z0-9-]{16,80}$/.test(key)) throw new Problem(400, 'A unique Idempotency-Key is required.');
+      await store.limit('blogroll-session:' + session.id, 30, 3600000);
+      await store.limit('blogroll-ip:' + hash(remoteIP), 120, 3600000);
+      const result = await store.idempotent(session.id, key, writeHash, q => store.blogroll.addIn(q, body, actor));
+      // A single address is read right away so its author sees what Helios found.
+      // The receipt keeps the queue result; a retried request reads again.
+      return response({...result, read: result.readNow ? await store.blogroll.readNow(result.readNow) : null}, 201);
+    }
     if(path==='/api/contributions'){
       const key=request.headers.get('idempotency-key');
       if(!key||!/^[a-zA-Z0-9-]{16,80}$/.test(key))throw new Problem(400,'A unique Idempotency-Key is required.');

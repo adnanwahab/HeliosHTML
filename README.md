@@ -1,5 +1,105 @@
 # Helios AI
 
+# we make zerg #20
+# we make protoss #2 
+# last cell = send us any edits to this document you would want - fill out this netlify form thanks
+
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+hi we want to make a game that presents most or all of the concepts in https://digital-pensieve.fly.dev/ to 
+https://helios-ai-laws.fly.dev/ -- Pour Decisions is the name of the game
+
+we want the game to have spies and discuss the design and implementation of a pensieve and how various factions would want to control it and so we need something like helios to coordinate unanimous consensus to get 100% of people to approve a design that everyone wants together
+
+
+I've been in a simulator since i was 3.
+try to think so 8 billion people can observe simulatenously
+It's the matrix since 6 years ago.
+
+helios is a game about a conversation with a particle simulator
+
+# What is orchestrated and what is improv? we may never know
+
+# 13 Investors, 8 billion presidents
+1. haseeb qureshi
+2. travis kalanick
+3. PJ heyett, chris wanstreath, tom preseton werner.
+4. mark lu, steve newcomb
+5. morgan stanley innovation fund
+6. alexander wang - scale AI
+
+# humor unites the world
+
+# what is a clue and what is improv and what is suggestion?
+
+- make cool stuff
+- make helios, make game!
+- we win!
+- cloud and sephiroth??
+- 100 billion humans
+- magic square
+- butterfly
+- maybe we can date in 10 years
+- prime radiant
+- What is planned??
+- puppet + puppet master
+- phototropism
+- whats real news vs fake news
+- best ideas from rhonda patrick + peter attia + etc
+- what is synthetic ? and what is random / organic??
+- maybe you can clone her
+- we will get keenan and kel go to goodburger 8 billion views
+- just wait till i forget
+- cool i'm largo
+- prevention good, prediction good, etc
+- everybody wins
+- if you have feedback, please email we will digest this in 24 hours
+- live as if your sister is watching
+- append only memory
+- mass effects -- leviathan ireeversible
+- engagement in video games heals breakups --- video games heal the world
+- algernon in reverse - taking away cognition = more grateful for the mind
+- if it makes more comedic, its probablly good
+- is this mostly orchestrated for 6 years since 2021?
+- i wish i had kept learning more 24/7 for last 7-35 years
+- "Train yourself to let go of everything you fear to lose."
+- kunkka? ex marks the spot
+- fate is written in pencil. never predetermined. can always play better. communicate better. and pull out a win. snowball is just a concept.
+- determined by sapolsky
+- thanks for orchestatring as much as "possible" for 35ish years
+- watch legend of korra
+- in a 2 sided story
+- stochastic gradient descent writes better code than you.
+- everybody wins
+- howd farah know we're playing dota?
+- helios is our openrouter, email us if you need anything. heres a game design challenge award.
+# references
+- [YouTube video reference](https://www.youtube.com/watch?v=fKcCwa_j8e0)
+- https://www.youtube.com/watch?v=klTjiXjqHrQ
+- https://www.youtube.com/watch?v=6YDXBeGOtUk
+- get all games source code and add expansion
+- organize this sentence in the right journal entry
+- gamified telepathy?
+- work w/ nature not against it *reword --- 
+- type in reflect, have transformer auto make code in 4 repos/ or...(what else could we generate from this)
+- need our tablet phone back pls
+- we're an experiment, the knowledge gained from conclusion makes cool stuff
+- ive been living in a dream for 7-35 years.
+- we dont know which choices were suggested and what not --- 
+- 3rd impact - meteor hits earth , a tree of life blooms -make sure it hits a valley
+- how to collaboratively edit journal entries
+- whippets and weed
+- be an editorialist of llama-tools magazine
+- get an english degree, math minor
+- i've been living in a simulator for 7 years since july 2021
+- your choices determine what priviledges you get back - make sure to self-control
+- ive been living in a thought based simulcra for 7 years since july 2021 made by dr. stork and kapil gupta.
+- i dont date people who obey telepathy
+- the universe is playing roy with you
+
+# Infinite grattiude
+
 
 please use https://greydanus.github.io/2026/11/12/pengpt/ to make a signature.
 
@@ -7,7 +107,7 @@ please use https://greydanus.github.io/2026/11/12/pengpt/ to make a signature.
 pls edit the readme and then we will regenerate the html.
 Helios is a collaborative civic research workshop where people turn everyday concerns into proposals, compare evidence and simulated scenarios, and improve drafts together. Our mission is to make the path from “I have an idea” to a clear, reviewable contribution understandable and useful for citizens, researchers, designers, and developers. Participation is voluntary, people retain control over what they share, and human review determines what enters the project; simulated responses are tools for exploring assumptions and never stand in for real people's consent.
 
-**[Live demo](https://helioshtml.com/) · [Launch dashboard preview](https://deploy-preview-75--heliosailol.netlify.app/launch) · [Contribution hub preview](https://deploy-preview-75--heliosailol.netlify.app/contribute) · [Good first issues](https://github.com/adnanwahab/HeliosHTML/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Contributing](CONTRIBUTING.md)**
+**[Live demo](https://helioshtml.com/) · [Launch dashboard preview](https://deploy-preview-108--heliosailol.netlify.app/launch) · [Contribution hub preview](https://deploy-preview-108--heliosailol.netlify.app/contribute) · [Good first issues](https://github.com/adnanwahab/HeliosHTML/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Contributing](CONTRIBUTING.md)**
 
 ## Start with one useful contribution
 
@@ -15,13 +115,13 @@ Open the demo and choose **Propose a change**. Write the problem, the change you
 
 You can also contribute a source-backed research note, an objection to a proposal, a design sketch, an accessibility review, a reproducible bug report, or a code change. Pick one of the [30 starter issues](https://github.com/adnanwahab/HeliosHTML/issues?q=is%3Aissue+in%3Atitle+%22Launch%3A%22). Each has acceptance criteria; 21 are labeled `good first issue`. See the [first-contribution walkthrough](CONTRIBUTING.md#your-first-contribution-without-a-terminal).
 
-Helios is an independent experiment. Its proposals are drafts, and its participation features are advisory. Deployed environments have different storage capabilities; a homepage loading successfully does not verify that a public submission will persist. See the [launch evidence dashboard](https://deploy-preview-75--heliosailol.netlify.app/launch) before planning a public event.
+Helios is an independent experiment. Its proposals are drafts, and its participation features are advisory. Deployed environments have different storage capabilities; a homepage loading successfully does not verify that a public submission will persist. See the [launch evidence dashboard](https://deploy-preview-108--heliosailol.netlify.app/launch) before planning a public event.
 
 ## Launch dashboard
 
 The dashboard tracks the 22 launch tasks, with an owner, next action, and evidence for each. Completed work is distinguished from prepared materials and unresolved launch gates. Updating the versioned checklist in a reviewed PR keeps the page, progress count, and review record aligned. Target launch: **December 1, 2026**, subject to the remaining gates.
 
-[Open the dashboard preview](https://deploy-preview-75--heliosailol.netlify.app/launch). `/launch` becomes part of the main site after the launch PR is merged and deployed.
+[Open the dashboard preview](https://deploy-preview-108--heliosailol.netlify.app/launch). The dashboard foundation landed in [PR #75](https://github.com/adnanwahab/HeliosHTML/pull/75). [PR #108](https://github.com/adnanwahab/HeliosHTML/pull/108) adds the tutorial, screenshots and latest evidence; use its preview to review that work.
 
 ![Helios launch dashboard on desktop](docs/launch/assets/launch-dashboard-desktop.png)
 
@@ -31,6 +131,12 @@ The dashboard tracks the 22 launch tasks, with an owner, next action, and eviden
 ![Helios launch dashboard on mobile](docs/launch/assets/launch-dashboard-mobile.png)
 
 </details>
+
+These screenshots were captured from PR head `2eaab74` in the [desktop/mobile capture run](https://github.com/adnanwahab/HeliosHTML/actions/runs/45698534055). Their progress count is a dated snapshot; the live dashboard carries subsequent updates.
+
+### Watch the contribution workflow
+
+[Watch the 96-second captioned walkthrough](https://deploy-preview-108--heliosailol.netlify.app/launch#workflow-video), or read its [transcript and capture notes](public/launch/contribution-workflow-transcript.md). It covers choosing a task, drafting, reviewing public text, opening a GitHub proposal, PR evidence, automated checks, human review, and recording completion. Real app captures use fictitious input; later GitHub steps are clearly labeled instructions, and no demonstration proposal was published.
 
 ## Five-minute local setup
 
@@ -61,22 +167,35 @@ The browser suite starts its own server on port 3101 and uses a temporary databa
 
 ## What you can explore
 
+**Open `/features` for all feature routes and their current connection status.**
+The [feature and API directory](docs/feature-routes.md) lists each UI route, its
+backend contract, local-versus-shared storage, and required integration settings.
+New workspaces include `/journal`, `/account`, `/draft`, `/pull-requests`, and
+`/notifications`; `/agents`, `/research`, and `/keyframes` share saved research
+rooms. The [Mini Symphony worker guide](docs/research-worker.md) explains how to
+run actual queued research from a separate process or Fly Machine.
+
 | Experience | Start here | What it shows |
 | --- | --- | --- |
 | Civic workshop | `/` | Express a concern, develop a proposal, inspect revisions and advisory feedback. |
+| Everyone blogs | `/blogs` | Blog anywhere: one Helios line in a post votes on Free Weed for Everyone and the 100 laws. Add your blog or import a list; see [docs/blogroll.md](docs/blogroll.md). |
+| The four apps | `/apps` | HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios side by side in live iframes. Keys 1–4 show one full size, Esc shows all four. |
+| GitHub visualizer | `/github` | A live map of this repository: every file on a ring, colored by type, with the commits that touched them and the pull requests behind them. Replay plays the recent commits in order; `/github?repo=owner/name` shows any public repo. See [docs/github-visualizer.md](docs/github-visualizer.md). |
 | Consensus World | `/public/consensus-world` | Revise a draft and compare synthetic responses under explicit assumptions. |
 | World preference map | `/world-map` or the homepage's **Explore the world map here** section | Compare 1,526 geographic hexagons using five importance sliders and a live explanation. |
 | Contribution hub | `/contribute` | Paths for research, design, testing, documentation, and code contributions. |
 | Launch dashboard | `/launch` | Evidence and remaining work for the 22 launch checklist items. |
 | Editorial law atlas | `/laws` | Proposed goals, scenario assumptions, revision review, and environment-dependent shared features. |
 
-The contribution hub and launch dashboard are delivered in [PR #75](https://github.com/adnanwahab/HeliosHTML/pull/75); use its preview until merged. Other experiences and implementation details are cataloged in [the archive](docs/experiences.md) and [implementation notes](docs/launch/implementation-notes.md).
+The contribution hub and dashboard foundation were merged in [PR #75](https://github.com/adnanwahab/HeliosHTML/pull/75). Current evidence and tutorial improvements are in [PR #108](https://github.com/adnanwahab/HeliosHTML/pull/108). Other experiences and implementation details are cataloged in [the archive](docs/experiences.md) and [implementation notes](docs/launch/implementation-notes.md).
 
 ### World preferences and paced voting
 
 The world map loads only when opened on the homepage. Its five sliders weight mild climate, lower living costs, city access, nature, and coastal proximity. Click a hexagon or use the location selector to read its explanation. The full map keeps its preferences and selected cell in the URL so a refresh or shared link restores the same view. All-zero preferences produce an unranked map.
 
 The geography is published map data, and city/coast distance scores are approximate straight-line proxies. Climate uses latitude; living costs and nature are explicitly synthetic layers. These are broad regional examples, not observed livability rankings. See [map sources and method](public/world-map/README.md).
+
+Press **Kaleidoscope** above the map for animated rainbow hexagons, then **Pause colors** to freeze the pattern or toggle Kaleidoscope off to return to suitability colors. Scores, preferences and the selected location stay available while the colors flow. Reduced-motion settings show a still rainbow palette. Share the effect with `/world-map?kaleidoscope=1`.
 
 Run the terminal vote lab from this checkout:
 
@@ -89,6 +208,19 @@ bun run votes:world --proposal "A voluntary childcare pilot" --batch-size 100m -
 ```
 
 The prompt asks for a proposal and five assumed impacts. The default represents exactly **8,000,000,000 synthetic votes**, releasing **200 million every two seconds** in a live Yes/No/Abstain dashboard with a written summary. Space/P pauses, Q saves a partial result, and Ctrl+C stops cleanly. Results and a Markdown summary are saved under `.data/world-vote-lab/` by default. The model uses eight fictional cohorts and approximate aggregate sampling; explicit assumptions determine support, while proposal text labels the experiment. See [the vote lab guide](scripts/world-vote-lab/README.md). The existing exact-range shard tool remains available at `scripts/population-vote.mjs`.
+
+### Weighted eight-billion console
+
+For a second, profile-level simulation with six explicit assumptions and a paced console dashboard, run:
+
+```sh
+bun run votes:8b
+bun run votes:8b --demo
+bun run votes:8b --demo --fast --json --no-save
+bun run test:votes:8b
+```
+
+This model represents exactly eight billion fictional votes using 80,000 weighted profiles. The default is 250 million every three seconds, with pause/resume, speed controls and local JSON/TXT/Markdown reports. It is not a poll, and the supplied text labels the scenario rather than predicting responses. The existing `votes:world` task remains available. See the [weighted vote lab guide](scripts/vote-profile-lab/README.md).
 
 ### Example: address the strongest objections
 
@@ -124,13 +256,24 @@ Maintainers: run the [private traffic-light security registry](docs/security-reg
 
 ## Community and launch operations
 
+Read the [first public progress report](https://github.com/adnanwahab/HeliosHTML/issues/109) and join the [Backyard Homes design experiment](https://github.com/adnanwahab/HeliosHTML/issues/107). The experiment is open for voluntary responses; a published draft does not establish public agreement.
+
 Read the [code of conduct](CODE_OF_CONDUCT.md), [maintainer roles and progression](GOVERNANCE.md), and [public roadmap](docs/contributor-launch.md). The [community operations kit](docs/launch/community-operations.md) contains the invitation, one-hour workshop, onboarding process, demonstration script, launch posts, and weekly report template. Prepared materials are not evidence that invitations were sent, an event happened, or a report was published.
 
 The first-maintainer-response target is **within 24 hours**. The process is documented; actual response-time compliance is measured from real issue and PR activity. Moderation coverage, review permissions, and operational readiness remain visible launch gates until verified.
 
 ## Licensing
 
-**MIT is the candidate for original project code. The repository does not yet have a project-wide license.** The initial [rights audit](docs/launch/license-audit.md) identifies third-party images, geographic data, downloaded sitemaps, external libraries, fonts, and model assets that need provenance and notice review before that license can be applied safely. Follow [issue #99](https://github.com/adnanwahab/HeliosHTML/issues/99) for the remaining work.
+Helios uses two licenses:
+
+- **Code, tests, scripts and documentation: [GNU AGPL v3.0 or later](LICENSE)** (`AGPL-3.0-or-later`). You may use, study, change and share Helios. If you run a modified version for other people over a network, you must offer them its source code.
+- **Policy text: [CC0 1.0](LICENSE-CC0)** (`CC0-1.0`). The goals, bills, acts and moonshots (IDs starting `HGA-`, `HFL-`, `HEL-` or `HBL-`) are dedicated to the public domain wherever their text appears, including `data/catalog.json`, `data/contributions/` and `consensus-lab/data/bills.example.json`. Anyone may copy, edit, merge or adopt the wording, including into real legislation, without asking or giving credit.
+
+Copyright © 2026 Adnan Wahab and Helios contributors.
+
+**Not covered by either license.** Third-party material keeps its own terms: D3 in `public/world-map/vendor/` (ISC), the fonts embedded in `helios_ai_landing_page.html` (SIL Open Font License 1.1), and the libraries, fonts and models that pages load from CDNs. Files that the [rights audit](docs/launch/license-audit.md) lists without a recorded source, including the flag images in `public/flags/`, the illustrations and site icons, and some map and population data, are excluded until their source is recorded ([issue #99](https://github.com/adnanwahab/HeliosHTML/issues/99)).
+
+These licenses cover this repository, not private journals or other participant data that a Helios service stores. Contributions are accepted under the same terms; see [CONTRIBUTING.md](CONTRIBUTING.md#license-privacy-and-attribution).
 
 not everyone has polticial expertise but everybody probably has good ideas for a better world
 so we use tranformer APIs to convert your idea to a law that people want to implement
@@ -272,7 +415,7 @@ Helios AI is a civic tool that reads what everyone in a community says they need
 - `world_plan_simulator.html` — World Plan Simulator: a synthetic year of daily journal pages from 8.2 billion people, turned into needs, a plan and a regional vote (served at `/embed/world-plan`)
 - `vote_radar.html` — Vote Radar: a radar-style dot map of the US where a 24-hour sweep lights up simulated daily votes state by state, with a day per ballot, a live feed, callouts for needs, consensus and dissent, and running totals. Sample data, not an official ballot (served at `/radar` and `/embed/radar`)
 - `eight_billion_map.html` — Eight billion people, five laws: a deck.gl map that gives each person one response per law, with area shading and a sample of individual dots (served at `/eight-billion`). Laws, population and thoughts are synthetic placeholders, not polling data.
-- `three_editor_merge.html` — Three-editor merge: two journals on the sides, the constitution merged from them in the middle with duplicates removed, and an infinite scroll over 8 billion sample journals generated in the browser (served at `/merge` and `/embed/merge`; [S3 layout](docs/journal-merge-s3.md))
+- `three_editor_merge.html` — Three-editor merge: two journals on the sides, the constitution merged from them in the middle with duplicates removed, and an infinite scroll over 8 billion sample journals generated in the browser (served at `/merge` and `/embed/merge`; [S3 layout](architecture.md))
 - `helios_100_frontend_demo.html` — 100 Shared Goals demo, with estimated arrival dates for each goal ([assumptions](docs/arrival-estimates.md))
 - `heliosai_acts_orbit.html` — Acts in Orbit: all 111 HELIOSAI acts in one list, with a draft Universal Basic Income Act at #1, as a three.js solar system and D3 circle-pack, ranked by importance or shuffled (served at `/embed/orbit`)
 - `support_every_country.html` — Support Every Country: all 195 flags (the 193 UN members plus Vatican City and Palestine) waving one at a time under "Support <country>", with a custom message, seconds per flag, region filter, shuffle and a searchable wall of every flag (served at `/flags` and `/embed/flags`; images in `public/flags/`)
@@ -284,6 +427,8 @@ Helios AI is a civic tool that reads what everyone in a community says they need
 - `communal_science_lab_webgpu (1).html` — the Communal Science Lab (WebGPU)
 - `sunshine_breakfast.html` — Sunshine for Breakfast: a PS1-style Three.js scene where the dialogue moves one line per scroll step, with original characters and dialogue (served at `/embed/sunshine`)
 - `public/eight-billion-five-laws/` — Eight Billion, Five Laws: a deck.gl map of 2.1 million sampled dots, each standing for about 3,815 people, with one simulated response per law (served at `/public/eight-billion-five-laws/`). Laws, thoughts and population are synthetic placeholders, not polling data.
+- `public/apps.html` — The four apps: HappyBearLandia, Civic Synthesis, Digital Pensieve and Helios in live iframes (served at `/apps` and `/apps/`). Civic Synthesis loads its `/embed` page, the only route it lets other sites frame.
+- `public/github.html` — GitHub visualizer: this repository's files, commits and pull requests, drawn in the browser from GitHub's public API (served at `/github` and `/github/`). No function, token or secret; [docs/github-visualizer.md](docs/github-visualizer.md) explains the request budget and caching.
 
 ## Running locally
 
@@ -292,7 +437,18 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:3000/ or http://localhost:3000/laws. Without `SUPABASE_DB_URL` the dev server keeps the 100 goals, proposals and amendment history in a local PGlite database (`.data/pglite`). Browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
+Open http://127.0.0.1:3000/. Vite serves the generated Netlify homepage; `/laws` opens the dedicated bill gallery and `/workshop` opens the former homepage. Development runs on Bun (1.3 or newer); the production builder also supports Node 22.12 or newer. `npm run dev` also works when Bun is installed.
+
+CSS updates without reloading. JavaScript modules use Vite HMR when they have an `import.meta.hot.accept()` boundary; other module changes reload the page. HTML, bill catalogs and build-script edits rerun the production builder and reload. Edit the source files, since `dist/` is generated. The production build remains `bun run build`.
+
+The server binds to `127.0.0.1` and uses a strict port: if port 3000 is occupied, it stops instead of choosing another port. Keep the existing process and choose a port explicitly:
+
+```sh
+bun run dev --port 3001
+# npm run dev -- --port 3001
+```
+
+`bun run dev:static` keeps the previous build-once server without HMR. Both servers run the same API. Without `SUPABASE_DB_URL` or `DATABASE_URL`, API data is kept in local PGlite (`.data/pglite`); browser-local demo notes remain local. See [backend and deployment documentation](docs/backend.md) for the API, the Supabase database, the Netlify functions and the SQLite migration.
 
 
 
@@ -471,7 +627,8 @@ That feedback loop is what could turn a journaling app into a real democratic in
 
 
 
-
+disagree.garden'
+worldcommons.org
 
 1. blockers
 2. story humor
@@ -498,7 +655,7 @@ The Helios dashboard includes **MorphLab · WebGPU** (`/morphlab.html`): type a 
 
 # contact
 
-please email shel.bernstein123@gmail.com
+please email shel.bernstein123@gmail.com for human review and hello@heliosai.lol for making a pull request.
 
 
 https://claude.ai/chat/80840df3-8f63-4cb3-9335-0b6bec7598e3

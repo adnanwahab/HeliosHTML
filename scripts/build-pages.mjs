@@ -1,6 +1,7 @@
 // Build a fork-safe, static GitHub Pages preview without exposing the Bun backend.
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import {buildPlanetaryAtlas} from './build-planetary-atlas.mjs';
 import {buildAccount} from './build-account.mjs';
 import { buildPlanDocument } from '../src/notion.js';
 import seedCatalog from '../data/catalog.json' with { type: 'json' };
@@ -37,15 +38,44 @@ const demos = [
   'rainbow_brain.html',
   'morphlab.html',
   'sunshine_breakfast.html',
-  'morphlab-offline-demo.html'
+  'morphlab-offline-demo.html',
+  'study_buds.html'
 ];
 for (const name of demos) {
   await copyFile(join(root, name), join(out, name));
 }
 await cp(join(root, 'public'), join(out, 'public'), { recursive: true });
+// These feature pages also have portable clean URLs on the static mirror.
+for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awareness-filmstrip.html'], ['courtroom-of-the-future', 'courtroom-of-the-future.html'], ['two-worlds', 'two-worlds.html']]) {
+  await mkdir(join(out, route), {recursive: true});
+  await copyFile(join(root, 'public', file), join(out, route, 'index.html'));
+}
 await buildAccount(root, out);
+await buildPlanetaryAtlas(root, out);
+// On a fork, resolve assets relative to the actual directory, without a site-root rewrite.
+const atlasPath = join(out, 'public', 'planetary-atlas', 'index.html');
+await writeFile(atlasPath, (await readFile(atlasPath, 'utf8')).replace('href="/public/planetary-atlas/"', 'href="./"'));
+// Keep local fragment links and SVG icons on the same document under a fork's subpath.
+const movoPath = join(out, 'public', 'movo', 'index.html');
+await writeFile(movoPath, (await readFile(movoPath, 'utf8'))
+  .replaceAll('"/public/movo/', '"./')
+  .replace('href="/?bill=14"', 'href="../helios-published-laws.html?bill=14"'));
+const studioPath = join(out, 'public', 'helios-published-laws.html');
+await writeFile(studioPath, (await readFile(studioPath, 'utf8')).replace('href="/planetary-atlas"', 'href="./planetary-atlas/index.html"'));
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
+
+// Feature pages remain explicitly browser-only on the static mirror.
+for (const name of ['feature-directory.html', 'feature-workspace.html']) {
+  const path = join(out, 'public', name);
+  const html = await readFile(path, 'utf8');
+  await writeFile(path, html.replace('<meta name="helios-mode" content="live">', '<meta name="helios-mode" content="static">')
+    .replaceAll('href="/public/', 'href="./').replaceAll('src="/public/', 'src="./'));
+}
+// Preserve the simulator's portable module URLs under repository subpaths.
+const consensusPath = join(out, 'public', 'consensus-world.html');
+await writeFile(consensusPath, (await readFile(consensusPath, 'utf8'))
+  .replaceAll('href="/public/', 'href="./').replaceAll('src="/public/', 'src="./'));
 
 // The Notion screen reads /api/notion/preview on the live app; Pages gets a build-time snapshot.
 const notionPage = (await readFile(join(root, 'helios_notion_preview.html'), 'utf8')).replaceAll('href="/public/', 'href="./public/');
@@ -121,15 +151,16 @@ await writeFile(join(out, 'experiments.html'), index);
 const loop = await readFile(join(root, 'index.html'), 'utf8');
 const mode = '<meta name="helios-mode" content="live">';
 if (!loop.includes(mode)) throw new Error('Helios Loop mode marker missing');
-await writeFile(join(out, 'index.html'), loop.replace(mode, '<meta name="helios-mode" content="static">'));
+await writeFile(join(out, 'index.html'), loop.replace(mode, '<meta name="helios-mode" content="static">').replaceAll('href="./features"', 'href="./public/feature-directory.html"'));
 const atlas = await readFile(join(root, 'law-atlas.html'), 'utf8');
 if (!atlas.includes(mode)) throw new Error('Law atlas mode marker missing');
-await writeFile(join(out, 'law-atlas.html'), atlas.replace(mode, '<meta name="helios-mode" content="static">'));
+await writeFile(join(out, 'law-atlas.html'), atlas.replace(mode, '<meta name="helios-mode" content="static">').replaceAll('href="./features"', 'href="./public/feature-directory.html"'));
 const research = await readFile(join(root, 'research.html'), 'utf8');
 if (!research.includes(mode)) throw new Error('Research mode marker missing');
-await writeFile(join(out, 'research.html'), research.replace(mode, '<meta name="helios-mode" content="static">'));
+await writeFile(join(out, 'research.html'), research.replace(mode, '<meta name="helios-mode" content="static">').replaceAll('href="./features"', 'href="./public/feature-directory.html"'));
 // All welcome links remain under a fork's GitHub Pages base path.
 const welcome = (await readFile(join(root, 'welcome.html'), 'utf8'))
+  .replaceAll('href="/bills"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/laws"', 'href="./helios_100_frontend_demo.html"')
   .replaceAll('href="/"', 'href="./index.html"');
 await writeFile(join(out, 'welcome.html'), welcome);

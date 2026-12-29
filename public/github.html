@@ -1,0 +1,1592 @@
+<!doctype html>
+<!--
+  /github: a live map of a GitHub repository, drawn from GitHub's public REST API.
+  The default is adnanwahab/HeliosHTML; /github?repo=owner/name shows any public repo.
+
+  Every file sits on the outer ring, grouped by folder and colored by type. Files the
+  recent commits touched glow, and Replay plays those commits in order: the author's
+  avatar flies to each commit's files, which flash green (added), amber (changed) or
+  red (removed). The side panel lists the commits and pull requests.
+
+  GitHub allows 60 requests an hour per IP without sign-in, so the page spends them
+  carefully: commit details are cached in localStorage for good (a commit never
+  changes), the rest for a few minutes, and new commits are checked for every
+  5 minutes, only while the tab is visible. A first visit costs about 19 requests.
+
+  Pure helpers live in the "ghviz-core" script so test/github-visualizer.test.js can
+  run them. No root-relative URLs: the GitHub Pages copy is served under a subpath.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub visualizer</title>
+<meta name="description" content="A live map of a GitHub repository: every file, the commits that touched them, and the pull requests behind them.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#eceff3,#0b0c0f);
+  --panel:light-dark(#ffffff,#14161b);
+  --bar:light-dark(#f6f7f9,#1a1d23);
+  --ink:light-dark(#15171b,#eceef2);
+  --muted:light-dark(#566070,#9aa2af);
+  --line:light-dark(#d5d9e0,#2a2e36);
+  --hover:light-dark(#eef1f5,#1f232b);
+  --ring:light-dark(#1d5bff,#8bb0ff);
+  --ok:light-dark(#137a46,#3ddc84);
+  --warn:light-dark(#8f5400,#ffd166);
+  --bad:light-dark(#b3261e,#ff6b6b);
+  --merged:light-dark(#6e40c9,#b48cff);
+  --open:light-dark(#1a7f37,#3fb950);
+  --closed:light-dark(#b3261e,#f85149);
+  --draft:light-dark(#596170,#9aa2af);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header: repo identity, stats, repo switcher and live status. */
+header.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px}
+.id{display:flex;align-items:center;gap:10px}
+.owner{flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);object-fit:cover}
+.kicker{margin:0;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+h1{margin:0;font-size:17px;font-weight:650;line-height:1.25}
+h1 a{text-decoration:none}
+h1 a:hover{text-decoration:underline}
+.desc{margin:1px 0 0;max-width:46ch;overflow:hidden;color:var(--muted);font-size:12.5px;white-space:nowrap;text-overflow:ellipsis}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.stats li{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12.5px;white-space:nowrap}
+.stats b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.end{display:flex;align-items:center;gap:8px;margin-left:auto}
+.repo-form{display:flex;gap:6px}
+.repo-form input{width:210px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px;white-space:nowrap;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn:disabled{opacity:.55;cursor:default}
+.status{display:inline-flex;align-items:center;gap:7px;height:30px;margin:0;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12.5px;white-space:nowrap}
+.status .pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status[data-kind=live] .pulse{background:var(--ok);animation:pulse 2.4s ease-in-out infinite}
+.status[data-kind=loading] .pulse,.status[data-kind=checking] .pulse{background:var(--ring);animation:pulse 1s ease-in-out infinite}
+.status[data-kind=limited] .pulse{background:var(--warn)}
+.status[data-kind=offline] .pulse,.status[data-kind=error] .pulse{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+
+/* Stage: the map is always drawn on a dark sky, in light and dark mode. */
+main.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:10px;padding:0 10px 10px}
+.stage{position:relative;min-height:440px;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 44%,#141b2a 0%,#0a0d14 56%,#05060a 100%);color:#e6eaf2}
+#map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#map.pointing{cursor:pointer}
+#map.dragging{cursor:grabbing}
+.tl{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;gap:6px;width:220px}
+.tr{position:absolute;top:12px;right:12px;z-index:1;display:flex;flex-direction:column;gap:6px}
+.find{width:100%;height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,13,20,.78);color:#eef2f8;font:inherit;font-size:13px;backdrop-filter:blur(6px)}
+.find::placeholder{color:#8792a5}
+.find-count{margin:0 2px;color:#a9b4c6;font-size:12px}
+.find-count:empty{display:none}
+.legend{display:flex;gap:2px 4px;margin:0 -6px;padding:0;overflow-x:auto;list-style:none;scrollbar-width:none}
+.legend::-webkit-scrollbar{display:none}
+.legend:empty{display:none}
+.legend li{flex:none}
+.legend button{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 7px;border:0;border-radius:6px;background:none;color:#c2cad8;font-size:12px;white-space:nowrap;cursor:pointer}
+.legend button:hover,.legend button[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff}
+.legend .sw{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c)}
+.legend .ct{color:#8792a5;font-variant-numeric:tabular-nums}
+.icon{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(12,15,22,.74);color:#e6eaf2;cursor:pointer;backdrop-filter:blur(6px)}
+.icon:hover:not(:disabled){background:rgba(34,40,54,.92)}
+.icon:disabled{opacity:.4;cursor:default}
+.icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.replay{position:absolute;right:12px;bottom:12px;left:12px;z-index:1;display:flex;flex-direction:column;gap:6px;padding:9px 12px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(8,10,16,.8);backdrop-filter:blur(8px)}
+.controls{display:flex;align-items:center;gap:8px}
+#scrub{flex:1;accent-color:#8bb0ff}
+.speed{height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(12,15,22,.74);color:#e6eaf2;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.caption{margin:0;min-height:1.45em;overflow:hidden;color:#dfe5ef;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+.caption b{color:#fff}
+.caption .dim{color:#93a0b4}
+.tip{position:absolute;z-index:2;max-width:300px;padding:9px 11px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(11,14,21,.95);color:#e6eaf2;font-size:12.5px;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none}
+.tip.pinned{pointer-events:auto}
+.tip span{display:block}
+.tip .path{margin-bottom:2px;font:600 12.5px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.tip .dim{color:#9ca8ba}
+.tip a{display:inline-block;margin-top:6px;color:#9cc0ff}
+.empty{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+.empty[hidden]{display:none}
+.empty p{margin:0;max-width:44ch;color:#d7dde8;font-size:15px}
+.empty .btn{border-color:rgba(255,255,255,.2);background:rgba(20,24,34,.9);color:#eef2f8}
+
+/* Panel: commits and pull requests. */
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tabs{flex:none;display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);background:var(--bar)}
+.tabs [role=tab]{flex:1;height:32px;border:0;border-radius:7px;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.tabs [role=tab][aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tabs .n{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+[role=tabpanel]{position:relative;flex:1;min-height:0;overflow:auto}
+[role=tabpanel][hidden]{display:none}
+.list{margin:0;padding:4px 0;list-style:none}
+.list li{display:flex;align-items:stretch}
+.row{flex:1;display:grid;grid-template-columns:24px minmax(0,1fr);gap:1px 10px;align-items:center;padding:7px 4px 7px 12px;border:0;border-left:3px solid transparent;background:none;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.row:hover,.row:focus-visible,.row.on{background:var(--hover)}
+.row.now{border-left-color:var(--ring)}
+.row .av{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--line);object-fit:cover}
+.row .msg{overflow:hidden;font-weight:550;white-space:nowrap;text-overflow:ellipsis}
+.row .meta{overflow:hidden;color:var(--muted);font-size:12px;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.add{color:var(--open)}
+.del{color:var(--closed)}
+.ext{flex:none;display:grid;place-items:center;width:34px;color:var(--muted);text-decoration:none}
+.ext:hover,.ext:focus-visible{background:var(--hover);color:var(--ink)}
+.ext svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.badge{display:inline-block;padding:0 7px;border-radius:999px;background:var(--c);color:var(--panel);font-size:11px;font-weight:650;line-height:18px}
+.wide{display:flex;width:calc(100% - 24px);margin:6px 12px 12px}
+.pr-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:12px 12px 2px;list-style:none}
+.pr-summary li{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px}
+.pr-summary b{font-variant-numeric:tabular-nums}
+.pr-summary .sw{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.spark{margin:8px 12px 4px}
+.spark svg{display:block;width:100%;height:40px}
+.spark rect{fill:var(--merged)}
+.spark rect.zero{fill:var(--line)}
+.spark figcaption{margin-top:3px;color:var(--muted);font-size:11.5px}
+.note{margin:4px 12px 8px;color:var(--muted);font-size:12px}
+.foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);background:var(--bar);color:var(--muted);font-size:12px}
+.foot p{grid-column:1;margin:0;overflow:hidden;text-overflow:ellipsis}
+.foot .btn{grid-column:2;grid-row:1 / span 2}
+
+@media (max-width:980px){
+  html,body{height:auto}
+  body{display:block}
+  main.layout{grid-template-columns:minmax(0,1fr)}
+  .stage{height:68svh;min-height:380px}
+  [role=tabpanel]{max-height:70svh}
+  .end{width:100%;margin-left:0}
+  .repo-form{flex:1}
+  .repo-form input{flex:1;width:auto}
+}
+@media (max-width:560px){
+  header.top{padding:10px 12px}
+  .desc{display:none}
+  .tl{width:min(200px,calc(100% - 70px))}
+  .replay{right:8px;bottom:8px;left:8px;padding:8px}
+}
+@media (pointer:coarse){.icon,.speed{width:40px;height:40px}.speed{width:auto}.btn{height:40px}}
+@media (prefers-reduced-motion:reduce){.status .pulse{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="id">
+    <img id="owner" class="owner" alt="" width="32" height="32" hidden>
+    <div>
+      <p class="kicker">GitHub visualizer</p>
+      <h1><a id="repo-link" href="https://github.com/adnanwahab/HeliosHTML" target="_blank" rel="noopener">adnanwahab/HeliosHTML</a></h1>
+      <p id="desc" class="desc" hidden></p>
+    </div>
+  </div>
+  <ul id="stats" class="stats" aria-label="Repository stats"></ul>
+  <div class="end">
+    <a class="btn" href="../previews?mode=previews" title="Scroll through verified Netlify deployment previews">Netlify preview reel ↗</a>
+    <a class="btn" href="../ecosystem" title="Four-project navigation and ownership map">Four projects ↗</a>
+    <form id="repo-form" class="repo-form" role="search">
+      <label class="sr" for="repo-input">Show another public repository</label>
+      <input id="repo-input" name="repo" placeholder="owner/repo" autocomplete="off" spellcheck="false" autocapitalize="off" list="repo-suggestions">
+      <datalist id="repo-suggestions"><option value="adnanwahab/HeliosHTML"></option><option value="adnanwahab/happybearlandia"></option></datalist>
+      <button class="btn" type="submit">Show</button>
+    </form>
+    <p id="status" class="status" data-kind="loading" title="Checks GitHub for new commits every 5 minutes while this tab is open"><span class="pulse" aria-hidden="true"></span><span id="status-text">Loading…</span></p>
+  </div>
+</header>
+<main class="layout">
+  <section class="stage" aria-label="Repository map">
+    <canvas id="map" role="img" aria-label="Map of the repository's files" data-state="loading" data-files="0" data-highlight="0" data-replay="0/0"></canvas>
+    <div class="tl">
+      <input id="find" class="find" type="search" placeholder="Find a file" aria-label="Find a file" autocomplete="off" spellcheck="false">
+      <p id="find-count" class="find-count" aria-live="polite"></p>
+    </div>
+    <div class="tr" role="group" aria-label="Zoom">
+      <button class="icon" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="icon" id="zoom-reset" type="button" aria-label="Reset the view" title="Reset the view (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div id="empty" class="empty"><p id="empty-text">Reading the repository from GitHub…</p><button class="btn" id="retry" type="button" hidden>Try again</button></div>
+    <div id="tip" class="tip" role="tooltip" hidden></div>
+    <div id="replay" class="replay" role="group" aria-label="Replay commits">
+      <div class="controls">
+        <button class="icon" id="back" type="button" aria-label="Previous commit" title="Previous commit (←)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+        <button class="icon" id="play" type="button" aria-label="Replay the loaded commits" title="Replay (Space)" disabled></button>
+        <button class="icon" id="next" type="button" aria-label="Next commit" title="Next commit (→)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+        <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="Replay position" disabled>
+        <button class="speed" id="speed" type="button" aria-label="Replay speed: 1 times">1×</button>
+      </div>
+      <p id="caption" class="caption" aria-live="polite"></p>
+      <ul id="legend" class="legend" aria-label="File types: choose one to highlight it"></ul>
+    </div>
+  </section>
+  <aside class="panel" aria-label="Activity">
+    <div class="tabs" role="tablist" aria-label="Activity">
+      <button role="tab" type="button" id="tab-commits" aria-controls="view-commits" aria-selected="true">Commits <span id="n-commits" class="n"></span></button>
+      <button role="tab" type="button" id="tab-pulls" aria-controls="view-pulls" aria-selected="false" tabindex="-1">Pull requests <span id="n-pulls" class="n"></span></button>
+    </div>
+    <section id="view-commits" role="tabpanel" aria-labelledby="tab-commits" tabindex="-1">
+      <ol id="commit-list" class="list"></ol>
+      <button class="btn wide" id="more" type="button" hidden>Load older commits</button>
+    </section>
+    <section id="view-pulls" role="tabpanel" aria-labelledby="tab-pulls" tabindex="-1" hidden>
+      <ul id="pr-summary" class="pr-summary" aria-label="Pull requests by state"></ul>
+      <figure class="spark"><svg id="pr-spark" viewBox="0 0 280 40" preserveAspectRatio="none" role="img" aria-label="Pull requests merged per day"></svg><figcaption>Merged per day, last 4 weeks</figcaption></figure>
+      <ol id="pr-list" class="list"></ol>
+      <p id="pr-note" class="note" hidden></p>
+    </section>
+    <footer class="foot">
+      <p id="budget">GitHub allows 60 requests an hour without sign-in.</p>
+      <p id="fresh"></p>
+      <button class="btn" id="check" type="button" disabled>Check now</button>
+    </footer>
+  </aside>
+</main>
+<p id="announce" class="sr" aria-live="polite"></p>
+
+<script id="ghviz-core">
+// Pure helpers: no DOM, no network. test/github-visualizer.test.js runs this block directly.
+const GHViz = (() => {
+  const TAU = Math.PI * 2;
+  const TYPES = [
+    {id: 'page', label: 'Pages', color: '#ff8a4c', ext: 'html htm'},
+    {id: 'code', label: 'Code', color: '#f5d547', ext: 'js mjs cjs ts tsx jsx mts cts py rb go rs java kt swift c h cc cpp hpp cs php sh bash zsh svelte vue wgsl glsl lua'},
+    {id: 'style', label: 'Styles', color: '#b48cff', ext: 'css scss sass less'},
+    {id: 'doc', label: 'Docs', color: '#7cc4ff', ext: 'md mdx txt rst adoc'},
+    {id: 'data', label: 'Data & config', color: '#4fd1a8', ext: 'json jsonl toml yml yaml csv tsv xml lock ini env sql webmanifest example gitignore dockerignore gitattributes editorconfig nvmrc npmrc prettierrc eslintrc'},
+    {id: 'image', label: 'Images', color: '#ff7ab8', ext: 'png jpg jpeg gif svg webp ico avif bmp'},
+    {id: 'media', label: 'Media & 3D', color: '#ff5d5d', ext: 'mp4 mov webm mp3 wav ogg m4a glb gltf obj fbx usdz pdf'},
+    {id: 'other', label: 'Other', color: '#9aa3b2', ext: ''},
+  ];
+  const BY_EXT = new Map();
+  for (const t of TYPES) for (const e of t.ext.split(' ')) if (e) BY_EXT.set(e, t.id);
+  const BY_NAME = {dockerfile: 'data', procfile: 'data', makefile: 'code', gemfile: 'code', license: 'doc', readme: 'doc', changelog: 'doc', contributing: 'doc'};
+
+  function fileType(path) {
+    const name = String(path).slice(String(path).lastIndexOf('/') + 1).toLowerCase();
+    const dot = name.lastIndexOf('.');
+    const ext = dot >= 0 ? name.slice(dot + 1) : '';
+    if (BY_EXT.has(ext)) return BY_EXT.get(ext);
+    const stem = (dot > 0 ? name.slice(0, dot) : name).replace(/[-_. ].*$/, '');
+    return BY_NAME[stem] || 'other';
+  }
+
+  // entries: [path, 'blob' | 'tree' | 'commit', size] from trimTree.
+  function buildTree(entries, name) {
+    const root = {name, path: '', dir: true, depth: 0, children: [], parent: null, leaves: 0};
+    const dirs = new Map([['', root]]);
+    const files = [];
+    const dirOf = path => {
+      let d = dirs.get(path);
+      if (d) return d;
+      const cut = path.lastIndexOf('/');
+      const parent = dirOf(cut < 0 ? '' : path.slice(0, cut));
+      d = {name: path.slice(cut + 1), path, dir: true, depth: parent.depth + 1, children: [], parent, leaves: 0};
+      parent.children.push(d);
+      dirs.set(path, d);
+      return d;
+    };
+    for (const [path, type, size] of entries) {
+      if (!path) continue;
+      if (type === 'tree') { dirOf(path); continue; }
+      const cut = path.lastIndexOf('/');
+      const parent = dirOf(cut < 0 ? '' : path.slice(0, cut));
+      const f = {name: path.slice(cut + 1), path, dir: false, depth: parent.depth + 1, parent, size: size || 0, cat: type === 'commit' ? 'other' : fileType(path), leaves: 1};
+      f.rr = Math.max(1.5, Math.min(3.8, 1.25 + Math.log10(f.size + 10) * 0.42));
+      parent.children.push(f);
+      files.push(f);
+    }
+    const order = (a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name, 'en', {sensitivity: 'base', numeric: true});
+    const deepFirst = [...dirs.values()].sort((a, b) => b.depth - a.depth);
+    let maxDepth = 0;
+    for (const d of deepFirst) {
+      d.children.sort(order);
+      d.leaves = d.children.reduce((sum, c) => sum + c.leaves, 0) || 1;
+      if (d.depth > maxDepth) maxDepth = d.depth;
+    }
+    const nodes = [];
+    (function walk(n) { nodes.push(n); if (n.dir) for (const c of n.children) walk(c); })(root);
+    const byPath = new Map();
+    for (const n of nodes) if (n !== root) byPath.set(n.path, n);
+    const byType = new Map();
+    for (const f of files) { const list = byType.get(f.cat); if (list) list.push(f); else byType.set(f.cat, [f]); }
+    return {root, files, dirs: deepFirst.filter(d => d !== root), deepFirst, nodes, byPath, byType, maxDepth};
+  }
+
+  // A radial dendrogram: every file on the outer ring (t = 1), folders inside it by depth.
+  // Angles run clockwise from 12 o'clock. Top-level folders get a gap between them, and
+  // files at the root share one group at the end.
+  function layout(model) {
+    const {root, maxDepth} = model;
+    const tops = root.children.filter(c => c.dir), loose = root.children.filter(c => !c.dir);
+    const count = tops.length + (loose.length ? 1 : 0);
+    const pad = count > 1 ? Math.min(0.05, TAU * 0.1 / count) : 0;
+    const per = (TAU - pad * count) / Math.max(1, root.leaves);
+    const depthT = d => 0.14 + 0.86 * d / (maxDepth + 1);
+    const place = (n, a) => {
+      if (!n.dir) { n.a = a + per / 2; n.t = 1; return a + per; }
+      const start = a;
+      for (const c of n.children) a = place(c, a);
+      if (!n.children.length) a += per;
+      n.a0 = start; n.a1 = a; n.a = (start + a) / 2; n.t = depthT(n.depth);
+      return a;
+    };
+    const groups = [];
+    let a = pad / 2;
+    for (const d of tops) { const start = a; a = place(d, a); groups.push({label: d.name + '/', path: d.path, n: d.leaves, a0: start, a1: a, node: d}); a += pad; }
+    if (loose.length) { const start = a; for (const f of loose) a = place(f, a); groups.push({label: 'root files', path: '', n: loose.length, a0: start, a1: a, node: null}); }
+    Object.assign(root, {a: 0, t: 0, a0: 0, a1: TAU});
+    model.groups = groups;
+    return model;
+  }
+
+  // commits: newest first, from trimCommit. details: Map sha → trimDetail.
+  // The timeline is the newest unbroken run of commits whose details are loaded, oldest first.
+  function timeline(commits, details) {
+    const run = [];
+    let i = commits.findIndex(c => details.has(c.sha));
+    if (i >= 0) for (; i < commits.length; i++) {
+      const d = details.get(commits[i].sha);
+      if (!d) break;
+      run.push({...commits[i], files: d.files, a: d.a, d: d.d, more: !!d.more});
+    }
+    run.reverse();
+    const events = new Map();
+    const note = (path, at, status) => { const e = events.get(path); if (e) e.push([at, status]); else events.set(path, [[at, status]]); };
+    run.forEach((c, at) => { for (const f of c.files) { note(f.f, at, f.s); if (f.p && f.p !== f.f) note(f.p, at, 'removed'); } });
+    const born = s => s === 'added' || s === 'renamed' || s === 'copied';
+    return {
+      list: run,
+      events,
+      // Does a path exist after the first k commits of the run? Paths the run never touches always do.
+      visibleAt(path, k) {
+        const e = events.get(path);
+        if (!e) return true;
+        let last = null;
+        for (const [at, s] of e) { if (at >= k) break; last = s; }
+        return last ? last !== 'removed' : !born(e[0][1]);
+      },
+      // How hot each path is after the first k commits: recent touches count most.
+      heatAt(k) {
+        const out = new Map();
+        for (let at = Math.min(k, run.length) - 1, w = 1; at >= 0; at--, w *= 0.86) {
+          for (const f of run[at].files) {
+            if (f.s === 'removed') continue;
+            const h = out.get(f.f);
+            if (h) { h.n++; h.score += w; } else out.set(f.f, {n: 1, score: w, at});
+          }
+        }
+        return out;
+      },
+    };
+  }
+
+  function prState(p) {
+    if (p.merged_at) return 'merged';
+    if (p.state === 'open') return p.draft ? 'draft' : 'open';
+    return 'closed';
+  }
+  function prNumber(message) {
+    const first = String(message || '').split('\n', 1)[0];
+    const m = first.match(/\(#(\d+)\)\s*$/) || first.match(/^Merge pull request #(\d+)/);
+    return m ? Number(m[1]) : null;
+  }
+  // Accepts owner/name, a github.com URL, or a clone URL. Returns "owner/name" or null.
+  function parseRepo(input) {
+    const s = String(input || '').trim()
+      .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '')
+      .replace(/^git@github\.com:/i, '')
+      .replace(/[?#].*$/, '')
+      .replace(/\.git$/i, '')
+      .replace(/\/+$/, '');
+    const m = s.match(/^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})(?:\/.*)?$/);
+    if (!m || m[2] === '.' || m[2] === '..') return null;
+    return m[1] + '/' + m[2];
+  }
+  // Wait longer as the hourly budget runs down, and until the reset once it is nearly gone.
+  function nextPollDelay(budget, now, base = 300000) {
+    if (!budget || budget.remaining == null) return base;
+    if (budget.remaining <= 3 && budget.reset) return Math.max(base, budget.reset * 1000 - now + 5000);
+    if (budget.remaining <= 15) return base * 3;
+    return base;
+  }
+
+  // Keep only what the page draws. Emails in commit metadata are never stored.
+  function trimInfo(r) {
+    return {full_name: r.full_name, name: r.name, description: r.description || '', html_url: r.html_url, branch: r.default_branch || 'main',
+      stars: r.stargazers_count | 0, forks: r.forks_count | 0, issues: r.open_issues_count | 0, pushed: r.pushed_at || null,
+      owner_avatar: r.owner?.avatar_url || null, archived: !!r.archived};
+  }
+  function trimCommit(c) {
+    return {sha: c.sha, tree: c.commit?.tree?.sha || null, msg: c.commit?.message || '',
+      date: c.commit?.committer?.date || c.commit?.author?.date || null,
+      login: c.author?.login || null, name: c.commit?.author?.name || c.author?.login || 'Unknown',
+      avatar: c.author?.avatar_url || null, url: c.html_url || null};
+  }
+  function trimDetail(d) {
+    const files = Array.isArray(d.files) ? d.files : [];
+    return {files: files.map(f => f.previous_filename ? {f: f.filename, s: f.status, a: f.additions | 0, d: f.deletions | 0, p: f.previous_filename} : {f: f.filename, s: f.status, a: f.additions | 0, d: f.deletions | 0}),
+      a: d.stats?.additions | 0, d: d.stats?.deletions | 0, more: files.length >= 300};
+  }
+  function trimPull(p) {
+    return {n: p.number, title: p.title || '', state: prState(p), login: p.user?.login || null, avatar: p.user?.avatar_url || null,
+      created: p.created_at || null, updated: p.updated_at || null, closed: p.closed_at || null, merged: p.merged_at || null,
+      sha: p.merge_commit_sha || null, url: p.html_url || null};
+  }
+  function trimTree(t) {
+    return {sha: t.sha, truncated: !!t.truncated, entries: (t.tree || []).map(e => [e.path, e.type === 'tree' ? 'tree' : e.type === 'commit' ? 'commit' : 'blob', e.size | 0])};
+  }
+
+  function ago(iso, now = Date.now()) {
+    const t = Date.parse(iso || '');
+    if (!Number.isFinite(t)) return '';
+    const s = Math.max(0, Math.round((now - t) / 1000));
+    if (s < 45) return 'just now';
+    const units = [['minute', 60], ['hour', 3600], ['day', 86400], ['month', 2629800], ['year', 31557600]];
+    let pick = units[0];
+    for (const u of units) if (s >= u[1] * (u[0] === 'minute' ? 0.75 : 1)) pick = u;
+    const n = Math.max(1, Math.round(s / pick[1]));
+    if (pick[0] === 'minute' && n >= 60) return '1 hour ago';
+    return n + ' ' + pick[0] + (n === 1 ? '' : 's') + ' ago';
+  }
+  function bytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function compact(n) {
+    n = Number(n) || 0;
+    if (n < 1000) return String(n);
+    return (n / 1000).toFixed(n < 10000 ? 1 : 0).replace(/\.0$/, '') + 'k';
+  }
+
+  return {TAU, TYPES, fileType, buildTree, layout, timeline, prState, prNumber, parseRepo, nextPollDelay,
+    trimInfo, trimCommit, trimDetail, trimPull, trimTree, ago, bytes, compact};
+})();
+</script>
+
+<script>
+{
+  const G = GHViz, TAU = G.TAU;
+  const API = 'https://api.github.com';
+  const DEFAULT_REPO = 'adnanwahab/HeliosHTML';
+  const FIRST = 15;                 // commit details fetched on a first visit
+  const MORE = 15;                  // per "Load older commits"
+  const POLL = 5 * 60e3;            // check for new commits this often while visible
+  const FRESH = 4 * 60e3;           // a reload within this reuses everything cached
+  const INFO_TTL = 30 * 60e3, PULLS_TTL = 10 * 60e3, KEEP_DETAILS = 400;
+  const STATUS_COLOR = {added: '#3ddc84', modified: '#ffd166', changed: '#ffd166', removed: '#ff5d73', renamed: '#66b3ff', copied: '#66b3ff'};
+  const STATE_LABEL = {merged: 'Merged', open: 'Open', draft: 'Draft', closed: 'Closed'};
+  const STATE_VAR = {merged: '--merged', open: '--open', draft: '--draft', closed: '--closed'};
+  const TYPE = new Map(G.TYPES.map(t => [t.id, t]));
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>',
+  };
+
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  // Links and pictures only ever point at GitHub, whatever a response says.
+  const gitHubUrl = (url, fallback) => typeof url === 'string' && /^https:\/\/github\.com\//.test(url) ? url : fallback;
+  const pictureUrl = url => typeof url === 'string' && /^https:\/\/[a-z0-9.-]*githubusercontent\.com\//.test(url) ? url : null;
+  const firstLine = msg => String(msg || '').split('\n', 1)[0];
+  const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  const clock = ms => new Date(ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas = $('map'), ctx = canvas.getContext('2d');
+
+  const S = {repo: '', info: null, commits: [], details: new Map(), pulls: [], tree: null, model: null, tl: null, heat: new Map(),
+    budget: {limit: null, remaining: null, reset: null}, gen: 0, busy: false, status: 'loading', checkedAt: 0, nextAt: 0, timer: 0, retryTimer: 0,
+    infoT: 0, pullsT: 0, hover: null, pinned: null, rowHover: null, rowPin: null, typeHi: null, find: '', hiNodes: null};
+  const R = {index: 0, playing: false, speed: 1, last: 0};
+  const fx = {flash: new Map(), ghosts: [], orb: null};
+  const view = {s: 1, x: 0, y: 0};
+  let W = 0, H = 0, dpr = 1, ring = 100, cx = 0, cy = 0, raf = 0;
+
+  // ---------- storage ----------
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
+    set(k, v) {
+      let text;
+      try { text = JSON.stringify(v); localStorage.setItem(k, text); } catch {
+        // Full: drop every other saved repo, then try once more.
+        try {
+          for (let i = localStorage.length - 1; i >= 0; i--) { const name = localStorage.key(i); if (name && name.startsWith('ghviz:') && name !== k) localStorage.removeItem(name); }
+          if (text) localStorage.setItem(k, text);
+        } catch {}
+      }
+    },
+  };
+  const keyFor = (repo, part) => 'ghviz:v1:' + repo.toLowerCase() + ':' + part;
+  function saveBase() {
+    if (!S.commits.length) return;
+    store.set(keyFor(S.repo, 'base'), {t: S.checkedAt || Date.now(), infoT: S.infoT, pullsT: S.pullsT, info: S.info, commits: S.commits, pulls: S.pulls, tree: S.tree});
+  }
+  function saveDetails() {
+    const keep = {};
+    let n = 0;
+    for (const c of S.commits) { const d = S.details.get(c.sha); if (d && n++ < KEEP_DETAILS) keep[c.sha] = d; }
+    store.set(keyFor(S.repo, 'details'), keep);
+  }
+
+  // ---------- GitHub ----------
+  // Only the Accept header, so the browser sends a simple request with no preflight.
+  async function gh(path) {
+    let res;
+    try { res = await fetch(API + path, {headers: {Accept: 'application/vnd.github+json'}}); }
+    catch { throw Object.assign(new Error('offline'), {offline: true}); }
+    const left = res.headers.get('x-ratelimit-remaining');
+    if (left !== null && left !== '') {
+      const reset = Number(res.headers.get('x-ratelimit-reset')) || null;
+      let remaining = Number(left);
+      // Answers can arrive out of order (or from the browser cache): within one window, the lowest count is the true one.
+      if (reset && reset === S.budget.reset && S.budget.remaining != null) remaining = Math.min(remaining, S.budget.remaining);
+      S.budget = {limit: Number(res.headers.get('x-ratelimit-limit')) || 60, remaining, reset};
+      renderBudget();
+    }
+    if (res.ok) return res.json();
+    let body = {};
+    try { body = await res.json(); } catch {}
+    const err = Object.assign(new Error(body.message || 'HTTP ' + res.status), {status: res.status});
+    if (res.status === 429 || (res.status === 403 && (S.budget.remaining === 0 || /rate limit/i.test(err.message)))) err.limited = true;
+    throw err;
+  }
+  const pullsPath = repo => `/repos/${repo}/pulls?state=all&per_page=100&sort=created&direction=desc`;
+
+  function explain(e, repo) {
+    if (e.limited) return `GitHub allows ${S.budget.limit || 60} requests an hour without sign-in, and your network has used them all. They come back at ${S.budget.reset ? clock(S.budget.reset * 1000) : 'the top of the hour'}.`;
+    if (e.offline) return "Couldn't reach GitHub. Check your connection, then try again.";
+    if (e.status === 404) return `Can't find ${repo} on GitHub. It may be private, renamed or misspelled.`;
+    if (e.status === 409) return `${repo} has no commits yet.`;
+    return 'GitHub answered: ' + e.message;
+  }
+
+  async function load(repo, {force = false} = {}) {
+    const gen = ++S.gen;
+    clearTimeout(S.timer); clearTimeout(S.retryTimer);
+    R.playing = false; R.index = 0;
+    Object.assign(S, {repo, info: null, commits: [], details: new Map(), pulls: [], tree: null, model: null, tl: null, heat: new Map(), busy: false,
+      checkedAt: 0, nextAt: 0, infoT: 0, pullsT: 0, hover: null, pinned: null, rowHover: null, rowPin: null, typeHi: null, hiNodes: null});
+    fx.flash.clear(); fx.ghosts = []; fx.orb = null;
+    Object.assign(view, {s: 1, x: 0, y: 0});
+    document.title = repo + ' · GitHub visualizer';
+    canvas.dataset.state = 'loading';
+    delete canvas.dataset.activity;
+    setStatus('loading', 'Loading…');
+    showEmpty('Reading ' + repo + ' from GitHub…');
+    showTip(null);
+    renderAll();
+
+    const cached = store.get(keyFor(repo, 'base'));
+    for (const [sha, d] of Object.entries(store.get(keyFor(repo, 'details')) || {})) S.details.set(sha, d);
+    const now = Date.now();
+    if (cached && !force && now - cached.t < FRESH) {
+      adopt(cached);
+      return ready(gen, 'cache');
+    }
+    const keepInfo = cached?.info && !force && now - (cached.infoT || 0) < INFO_TTL;
+    const keepPulls = cached?.pulls && !force && now - (cached.pullsT || 0) < PULLS_TTL;
+    let info, commits, pulls, tree;
+    try {
+      let list;
+      [info, list, pulls] = await Promise.all([
+        keepInfo ? cached.info : gh(`/repos/${repo}`).then(G.trimInfo),
+        gh(`/repos/${repo}/commits?per_page=100`),
+        keepPulls ? cached.pulls : gh(pullsPath(repo)).then(l => l.map(G.trimPull)),
+      ]);
+      if (gen !== S.gen) return;
+      commits = list.map(G.trimCommit);
+      const head = commits[0]?.tree;
+      // The newest commit names its tree, so an unchanged tree costs nothing.
+      tree = cached?.tree && cached.tree.sha === head ? cached.tree : head ? G.trimTree(await gh(`/repos/${repo}/git/trees/${head}?recursive=1`)) : null;
+    } catch (e) {
+      if (gen !== S.gen) return;
+      if (!fromGitHub(e)) throw e;
+      if (cached && (e.limited || e.offline)) {
+        adopt(cached);
+        problem(e);
+        return ready(gen, 'stale');
+      }
+      return fail(e);
+    }
+    if (gen !== S.gen) return;
+    Object.assign(S, {info, commits, pulls, tree, checkedAt: Date.now(), infoT: keepInfo ? cached.infoT : now, pullsT: keepPulls ? cached.pullsT : now});
+    adoptModel();
+    saveBase();
+    return ready(gen, 'network');
+  }
+  // Errors gh() raises; anything else is a bug and should surface as one.
+  const fromGitHub = e => !!(e && (e.status || e.offline || e.limited));
+
+  function adopt(cached) {
+    Object.assign(S, {info: cached.info, commits: cached.commits || [], pulls: cached.pulls || [], tree: cached.tree || null,
+      checkedAt: cached.t, infoT: cached.infoT || 0, pullsT: cached.pullsT || 0});
+    adoptModel();
+  }
+
+  function adoptModel() {
+    const name = S.info?.name || S.repo.split('/')[1];
+    S.model = S.tree ? G.layout(G.buildTree(S.tree.entries, name)) : null;
+    if (S.pinned) S.pinned = S.model?.byPath.get(S.pinned.path) || null;
+    S.hover = null;
+    fx.flash.clear(); fx.ghosts = [];
+    if (fx.orb) fx.orb.nodes = [];
+    rebuildTimeline();
+    renderAll();
+  }
+
+  async function ready(gen, source) {
+    canvas.dataset.state = 'ready';
+    showEmpty(S.model && !S.model.files.length ? `${S.info?.full_name || S.repo} has no files on its default branch.` : null);
+    if (source !== 'stale') setStatus('live', 'Live');
+    announce(`${S.info?.full_name || S.repo}: ${plural(S.model?.files.length || 0, 'file')}, ${plural(S.commits.length, 'commit')} and ${plural(S.pulls.length, 'pull request')}.`);
+    if (source !== 'stale') {
+      const need = S.commits.slice(0, FIRST).filter(c => !S.details.has(c.sha)).map(c => c.sha);
+      if (need.length) {
+        S.busy = true; renderControls();
+        try { await loadDetails(need, gen); }
+        finally { if (gen === S.gen) { S.busy = false; renderControls(); } }
+        if (gen !== S.gen) return;
+      }
+    }
+    canvas.dataset.activity = 'ready';
+    schedulePoll();
+  }
+
+  // Up to three at a time; each one lights up as it lands.
+  async function loadDetails(shas, gen) {
+    let next = 0, failed = null;
+    const worker = async () => {
+      while (next < shas.length && !failed) {
+        const sha = shas[next++];
+        try {
+          const d = await gh(`/repos/${S.repo}/commits/${sha}`);
+          if (gen !== S.gen) return;
+          S.details.set(sha, G.trimDetail(d));
+          rowMeta(sha);
+          refreshSoon();
+        } catch (e) { failed = e; }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (gen !== S.gen) return;
+    refreshNow();
+    saveDetails();
+    if (failed) { if (!fromGitHub(failed)) throw failed; problem(failed); }
+  }
+  let refreshPending = false;
+  function refreshSoon() { if (refreshPending) return; refreshPending = true; requestAnimationFrame(refreshNow); }
+  function refreshNow() { refreshPending = false; rebuildTimeline(); updateHighlight(); renderMore(); }
+
+  async function poll({manual = false} = {}) {
+    if (S.busy || !S.commits.length) return;
+    const gen = S.gen;
+    S.busy = true; renderControls();
+    setStatus('checking', 'Checking…');
+    try {
+      const latest = (await gh(`/repos/${S.repo}/commits?per_page=10`)).map(G.trimCommit);
+      if (gen !== S.gen) return;
+      const known = new Set(S.commits.map(c => c.sha));
+      const fresh = [];
+      for (const c of latest) { if (known.has(c.sha)) break; fresh.push(c); }
+      if (latest.length && fresh.length === latest.length) { S.busy = false; return load(S.repo, {force: true}); }
+      S.checkedAt = Date.now();
+      if (fresh.length) {
+        const head = fresh[0].tree;
+        const [tree, pulls] = await Promise.all([
+          head && head !== S.tree?.sha ? gh(`/repos/${S.repo}/git/trees/${head}?recursive=1`).then(G.trimTree) : S.tree,
+          gh(pullsPath(S.repo)).then(l => l.map(G.trimPull)),
+        ]);
+        if (gen !== S.gen) return;
+        const atEnd = !S.tl || R.index >= S.tl.list.length;
+        Object.assign(S, {commits: [...fresh, ...S.commits].slice(0, 100), tree, pulls, pullsT: Date.now()});
+        adoptModel();
+        await loadDetails(fresh.map(c => c.sha), gen);
+        if (gen !== S.gen) return;
+        announce(fresh.length === 1 ? '1 new commit' : fresh.length + ' new commits');
+        // Play the new ones in, as if they were landing now.
+        const n = S.tl.list.length;
+        if (atEnd && n) { stepTo(Math.max(0, n - fresh.length)); play(); }
+      } else if (manual) announce('No new commits since ' + clock(Date.now()) + '.');
+      saveBase();
+      setStatus('live', 'Live');
+    } catch (e) {
+      if (!fromGitHub(e)) throw e;
+      if (gen === S.gen) problem(e);
+    } finally {
+      if (gen === S.gen) { S.busy = false; renderControls(); schedulePoll(); }
+    }
+  }
+
+  function schedulePoll() {
+    clearTimeout(S.timer);
+    S.nextAt = 0;
+    if (!S.commits.length) return renderFresh();
+    if (document.hidden) { if (S.status === 'live') setStatus('paused', 'Paused'); return renderFresh(); }
+    const delay = G.nextPollDelay(S.budget, Date.now(), POLL);
+    S.nextAt = Date.now() + delay;
+    S.timer = setTimeout(() => poll(), delay);
+    renderFresh();
+  }
+
+  async function loadMore() {
+    if (S.busy || !S.tl) return;
+    const start = S.commits.findIndex(c => S.details.has(c.sha));
+    const from = start < 0 ? 0 : start + S.tl.list.length;
+    const need = S.commits.slice(from, from + MORE).filter(c => !S.details.has(c.sha)).map(c => c.sha);
+    if (!need.length) return;
+    const gen = S.gen;
+    S.busy = true; renderControls();
+    try { await loadDetails(need, gen); }
+    finally { if (gen === S.gen) { S.busy = false; renderControls(); } }
+    if (gen !== S.gen) return;
+    announce(`Loaded ${plural(need.length, 'older commit')}. Replay now covers ${plural(S.tl.list.length, 'commit')}.`);
+  }
+
+  // A commit outside the loaded run: fetch just that one so its files can be shown.
+  async function loadOne(sha) {
+    if (S.busy || S.details.has(sha)) return;
+    const gen = S.gen;
+    S.busy = true; renderControls();
+    try {
+      const d = await gh(`/repos/${S.repo}/commits/${sha}`);
+      if (gen !== S.gen) return;
+      S.details.set(sha, G.trimDetail(d));
+      rowMeta(sha);
+      saveDetails();
+      refreshNow();
+    } catch (e) { if (!fromGitHub(e)) throw e; if (gen === S.gen) problem(e); }
+    finally { if (gen === S.gen) { S.busy = false; renderControls(); } }
+  }
+
+  // ---------- status ----------
+  function setStatus(kind, text) {
+    S.status = kind;
+    const box = $('status');
+    box.dataset.kind = kind;
+    $('status-text').textContent = text;
+  }
+  function problem(e) {
+    if (e.limited) setStatus('limited', 'Limited until ' + (S.budget.reset ? clock(S.budget.reset * 1000) : 'later'));
+    else if (e.offline) setStatus('offline', 'Offline');
+    else setStatus('error', 'GitHub error');
+    announce(explain(e, S.repo));
+  }
+  function fail(e) {
+    canvas.dataset.state = 'error';
+    problem(e);
+    showEmpty(explain(e, S.repo), {retry: !e.limited && e.status !== 404 && e.status !== 409});
+    renderAll();
+    // Once the hourly budget comes back, try again by itself.
+    if (e.limited && S.budget.reset) {
+      const repo = S.repo;
+      S.retryTimer = setTimeout(() => { if (S.repo === repo && !document.hidden) load(repo); }, Math.max(5000, S.budget.reset * 1000 - Date.now() + 5000));
+    }
+  }
+  function showEmpty(text, {retry = false} = {}) {
+    $('empty').hidden = !text;
+    $('empty-text').textContent = text || '';
+    $('retry').hidden = !retry;
+  }
+  let announceTimer = 0;
+  function announce(text) {
+    const box = $('announce');
+    box.textContent = '';
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { box.textContent = text; }, 60);
+  }
+
+  // ---------- replay ----------
+  function rebuildTimeline() {
+    const prev = S.tl, atEnd = !prev || R.index >= prev.list.length;
+    const anchor = !atEnd && R.index > 0 ? prev.list[R.index - 1].sha : null;
+    S.tl = G.timeline(S.commits, S.details);
+    const n = S.tl.list.length;
+    if (atEnd) R.index = n;
+    else if (anchor) { const j = S.tl.list.findIndex(c => c.sha === anchor); R.index = j >= 0 ? j + 1 : n; }
+    if (!n) R.playing = false;
+    updateVisibility();
+    S.heat = S.tl.heatAt(R.index);
+    renderReplay();
+    markRows();
+    requestDraw();
+  }
+  function updateVisibility() {
+    const m = S.model;
+    if (!m) { canvas.dataset.files = '0'; return; }
+    let shown = 0;
+    for (const f of m.files) { f.vis = !S.tl || S.tl.visibleAt(f.path, R.index); if (f.vis) shown++; }
+    for (const d of m.deepFirst) d.vis = d === m.root || !d.children.length || d.children.some(c => c.vis);
+    m.shown = shown;
+    canvas.dataset.files = String(shown);
+    describeMap();
+  }
+  function stepTo(k, {flash = false} = {}) {
+    const n = S.tl ? S.tl.list.length : 0;
+    R.index = Math.max(0, Math.min(n, k));
+    updateVisibility();
+    S.heat = S.tl ? S.tl.heatAt(R.index) : new Map();
+    if (flash && R.index > 0) flashCommit(S.tl.list[R.index - 1], performance.now());
+    renderReplay();
+    markRows();
+    refreshTip();
+    requestDraw();
+  }
+  const stepMs = () => (reduced.matches ? 1500 : 1250) / R.speed;
+  function play() {
+    const n = S.tl ? S.tl.list.length : 0;
+    if (!n) return;
+    if (R.index >= n) stepTo(0);
+    R.playing = true;
+    R.last = performance.now() - stepMs() * 0.65;
+    renderReplay();
+    requestDraw();
+  }
+  function pause() { if (!R.playing) return; R.playing = false; renderReplay(); }
+  function toggle() { if (R.playing) pause(); else play(); }
+
+  function flashCommit(c, now) {
+    const m = S.model;
+    if (!m) return;
+    const nodes = [];
+    for (const f of c.files) {
+      const n = f.s === 'removed' ? null : m.byPath.get(f.f);
+      if (n) { fx.flash.set(n, {t: now, s: f.s}); nodes.push(n); }
+      if (f.s === 'removed') ghost(f.f, now);
+      else if (f.p && f.p !== f.f) ghost(f.p, now);
+    }
+    if (!nodes.length) return;
+    // The author's avatar flies toward the middle of the files the commit touched.
+    let ux = 0, uy = 0;
+    for (const n of nodes) { ux += Math.sin(n.a); uy -= Math.cos(n.a); }
+    const spread = Math.hypot(ux, uy) / nodes.length;
+    const ang = Math.atan2(ux, -uy), rad = 0.28 + 0.4 * spread;
+    const tx = Math.sin(ang) * rad, ty = -Math.cos(ang) * rad;
+    if (!fx.orb) fx.orb = {x: tx * 0.4, y: ty * 0.4};
+    Object.assign(fx.orb, {tx, ty, t: now, nodes, avatar: c.avatar, who: c.login || c.name, last: now});
+    if (reduced.matches) { fx.orb.x = tx; fx.orb.y = ty; }
+  }
+  // A removed file has no dot left, so a red spark drifts out from its nearest surviving folder.
+  function ghost(path, now) {
+    const m = S.model;
+    let dir = path.slice(0, Math.max(0, path.lastIndexOf('/')));
+    let at = dir ? m.byPath.get(dir) : m.root;
+    while (!at && dir) { dir = dir.slice(0, Math.max(0, dir.lastIndexOf('/'))); at = dir ? m.byPath.get(dir) : m.root; }
+    fx.ghosts.push({node: at || m.root, t: now, j: (fx.ghosts.length % 7 - 3) * 0.012});
+    if (fx.ghosts.length > 60) fx.ghosts.splice(0, fx.ghosts.length - 60);
+  }
+
+  // ---------- highlight ----------
+  function filesOf(sha) {
+    const d = S.details.get(sha);
+    return d ? d.files.filter(f => f.s !== 'removed').map(f => f.f) : null;
+  }
+  function updateHighlight() {
+    const m = S.model;
+    let paths = null;
+    if (S.rowHover) paths = filesOf(S.rowHover);
+    if (!paths && S.rowPin) paths = filesOf(S.rowPin);
+    if (!paths && S.find && m) paths = m.files.filter(f => f.path.toLowerCase().includes(S.find)).map(f => f.path);
+    if (!paths && S.typeHi && m) paths = (m.byType.get(S.typeHi) || []).map(f => f.path);
+    if (!paths || !m) { S.hiNodes = null; canvas.dataset.highlight = '0'; requestDraw(); return; }
+    const set = new Set();
+    let count = 0;
+    for (const p of paths) {
+      let n = m.byPath.get(p);
+      if (!n) continue;
+      count++;
+      while (n && !set.has(n)) { set.add(n); n = n.parent; }
+    }
+    S.hiNodes = set;
+    canvas.dataset.highlight = String(count);
+    requestDraw();
+  }
+
+  // ---------- drawing ----------
+  const sprites = new Map();
+  function sprite(color) {
+    let c = sprites.get(color);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, color); grad.addColorStop(0.2, color + 'c8'); grad.addColorStop(0.5, color + '44'); grad.addColorStop(1, color + '00');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    sprites.set(color, c);
+    return c;
+  }
+  const images = new Map();
+  function avatarImage(url) {
+    url = pictureUrl(url);
+    if (!url) return null;
+    let img = images.get(url);
+    if (!img) {
+      img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = requestDraw;
+      img.src = url + (url.includes('?') ? '&' : '?') + 's=64';
+      images.set(url, img);
+    }
+    return img.complete && img.naturalWidth ? img : null;
+  }
+  function disc(x, y, r, url, fallback, ringColor, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = '#1b2231'; ctx.fill();
+    const img = avatarImage(url);
+    if (img) { ctx.save(); ctx.clip(); ctx.drawImage(img, x - r, y - r, r * 2, r * 2); ctx.restore(); }
+    else if (fallback) { ctx.fillStyle = '#dfe6f2'; ctx.font = `600 ${Math.round(r)}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(fallback.slice(0, 1).toUpperCase(), x, y + 0.5); }
+    ctx.strokeStyle = ringColor; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, r + 1.8, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  function resize() {
+    const box = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = box.width; H = box.height;
+    canvas.width = Math.max(1, Math.round(W * dpr));
+    canvas.height = Math.max(1, Math.round(H * dpr));
+    const bar = $('replay').offsetHeight || 0;
+    const side = W >= 720 ? 96 : W >= 460 ? 58 : 16;
+    const top = 16, bottom = bar + 26;
+    ring = Math.max(50, Math.min((W - side * 2) / 2, (H - top - bottom) / 2 - 14));
+    cx = W / 2; cy = top + (H - top - bottom) / 2;
+    requestDraw();
+  }
+  function requestDraw() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0;
+    if (R.playing && S.tl && now - R.last >= stepMs()) {
+      R.last = now;
+      if (R.index < S.tl.list.length) stepTo(R.index + 1, {flash: true});
+      if (R.index >= S.tl.list.length) { R.playing = false; renderReplay(); }
+    }
+    const busy = render(now);
+    if (busy || R.playing) raf = requestAnimationFrame(frame);
+  }
+
+  function render(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const m = S.model;
+    if (!m || !m.files.length) return false;
+    const s = view.s, zs = Math.min(2.4, Math.sqrt(s)), Rr = ring * s;
+    const ox = cx + view.x, oy = cy + view.y;
+    // Where the hub is, in CSS pixels on the canvas (the browser tests click it).
+    const hub = Math.round(ox) + ',' + Math.round(oy);
+    if (canvas.dataset.hub !== hub) canvas.dataset.hub = hub;
+    // Dots shrink when files crowd the ring, and on small screens.
+    const density = Math.max(0.45, Math.min(1.5, (TAU * ring / m.files.length) / 4.2, ring / 220));
+    for (const n of m.nodes) {
+      const r = n.t * Rr;
+      n.sx = ox + r * Math.sin(n.a);
+      n.sy = oy - r * Math.cos(n.a);
+      n.r = n.dir ? 1.5 * zs : n.rr * density * zs;
+    }
+    const hi = S.hiNodes;
+    const link = n => {
+      const p = n.parent, pa = p === m.root ? n.a : p.a, rm = (p.t + n.t) / 2 * Rr;
+      ctx.moveTo(p.sx, p.sy);
+      ctx.bezierCurveTo(ox + rm * Math.sin(pa), oy - rm * Math.cos(pa), ox + rm * Math.sin(n.a), oy - rm * Math.cos(n.a), n.sx, n.sy);
+    };
+
+    // Branches.
+    ctx.lineWidth = Math.max(0.6, 0.75 * zs);
+    ctx.strokeStyle = hi ? 'rgba(150,165,195,0.07)' : 'rgba(150,165,195,0.17)';
+    ctx.beginPath();
+    for (const n of m.nodes) if (n !== m.root && n.vis && !(hi && hi.has(n))) link(n);
+    ctx.stroke();
+    if (hi) {
+      ctx.strokeStyle = 'rgba(226,233,246,0.62)';
+      ctx.lineWidth = Math.max(0.9, 1.1 * zs);
+      ctx.beginPath();
+      for (const n of hi) if (n !== m.root && n.vis) link(n);
+      ctx.stroke();
+    }
+
+    // Folder arcs and labels around the ring.
+    ctx.lineWidth = 2;
+    ctx.font = '600 11px system-ui,-apple-system,"Segoe UI",sans-serif';
+    for (const g of m.groups) {
+      if (g.node && !g.node.vis) continue;  // a folder the replay hasn't reached yet
+      ctx.strokeStyle = 'rgba(255,255,255,0.13)';
+      ctx.beginPath(); ctx.arc(ox, oy, Rr + 8, g.a0 - Math.PI / 2, g.a1 - Math.PI / 2); ctx.stroke();
+      if (W < 460 || (g.a1 - g.a0) * (Rr + 8) < 18) continue;
+      const a = (g.a0 + g.a1) / 2, sx = Math.sin(a), sy = -Math.cos(a);
+      const lx = ox + (Rr + 19) * sx, ly = oy + (Rr + 19) * sy;
+      if (lx < -40 || lx > W + 40 || ly < -20 || ly > H + 20) continue;
+      ctx.textAlign = Math.abs(sx) < 0.22 ? 'center' : sx > 0 ? 'left' : 'right';
+      ctx.textBaseline = Math.abs(sx) < 0.22 ? (sy < 0 ? 'bottom' : 'top') : 'middle';
+      ctx.fillStyle = 'rgba(226,232,242,0.88)';
+      ctx.fillText(g.label + '  ' + g.n, lx, ly);
+    }
+
+    // Folders, then files by type (dimmed first when something is highlighted).
+    ctx.fillStyle = '#7b8699';
+    ctx.globalAlpha = hi ? 0.35 : 0.8;
+    ctx.beginPath();
+    for (const d of m.dirs) if (d.vis) { ctx.moveTo(d.sx + d.r, d.sy); ctx.arc(d.sx, d.sy, d.r, 0, TAU); }
+    ctx.fill();
+    for (const t of G.TYPES) {
+      const list = m.byType.get(t.id);
+      if (!list) continue;
+      ctx.fillStyle = t.color;
+      for (const lit of hi ? [false, true] : [true]) {
+        ctx.globalAlpha = lit ? 0.95 : 0.16;
+        ctx.beginPath();
+        let any = false;
+        for (const n of list) {
+          if (!n.vis || (hi && hi.has(n) !== lit)) continue;
+          ctx.moveTo(n.sx + n.r, n.sy); ctx.arc(n.sx, n.sy, n.r, 0, TAU);
+          any = true;
+        }
+        if (any) ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Glow where recent commits landed.
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [path, h] of S.heat) {
+      const n = m.byPath.get(path);
+      if (!n || !n.vis) continue;
+      const k = 1 - Math.exp(-h.score * 0.9), size = n.r * (3 + 8 * k);
+      ctx.globalAlpha = (0.24 + 0.66 * k) * (hi && !hi.has(n) ? 0.25 : 1);
+      ctx.drawImage(sprite(TYPE.get(n.cat).color), n.sx - size, n.sy - size, size * 2, size * 2);
+    }
+    // Flashes from the commit that just landed.
+    let busy = false;
+    const life = reduced.matches ? 1800 : 1200;
+    for (const [n, f] of fx.flash) {
+      const p = (now - f.t) / life;
+      if (p >= 1 || p < 0) { if (p >= 1) fx.flash.delete(n); continue; }
+      busy = true;
+      if (!n.vis) continue;
+      const size = n.r * (3 + (reduced.matches ? 5 : 8 * (1 - p)));
+      ctx.globalAlpha = 0.95 * (1 - p);
+      ctx.drawImage(sprite(STATUS_COLOR[f.s] || '#ffffff'), n.sx - size, n.sy - size, size * 2, size * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineWidth = 1.4;
+    for (const [n, f] of fx.flash) {
+      if (!n.vis) continue;
+      const p = Math.max(0, Math.min(1, (now - f.t) / life));
+      ctx.globalAlpha = 1 - p;
+      ctx.strokeStyle = STATUS_COLOR[f.s] || '#ffffff';
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, n.r + 2 + (reduced.matches ? 3 : 12 * p), 0, TAU); ctx.stroke();
+    }
+    // Removed files: red sparks drifting outward from their folder.
+    for (let i = fx.ghosts.length - 1; i >= 0; i--) {
+      const g = fx.ghosts[i], p = (now - g.t) / 1400;
+      if (p >= 1) { fx.ghosts.splice(i, 1); continue; }
+      busy = true;
+      const a = g.node.a + g.j, r = (g.node.t + (1.08 - g.node.t) * (reduced.matches ? 0.5 : p)) * Rr;
+      ctx.globalAlpha = 1 - p;
+      ctx.fillStyle = STATUS_COLOR.removed;
+      ctx.beginPath(); ctx.arc(ox + r * Math.sin(a), oy - r * Math.cos(a), 2.4 * zs, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // The hub: the repository owner's avatar.
+    const hubR = 15 * Math.min(1.6, zs);
+    disc(ox, oy, hubR, S.info?.owner_avatar, S.repo.split('/')[0], 'rgba(255,255,255,0.35)');
+
+    // The author of the commit being replayed, with beams to its files.
+    if (fx.orb) {
+      const o = fx.orb, age = now - o.t;
+      if (!reduced.matches) { const k = 1 - Math.exp(-(now - o.last) / 170); o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; }
+      o.last = now;
+      const fade = R.playing || age < 2600 ? 1 : Math.max(0, 1 - (age - 2600) / 700);
+      if (fade <= 0) fx.orb = null;
+      else {
+        busy = true;
+        const x = ox + o.x * Rr, y = oy + o.y * Rr;
+        if (age < 1300 && o.nodes.length) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = `rgba(185,205,255,${0.5 * (1 - age / 1300)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (const n of o.nodes) if (n.vis) { ctx.moveTo(x, y); ctx.lineTo(n.sx, n.sy); }
+          ctx.stroke();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        disc(x, y, 12 * Math.min(1.5, zs), o.avatar, o.who, '#8bb0ff', fade);
+      }
+    }
+
+    // Rings on highlighted files, and on the one under the pointer.
+    if (hi) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const n of hi) if (!n.dir && n.vis) { ctx.moveTo(n.sx + n.r + 2.2, n.sy); ctx.arc(n.sx, n.sy, n.r + 2.2, 0, TAU); }
+      ctx.stroke();
+    }
+    const focus = S.pinned || S.hover;
+    if (focus && focus.vis !== false && focus !== m.root) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(focus.sx, focus.sy, focus.r + 4, 0, TAU); ctx.stroke();
+    }
+    return busy;
+  }
+
+  // ---------- pointer: hover, pin, pan, pinch, wheel ----------
+  function hit(x, y) {
+    const m = S.model;
+    if (!m) return null;
+    let best = null, bestD = Infinity;
+    for (const n of m.nodes) {
+      if (n.sx == null || (n !== m.root && !n.vis)) continue;
+      const lim = n === m.root ? 18 : n.dir ? 7 : Math.max(8, n.r + 4);
+      const d = (n.sx - x) ** 2 + (n.sy - y) ** 2;
+      if (d < lim * lim && d < bestD) { bestD = d; best = n; }
+    }
+    return best;
+  }
+  const blobUrl = n => {
+    const base = gitHubUrl(S.info?.html_url, 'https://github.com/' + S.repo);
+    const branch = encodeURIComponent(S.info?.branch || 'main');
+    if (!n.path) return base;
+    return `${base}/${n.dir ? 'tree' : 'blob'}/${branch}/${n.path.split('/').map(encodeURIComponent).join('/')}`;
+  };
+  function showTip(node, pinned = false) {
+    const tip = $('tip');
+    if (!node) { tip.hidden = true; tip.classList.remove('pinned'); return; }
+    const m = S.model, n = S.tl ? S.tl.list.length : 0;
+    tip.textContent = '';
+    if (node === m.root) {
+      tip.append(el('span', 'path', S.info?.full_name || S.repo), el('span', 'dim', `${plural(m.files.length, 'file')} in ${plural(m.dirs.length, 'folder')}`));
+    } else if (node.dir) {
+      tip.append(el('span', 'path', node.path + '/'), el('span', 'dim', plural(node.leaves, 'file')));
+    } else {
+      tip.append(el('span', 'path', node.path), el('span', 'dim', `${G.bytes(node.size)} · ${TYPE.get(node.cat).label}`));
+      const h = S.heat.get(node.path);
+      const scope = R.index >= n ? `the last ${plural(n, 'commit')}` : `the ${plural(R.index, 'commit')} replayed so far`;
+      if (h) {
+        const c = S.tl.list[h.at];
+        tip.append(el('span', null, `Changed in ${h.n} of ${scope}`), el('span', 'dim', `Last: ${firstLine(c.msg)} · ${G.ago(c.date)}`));
+      } else if (n) tip.append(el('span', 'dim', `Not changed in ${scope}`));
+    }
+    if (pinned) {
+      const a = el('a', null, 'Open on GitHub ↗');
+      a.href = blobUrl(node); a.target = '_blank'; a.rel = 'noopener';
+      tip.append(a);
+    }
+    tip.hidden = false;
+    tip.classList.toggle('pinned', pinned);
+    const pad = 10, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = node.sx + 14, y = node.sy + 14;
+    if (x + w > W - pad) x = node.sx - 14 - w;
+    if (y + h > H - pad) y = node.sy - 14 - h;
+    tip.style.left = Math.max(pad, x) + 'px';
+    tip.style.top = Math.max(pad, y) + 'px';
+  }
+  function refreshTip() {
+    if (S.pinned) showTip(S.pinned, true);
+    else if (S.hover) showTip(S.hover);
+  }
+
+  const pointers = new Map();
+  let drag = null, pinch = null;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
+    if (pointers.size === 1) drag = {x: e.offsetX, y: e.offsetY, vx: view.x, vy: view.y, moved: false};
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: view.s};
+      if (drag) drag.moved = true;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      zoomTo(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    if (drag && pointers.size === 1) {
+      const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; canvas.classList.add('dragging'); }
+      if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; requestDraw(); if (S.pinned) showTip(null); return; }
+    }
+    if (e.pointerType === 'mouse' && !pointers.size) {
+      const n = hit(e.offsetX, e.offsetY);
+      canvas.classList.toggle('pointing', !!n);
+      if (n !== S.hover) { S.hover = n; if (!S.pinned) showTip(n); requestDraw(); }
+    }
+  });
+  const release = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!pointers.size) {
+      const wasDrag = drag?.moved;
+      drag = null;
+      canvas.classList.remove('dragging');
+      if (!wasDrag && e.type === 'pointerup') {
+        const n = hit(e.offsetX, e.offsetY);
+        S.pinned = n && n !== S.pinned ? n : null;
+        showTip(S.pinned, true);
+        if (!S.pinned && e.pointerType === 'mouse') { S.hover = n; showTip(n); }
+        requestDraw();
+      } else if (S.pinned) showTip(S.pinned, true);
+    }
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && !pointers.size && S.hover) { S.hover = null; if (!S.pinned) showTip(null); canvas.classList.remove('pointing'); requestDraw(); }
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomTo(view.s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.offsetX, e.offsetY);
+  }, {passive: false});
+  canvas.addEventListener('dblclick', () => resetView());
+  function zoomTo(s, px = cx, py = cy) {
+    s = Math.max(0.6, Math.min(12, s));
+    const k = s / view.s, ox = cx + view.x, oy = cy + view.y;
+    view.x = px - (px - ox) * k - cx;
+    view.y = py - (py - oy) * k - cy;
+    view.s = s;
+    if (S.pinned) showTip(null), S.pinned = null;
+    requestDraw();
+  }
+  function resetView() { Object.assign(view, {s: 1, x: 0, y: 0}); requestDraw(); }
+  $('zoom-in').onclick = () => zoomTo(view.s * 1.4);
+  $('zoom-out').onclick = () => zoomTo(view.s / 1.4);
+  $('zoom-reset').onclick = resetView;
+
+  // ---------- rendering the DOM ----------
+  function renderAll() {
+    renderHeader(); renderLegend(); renderCommits(); renderPulls(); renderReplay(); renderBudget(); renderFresh(); renderControls(); updateHighlight(); requestDraw();
+  }
+  function renderHeader() {
+    const info = S.info, name = info?.full_name || S.repo;
+    const link = $('repo-link');
+    link.textContent = name;
+    link.href = gitHubUrl(info?.html_url, 'https://github.com/' + S.repo);
+    $('desc').textContent = info?.description || '';
+    $('desc').hidden = !info?.description;
+    const owner = $('owner'), face = pictureUrl(info?.owner_avatar);
+    if (face) { owner.src = face + (face.includes('?') ? '&' : '?') + 's=64'; owner.hidden = false; }
+    else owner.hidden = true;
+    const stats = $('stats');
+    stats.textContent = '';
+    const add = (value, label) => { const li = el('li'); li.append(el('b', null, value), ' ' + label); stats.append(li); };
+    if (info) { add(G.compact(info.stars), info.stars === 1 ? 'star' : 'stars'); add(G.compact(info.forks), info.forks === 1 ? 'fork' : 'forks'); }
+    if (S.model) add(G.compact(S.model.files.length), S.model.files.length === 1 ? 'file' : 'files');
+    if (info?.pushed) { const li = el('li', null, 'pushed ' + G.ago(info.pushed)); stats.append(li); }
+    if (S.tree?.truncated) stats.append(el('li', null, 'GitHub sent part of the file list'));
+  }
+  function renderLegend() {
+    const list = $('legend');
+    list.textContent = '';
+    const m = S.model;
+    if (!m) return;
+    for (const t of G.TYPES) {
+      const files = m.byType.get(t.id);
+      if (!files) continue;
+      const b = el('button'), li = el('li');
+      b.type = 'button';
+      b.dataset.type = t.id;
+      b.style.setProperty('--c', t.color);
+      b.setAttribute('aria-pressed', String(S.typeHi === t.id));
+      b.append(el('span', 'sw'), t.label, el('span', 'ct', String(files.length)));
+      li.append(b);
+      list.append(li);
+    }
+  }
+  function avatarEl(url, who) {
+    url = pictureUrl(url);
+    if (!url) { const span = el('span', 'av'); span.setAttribute('aria-hidden', 'true'); return span; }
+    const img = el('img', 'av');
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = img.height = 24;
+    img.src = url + (url.includes('?') ? '&' : '?') + 's=48';
+    img.title = who || '';
+    return img;
+  }
+  function renderCommits() {
+    const list = $('commit-list');
+    list.textContent = '';
+    $('n-commits').textContent = S.commits.length ? String(S.commits.length) : '';
+    for (const c of S.commits) {
+      const li = el('li');
+      const row = el('button', 'row');
+      row.type = 'button';
+      row.dataset.sha = c.sha;
+      row.append(avatarEl(c.avatar, c.login || c.name), el('span', 'msg', firstLine(c.msg)), el('span', 'meta'));
+      const ext = el('a', 'ext');
+      ext.href = gitHubUrl(c.url, `https://github.com/${S.repo}/commit/${c.sha}`);
+      ext.target = '_blank'; ext.rel = 'noopener';
+      ext.setAttribute('aria-label', `Open commit ${c.sha.slice(0, 7)} on GitHub`);
+      ext.innerHTML = ICON.ext;
+      li.append(row, ext);
+      list.append(li);
+      rowMeta(c.sha, row);
+    }
+    renderMore();
+    markRows();
+  }
+  function rowMeta(sha, row = $('commit-list').querySelector(`.row[data-sha="${sha}"]`)) {
+    if (!row) return;
+    const c = S.commits.find(x => x.sha === sha), d = S.details.get(sha);
+    if (!c) return;
+    const meta = row.querySelector('.meta');
+    meta.textContent = `${sha.slice(0, 7)} · ${c.login || c.name} · ${G.ago(c.date)}`;
+    if (d) meta.append(' · ', el('span', 'add', '+' + G.compact(d.a)), ' ', el('span', 'del', '−' + G.compact(d.d)), ' · ' + plural(d.files.length, 'file') + (d.more ? '+' : ''));
+  }
+  function markRows() {
+    const cur = S.tl && R.index > 0 ? S.tl.list[R.index - 1]?.sha : null;
+    const box = $('view-commits');
+    for (const row of $('commit-list').querySelectorAll('.row')) {
+      const sha = row.dataset.sha;
+      row.classList.toggle('on', sha === S.rowPin);
+      row.classList.toggle('now', sha === cur);
+      row.setAttribute('aria-pressed', String(sha === S.rowPin));
+      // Follow the replay inside the panel without scrolling the page.
+      if (sha === cur && R.playing && !box.hidden && box.scrollHeight > box.clientHeight) {
+        const top = row.offsetTop, bottom = top + row.offsetHeight;
+        if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
+      }
+    }
+  }
+  function renderMore() {
+    const btn = $('more');
+    const run = S.tl ? S.tl.list.length : 0;
+    const start = S.commits.findIndex(c => S.details.has(c.sha));
+    const from = start < 0 ? 0 : start + run;
+    const n = Math.min(MORE, S.commits.slice(from).filter(c => !S.details.has(c.sha)).length);
+    btn.hidden = !run || !n;
+    btn.textContent = `Load ${plural(n, 'older commit')}`;
+    btn.title = `Uses ${plural(n, 'GitHub request')}`;
+    btn.disabled = S.busy || (S.budget.remaining != null && S.budget.remaining < n + 2);
+  }
+  function renderPulls() {
+    const list = $('pr-list'), summary = $('pr-summary'), spark = $('pr-spark');
+    list.textContent = ''; summary.textContent = ''; spark.textContent = '';
+    const counts = {merged: 0, open: 0, draft: 0, closed: 0};
+    for (const p of S.pulls) counts[p.state]++;
+    $('n-pulls').textContent = S.pulls.length ? (S.pulls.length >= 100 ? '100+' : String(S.pulls.length)) : '';
+    for (const state of ['merged', 'open', 'draft', 'closed']) {
+      if (!counts[state] && state === 'draft') continue;
+      const li = el('li');
+      li.style.setProperty('--c', `var(${STATE_VAR[state]})`);
+      li.dataset.state = state;
+      li.append(el('span', 'sw'), el('b', null, String(counts[state])), ' ' + STATE_LABEL[state].toLowerCase());
+      summary.append(li);
+    }
+    // Merged per day, last 28 days.
+    const day = 86400e3, today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = today.getTime() - 27 * day, bins = new Array(28).fill(0);
+    for (const p of S.pulls) { const t = Date.parse(p.merged || ''); if (t >= start) bins[Math.min(27, Math.floor((t - start) / day))]++; }
+    const max = Math.max(1, ...bins), NS = 'http://www.w3.org/2000/svg';
+    bins.forEach((v, i) => {
+      const r = document.createElementNS(NS, 'rect'), h = v ? 4 + 34 * v / max : 2;
+      r.setAttribute('x', String(i * 10 + 1)); r.setAttribute('width', '8'); r.setAttribute('y', String(40 - h)); r.setAttribute('height', String(h)); r.setAttribute('rx', '1.5');
+      if (!v) r.setAttribute('class', 'zero');
+      const title = document.createElementNS(NS, 'title');
+      title.textContent = `${new Date(start + i * day).toLocaleDateString([], {month: 'short', day: 'numeric'})}: ${v} merged`;
+      r.append(title);
+      spark.append(r);
+    });
+    spark.setAttribute('aria-label', `${bins.reduce((a, b) => a + b, 0)} pull requests merged in the last 4 weeks`);
+    for (const p of S.pulls) {
+      const li = el('li');
+      const a = el('a', 'row');
+      a.href = gitHubUrl(p.url, `https://github.com/${S.repo}/pull/${p.n}`);
+      a.target = '_blank'; a.rel = 'noopener';
+      if (p.sha) a.dataset.sha = p.sha;
+      a.dataset.number = String(p.n);
+      const badge = el('span', 'badge', STATE_LABEL[p.state]);
+      badge.style.setProperty('--c', `var(${STATE_VAR[p.state]})`);
+      const when = p.state === 'merged' ? 'merged ' + G.ago(p.merged) : p.state === 'closed' ? 'closed ' + G.ago(p.closed) : 'opened ' + G.ago(p.created);
+      const meta = el('span', 'meta');
+      meta.append(badge, ` ${p.login || 'unknown'} · ${when}`);
+      a.append(avatarEl(p.avatar, p.login), el('span', 'msg', `#${p.n} ${p.title}`), meta);
+      li.append(a);
+      list.append(li);
+    }
+    const note = $('pr-note');
+    note.hidden = S.pulls.length < 100;
+    note.textContent = 'Showing the 100 most recent pull requests.';
+  }
+  function renderReplay() {
+    const n = S.tl ? S.tl.list.length : 0;
+    const scrub = $('scrub');
+    scrub.max = String(n); scrub.value = String(R.index); scrub.disabled = !n;
+    scrub.setAttribute('aria-valuetext', n ? (R.index ? `Commit ${R.index} of ${n}` : 'Before the first commit') : 'No commits loaded');
+    $('back').disabled = !n || R.index <= 0;
+    $('next').disabled = !n || R.index >= n;
+    const play = $('play');
+    play.disabled = !n;
+    play.innerHTML = R.playing ? ICON.pause : ICON.play;
+    play.setAttribute('aria-label', R.playing ? 'Pause the replay' : 'Replay the loaded commits');
+    canvas.dataset.replay = R.index + '/' + n;
+    const cap = $('caption');
+    // Announce steps taken by hand, not every commit of a running replay.
+    cap.setAttribute('aria-live', R.playing ? 'off' : 'polite');
+    cap.textContent = '';
+    if (!n) cap.textContent = S.commits.length ? 'Loading what each commit changed…' : '';
+    else if (!R.index) cap.append(el('b', null, `Before ${plural(n, 'commit')}`), el('span', 'dim', ' · press play to watch them land'));
+    else {
+      const c = S.tl.list[R.index - 1];
+      cap.append(el('b', null, R.index === n ? 'Latest' : `${R.index} of ${n}`), ' ' + firstLine(c.msg) + ' ', el('span', 'dim', `· ${c.login || c.name} · ${G.ago(c.date)} · ${plural(c.files.length, 'file')}`));
+    }
+  }
+  function renderBudget() {
+    const b = S.budget;
+    $('budget').textContent = b.remaining == null ? 'GitHub allows 60 requests an hour without sign-in.'
+      : `GitHub API: ${b.remaining} of ${b.limit} requests left this hour` + (b.reset ? `, back at ${clock(b.reset * 1000)}` : '');
+    renderMore();
+  }
+  function renderFresh() {
+    const parts = [];
+    if (S.checkedAt) parts.push('Updated ' + G.ago(new Date(S.checkedAt).toISOString()));
+    if (S.commits.length) parts.push(document.hidden ? 'checks pause while this tab is hidden' : S.nextAt ? 'next check ' + clock(S.nextAt) : '');
+    $('fresh').textContent = parts.filter(Boolean).join(' · ');
+  }
+  function renderControls() {
+    $('check').disabled = S.busy || !S.commits.length;
+    renderMore();
+  }
+  function describeMap() {
+    const m = S.model;
+    if (!m) { canvas.setAttribute('aria-label', 'Map of the repository files'); return; }
+    const n = S.tl ? S.tl.list.length : 0;
+    canvas.setAttribute('aria-label', `Map of ${S.info?.full_name || S.repo}: ${plural(m.shown ?? m.files.length, 'file')} in ${plural(m.dirs.length, 'folder')}, colored by type.` + (n ? ` Showing the repository after ${R.index} of the ${plural(n, 'loaded commit')}.` : ''));
+  }
+
+  // ---------- controls ----------
+  $('play').onclick = toggle;
+  $('back').onclick = () => { pause(); stepTo(R.index - 1); };
+  $('next').onclick = () => { pause(); stepTo(R.index + 1, {flash: true}); };
+  $('scrub').addEventListener('input', e => { pause(); stepTo(Number(e.target.value)); });
+  $('scrub').addEventListener('change', e => stepTo(Number(e.target.value), {flash: true}));
+  $('speed').onclick = () => {
+    R.speed = R.speed === 1 ? 2 : R.speed === 2 ? 4 : 1;
+    $('speed').textContent = R.speed + '×';
+    $('speed').setAttribute('aria-label', `Replay speed: ${R.speed} times`);
+  };
+  $('retry').onclick = () => load(S.repo, {force: true});
+  $('check').onclick = () => poll({manual: true});
+  $('more').onclick = loadMore;
+
+  const commitList = $('commit-list'), prList = $('pr-list');
+  const hoverRow = sha => { if (S.rowHover === sha) return; S.rowHover = sha; updateHighlight(); };
+  commitList.addEventListener('pointerover', e => { const row = e.target.closest('.row'); if (row) hoverRow(row.dataset.sha); });
+  commitList.addEventListener('pointerleave', () => hoverRow(null));
+  commitList.addEventListener('focusin', e => { const row = e.target.closest('.row'); hoverRow(row ? row.dataset.sha : null); });
+  commitList.addEventListener('focusout', e => { if (!commitList.contains(e.relatedTarget)) hoverRow(null); });
+  commitList.addEventListener('click', e => {
+    const row = e.target.closest('.row');
+    if (!row) return;
+    const sha = row.dataset.sha;
+    if (S.rowPin === sha) { S.rowPin = null; markRows(); updateHighlight(); return; }
+    S.rowPin = sha;
+    const i = S.tl ? S.tl.list.findIndex(c => c.sha === sha) : -1;
+    if (i >= 0) { pause(); stepTo(i + 1, {flash: true}); }
+    else if (!S.details.has(sha)) loadOne(sha);
+    markRows(); updateHighlight();
+  });
+  prList.addEventListener('pointerover', e => { const row = e.target.closest('.row'); if (row) hoverRow(row.dataset.sha || null); });
+  prList.addEventListener('pointerleave', () => hoverRow(null));
+  prList.addEventListener('focusin', e => { const row = e.target.closest('.row'); hoverRow(row?.dataset.sha || null); });
+  prList.addEventListener('focusout', e => { if (!prList.contains(e.relatedTarget)) hoverRow(null); });
+
+  $('legend').addEventListener('click', e => {
+    const b = e.target.closest('button[data-type]');
+    if (!b) return;
+    S.typeHi = S.typeHi === b.dataset.type ? null : b.dataset.type;
+    for (const x of $('legend').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.type === S.typeHi));
+    updateHighlight();
+  });
+  $('find').addEventListener('input', e => {
+    S.find = e.target.value.trim().toLowerCase();
+    const m = S.model, count = $('find-count');
+    if (!S.find || !m) count.textContent = '';
+    else { const n = m.files.filter(f => f.path.toLowerCase().includes(S.find)).length; count.textContent = n ? `${plural(n, 'file')} match` : 'No file matches'; }
+    updateHighlight();
+  });
+
+  // Tabs, with arrow keys between them.
+  const tabs = [$('tab-commits'), $('tab-pulls')];
+  function selectTab(tab) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    }
+  }
+  for (const t of tabs) {
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const next = tabs[(tabs.indexOf(t) + 1) % tabs.length];
+      selectTab(next); next.focus();
+    });
+  }
+
+  addEventListener('keydown', e => {
+    const target = e.target instanceof Element ? e.target : document.body;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || target.closest('input, textarea, select, [contenteditable]')) return;
+    const onControl = target.closest('button, a, [role=tab]');
+    if (e.key === ' ' && !onControl) { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft' && !target.closest('[role=tab]')) { pause(); stepTo(R.index - 1); }
+    else if (e.key === 'ArrowRight' && !target.closest('[role=tab]')) { pause(); stepTo(R.index + 1, {flash: true}); }
+    else if (e.key === '+' || e.key === '=') zoomTo(view.s * 1.4);
+    else if (e.key === '-' || e.key === '_') zoomTo(view.s / 1.4);
+    else if (e.key === '0') resetView();
+    else if (e.key === 'Escape') {
+      S.pinned = null; S.rowPin = null; S.typeHi = null; showTip(null); markRows();
+      for (const x of $('legend').querySelectorAll('button')) x.setAttribute('aria-pressed', 'false');
+      updateHighlight();
+    }
+  });
+
+  // ---------- which repo ----------
+  function repoFromUrl() { return G.parseRepo(new URLSearchParams(location.search).get('repo')) || DEFAULT_REPO; }
+  $('repo-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('repo-input');
+    const repo = G.parseRepo(input.value);
+    if (!repo) { input.setCustomValidity('Type owner/repo, like adnanwahab/HeliosHTML.'); input.reportValidity(); return; }
+    input.setCustomValidity('');
+    input.value = '';
+    // owner/name is URL-safe as it stands, so the address reads ?repo=owner/name.
+    const url = new URL(location.href);
+    url.search = repo.toLowerCase() === DEFAULT_REPO.toLowerCase() ? '' : '?repo=' + repo;
+    history.pushState(null, '', url);
+    load(repo);
+  });
+  $('repo-input').addEventListener('input', e => e.target.setCustomValidity(''));
+  addEventListener('popstate', () => load(repoFromUrl()));
+
+  document.addEventListener('visibilitychange', () => {
+    if (!S.commits.length) return;
+    if (document.hidden) { clearTimeout(S.timer); if (S.status === 'live') setStatus('paused', 'Paused'); renderFresh(); return; }
+    if (S.status === 'paused') setStatus('live', 'Live');
+    if (!S.busy && Date.now() - S.checkedAt > POLL) poll(); else schedulePoll();
+  });
+  setInterval(renderFresh, 30e3);
+  // The dock under the map grows when the type legend arrives, which moves the ring.
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(canvas);
+  sizes.observe($('replay'));
+  resize();
+  load(repoFromUrl());
+}
+</script>
+</body>
+</html>

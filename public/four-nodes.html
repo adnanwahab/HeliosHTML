@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four nodes</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff}
+html{scroll-behavior:smooth}
+a{color:#111111}a:hover{color:#111111;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #111111;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #ffffff; color: #111111; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Four Nodes home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #111111; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="5" cy="16" r="3" fill="#111111"></circle><circle cx="13" cy="23" r="3" fill="#111111"></circle><circle cx="21" cy="12" r="3" fill="#111111"></circle><circle cx="24" cy="6" r="3" fill="#111111"></circle><path d="M5 16C8 6 18 4 24 6M13 23c3-6 6-9 8-11" fill="none" stroke="#111111" stroke-width="1.6"></path></svg>
+<span>Four Nodes</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#cities" style="color: #111111; text-decoration: none; padding: 10px 0">The cities</a>
+<a href="#how" style="color: #111111; text-decoration: none; padding: 10px 0">The weekly loop</a>
+<a href="#start" style="color: #111111; text-decoration: none; padding: 10px 0">Join</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #111111; color: #ffffff">Join a node</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Four cities, one network state</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4d4d4d; max-width: 33em">HappyBearLandia and Helios start with four physical nodes: Washington, Houston, New York and San Francisco. Each runs the same weekly loop (journal, simulate, vote, ship), and each city adds the thing it already does best.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #111111">Join a node</a>
+<a href="#cities" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #111111; box-shadow: inset 0 0 0 1.5px #111111">Meet the four cities</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4d4d4d">One rule everywhere: simulate before you legislate, ship laws as pull requests, and make well-being visible.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #2c2c2a 0%, #1a1a19 65%, #121211 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="sf" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">San Francisco</span>
+<span data-lab="hou" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Houston</span>
+<span data-lab="dc" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Washington, DC</span>
+<span data-lab="nyc" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #ffffff; color: #111111; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">New York</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #4d4d4d">Dots are the lower 48. The four peaks are the nodes; yellow arcs carry plans and patches between them.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">What every node does each week</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Journal</h3>
+<p style="margin: 0; color: #4d4d4d">Residents write down what’s working and what isn’t, with permission to aggregate.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Simulate</h3>
+<p style="margin: 0; color: #4d4d4d">The city’s digital twin runs each proposed change before anyone votes on it.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Vote and ship</h3>
+<p style="margin: 0; color: #4d4d4d">Daily votes, a weekly patch, and a diff of the twin against reality to show what actually changed.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="cities" style="background: #d8d8d4">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 32px">What each node adds</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 32px">
+<div style="flex: 1 1 240px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 16px"><p style="margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Washington, DC</p><p style="margin: 4px 0 10px; font-size: 15px; font-weight: 600">Policy node</p><p style="margin: 0; color: #4d4d4d">Where Helios bills meet the people who vote on real ones.</p></div>
+<div style="flex: 1 1 240px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 16px"><p style="margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Houston</p><p style="margin: 4px 0 10px; font-size: 15px; font-weight: 600">Biotech node</p><p style="margin: 0; color: #4d4d4d">Energy, medicine and the Texas Medical Center make it a natural home for the first bioreactor district.</p></div>
+<div style="flex: 1 1 240px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 16px"><p style="margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">New York</p><p style="margin: 4px 0 10px; font-size: 15px; font-weight: 600">Press node</p><p style="margin: 0; color: #4d4d4d">Media and money. Each week’s patch gets explained, argued over and funded.</p></div>
+<div style="flex: 1 1 240px; min-width: 0; border-top: 1.5px solid #111111; padding-top: 16px"><p style="margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">San Francisco</p><p style="margin: 4px 0 10px; font-size: 15px; font-weight: 600">Simulator node</p><p style="margin: 0; color: #4d4d4d">The world simulator and its WebGPU tools, built in the open.</p></div>
+</div>
+</div>
+</section>
+<section id="start" style="background: #ffe600; color: #111111">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Pick your city</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #3d3a00">Each node starts as a weekly meetup in front of one shared screen: the city’s digital twin.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #111111; color: #ffe600">Join a node</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #4d4d4d">
+<p style="margin: 0">Four Nodes. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://heliosai.lol" style="color: #4d4d4d">heliosai.lol</a>
+<a href="https://happybearlandia.fly.dev" style="color: #4d4d4d">happybearlandia.fly.dev</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#ffe600","options":["#ffe600","#ff5a36","#4dd2ff"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#ffe600';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#ffe600', pa = prev.accent ?? '#ffe600';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"dot":"#8f8f8a","dotHi":"#ffffff","beam":"#ffffff"},
+      accent: this.props.accent ?? '#ffe600',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const DATA = {"w":1000,"h":620,"step":13,"rows":"1:4,1,7,3|2:5,9|3:4,14,73,1|4:5,19,72,3|5:4,28,40,1,72,3|6:5,37,43,1,72,3|7:4,43,72,4|8:4,42,72,4|9:3,42,48,1,71,4|10:3,52,68,7|11:2,50,66,7|12:2,49,54,2,66,7|13:2,48,52,4,65,8|14:2,49,52,4,65,8|15:1,49,52,3,56,1,62,11|16:2,49,52,6,63,10|17:1,49,52,5,61,10|18:1,50,53,4,61,9,71,1|19:1,49,52,4,59,11|20:1,50,52,18|21:1,69|22:2,65,68,2|23:2,66|24:2,65,68,1|25:2,64,68,1|26:2,65,68,1|27:2,65|28:3,66|29:3,65|30:3,66|31:4,64|32:5,64|33:6,61|34:7,60|35:7,58|36:8,57|37:11,53|38:12,52|39:13,50|40:15,48|41:18,2,23,39|42:24,39|43:25,37|44:26,28,55,8|45:26,23,56,1,59,4|46:27,2,31,19,61,3|47:27,1,32,9,47,2,61,3|48:32,9,61,4|49:32,7,61,4|50:33,5,62,4|51:34,3,62,4|52:34,4,63,3|53:34,3,64,2|54:37,1","cities":{"sf":[24.4,259.5],"hou":[523.8,519.7],"dc":[856.7,265.6],"nyc":[901.1,211.5]}};
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffffff', ground: '#1a1a19', hemi: 1.3, dir: 2.2, pos: [-3, 9, 5] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const toW = (x, y) => V((x / DATA.w - 0.5) * 10, 0, (y / DATA.h - 0.5) * 6.2);
+  
+    // dot map of the lower 48 (hex grid), decoded from run-length rows
+    const pts = [];
+    DATA.rows.split('|').forEach((row) => {
+      const [r, rest] = row.split(':');
+      const nums = rest.split(',').map(Number), ri = +r;
+      const off = (ri % 2) * DATA.step * 0.5, y = ri * DATA.step * 0.866;
+      for (let i = 0; i < nums.length; i += 2) for (let k = nums[i]; k < nums[i] + nums[i + 1]; k++) pts.push(toW(off + k * DATA.step, y));
+    });
+    const cities = ['sf', 'hou', 'dc', 'nyc'].map((k) => toW(...DATA.cities[k]));
+    const geo = new THREE.CylinderGeometry(0.052, 0.052, 1, 6);
+    geo.translate(0, 0.5, 0);
+    const dots = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.6 }), pts.length);
+    const cD = new THREE.Color(P.dot), cH = new THREE.Color(P.dotHi), cc = new THREE.Color();
+    const near = [];
+    const hs = pts.map((p, i) => {
+      let bump = 0, dmin = 99;
+      cities.forEach((c) => { const d = Math.hypot(p.x - c.x, p.z - c.z); dmin = Math.min(dmin, d); bump += 1.6 * Math.exp(-(d * d) / (2 * 0.3 * 0.3)); });
+      if (dmin < 1.3) near.push(i);
+      dots.setColorAt(i, cc.copy(cD).lerp(cH, Math.min(1, bump / 1.2)));
+      return { base: 0.05 + 0.03 * rand() + bump, d: dmin };
+    });
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = V(1, 1, 1);
+    pts.forEach((p, i) => { sv.set(1, hs[i].base, 1); m4.compose(p, q, sv); dots.setMatrixAt(i, m4); });
+    scene.add(dots);
+  
+    // beams, rings and the arcs between the four nodes
+    const tops = cities.map((c) => V(c.x, 1.75, c.z));
+    const beamM = new THREE.MeshBasicMaterial({ color: P.beam, transparent: true, opacity: 0.7 });
+    const ringM = new THREE.MeshBasicMaterial({ color: A, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    const rings = cities.map((c) => {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.4, 6), beamM);
+      b.position.set(c.x, 1.2, c.z);
+      const r = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.36, 48), ringM);
+      r.rotation.x = -Math.PI / 2;
+      r.position.set(c.x, 0.03, c.z);
+      scene.add(b, r);
+      return r;
+    });
+    const pairs = [[0, 1], [1, 2], [2, 3], [0, 3], [0, 2], [1, 3]];
+    const arcM = new THREE.MeshBasicMaterial({ color: A, transparent: true, opacity: 0.9 });
+    const arcs = pairs.map(([a, b]) => {
+      const A0 = tops[a], B0 = tops[b];
+      const mid = A0.clone().lerp(B0, 0.5).add(V(0, 0.45 + 0.2 * A0.distanceTo(B0), 0));
+      const cv = new THREE.QuadraticBezierCurve3(A0.clone(), mid, B0.clone());
+      scene.add(api.tube(cv, 0.018, arcM, 64, 6));
+      return cv;
+    });
+    const pulses = [];
+    arcs.forEach((cv, i) => { for (let k = 0; k < 2; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); const gl = api.glow(A, 0.6, 0.9); scene.add(s, gl); pulses.push({ cv, s, gl, off: k / 2 + i * 0.13, sp: 0.16 + 0.03 * (i % 3), dir: (i + k) % 2 }); } });
+  
+    const lab = ['sf', 'hou', 'dc', 'nyc'];
+    const lp = tops.map(() => V(0, 0, 0));
+    const sides = ['top', 'bottom', 'right', 'top'];
+    const offs = [V(0, 0.68, 0), V(0, -1.62, 0.45), V(0.3, -1.68, 0.1), V(0, 0.68, 0)];
+    lab.forEach((k, i) => api.lab(k, () => lp[i].copy(tops[i]).add(offs[i]), sides[i]));
+  
+    const target = V(0.1, 0.45, 0.15), base = V(0, 1.05, 1).normalize(), dir = V(0, 0, 0);
+    let dist = 20;
+    return {
+      scene, camera, still: 2.4,
+      fit() { dist = api.frameBox(camera, target, base, 10.6, 7.0, 2); },
+      update(t) {
+        dir.copy(base).applyAxisAngle(V(0, 1, 0), Math.sin(t * 0.12) * 0.12);
+        camera.position.copy(target).addScaledVector(dir, dist);
+        camera.lookAt(target);
+        near.forEach((i) => { const h = hs[i]; sv.set(1, h.base * (1 + 0.08 * Math.sin(t * 2.2 - h.d * 5)), 1); m4.compose(pts[i], q, sv); dots.setMatrixAt(i, m4); });
+        dots.instanceMatrix.needsUpdate = true;
+        rings.forEach((r, i) => { const k = (t * 0.6 + i * 0.25) % 1; r.scale.setScalar(1 + k * 1.6); });
+        ringM.opacity = 0.9;
+        pulses.forEach((p) => { const u = (t * p.sp + p.off) % 1; p.cv.getPoint(p.dir ? 1 - u : u, p.s.position); p.gl.position.copy(p.s.position); });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

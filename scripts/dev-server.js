@@ -7,25 +7,28 @@ import {readFile, stat} from 'node:fs/promises';
 import {extname, join, resolve, sep} from 'node:path';
 import {createPGliteDatabase, pgliteDataDir} from '../src/db-pglite.js';
 import {createRuntime} from '../src/runtime.js';
+import {createDailyQuestHandler} from '../src/daily-quest.js';
 
 const root = process.cwd();
+const dailyQuest = createDailyQuestHandler();
 const dist = resolve(root, 'dist');
-const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'};
+const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'};
 
 const toml = await readFile(join(root, 'netlify.toml'), 'utf8');
 const redirects = new Map([...toml.matchAll(/\[\[redirects\]\]\s*from\s*=\s*"([^"]+)"\s*to\s*=\s*"([^"]+)"/g)].map(m => [m[1], decodeURI(m[2])]));
 const isApi = path => path.startsWith('/api/') || path === '/email/unsubscribe' || path === '/proxy/ycr' || path.startsWith('/proxy/ycr/');
 
-const db = process.env.SUPABASE_DB_URL ? undefined : await createPGliteDatabase(pgliteDataDir());
-const runtime = await createRuntime({db, secure: false});
+const onFly = Boolean(process.env.FLY_APP_NAME);
+const db = (process.env.SUPABASE_DB_URL || process.env.DATABASE_URL || '').trim() ? undefined : await createPGliteDatabase(pgliteDataDir());
+const runtime = await createRuntime({db, secure: onFly});
 
 async function serveStatic(path, res, method) {
-  let target = path === '/' ? '/index.html' : redirects.get(path) ?? path;
+  let target = path === '/' ? '/index.html' : redirects.get(path.replace(/\/$/, '')) ?? redirects.get(path) ?? path;
   const file = resolve(dist, '.' + decodeURIComponent(target));
   if (!file.startsWith(dist + sep)) return false;
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) return false;
-  res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff'});
+  res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream', 'Content-Length': info.size, 'X-Content-Type-Options': 'nosniff'});
   res.end(method === 'HEAD' ? undefined : await readFile(file));
   return true;
 }
@@ -45,7 +48,8 @@ const server = createServer(async (req, res) => {
   for (const [name, value] of Object.entries(req.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
   const init = {method: req.method, headers};
   if (chunks.length) init.body = Buffer.concat(chunks);
-  const response = await runtime.app(new Request(url, init), req.socket.remoteAddress || 'local');
+  const request = new Request(url, init);
+  const response = url.pathname === '/api/daily-quest' ? await dailyQuest(request) : await runtime.app(request, req.socket.remoteAddress || 'local');
   const out = {};
   response.headers.forEach((value, name) => { if (name !== 'set-cookie') out[name] = value; });
   const cookies = response.headers.getSetCookie?.() ?? [];
@@ -55,7 +59,6 @@ const server = createServer(async (req, res) => {
 });
 
 // On Fly, the service checks 0.0.0.0:8080; local development stays on 127.0.0.1:3000.
-const onFly = Boolean(process.env.FLY_APP_NAME);
 const cliValue = flag => {const index = process.argv.indexOf(flag); return index >= 0 ? process.argv[index + 1] : undefined;};
 const port = Number(cliValue('--port') || process.env.PORT || (onFly ? 8080 : 3000));
 const host = cliValue('--host') || process.env.HOST || (onFly ? '0.0.0.0' : '127.0.0.1');

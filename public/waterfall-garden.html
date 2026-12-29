@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e251c">
+<title>move the plants and rocks to change the water</title>
+<meta name="description" content="An interactive waterfall garden. Drag stones and ferns through a curtain of falling water, change the flow and listen to the cascade.">
+<link rel="preload" as="image" href="./waterfall-garden/gorge.webp">
+<link rel="preload" as="image" href="./waterfall-garden/riverbed.webp">
+<link rel="stylesheet" href="./waterfall-garden/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23112821'/%3E%3Cpath d='M4 10H11Q14 10 14 14V23M4 14H8Q10 14 10 16V21M5 6H13Q18 6 18 11V20Q18 25 23 25H28M22 12V19Q22 21 25 21H28' fill='none' stroke='ivory' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="experience">
+  <div id="scene" aria-hidden="true">
+    <img id="gorge" src="./waterfall-garden/gorge.webp" alt="" fetchpriority="high">
+    <img id="objects" src="./waterfall-garden/riverbed.webp" alt="" hidden>
+    <canvas id="water"></canvas>
+  </div>
+  <div class="shade"></div>
+  <header>
+    <a class="eyebrow" href="./helios-published-laws.html?bill=9" aria-label="Back to Helios Bill 9, Arcology and Vertical Ecology">
+      <svg class="mark" viewBox="0 0 41 26" aria-hidden="true"><path d="M1 3h10c6 0 9 3 9 9v2c0 6 3 9 9 9h10M1 8h9q5 0 5 5v2q0 6 4 9M1 13h6q3 0 3 3v1q0 4 2 6M22 2q3 4 3 9v2q0 5 5 5h9M29 3q1 3 1 7 0 3 3 3h6"/></svg>
+      <span>Helios 50 · Bill 9</span>
+    </a>
+    <h1>move the plants and rocks <em>to change the water</em></h1>
+  </header>
+  <div class="tools">
+    <button class="glass tool" id="sound" type="button" aria-label="Enable water sound" title="Enable water sound (M)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.25 4.3 5.8 9H2.7v6h3.1l5.45 4.7z"/><path class="muted" d="M16 9.5l5 5m0-5-5 5"/><path class="audible" d="M15.2 8.2a5.5 5.5 0 0 1 0 7.6M18 5a9.5 9.5 0 0 1 0 14"/></svg>
+    </button>
+    <button class="glass tool" id="expand" type="button" aria-label="Enter fullscreen" title="Enter fullscreen (F)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><path class="in" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg>
+    </button>
+  </div>
+  <div id="targets" role="group" aria-label="Movable rocks and plants" aria-describedby="help"></div>
+  <div id="help" class="sr">Drag an object along a ledge or between ledges. With the keyboard, focus an object and use left and right to move or up and down to switch ledges. Press space to pause, M for sound, F for fullscreen, or R to reset.</div>
+  <div id="caption" role="status" aria-live="polite"></div>
+  <div class="glass console" role="group" aria-label="Waterfall controls">
+    <button type="button" id="play" aria-label="Pause waterfall" title="Pause waterfall (Space)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="running"><rect x="5.5" y="4" width="4.6" height="16" rx="1.25"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.25"/></g><path class="stopped" d="M6.1 4.7q0-1.8 1.6-.95L20 11.1q1.45.9 0 1.8L7.7 20.25q-1.6.85-1.6-.95z"/></svg>
+    </button>
+    <div class="flow">
+      <label for="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6q2.4 2.4 5 0t5 0 5 0 5 0M2 12q2.4 2.4 5 0t5 0 5 0 5 0M2 18q2.4 2.4 5 0t5 0 5 0 5 0"/></svg>Flow</label>
+      <input id="flow" type="range" min="0" max="100" value="65" step="1" style="--fill:65%">
+      <output for="flow" id="value">65%</output>
+    </div>
+    <span class="divider"></span>
+    <button type="button" id="reset" aria-label="Reset layout and flow" title="Reset layout and flow (R)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.7 10a8.3 8.3 0 1 1 1.55 7m-1.55-13v6h6"/></svg>
+      <span>Reset</span>
+    </button>
+  </div>
+  <noscript>The waterfall needs JavaScript to run.</noscript>
+</main>
+<script defer src="./waterfall-garden/ambience.js"></script>
+<script defer src="./waterfall-garden/cascade.js"></script>
+<script defer src="./waterfall-garden/garden.js"></script>
+</body>
+</html>

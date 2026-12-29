@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmament</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07090d}
+html{scroll-behavior:smooth}
+a{color:#eef1f6}a:hover{color:#ffb3ab;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #eef1f6;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #07090d; color: #eef1f6; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Firmament home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #eef1f6; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="#eef1f6"><circle cx="6" cy="8" r="2"></circle><circle cx="20" cy="5" r="1.6"></circle><circle cx="23" cy="17" r="2.2"></circle><circle cx="9" cy="22" r="1.6"></circle></g><circle cx="14" cy="14" r="3.2" fill="{{accent}}"></circle><path d="M6 8l8 6 9 3M20 5l-6 9-5 8" fill="none" stroke="#eef1f6" stroke-width="1" opacity="0.6"></path></svg>
+<span>Firmament</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#agent" style="color: #eef1f6; text-decoration: none; padding: 10px 0">The data</a>
+<a href="#how" style="color: #eef1f6; text-decoration: none; padding: 10px 0">The model</a>
+<a href="#start" style="color: #eef1f6; text-decoration: none; padding: 10px 0">Scenarios</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #eef1f6; color: #07090d">Run a scenario</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">Every registered company, simulated</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #a9b2c3; max-width: 33em">Firmament reads the open corporate registers and turns each company into a small agent with a sector, a size, suppliers and customers. Then it steps the whole economy forward, so you can ask what happens when a port closes or a rate rises, and watch it spread.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 40px">
+<div><div style="font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1">200M+</div><div style="margin-top: 6px; font-size: 14px; color: #a9b2c3">companies in OpenCorporates</div></div>
+<div><div style="font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1">~140</div><div style="margin-top: 6px; font-size: 14px; color: #a9b2c3">jurisdictions’ registries</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #07090d">Run a scenario</a>
+<a href="#how" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #eef1f6; box-shadow: inset 0 0 0 1.5px #eef1f6">Read the method</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #a9b2c3">Built on OpenCorporates data, shared under the Open Database Licence.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #18203a 0%, #0b0f19 60%, #05070a 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="s0" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Manufacturing</span>
+<span data-lab="s1" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Logistics</span>
+<span data-lab="s2" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Software</span>
+<span data-lab="s3" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Retail</span>
+<span data-lab="s4" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Energy</span>
+<span data-lab="s5" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Health</span>
+<span data-lab="shock" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #eef1f6; color: #07090d; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">shock: a port closes</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #a9b2c3">Each point is a company, clustered by sector. White streaks are trade between sectors; the ring is a shock spreading through one of them.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #07090d">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">From a register to a running economy</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eef1f6; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Load the registers</h3>
+<p style="margin: 0; color: #a9b2c3">Name, jurisdiction, incorporation date, address and officers for each company, joined into one graph.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eef1f6; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Give each one an agent</h3>
+<p style="margin: 0; color: #a9b2c3">Sector defaults estimate size, inputs and outputs. Filings and disclosures replace the estimates where they exist.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #eef1f6; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Shock it</h3>
+<p style="margin: 0; color: #a9b2c3">Close a port, raise a rate or remove a supplier, then watch failures, formations and flows move through the graph.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="agent" style="background: #0d111a">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0 0 16px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance">What one company agent knows</h2>
+<p style="margin: 0; color: #a9b2c3">Register fields are facts. Everything else is an estimate until a filing replaces it, and every number in the model says which it is.</p>
+</div>
+<div style="flex: 1.5 1 480px; min-width: 0; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 16px; min-width: 460px">
+<thead><tr><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #a9b2c3; border-bottom: 1.5px solid #eef1f6">Field</th><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #a9b2c3; border-bottom: 1.5px solid #eef1f6">What it holds</th><th style="text-align: left; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #a9b2c3; border-bottom: 1.5px solid #eef1f6">Source</th></tr></thead>
+<tbody>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; font-weight: 600">Identity</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top">Name, company number, jurisdiction, status</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; white-space: nowrap; color: #a9b2c3">Register</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; font-weight: 600">Officers</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top">Directors and secretaries, and the other companies they serve</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; white-space: nowrap; color: #a9b2c3">Register</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; font-weight: 600">Shape</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top">Sector, estimated headcount and revenue</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; white-space: nowrap; color: #a9b2c3">Estimated</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; font-weight: 600">Links</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top">Likely suppliers and customers</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; white-space: nowrap; color: #a9b2c3">Estimated, then filings</td></tr>
+<tr><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; font-weight: 600">Behavior</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top">Hires, buys, sells, borrows, fails</td><td style="text-align: left; padding: 13px 12px; border-bottom: 1px solid #252c3b; vertical-align: top; white-space: nowrap; color: #a9b2c3">Model</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="start" style="background: #eef1f6; color: #07090d">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Spectral', Georgia, serif; font-weight: 500; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Ask the economy a question</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #454d5e">Pick a shock, a place and a sector, then step it forward a quarter at a time.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #07090d; color: #eef1f6">Run a scenario</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #a9b2c3">
+<p style="margin: 0">Firmament. A prototype by Adnan, December 2026. Sample copy. Not affiliated with OpenCorporates.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://opencorporates.com" style="color: #a9b2c3">opencorporates.com</a>
+<a href="https://adnanwahab.com" style="color: #a9b2c3">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#ff5b4d","options":["#ff5b4d","#ffd479","#5ed3c3"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#ff5b4d';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#ff5b4d', pa = prev.accent ?? '#ff5b4d';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"sectors":["#7aa2ff","#5ed3c3","#c3a6ff","#ffd479","#ff9a62","#ff7fb0"],"flow":"#ffffff"},
+      accent: this.props.accent ?? '#ff5b4d',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: false,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const rand = api.rand;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+  
+    const K = 6, R0 = 3.3, NPER = 900, BR = 420, TOTAL = K * NPER + BR;
+    const centers = [];
+    for (let k = 0; k < K; k++) { const a = (k / K) * Math.PI * 2 + 0.3; centers.push(V(Math.cos(a) * R0, k % 2 ? 0.25 : -0.2, Math.sin(a) * R0)); }
+    const group = new THREE.Group();
+    scene.add(group);
+  
+    // companies: one small point each, colored by sector
+    const comp = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial(), TOTAL);
+    const base = [], cdist = new Float32Array(TOTAL);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pv = V(0, 0, 0), sv = V(1, 1, 1);
+    const sec = P.sectors.map((c) => new THREE.Color(c));
+    let n = 0;
+    for (let k = 0; k < K; k++) for (let i = 0; i < NPER; i++) {
+      pv.set(gauss() * 0.62, gauss() * 0.2, gauss() * 0.62);
+      cdist[n] = pv.length();
+      pv.add(centers[k]);
+      const s = 0.016 + 0.05 * Math.pow(rand(), 3);
+      sv.set(s, s, s);
+      m4.compose(pv, q, sv);
+      comp.setMatrixAt(n, m4);
+      const c = sec[k].clone().multiplyScalar(0.5 + 0.5 * rand());
+      base.push(c);
+      comp.setColorAt(n, c);
+      n++;
+    }
+    for (let i = 0; i < BR; i++) {
+      const a = Math.floor(rand() * K), b = (a + 1 + Math.floor(rand() * (K - 1))) % K, u = rand();
+      pv.copy(centers[a]).lerp(centers[b], u).add(V(gauss() * 0.25, Math.sin(u * Math.PI) * 0.5 + gauss() * 0.1, gauss() * 0.25));
+      const s = 0.014 + 0.02 * rand();
+      sv.set(s, s, s);
+      m4.compose(pv, q, sv);
+      comp.setMatrixAt(n, m4);
+      const c = sec[a].clone().lerp(sec[b], u).multiplyScalar(0.55);
+      base.push(c);
+      comp.setColorAt(n, c);
+      n++;
+    }
+    group.add(comp);
+  
+    // trade lanes and moving flows
+    const laneM = new THREE.LineBasicMaterial({ color: P.flow, transparent: true, opacity: 0.1 });
+    const ctrl = (a, b) => a.clone().add(b).multiplyScalar(0.5 * 0.55).add(V(0, 1.1 + a.distanceTo(b) * 0.15, 0));
+    for (let k = 0; k < K; k++) for (const d of [1, 2]) {
+      const a = centers[k], b = centers[(k + d) % K];
+      const cv = new THREE.QuadraticBezierCurve3(a, ctrl(a, b), b);
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(40)), laneM));
+    }
+    const F = 220;
+    const flows = [];
+    for (let i = 0; i < F; i++) {
+      const a = Math.floor(rand() * K), b = (a + 1 + Math.floor(rand() * (K - 1))) % K;
+      const p0 = centers[a].clone().add(V(gauss() * 0.3, gauss() * 0.1, gauss() * 0.3)), p2 = centers[b].clone().add(V(gauss() * 0.3, gauss() * 0.1, gauss() * 0.3));
+      flows.push({ cv: new THREE.QuadraticBezierCurve3(p0, ctrl(p0, p2), p2), off: rand(), sp: 0.06 + rand() * 0.1 });
+    }
+    const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: P.flow }), F);
+    group.add(fl);
+  
+    // the shock
+    const shockC = new THREE.Color(A);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.014, 6, 120), new THREE.MeshBasicMaterial({ color: A, transparent: true }));
+    ring.rotation.x = Math.PI / 2;
+    group.add(ring);
+    const SH = 9;
+    let lastK = -1;
+    const tmpC = new THREE.Color();
+  
+    const lv = centers.map(() => V(0, 0, 0)), ls = V(0, 0, 0);
+    let shockK = 0, ts = 0;
+    centers.forEach((c, k) => api.lab('s' + k, () => group.localToWorld(lv[k].copy(c).add(V(0, 0.85, 0))), 'top'));
+    api.lab('shock', () => (ts < 4.2 ? group.localToWorld(ls.copy(centers[shockK]).add(V(0, -0.55, 0))) : null), 'bottom');
+  
+    const target = V(0, -0.1, 0), dir = V(0, 0.72, 1).normalize();
+    return {
+      scene, camera, still: 1.6,
+      fit() { api.frameBox(camera, target, dir, 9.4, 6.9, 3); },
+      update(t) {
+        group.rotation.y = t * 0.035;
+        group.updateMatrixWorld();
+        flows.forEach((f, i) => {
+          f.cv.getPoint((t * f.sp + f.off) % 1, pv);
+          m4.compose(pv, q, V(1, 1, 1));
+          fl.setMatrixAt(i, m4);
+        });
+        fl.instanceMatrix.needsUpdate = true;
+        const cyc = Math.floor(t / SH);
+        shockK = (cyc * 4) % K;
+        ts = t - cyc * SH;
+        if (lastK !== shockK) {
+          if (lastK >= 0) { for (let i = lastK * NPER; i < (lastK + 1) * NPER; i++) comp.setColorAt(i, base[i]); }
+          lastK = shockK;
+        }
+        ring.position.copy(centers[shockK]);
+        const rr = 0.15 + ts * 1.0;
+        ring.scale.set(rr, rr, rr);
+        ring.material.opacity = Math.max(0, 1 - ts / 3.2);
+        for (let i = shockK * NPER; i < (shockK + 1) * NPER; i++) {
+          const pass = cdist[i] / 1.0;
+          const f = ts > pass ? Math.exp(-(ts - pass) / 2.2) * 0.85 : 0;
+          tmpC.copy(base[i]).lerp(shockC, f * 0.5).multiplyScalar(1 - f * 0.55);
+          comp.setColorAt(i, tmpC);
+        }
+        comp.instanceColor.needsUpdate = true;
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

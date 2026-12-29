@@ -5,6 +5,15 @@ import {configuredDatabase, forwardCivic} from '../src/fly-civic-gateway.js';
 const health = () => new Request('https://fork.example/api/health');
 const unavailable = {error:'The configured backend is temporarily unavailable.',code:'BACKEND_UNAVAILABLE'};
 
+test('the daily quest bypasses the database and proxy catchall on every deployment', async () => {
+  const unexpected=()=>{throw Error('quest must not access private backends')};
+  const handler=createApiHandler({hasDatabase:unexpected,loadRuntime:unexpected,forward:unexpected});
+  const response=await handler(new Request('https://preview.example/api/daily-quest'),{deploy:{context:'deploy-preview'}});
+  expect(response.status).toBe(200);
+  expect((await response.json()).source).toBe('curated');
+  expect((await handler(new Request('https://preview.example/api/daily-quest',{method:'POST'}))).status).toBe(405);
+});
+
 test('missing database configuration fails closed on an untrusted deployment without initialization or network',async()=>{
   let initialized=0, fetched=0;
   const handle=createApiHandler({

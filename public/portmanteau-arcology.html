@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portmanteau Arcology</title>
+<!-- One of the December 1 landing pages, converted from a Claude Design board: the Design
+     markup is in <template data-dc>, ./dc-lite.js renders it with the logic script at the
+     end of the body, and ./lp3d.js (window.LP3D) draws the 3D figure. -->
+<script src="./dc-lite.js"></script>
+<script src="./lp3d.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#e2774f}
+html{scroll-behavior:smooth}
+a{color:#1a0d08}a:hover{color:#2b3a8c;text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #1a0d08;outline-offset:3px}
+</style>
+</head>
+<body>
+<template data-dc>
+<div style="background: #e2774f; color: #1a0d08; font-family: 'Archivo', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: clip">
+<header style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 22px; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px">
+<a href="#top" aria-label="Portmanteau Arcology home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1a0d08; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 22px; letter-spacing: -0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 25h20M6 25v-5h16v5M8 20v-5h12v5M10 15v-5h8v5M12 10V5h4v5" fill="none" stroke="#1a0d08" stroke-width="2" stroke-linejoin="round"></path><path d="M14 5v20" stroke="{{accent}}" stroke-width="2"></path></svg>
+<span>Portmanteau Arcology</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 15px">
+<a href="#floors" style="color: #1a0d08; text-decoration: none; padding: 10px 0">The floors</a>
+<a href="#how" style="color: #1a0d08; text-decoration: none; padding: 10px 0">How blends work</a>
+<a href="#start" style="color: #1a0d08; text-decoration: none; padding: 10px 0">Visit</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; padding: 0 18px; font-size: 15px; background: #1a0d08; color: #e2774f">Tour the tower</a>
+</nav>
+</header>
+<section id="top" style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 8px; padding-bottom: clamp(48px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 56px); align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 12px; padding-bottom: 12px">
+<h1 style="margin: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: clamp(40px, 4.4vw, 60px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance">A city where every floor is two things at once</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #3f1c11; max-width: 33em">Arcology is already a portmanteau: Paolo Soleri’s blend of architecture and ecology. This one keeps going. Each level fuses two uses that usually sit miles apart, so the farm is a pharmacy, the library is a lab, and the daycare shares a floor with the grandparents.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#floors" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: {{accent}}; color: #ffffff">Tour the tower</a>
+<a href="#start" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #1a0d08; box-shadow: inset 0 0 0 1.5px #1a0d08">Propose a floor</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #3f1c11">Seven floors so far, one vertical street.</p>
+</div>
+<figure style="flex: 1.55 1 480px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div ref="{{setFig}}" style="position: relative; flex: 1 1 auto; min-height: clamp(380px, 46vw, 580px); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #fde0c9 0%, #f6b391 52%, #ea8a62 100%)">
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<span data-lab="f0" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Factorchard</span>
+<span data-lab="f1" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Farmacy</span>
+<span data-lab="f2" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Clinicafé</span>
+<span data-lab="f3" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Labrary</span>
+<span data-lab="f4" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Grandergarten</span>
+<span data-lab="f5" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Theatrium</span>
+<span data-lab="f6" style="position: absolute; left: 0; top: 0; opacity: 0; padding: 4px 9px; border-radius: 8px; background: #1a0d08; color: #fbe9dc; font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.35s">Dormitree</span>
+</div>
+<figcaption style="font-size: 14px; line-height: 1.45; color: #3f1c11">Seven blended floors around one vertical street. Each terrace is split between its two halves, and the tower turns so you see both.</figcaption>
+</figure>
+</section>
+<section id="how" style="background: #e2774f">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<h2 style="margin: 0 0 32px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; max-width: 22em">How a floor gets blended</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 44px">
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1a0d08; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Pair two uses</h3>
+<p style="margin: 0; color: #3f1c11">Pick two things a neighborhood needs that rarely share a building.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1a0d08; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Share what flows</h3>
+<p style="margin: 0; color: #3f1c11">Heat, water, people and opening hours move between the two halves of the floor.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; border-top: 1.5px solid #1a0d08; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em">Name the blend</h3>
+<p style="margin: 0; color: #3f1c11">If the portmanteau is easy to say, the floor is easy to explain. If it isn’t, try another pair.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="floors" style="background: #f3e3d3">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(48px, 6vw, 88px)">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 56px; align-items: flex-end; margin-bottom: 24px">
+<h2 style="margin: 0 0 16px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; flex: 1 1 380px; min-width: 0; margin: 0">The floor directory</h2>
+<p style="flex: 1 1 380px; min-width: 0; margin: 0; color: #3f1c11">Top to bottom, as the elevator sees it.</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1.5px solid #1a0d08"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #8fa3bf; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #4a7c59; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Dormitree</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">dormitory + tree</span><span style="flex: 1 1 260px; min-width: 0">Homes in a planted canopy, the quietest floor.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #b22234; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #f7e8c8; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Theatrium</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">theater + atrium</span><span style="flex: 1 1 260px; min-width: 0">The tower’s open middle doubles as its stage.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #c4a7e7; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #ffb347; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Grandergarten</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">grandparents + kindergarten</span><span style="flex: 1 1 260px; min-width: 0">Childcare and eldercare in the same rooms, on purpose.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #b8e1ff; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #7b3f61; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Labrary</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">lab + library</span><span style="flex: 1 1 260px; min-width: 0">Benches between the stacks. Check out a centrifuge.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #eef4f8; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #a0522d; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Clinicafé</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">clinic + café</span><span style="flex: 1 1 260px; min-width: 0">Walk-in care where people already gather.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #d9b44a; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #4fb3bf; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Farmacy</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">farm + pharmacy</span><span style="flex: 1 1 260px; min-width: 0">Medicinal crops grown one level below the counter that dispenses them.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 0; border-top: 1px solid #d9b79f"><span style="flex: 0 0 auto; display: inline-flex; gap: 3px; align-self: center"><span style="width: 14px; height: 22px; border-radius: 3px 0 0 3px; background: #6b7a8f; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span><span style="width: 14px; height: 22px; border-radius: 0 3px 3px 0; background: #7fb069; box-shadow: inset 0 0 0 1px rgba(26,13,8,0.18)"></span></span><span style="flex: 0 0 13em; min-width: 0; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: 24px; line-height: 1.15">Factorchard</span><span style="flex: 0 0 15em; min-width: 0; color: #3f1c11; font-size: 16px">factory + orchard</span><span style="flex: 1 1 260px; min-width: 0">Light industry under fruit trees, sharing water and heat.</span></li>
+</ol>
+</div>
+</section>
+<section id="start" style="background: #1a0d08; color: #fbe9dc">
+<div style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: 'Archivo', system-ui, sans-serif; font-stretch: 118%; font-weight: 700; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em">Propose the eighth floor</h2>
+<p style="margin: 0; font-size: 18px; max-width: 34em; color: #e0b9a3">Send two uses and a name for their blend. The best one goes into the model next.</p>
+</div>
+<a href="#top" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #fbe9dc; color: #1a0d08">Propose a floor</a>
+</div>
+</section>
+<footer style="max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); padding-top: 28px; padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; font-size: 14px; color: #3f1c11">
+<p style="margin: 0">Portmanteau Arcology. A prototype by Adnan, December 2026. Sample copy.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px">
+<a href="https://adnanwahab.com" style="color: #3f1c11">adnanwahab.com</a>
+</div>
+</footer>
+</div>
+</template>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#2b3a8c","options":["#2b3a8c","#1a0d08","#0f766e"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Diagram"},"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this._setFig) this._setFig = (el) => { this.fig = el; };
+    const accent = this.props.accent ?? '#2b3a8c';
+    return { setFig: this._setFig, accent };
+  }
+  componentDidMount() {
+    this._tries = 0;
+    this._go();
+  }
+  componentDidUpdate(prev) {
+    if (!this.h) return;
+    const a = this.props.accent ?? '#2b3a8c', pa = prev.accent ?? '#2b3a8c';
+    const m = this.props.motion ?? true, pm = prev.motion ?? true;
+    if (a !== pa || m !== pm) this.h.set({ accent: a, motion: m });
+  }
+  componentWillUnmount() {
+    this._dead = true;
+    clearTimeout(this._t);
+    if (this.h) this.h.destroy();
+  }
+  _go() {
+    if (this._dead || this.h) return;
+    if (!window.LP3D || !this.fig) {
+      if (this._tries++ < 300) this._t = setTimeout(() => this._go(), 50);
+      return;
+    }
+    this.h = window.LP3D.mount(this.fig, (api) => this.scene(api), {
+      pal: {"concrete":"#f4efe9","ground":"#efc39f","window":"#3a2622","lights":"#ffcf8a","tree":"#4f7d4a","floors":[["#6b7a8f","#7fb069"],["#d9b44a","#4fb3bf"],["#eef4f8","#a0522d"],["#b8e1ff","#7b3f61"],["#c4a7e7","#ffb347"],["#b22234","#f7e8c8"],["#8fa3bf","#4a7c59"]]},
+      accent: this.props.accent ?? '#2b3a8c',
+      motion: this.props.motion ?? true,
+      seed: 7,
+      shadows: true,
+      on: (name, value) => this._on(name, value)
+    });
+  }
+  _on(name, value) {
+  }
+  scene(api) {
+    const { THREE } = api;
+    const P = api.opts.pal, A = api.opts.accent;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    api.lights(scene, { sky: '#ffe6d0', ground: '#c76a45', hemi: 1.35, dir: 2.6, sun: '#ffd2a8', pos: [-7, 7, 6], shadow: true, shadowSize: 8 });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  
+    const ground = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 0.2, 72), api.std(P.ground, { roughness: 0.95 }));
+    ground.position.y = -0.1;
+    ground.receiveShadow = true;
+    scene.add(ground);
+  
+    // each floor is a terrace whose two halves are two different uses
+    function floorGeo(r0, r1, h, cA, cB) {
+      const g = new THREE.CylinderGeometry(r0, r1, h, 72, 1, false);
+      const pos = g.attributes.position, cols = new Float32Array(pos.count * 3);
+      const a = new THREE.Color(cA), b = new THREE.Color(cB), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const k = api.smooth(-0.12, 0.12, Math.sin(Math.atan2(pos.getZ(i), pos.getX(i))));
+        c.copy(a).lerp(b, k);
+        cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      return g;
+    }
+    const tower = new THREE.Group();
+    scene.add(tower);
+    const radii = [3.0, 2.68, 2.36, 2.04, 1.72, 1.4, 1.08], H = 0.6, GAP = 0.12;
+    const floorM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+    const winM = api.std(P.window, { emissive: P.lights, emissiveIntensity: 0.6, roughness: 0.3 });
+    const capM = api.std(P.concrete, { roughness: 0.8 });
+    const treeSpots = [];
+    const ys = [];
+    radii.forEach((r, i) => {
+      const y0 = i * (H + GAP);
+      ys.push(y0 + H / 2);
+      const f = new THREE.Mesh(floorGeo(r - 0.04, r, H, P.floors[i][0], P.floors[i][1]), floorM);
+      f.position.y = y0 + H / 2;
+      f.castShadow = f.receiveShadow = true;
+      const win = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.005, r + 0.012, 0.13, 72, 1, true), winM);
+      win.position.y = y0 + H * 0.55;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.06, r + 0.06, 0.06, 72), capM);
+      cap.position.y = y0 + H + 0.03;
+      cap.castShadow = cap.receiveShadow = true;
+      tower.add(f, win, cap);
+      if (i < radii.length - 1) {
+        const rr = (r + radii[i + 1]) / 2 + 0.06, n = Math.round(r * 5);
+        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + i; treeSpots.push(V(Math.cos(a) * rr, y0 + H + 0.2, Math.sin(a) * rr)); }
+      }
+    });
+    const topY = radii.length * (H + GAP);
+    const trees = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.28, 6), api.std(P.tree, { roughness: 0.8, flatShading: true }), treeSpots.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = V(1, 1, 1);
+    treeSpots.forEach((p, i) => { m4.compose(p, q, s1); trees.setMatrixAt(i, m4); });
+    trees.castShadow = true;
+    tower.add(trees);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, topY + 1.2, 32), capM);
+    core.position.y = (topY + 1.2) / 2 - 0.1;
+    core.castShadow = true;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.4, 16), api.std(A, { roughness: 0.4 }));
+    spire.position.y = topY + 1.8;
+    const beacon = api.glow(P.lights, 1.2, 0.9);
+    beacon.position.y = topY + 2.55;
+    tower.add(core, spire, beacon);
+  
+    const anchors = radii.map((r, i) => V((i % 2 ? -1 : 1) * (r + 0.22), ys[i], 0.4));
+    anchors.forEach((p, i) => api.lab('f' + i, () => p, i % 2 ? 'left' : 'right'));
+  
+    const target = V(0, 2.65, 0), dir = V(0, 0.24, 1).normalize();
+    return {
+      scene, camera, still: 0.8,
+      fit() { api.frameBox(camera, target, dir, 9.0, 7.4, 3); },
+      update(t) {
+        tower.rotation.y = t * 0.16;
+        beacon.material.opacity = 0.65 + 0.3 * Math.sin(t * 2.5);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

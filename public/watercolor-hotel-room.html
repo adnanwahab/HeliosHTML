@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watercolor Hotel Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, a travel sketchbook at the end of a long day.
+   IDEA: a page from a travel sketchbook — you stand in the room and the painting follows your gaze.
+   PICTURE: the live first-person scene, painted, edge to edge with an unpainted margin.
+   COLOUR and TYPE: white page / deep ink night, ultramarine accent; Gloock titles, Sora UI.
+   LAYOUT: modest title, big canvas, one row of controls, a short note on the technique. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#141a24,#e8ecf3);--mute:light-dark(#5b6472,#9aa4b4);--line:light-dark(#e3e6eb,#253042);--acc:light-dark(#2943a8,#8ea6ff);--card:light-dark(#f4f6f9,#151d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:16px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 0;color:var(--mute);max-width:64ch}
+</style>
+<header class="band"><div class="wrap">
+  <h1>A hotel room, in watercolor</h1>
+  <p>A real-time 3D room painted on the fly: soft bleeding washes, hand-drawn edges, granulating pigment and cold-press paper. Drag to look around; use WASD or the arrow keys to walk.</p>
+</div></header>
+
+<style>
+.stage{padding:0 max(5vw,16px)}
+.fig{position:relative;max-width:1240px;margin:0 auto;height:min(70vh,720px);min-height:340px;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 40px -18px rgba(20,30,60,.35);touch-action:none;cursor:grab;background:#f7f3ea;outline:none}
+.fig:active{cursor:grabbing}
+.fig:focus-visible{box-shadow:0 0 0 3px var(--acc)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#4a4f5a;font-family:Gloock,Georgia,serif;font-size:22px}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:#3c4250;background:rgba(250,247,240,.82);padding:6px 10px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+</style>
+<div class="stage"><div class="fig" id="fig" tabindex="0" aria-label="Watercolor hotel room. Drag to look, WASD or arrow keys to walk.">
+  <div class="msg" id="msg">Mixing paints…</div>
+  <div class="hint" id="hint">Drag to look · WASD / arrows to walk</div>
+</div></div>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 24px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctl label b{font-weight:600;color:var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Sora,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.grp{display:grid;gap:6px;font-size:14px;color:var(--mute);grid-column:1/-1}
+</style>
+<section class="band"><div class="wrap ctl">
+  <div class="grp">Scene<div class="acts">
+    <button id="dusk" aria-pressed="false">Dusk</button>
+    <button id="lamps" aria-pressed="true">Lamps on</button>
+    <button id="auto" aria-pressed="true">Slow look-around</button>
+    <button id="raw">Hold to see the 3D</button>
+  </div></div>
+  <label><span><b>Wetness</b> — how much colours bleed</span><input type="range" id="wet" min="0" max="1" step="0.01" value="0.55"></label>
+  <label><span><b>Ink edges</b> — drawn outlines and pooling</span><input type="range" id="ink" min="0" max="1" step="0.01" value="0.6"></label>
+  <label><span><b>Granulation</b> — grainy settling in shadows</span><input type="range" id="gran" min="0" max="1" step="0.01" value="0.55"></label>
+  <label><span><b>Paper tooth</b></span><input type="range" id="paper" min="0" max="1" step="0.01" value="0.6"></label>
+</div></section>
+
+<style>
+.src{border-top:1px solid var(--line)}
+.src h2{font-size:32px;margin-bottom:12px}
+.src ul{max-width:70ch;padding-left:20px;margin:0}
+.src li{margin:6px 0}
+</style>
+<section class="band src"><div class="wrap">
+  <h2>How the painting happens</h2>
+  <ul>
+    <li><b>Two passes per frame:</b> the room is drawn once for colour and depth, and once with normals, into off-screen buffers.</li>
+    <li><b>Bleeding washes:</b> colour is warped by low-frequency noise and averaged over a spiral of samples, weighted by depth so paint bleeds a little across edges but mostly stays inside each object. Brightness is softly banded into layered washes.</li>
+    <li><b>Hand-drawn edges:</b> jumps in normals and depth become outlines in a darker shade of the local colour, jittered and broken up with noise so they read as a brush rather than a pen.</li>
+    <li><b>Pigment and paper:</b> granulation settles in the darker washes, colour boundaries pool darker, and a fibrous paper texture plus an irregular unpainted margin finish the page.</li>
+  </ul>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fig = $('fig'), msg = $('msg');
+if (!window.THREE) { msg.textContent = 'Three.js could not load, so the room cannot be drawn.'; }
+else try {
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({antialias:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+fig.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 120);
+cam.rotation.order = 'YXZ';
+
+// ---------- helpers ----------
+const M = (c, o={}) => new THREE.MeshLambertMaterial(Object.assign({color:c}, o));
+const B = (c) => new THREE.MeshBasicMaterial({color:c});
+const add = (geo, mat, x, y, z, parent=scene, shadow=true) => {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = shadow; parent.add(m); return m;
+};
+const box = (w, h, d, mat, x, y, z, p) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
+const cyl = (rt, rb, h, mat, x, y, z, p, open=false) => add(new THREE.CylinderGeometry(rt, rb, h, 24, 1, open), mat, x, y, z, p);
+const ball = (r, mat, x, y, z, sx=1, sy=1, sz=1, p) => { const m = add(new THREE.SphereGeometry(r, 18, 12), mat, x, y, z, p); m.scale.set(sx, sy, sz); return m; };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); return {t, c}; };
+
+// ---------- palette ----------
+const wall = M(0xe9dfd0), accent = M(0x3f6f73), trim = M(0xf6f3ee), carpet = M(0xa8957f);
+const wood = M(0x7a5a3e), dark = M(0x4b3626), linen = M(0xf4f2ee), uph = M(0xc9bba5), uph2 = M(0x5d6f8c);
+const mustard = M(0xd3a843), brass = M(0xb8955a), black = M(0x1d2026), red = M(0xb5473f), green = M(0x4f7a46), green2 = M(0x6e9455);
+const W = 3, L = 4, H = 2.8;
+
+// ---------- shell ----------
+box(6, .02, 8, carpet, 0, -.01, 0);
+box(6, .02, 8, trim, 0, H + .01, 0);
+box(6, H, .1, accent, 0, H/2, -L - .05);           // accent wall behind bed
+box(6, H, .1, wall, 0, H/2, L + .05);              // door wall
+box(.1, H, 8, wall, -W - .05, H/2, 0);             // left wall
+box(.1, .6, 8, wall, W + .05, .3, 0);              // right wall around window
+box(.1, .4, 8, wall, W + .05, H - .2, 0);
+box(.1, 1.8, 2.4, wall, W + .05, 1.5, 2.8);
+box(.1, 1.8, 2.4, wall, W + .05, 1.5, -2.8);
+// baseboards
+box(6, .1, .03, trim, 0, .05, -L + .015); box(6, .1, .03, trim, 0, .05, L - .015);
+box(.03, .1, 8, trim, -W + .015, .05, 0);
+// window frame + sill
+box(.08, .06, 3.3, trim, W, 2.4, 0); box(.3, .05, 3.4, trim, W - .08, .6, 0);
+box(.08, 1.8, .06, trim, W, 1.5, -1.62); box(.08, 1.8, .06, trim, W, 1.5, 1.62); box(.06, 1.8, .04, trim, W, 1.5, 0);
+// ceiling lights
+for (const [x, z] of [[-1.5, -1], [1.5, -1], [0, 2]]) cyl(.12, .12, .02, M(0xffffff, {emissive:0xfff3dd, emissiveIntensity:.8}), x, H - .01, z);
+
+// ---------- bed wall ----------
+box(2.1, .3, 2.2, dark, 0, .15, -2.85);
+box(2.0, .25, 2.1, linen, 0, .42, -2.85);
+box(2.06, .12, 1.6, linen, 0, .6, -2.55);
+box(2.12, .13, .45, mustard, 0, .61, -2.05);
+box(2.4, 1.3, .12, uph, 0, .95, -3.93);
+for (const x of [-.5, .5]) { ball(1, linen, x, .72, -3.6, .38, .12, .22); ball(1, uph2, x * .9, .74, -3.38, .26, .1, .14); }
+box(1.4, .45, .4, uph2, 0, .225, -1.45);
+box(2.8, .012, 1.8, M(0x8c7a9a), 0, .006, -1.2);
+for (const s of [-1, 1]) {
+  box(.5, .55, .45, wood, s * 1.5, .275, -3.7);
+  cyl(.06, .08, .35, brass, s * 1.5, .725, -3.7);
+  cyl(.16, .22, .28, M(0xfff0d0, {emissive:0xffcf8a, emissiveIntensity:.55, side:THREE.DoubleSide}), s * 1.5, 1.04, -3.7, scene, true);
+}
+// abstract art above the bed
+const art = canvasTex(512, 256, (g, w, h) => {
+  g.fillStyle = '#efe4d3'; g.fillRect(0, 0, w, h);
+  const cs = ['#d3a843', '#3f6f73', '#c46a4a', '#5d6f8c', '#e8c6b0'];
+  for (let i = 0; i < 7; i++) { g.fillStyle = cs[i % cs.length]; g.globalAlpha = .75; g.beginPath(); g.arc(60 + i * 65, 70 + (i * 53) % 130, 30 + (i * 17) % 50, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.fillStyle = '#2b2f36'; g.fillRect(0, h * .72, w, 6);
+});
+box(1.4, .7, .04, dark, 0, 1.95, -3.97);
+box(1.3, .6, .045, M(0xffffff, {map:art.t}), 0, 1.95, -3.965);
+
+// ---------- left wall: dresser, TV, desk ----------
+box(.5, .8, 1.6, wood, -2.75, .4, -1.0);
+box(.06, .7, 1.2, black, -2.96, 1.55, -1.0);
+cyl(.06, .09, .25, M(0x7fa8b8), -2.7, .925, -.5);
+box(.6, .04, 1.3, wood, -2.7, .75, 1.6);
+for (const [dx, dz] of [[-.25, -.6], [.25, -.6], [-.25, .6], [.25, .6]]) box(.04, .73, .04, dark, -2.7 + dx, .365, 1.6 + dz);
+box(.04, .95, .75, brass, -2.97, 1.45, 1.6); box(.045, .85, .65, M(0xc9d6e0), -2.965, 1.45, 1.6);
+cyl(.07, .09, .03, brass, -2.75, .785, 1.15); cyl(.015, .015, .35, brass, -2.75, .97, 1.15); cyl(.06, .1, .12, M(0xffffff, {emissive:0xffdca0, emissiveIntensity:.4}), -2.72, 1.15, 1.15);
+const chair = new THREE.Group(); chair.position.set(-2.1, 0, 1.6); chair.rotation.y = .25; scene.add(chair);
+box(.5, .07, .5, uph2, 0, .48, 0, chair); box(.07, .5, .5, uph2, .22, .78, 0, chair);
+for (const [dx, dz] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) box(.035, .45, .035, dark, dx, .225, dz, chair);
+
+// ---------- window side: armchair, table, plant, curtains ----------
+const arm = new THREE.Group(); arm.position.set(2.15, 0, 2.4); arm.rotation.y = -.7; scene.add(arm);
+box(.8, .3, .8, mustard, 0, .3, 0, arm); box(.8, .65, .16, mustard, 0, .7, .36, arm);
+box(.14, .5, .8, mustard, -.4, .45, 0, arm); box(.14, .5, .8, mustard, .4, .45, 0, arm);
+ball(1, linen, 0, .62, .22, .22, .16, .07, arm);
+cyl(.25, .25, .03, dark, 2.45, .55, 1.55); cyl(.03, .03, .54, dark, 2.45, .27, 1.55);
+cyl(.05, .04, .14, M(0xf3efe7), 2.45, .64, 1.55);
+cyl(.2, .15, .42, M(0xd8cfc2), 2.5, .21, -2.95);
+for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .12 + (i % 3) * .06; ball(.2, i % 2 ? green : green2, 2.5 + Math.cos(a) * r, .6 + i * .07, -2.95 + Math.sin(a) * r, 1, 1.25, .9); }
+const curtain = (z, w) => {
+  const g = new THREE.PlaneGeometry(w, 2.45, 48, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 26) * .035 + Math.sin(p.getX(i) * 9) * .02);
+  g.computeVertexNormals();
+  const m = add(g, M(0xe7e2d8, {side:THREE.DoubleSide}), W - .14, 1.42, z); m.rotation.y = -Math.PI / 2;
+};
+curtain(-1.95, .75); curtain(1.95, .75);
+box(.04, .04, 4.4, brass, W - .14, 2.66, 0);
+
+// ---------- door wall ----------
+box(.95, 2.1, .05, M(0xd9cbb5), -1.8, 1.05, 3.98);
+ball(.035, brass, -1.42, 1.0, 3.93);
+box(1.4, 2.3, .6, wood, 1.6, 1.15, 3.7); box(.01, 2.2, .02, dark, 1.6, 1.15, 3.395);
+box(.7, .04, .4, dark, .45, .38, 3.65); box(.7, .42, .25, red, .45, .61, 3.65); box(.25, .04, .06, black, .45, .85, 3.65);
+
+// ---------- outside: sky + skyline ----------
+const sky = canvasTex(4, 256, () => {});
+const drawSky = dusk => {
+  const g = sky.c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  if (dusk) { gr.addColorStop(0, '#3d4a8c'); gr.addColorStop(.55, '#c9739a'); gr.addColorStop(.8, '#f2a65e'); gr.addColorStop(1, '#f7d08a'); }
+  else { gr.addColorStop(0, '#6f9fd8'); gr.addColorStop(.6, '#a9cbea'); gr.addColorStop(1, '#e8f0f4'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256); sky.t.needsUpdate = true;
+};
+const skyM = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.MeshBasicMaterial({map:sky.t}));
+skyM.position.set(70, 10, 0); skyM.rotation.y = -Math.PI / 2; scene.add(skyM);
+const towers = [];
+let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 46; i++) {
+  const top = -8 + rnd() * 20, hgt = top + 60, x = 14 + rnd() * 40;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(3 + rnd() * 5, hgt, 3 + rnd() * 5), B(0x9fb3c8));
+  m.position.set(x, top - hgt / 2, -40 + rnd() * 80); m.userData.k = (x - 14) / 40; scene.add(m); towers.push(m);
+}
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x8a7560, .55); scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, .15); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xfff1d6, .9); sun.position.set(14, 7, 3); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left:-6, right:6, top:6, bottom:-6, near:1, far:40}); sun.shadow.bias = -.0008;
+scene.add(sun);
+const lampL = [-1.5, 1.5].map(x => { const l = new THREE.PointLight(0xffc27a, .7, 6, 2); l.position.set(x, 1.02, -3.55); scene.add(l); return l; });
+
+let duskOn = false, lampsOn = true;
+const applyLook = () => {
+  drawSky(duskOn);
+  sun.color.set(duskOn ? 0xffa86b : 0xfff1d6); sun.intensity = duskOn ? .55 : .95;
+  sun.position.set(14, duskOn ? 2.4 : 7, duskOn ? -4 : 3);
+  hemi.color.set(duskOn ? 0x9a8fd0 : 0xdfe8ff); hemi.intensity = duskOn ? .32 : .55;
+  amb.intensity = duskOn ? .1 : .15;
+  lampL.forEach(l => l.intensity = lampsOn ? (duskOn ? 1.25 : .7) : 0);
+  const day = new THREE.Color(0x9fb3c8), far = new THREE.Color(0xc4d3e2), dN = new THREE.Color(0x3c4170), fN = new THREE.Color(0x7c6a98);
+  towers.forEach(t => t.material.color.copy(duskOn ? dN : day).lerp(duskOn ? fN : far, t.userData.k));
+  renderer.shadowMap.needsUpdate = true;
+};
+applyLook();
+
+// ---------- render targets + watercolor pass ----------
+let rtC, rtN;
+const normMat = new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+const post = new THREE.ShaderMaterial({
+  uniforms:{tCol:{value:null}, tNor:{value:null}, tDep:{value:null}, res:{value:new THREE.Vector2()},
+    wet:{value:.55}, ink:{value:.6}, grain:{value:.55}, paper:{value:.6}, raw:{value:0}, near:{value:cam.near}, far:{value:cam.far}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`
+uniform sampler2D tCol, tNor, tDep;
+uniform vec2 res;
+uniform float wet, ink, grain, paper, raw, near, far;
+varying vec2 vUv;
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
+float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.03+1.7; a*=0.5; } return v; }
+float lin(vec2 uv){ float z = texture2D(tDep, uv).x*2.0-1.0; return 2.0*near*far/(far+near-z*(far-near)); }
+void main(){
+  vec2 px = 1.0/res, uv = vUv;
+  vec2 a = vec2(uv.x*res.x/res.y, uv.y);
+  vec3 c0 = texture2D(tCol, uv).rgb;
+  // wobble + bleed
+  vec2 w = vec2(fbm(a*5.0+1.3), fbm(a*5.0+7.7)) - 0.5;
+  vec2 wuv = uv + w*(0.003 + 0.012*wet);
+  vec3 c = texture2D(tCol, wuv).rgb;
+  float d0 = lin(wuv);
+  vec3 acc = c; float tot = 1.0;
+  float rot = hash(floor(uv*res))*6.2831;
+  for (int i = 0; i < 12; i++){
+    float fi = float(i), ang = fi*2.39996 + rot;
+    float r = sqrt((fi+0.5)/12.0)*(2.0 + 9.0*wet);
+    vec2 o = vec2(cos(ang), sin(ang))*r*px;
+    float wg = mix(1.0, exp(-abs(lin(wuv+o)-d0)/(d0*0.04)), 0.65);
+    acc += texture2D(tCol, wuv+o).rgb*wg; tot += wg;
+  }
+  vec3 blur = acc/tot;
+  vec3 col = mix(c, blur, 0.5 + 0.4*wet);
+  // layered washes
+  float Lm = dot(col, vec3(0.299,0.587,0.114));
+  float band = floor(Lm*5.0 + (fbm(a*3.0)-0.5)*0.9)/5.0;
+  col *= mix(1.0, clamp((band+0.1)/max(Lm,0.04), 0.5, 1.6), 0.35);
+  col = pow(clamp(col, 0.0, 1.0), vec3(0.8));
+  float Lc = dot(col, vec3(0.299,0.587,0.114));
+  col = clamp(mix(vec3(Lc), col, 1.25), 0.0, 1.0);
+  // hand-drawn edges
+  vec2 q = uv + (vec2(noise(a*90.0), noise(a*90.0+17.0))-0.5)*3.0*px;
+  vec2 e1 = vec2(1.5*px.x, 0.0), e2 = vec2(0.0, 1.5*px.y);
+  vec3 nx = texture2D(tNor,q+e1).rgb - texture2D(tNor,q-e1).rgb;
+  vec3 ny = texture2D(tNor,q+e2).rgb - texture2D(tNor,q-e2).rgb;
+  float dq = lin(q);
+  float dd = (abs(lin(q+e1)-lin(q-e1)) + abs(lin(q+e2)-lin(q-e2)))/dq;
+  float edge = max(smoothstep(0.25, 0.7, length(nx)+length(ny)), smoothstep(0.03, 0.1, dd));
+  edge *= smoothstep(0.25, 0.65, noise(a*14.0) + 0.25);
+  float cdiff = length(blur - c);
+  // pigment on paper
+  vec3 paperC = vec3(0.985, 0.972, 0.94);
+  float h = fbm(a*vec2(90.0,160.0))*0.6 + noise(a*700.0)*0.4;
+  vec3 wc = col*paperC;
+  float darkness = 1.0 - dot(col, vec3(0.3333));
+  wc *= mix(1.0, 0.78 + 0.44*noise(a*420.0+3.0), grain*darkness);
+  wc *= mix(1.0, 0.85 + 0.3*h, grain*0.5*darkness);
+  wc *= 1.0 - smoothstep(0.02, 0.18, cdiff)*0.3*ink;
+  wc = mix(wc, blur*blur*0.8, edge*0.6*ink);
+  wc *= 0.95 + 0.09*h*paper;
+  // unpainted, irregular margin
+  vec2 bd = min(uv, 1.0-uv)*vec2(res.x/res.y, 1.0);
+  float bdist = min(bd.x, bd.y) + (fbm(a*4.0+9.0)-0.5)*0.06;
+  float m = smoothstep(0.015, 0.05, bdist);
+  wc *= 1.0 - m*(1.0 - smoothstep(0.05, 0.08, bdist))*0.12;
+  wc = mix(paperC*(0.95 + 0.09*h*paper), wc, m);
+  gl_FragColor = vec4(mix(wc, c0, raw), 1.0);
+}`
+});
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+const resize = () => {
+  const w = fig.clientWidth, h = fig.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (rtC) { rtC.dispose(); rtN.dispose(); }
+  rtC = new THREE.WebGLRenderTarget(s.x, s.y); rtC.depthTexture = new THREE.DepthTexture(s.x, s.y);
+  rtN = new THREE.WebGLRenderTarget(s.x, s.y);
+  post.uniforms.tCol.value = rtC.texture; post.uniforms.tDep.value = rtC.depthTexture;
+  post.uniforms.tNor.value = rtN.texture; post.uniforms.res.value.set(s.x, s.y);
+  renderer.shadowMap.needsUpdate = true;
+};
+const ro = new ResizeObserver(resize); ro.observe(fig); resize();
+
+// ---------- first-person controls ----------
+const pos = new THREE.Vector3(-.4, 1.6, 2.7);
+let yaw = -.35, pitch = -.08, lastInput = -1e9, dragging = false, px0 = 0, py0 = 0, autoOn = true;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) { autoOn = false; $('auto').setAttribute('aria-pressed', 'false'); }
+const touched = () => { lastInput = performance.now(); $('hint').style.opacity = 0; };
+fig.addEventListener('pointerdown', e => { dragging = true; px0 = e.clientX; py0 = e.clientY; fig.setPointerCapture(e.pointerId); fig.focus({preventScroll:true}); touched(); });
+fig.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yaw += (e.clientX - px0) * .0045; pitch += (e.clientY - py0) * .0045;
+  pitch = Math.max(-1.2, Math.min(1.2, pitch)); px0 = e.clientX; py0 = e.clientY; touched();
+});
+const stop = () => dragging = false;
+fig.addEventListener('pointerup', stop); fig.addEventListener('pointercancel', stop);
+const keys = new Set();
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) { keys.add(k); e.preventDefault(); touched(); }
+});
+window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+
+// ---------- UI ----------
+for (const id of ['wet', 'ink', 'paper']) $(id).oninput = e => post.uniforms[id].value = +e.target.value;
+$('gran').oninput = e => post.uniforms.grain.value = +e.target.value;
+$('dusk').onclick = e => { duskOn = !duskOn; e.currentTarget.setAttribute('aria-pressed', duskOn); applyLook(); };
+$('lamps').onclick = e => { lampsOn = !lampsOn; e.currentTarget.setAttribute('aria-pressed', lampsOn); e.currentTarget.textContent = lampsOn ? 'Lamps on' : 'Lamps off'; applyLook(); };
+$('auto').onclick = e => { autoOn = !autoOn; e.currentTarget.setAttribute('aria-pressed', autoOn); };
+const rawB = $('raw');
+const rawOn = v => e => { e.preventDefault(); post.uniforms.raw.value = v; };
+rawB.addEventListener('pointerdown', rawOn(1)); rawB.addEventListener('pointerup', rawOn(0)); rawB.addEventListener('pointerleave', rawOn(0));
+rawB.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') rawOn(1)(e); });
+rawB.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') rawOn(0)(e); });
+
+// ---------- loop ----------
+let last = performance.now(), t = 0;
+const fwd = new THREE.Vector3(), right = new THREE.Vector3();
+const frame = now => {
+  const dt = Math.min((now - last) / 1000, .1); last = now; t += dt;
+  if (autoOn && now - lastInput > 4000) { yaw += dt * .07; pitch += (Math.sin(t * .23) * .12 - .05 - pitch) * dt * .5; }
+  let mv = 0, st = 0;
+  if (keys.has('w') || keys.has('arrowup')) mv += 1;
+  if (keys.has('s') || keys.has('arrowdown')) mv -= 1;
+  if (keys.has('a')) st -= 1; if (keys.has('d')) st += 1;
+  if (keys.has('arrowleft')) yaw += dt * 1.6; if (keys.has('arrowright')) yaw -= dt * 1.6;
+  fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  pos.addScaledVector(fwd, mv * dt * 1.4).addScaledVector(right, st * dt * 1.4);
+  pos.x = Math.max(-2.1, Math.min(2.4, pos.x)); pos.z = Math.max(-1.1, Math.min(3.3, pos.z));
+  cam.position.set(pos.x, pos.y + (reduce ? 0 : Math.sin(t * 1.3) * .006), pos.z);
+  cam.rotation.set(pitch, yaw, 0);
+  renderer.setRenderTarget(rtC); renderer.render(scene, cam);
+  scene.overrideMaterial = normMat; renderer.setRenderTarget(rtN); renderer.render(scene, cam); scene.overrideMaterial = null;
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  requestAnimationFrame(frame);
+};
+msg.remove();
+requestAnimationFrame(frame);
+
+} catch (err) { msg.textContent = 'This browser could not start WebGL, so the room cannot be drawn.'; console.error(err); }
+}
+</script>
+</body>
+</html>
