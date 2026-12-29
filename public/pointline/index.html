@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Pointline LiDAR Studio · Helios Bill 14</title>
+<meta name="description" content="Inspect an annotated KITTI lidar scan. Edit the vehicle boxes and test a hypothetical collision in your browser.">
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true" id="mark"></svg>Pointline</div>
+  <a id="openStudio" href="./index.html" target="_top">Open studio <i data-i="external"></i></a>
+  <a id="billLink" href="/?bill=14" title="Return to Helios Bill 14">Bill 14</a>
+  <nav><button id="studio" aria-label="Labeling studio" class="active"><i data-i="cube"></i><span>Labeling studio</span></button><button id="original" aria-label="Scale viewer"><i data-i="external"></i><span>Scale viewer</span></button><button id="datasets" aria-label="Datasets"><i data-i="db"></i><span>Datasets</span></button></nav>
+  <div class="spacer"></div>
+  <button id="help" aria-label="Controls and keyboard shortcuts" title="Controls and keyboard shortcuts (?)" class="icon"><i data-i="keyboard"></i></button>
+  <button id="export" class="primary"><i data-i="download"></i>Export<span class="wide"> JSON</span></button>
+  <button id="copy" class="primary" hidden><i data-i="code"></i>Copy iframe</button>
+</header>
+<main id="workspace">
+  <div class="viewport">
+    <div id="space">
+      <canvas id="scan"></canvas><canvas id="overlay" role="img" aria-label="Interactive city LiDAR scan. Drag to orbit, scroll to zoom, or choose an object from the list."></canvas>
+      <div id="info"><button class="scene" id="source"><i data-i="scan"></i><span id="sourceName">KITTI · 000008</span><i data-i="chevron"></i></button><div class="meta"><span id="npts"></span> points <span>·</span> <span id="origin">LiDAR</span></div></div>
+      <div id="sources" class="menu" hidden><button id="real">KITTI · 000008</button><button id="synthetic">Market Street · Synthetic</button><button id="upload"><i data-i="upload"></i>Open KITTI .bin</button><input id="file" type="file" hidden accept=".bin"></div>
+      <button id="camera" aria-label="Expand camera view" title="Camera at capture · click to expand"><img loading="lazy" src="sample/frame.png" alt="KITTI forward camera at capture"><svg id="photo" viewBox="0 0 1242 375"></svg><span>Front camera · Capture</span></button>
+      <button class="glass icon" id="cameraToggle" title="Show or hide camera" aria-label="Show or hide camera"><i data-i="camera"></i></button>
+      <div id="viewcontrols">
+        <button class="glass" id="colors"><span class="spectrum"></span><span id="colorname">Elevation</span><i data-i="chevron"></i></button>
+        <button class="glass icon" id="top" title="Toggle top view (T)" aria-label="Toggle top view"><i data-i="top"></i></button>
+        <button class="glass icon" id="reset" title="Reset camera (R)" aria-label="Reset camera"><i data-i="focus"></i></button>
+        <button class="glass icon" id="expand" title="Expand viewer" aria-label="Expand viewer"><i data-i="expand"></i></button>
+        <div class="menu" id="palette" hidden><button data-color="0"><span class="spectrum"></span>Elevation</button><button data-color="1"><span class="spectrum mono"></span>Intensity</button><button data-color="2"><span class="spectrum classes"></span>Object class</button><label for="size">Point size <input type="range" id="size" min="0.55" max="2" step=".05" value="1"></label></div>
+      </div>
+      <div id="tools" class="glass">
+        <button title="Select or orbit (V)" aria-label="Select or orbit" data-tool="select" class="icon active"><i data-i="cursor"></i></button>
+        <button title="Draw cuboid (B)" aria-label="Draw cuboid" data-tool="add" class="icon"><i data-i="cuboid"></i></button>
+        <button title="Pan (H)" aria-label="Pan" data-tool="pan" class="icon"><i data-i="hand"></i></button>
+        <div class="divider"></div>
+        <button title="Undo (Ctrl Z)" id="undo" class="icon" aria-label="Undo" disabled><i data-i="undo"></i></button>
+        <button title="Redo (Ctrl Shift Z)" id="redo" class="icon" aria-label="Redo" disabled><i data-i="redo"></i></button>
+      </div>
+      <div id="compactNote">Motion uses assumed speeds</div><div id="hint"><i data-i="mouse"></i>Drag to orbit<span></span>Scroll to zoom<span></span>Shift + drag to pan</div>
+      <div id="guide" hidden></div>
+      <button id="labels" class="icon glass" title="Toggle cuboid labels (L)" aria-label="Toggle cuboid labels"><i data-i="tag"></i></button>
+      <button id="paneltoggle" class="icon glass" title="Objects and properties" aria-label="Objects and properties"><i data-i="panel"></i></button>
+    </div>
+    <footer>
+      <div class="transport">
+        <button id="prev" class="icon" aria-label="Previous frame" title="Previous frame (left)"><i data-i="prev"></i></button>
+        <button id="play" class="icon" aria-label="Play" title="Play or pause (Space)"><i data-i="play"></i></button>
+        <button id="next" class="icon" aria-label="Next frame" title="Next frame (right)"><i data-i="next"></i></button>
+        <span class="frame"><b id="frame">0.0 s</b> <em>/ 7.9 s</em></span>
+        <div id="actions"><button id="simulate" class="bordered"><i data-i="path"></i>Simulate this scene</button><button id="crash" class="bordered"><i data-i="impact"></i>Simulate collision</button></div>
+        <div id="simState" role="status" hidden><span id="result"></span><button id="back" class="bordered">Back to scan</button></div>
+        <div class="spacer"></div>
+        <button class="icon" id="loop" title="Loop playback" aria-label="Loop playback" aria-pressed="true"><i data-i="loop"></i></button>
+        <label class="speed"><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><i data-i="chevron"></i></label>
+      </div>
+      <div id="ruler"><div id="ticks"></div><div id="progress"></div><div id="pointer"></div><input type="range" id="seek" aria-label="Frame" min="1" max="80" step="1" value="1"></div>
+    </footer>
+  </div>
+  <aside>
+    <section class="objects">
+      <div class="sectionhead"><h2>Objects <span id="count"></span></h2><div class="spacer"></div><button id="showall" class="icon" title="Hide all boxes" aria-label="Hide all boxes"><i data-i="eye"></i></button><button id="new" class="icon bordered" title="Draw cuboid (B)" aria-label="Add cuboid"><i data-i="plus"></i></button><button id="closepanel" class="icon" title="Close panel" aria-label="Close panel"><i data-i="close"></i></button></div>
+      <div id="list"></div>
+    </section>
+    <section class="props">
+      <div class="sectionhead"><h2>Properties</h2><div class="spacer"></div><button class="icon" id="focus" title="Focus on selected object (F)" aria-label="Focus on selected object"><i data-i="focus"></i></button><button class="icon" id="del" title="Delete cuboid (Delete)" aria-label="Delete cuboid"><i data-i="trash"></i></button></div>
+      <div id="empty" hidden>Select a box or draw one to edit its label.</div>
+      <div id="form">
+        <div class="label">Class</div><label class="pick"><span id="typeIcon"></span><select id="type" aria-label="Object class"><option>Car</option><option>Truck</option><option>Pedestrian</option><option>Cyclist</option><option>Bus</option><option>Other</option></select><i data-i="chevron"></i></label>
+        <div class="label">Dimensions <span>(m)</span></div><div class="inputs" id="dimensions"></div>
+        <div class="label">Position <span>(m)</span></div><div class="inputs" id="position"></div>
+        <div class="label">Rotation <span>(yaw)</span></div>
+        <div class="yaw"><input id="angle" type="range" min="-180" max="180" step="1" aria-label="Yaw"><label class="field"><input type="number" id="degrees" aria-label="Rotation in degrees" min="-180" max="180" step="1"><span>°</span></label></div>
+        <label id="velocity">Assumed speed <span class="field"><input type="number" id="mps" min="0" max="40" step="0.1" aria-label="Assumed speed"><span>m/s</span></span></label>
+      </div>
+    </section>
+  </aside>
+</main>
+<div id="scale" hidden>
+  <div class="exthead"><div><b>Scale AI</b><span> / </span>3D Sensor Fusion</div>
+  <div class="spacer"></div><label class="pick"><select id="srcChoose" aria-label="Scale scene"><option value="demo">Demo scene · 10 frames</option><option value="nu">nuScenes · 40 frames</option></select><i data-i="chevron"></i></label>
+  <a class="bordered" id="openOriginal" href="https://lidar-now.scale.com/examples/demo" target="_blank" rel="noopener"><i data-i="external"></i>Open original</a></div>
+  <div id="holder"></div>
+  <div class="source"><span>Viewer by Scale AI. Switch to Labeling studio to edit and simulate the KITTI scan.</span> <a target="_blank" rel="noopener" href="https://scale.com/guides/data-labeling-annotation-guide">Scale’s guide</a></div>
+</div>
+<section id="catalog" hidden><div class="catalogbody"><h1>LiDAR datasets</h1><p>Browse real and simulated scans. Each project sets its own access and reuse terms.</p><div id="filters"><input type="search" id="search" placeholder="Find a dataset" aria-label="Find a dataset"><label class="pick"><select id="category" aria-label="Filter by category"><option>All categories</option></select><i data-i="chevron"></i></label><span id="matches"></span></div><div class="table"><table><thead><tr><th>Dataset</th><th>Category</th><th>Contains</th><th>Access &amp; terms</th></tr></thead><tbody id="dataRows"></tbody></table></div></div></section>
+<dialog id="modal">
+  <div class="sectionhead"><h2 id="modalTitle">Studio controls</h2><div class="spacer"></div><button id="dismiss" class="icon" aria-label="Close dialog"><i data-i="close"></i></button></div>
+  <div id="instructions">
+    <p>Select the scene name to open a KITTI .bin file or switch to a synthetic street. Select a cuboid, drag its center to move it, or adjust its geometry in Properties. Edits to built-in scenes stay in this browser. Export imported scans’ labels before switching scenes.</p>
+    <div class="keys"><span>Orbit or zoom</span><kbd>Drag / scroll</kbd><span>Pan</span><kbd>Shift + drag</kbd><span>Select, draw, pan</span><kbd>V / B / H</kbd><span>Focus object or reset view</span><kbd>F / R</kbd><span>Top view or toggle labels</span><kbd>T / L</kbd><span>Play or pause</span><kbd>Space</kbd><span>Step one frame</span><kbd>← / →</kbd><span>Undo or redo</span><kbd>Ctrl Z / Ctrl Shift Z</kbd><span>Remove selected cuboid</span><kbd>Delete</kbd></div>
+    <p>Draw a new box by dragging its footprint in top view. Set its class, height and heading in Properties. Simulate this scene projects each box along its heading at an assumed speed. Simulate collision sends the selected vehicle toward a second one and stops both at first contact. The boxes only test for contact. The model cannot predict a crash or estimate damage. Export JSON saves all 80 steps.</p>
+    <p class="credit">KITTI frame 000008 by A. Geiger, P. Lenz and R. Urtasun, via <a href="https://github.com/CVHub520/X-AnyLabeling/blob/main/docs/en/point_cloud.md" target="_blank" rel="noopener">X-AnyLabeling</a>. Ground-normalized, yaw-only boxes and projections under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.</p><button class="bordered" id="restore">Restore sample labels</button>
+  </div>
+  <div id="copyarea" hidden><p>Use this HTML to embed the current Scale scene.</p><textarea id="snippet" rows="5" readonly></textarea><button class="primary" id="retry">Copy HTML</button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script src="sample/data.js"></script><script src="icons.js"></script><script src="motion.js"></script><script src="kitti.js"></script><script src="shapes.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body>
+</html>

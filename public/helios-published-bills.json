@@ -136,6 +136,7 @@
       "number": 14,
       "title": "Autonomous Vehicle Manufacturing in Every City",
       "category": "Industry & mobility",
+      "pointlineDemo": "/public/pointline/index.html",
       "summary": "Explore distributed local manufacturing, training, and safe autonomous-mobility pilots in willing cities.",
       "safeguards": "Manufacturing feasibility, labor safeguards, road safety certification, emissions and accessibility assessment.",
       "demo": "/public/self-driving-world.html",

@@ -174,6 +174,7 @@ try {
   for(const[route,ready,name]of [
     ['/public/robot-nurse-medic.html','body[data-placement-ready="ready"]','robot-nurse-medic'],
     ['/public/private-journal-rooms.html','body[data-pathways-ready="true"]','private-journal-rooms'],
+    ['/public/pointline/index.html','body[data-scan="kitti"]','pointline'],
     ['/public/concern-to-proposal.html','body[data-pathways-ready="true"]','concern-to-proposal'],
     ['/public/what-would-change.html','body[data-pathways-ready="true"]','what-would-change'],
     ['/public/public-cloud.html','body[data-cloud-ready="true"]','public-cloud'],
