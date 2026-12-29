@@ -2,6 +2,7 @@
 // the source tree, data, scripts and .git stay out of the site.
 import {copyFile, cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {buildPlanetaryAtlas} from './build-planetary-atlas.mjs';
 import {buildAccount} from './build-account.mjs';
 import {buildPageDirectory} from './build-page-directory.mjs';
 import {buildDelivery} from './build-delivery.mjs';
@@ -87,6 +88,7 @@ const homepageBills = publishedBills
   .replace(/<title>HELIOS AI — \d+ Public Bill Designs<\/title>/, '<title>Helios AI · Public Bill Design Studio</title>');
 await writeFile(join(out, 'index.html'), homepageBills);
 await buildAccount(root, out);
+await buildPlanetaryAtlas(root, out);
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
 // Fallback for the Notion screen if the API is unreachable.

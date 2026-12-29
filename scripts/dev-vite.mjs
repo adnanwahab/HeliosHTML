@@ -21,6 +21,7 @@ export const isApiPath = path => path.startsWith('/api/') || path === '/email/un
 
 function sourceAction(root, file) {
   const name = relative(root, file).split(sep).join('/');
+  if (name.startsWith('src/planetary-atlas/')) return 'build';
   if (name.startsWith('public/')) {
     if (['.html', '.json'].includes(extname(name)) || ['public/account.js', 'public/feature-routes.js', 'public/idea-delivery-data.js'].includes(name)) return 'build';
     return 'copy';
@@ -63,7 +64,8 @@ async function watchSources({root, dist, server, build, onBuilt}) {
   // so rebuilding dist cannot count as a fresh edit of an unchanged source.
   await remember(root);
   await remember(join(root, 'public'), true);
-  for (const folder of ['scripts', 'docs', 'data', 'src']) await remember(join(root, folder));
+  await remember(join(root, 'src'), true);
+  for (const folder of ['scripts', 'docs', 'data']) await remember(join(root, folder));
   let timer;
   let closed = false;
   let active = Promise.resolve();
@@ -115,7 +117,7 @@ async function watchSources({root, dist, server, build, onBuilt}) {
       active = active.then(() => sync(files)).catch(report);
     }, 80);
   }
-  const locations = [['.', false], ['public', true], ['scripts', false], ['docs', false], ['data', false], ['src', false]];
+  const locations = [['.', false], ['public', true], ['scripts', false], ['docs', false], ['data', false], ['src', true]];
   for (const [folder, recursive] of locations) {
     const location = resolve(root, folder);
     const watcher = watch(location, {recursive}, (_, filename) => {

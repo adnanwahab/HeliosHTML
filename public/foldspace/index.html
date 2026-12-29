@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foldspace · A city in a dream</title>
+<meta name="theme-color" content="#102431">
+<link rel="preload" as="image" href="sky.png">
+<link rel="preload" as="font" crossorigin href="fonts/title.woff2">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="experience" aria-label="Foldspace animated city">
+  <canvas id="view" aria-label="Three-dimensional city. Drag to look around and scroll to zoom."></canvas>
+  <div class="shade chrome"></div>
+  <header class="chrome">
+    <div class="brand"><svg viewBox="0 0 44 40" aria-hidden="true" fill="currentColor"><path d="M1 12 14 4v24L1 36z"/><path d="M16 4 28 12v24l-12-8z" opacity=".6"/><path d="M30 12 43 4v24l-13 8z"/></svg>Foldspace</div>
+    <nav aria-label="View tools">
+      <a class="back" href="/?bill=40" aria-label="Return to Helios Bill 40">Helios · Bill 40</a>
+      <div id="tip"><svg viewBox="0 0 24 24"><path d="M5 10.5v-2a7 7 0 0 1 14 0v2m-14 0v5a7 7 0 0 0 14 0v-5M12 6v4"/></svg> Drag to explore</div>
+      <button class="round" id="reset" title="Reset view (R)" aria-label="Reset view" hidden><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.5 6M4 5v6h6"/></svg></button>
+      <button class="round" id="help" title="Scene controls (I)" aria-label="Scene controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.45" stroke-width="2.2"/></svg></button>
+      <button class="round" id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </nav>
+  </header>
+  <section class="player chrome" aria-label="Playback controls">
+    <div class="stage">
+      <div class="heading" aria-live="polite">
+        <div class="kicker"><i></i>SCENE <span id="sceneNo">01</span> <span class="slash">/</span> 03</div>
+        <h1 id="title">The Fold</h1>
+      </div>
+      <div class="chapters" role="group" aria-label="Scenes">
+        <button class="chapter" aria-current="true" title="The Fold (1)"><canvas width="320" height="180"></canvas><span>The Fold</span></button>
+        <button class="chapter" title="Skybridge (2)"><canvas width="320" height="180"></canvas><span>Skybridge</span></button>
+        <button class="chapter" title="Mirrorfall (3)"><canvas width="320" height="180"></canvas><span>Mirrorfall</span></button>
+      </div>
+    </div>
+    <div class="transport">
+      <div class="actions">
+        <button id="prev" title="Previous scene" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M5.8 5v14M18 5 8.8 12l9.2 7z" fill="currentColor"/></svg></button>
+        <button id="play" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6.4 5.4h3.7v13.2H6.4zm7.5 0h3.7v13.2h-3.7z"/></svg></button>
+        <button id="next" title="Next scene" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M18.2 5v14M6 5l9.2 7L6 19z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="time"><span id="now">0:00</span> <span class="slash">/</span> <span class="duration">0:54</span></div>
+      <div id="timeline">
+        <div class="track"><div id="progress"></div></div><i id="handle"></i>
+        <input id="seek" type="range" min="0" max="54" value="0" step="0.01" aria-label="Seek through the city">
+        <output id="hoverTime"></output>
+      </div>
+      <button id="speed" title="Playback speed" aria-label="Playback speed, 1 times">1×</button>
+      <button id="hide" aria-label="Hide controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+    </div>
+  </section>
+  <button id="reveal" class="round" title="Show controls (H)" aria-label="Show controls" hidden><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 5q7-1 12 7l-3 4M6 7l-4 5q6 9 14 6M10 10a3 3 0 0 0 4 4"/></svg></button>
+  <div id="loading"><div class="loadStatus">Folding the city</div><div class="loader"></div></div>
+</main>
+<dialog id="info">
+  <button class="round" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  <h2>Inside Foldspace</h2>
+  <p>Follow the red train around a folding harbor, watch the viaduct rise out of the water, then fly through a fractured mirror.</p>
+  <ul>
+    <li>Look around <b>Drag</b></li><li>Zoom <b>Scroll or pinch</b></li>
+    <li>Reset view <kbd>R</kbd></li><li>Play or pause <kbd>Space</kbd></li>
+    <li>Jump to a scene <b><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></b></li>
+    <li>Hide or show controls <kbd>H</kbd></li>
+  </ul>
+  <p class="credit">An original Three.js scene inspired by the dream architecture in <a href="https://www.youtube.com/watch?v=ZszlJQhj4aA" target="_blank" rel="noreferrer">Inception</a>.</p>
+</dialog>
+<script type="module" src="./main.js"></script>
+</body></html>

@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {chromium} from '@playwright/test';
 import {FIXTURE_REPO, routeGitHub} from '../test/fixtures/github-api.js';
 
-const MAX_SEQUENTIAL=45;
+const MAX_SEQUENTIAL=46;
 const output = resolve('pr-visual-output');
 await mkdir(output, {recursive: true});
 // Backfill historical PRs by rendering their deployed preview. Ordinary
@@ -56,6 +56,25 @@ try {
     viewport: {width: 1440, height: 900}, deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
+  const movo = await page.goto(base + '/movo', {waitUntil:'domcontentloaded'});
+  if (!remote || (movo?.ok() && await page.locator('#preview .scene').count())) {
+    for (const [size,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      await page.locator('[data-stage="0"]').click();
+      await page.locator('#preview .images .on').evaluate(image => image.decode());
+      await page.screenshot({path:join(output,'movo-' + size + '.png'),animations:'disabled'});
+    }
+    await page.setViewportSize({width:1440,height:900});
+  }
+  const atlas = await page.goto(base + '/planetary-atlas', {waitUntil: 'domcontentloaded'});
+  if (atlas?.ok() && await page.locator('#space #earth').count()) {
+    for (const [size, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
+      await page.setViewportSize({width, height});
+      await page.locator('#labels .city:visible').first().waitFor({timeout: 20000});
+      await page.screenshot({path: join(output, 'planetary-atlas-' + size + '.png'), animations: 'disabled'});
+    }
+    await page.setViewportSize({width: 1440, height: 900});
+  }
   // Bill 99's daily cultural spotlights work without a vote-service response.
   const dailyPicksResponse=await page.goto(base+'/public/museum-daily-picks.html',{waitUntil:'domcontentloaded'});
   if(!remote||(dailyPicksResponse?.ok()&&await page.locator('#book-spotlight').count())){
@@ -105,7 +124,7 @@ try {
     await page.setViewportSize({width:1440,height:900});
   }
   // Exact index routes for the newly authorized, non-contiguous bill numbers.
-  for (const number of [...Array.from({length:MAX_SEQUENTIAL-18},(_,i)=>i+19),99,100]) {
+  for (const number of [...Array.from({length:MAX_SEQUENTIAL-18},(_,i)=>i+19),50,99,100]) {
     const response = await page.goto(base + '/?bill=' + number, {waitUntil:'domcontentloaded'});
     const panel = page.locator('#law-' + number);
     if (remote && (!response?.ok() || !await panel.count())) continue;
@@ -167,6 +186,7 @@ try {
     ['/public/fusion-reactor.html','body[data-fusion-ready="ready"],body[data-fusion-ready="fallback"]','fusion-reactor'],
     ['/public/inception-shared-dreams.html','body[data-dream-ready="true"]','inception-shared-dreams'],
     ['/public/replay-analyzer.html','body[data-replay-ready="true"]','replay-analyzer'],
+    ['/public/ambient-sensing.html','#chart svg[aria-valuenow]','ambient-sensing'],
     ['/public/mushroom-world-garden.html','body[data-mushroom-ready="true"]','mushroom-world-garden'],
     ['/public/pachinko-systems.html','body[data-pachinko-ready="true"]','pachinko-systems'],
     ['/public/subsidized-babysitting.html','body[data-babysitting-ready="true"]','subsidized-babysitting'],

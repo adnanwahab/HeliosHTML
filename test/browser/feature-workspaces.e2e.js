@@ -30,7 +30,8 @@ async function signIn(page,trigger){
 test('feature directory lists all routes and reports unavailable connections honestly',async({page},testInfo)=>{
   await page.route('**/api/features',route=>json(route,{mode:'practice',storage:'unconfigured',features:FEATURE_ROUTES.map(feature=>({id:feature.id,available:!feature.backend,state:feature.backend?'unavailable':'local',reason:feature.backend?'This service is not configured for this preview.':null}))}));
   await page.goto('/features');
-  await expect(page.locator('.feature-card')).toHaveCount(15);
+  await expect(page.locator('.feature-card')).toHaveCount(FEATURE_ROUTES.length);
+  await expect(page.locator('[data-feature="planetary-atlas"] .card-open')).toHaveAttribute('href','/planetary-atlas');
   await expect(page.locator('#directory-status')).toContainText('0 of 9');
   for(const feature of FEATURE_ROUTES)await expect(page.locator(`[data-feature="${feature.id}"] .card-open`)).toHaveAttribute('href',feature.route);
   await page.locator('[data-filter="server"]').click();await expect(page.locator('.feature-card')).toHaveCount(9);

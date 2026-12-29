@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "collection": "Helios AI · Public design list",
-  "asOf": "2026-12-09",
+  "asOf": "2026-12-24",
   "capacity": 100,
-  "description": "47 numbered public design slots (#1–#45, #99 and #100): 46 editorial draft concepts and one intentionally open slot (#15). Positions #46–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
-  "publishedDraftCount": 46,
+  "description": "49 numbered public design slots (#1–#46, #50, #99 and #100): 48 editorial draft concepts and one intentionally open slot (#15). Positions #47–#49 and #51–#98 remain unpublished. Drafts are not enacted laws or verified claims. The #104 lunar game retains its separate prototype identity and is featured by Bill #21.",
+  "publishedDraftCount": 48,
   "slots": [
     {
       "number": 1,
@@ -355,6 +355,7 @@
       "summary": "Apply replay-style coaching to fictional everyday recordings: cook with your mom or inspect the last observed location of your keys. Day[9] is a creative inspiration for the review-and-learn approach.",
       "safeguards": "The examples are authored demonstrations with no active sensors, private recordings, or live inference. Ambient sensing would require explicit consent, clear recording scope, retention controls, and review before sharing.",
       "demo": "/public/replay-analyzer.html",
+      "ambientSensingDemo": "/public/ambient-sensing.html",
       "status": "editorial_draft"
     },
     {
@@ -373,6 +374,7 @@
       "summary": "Imagine adding a dream scene to a fictional mind, joining perspectives like Nagato’s Six Paths of Pain, and giving an imagined cat its own dream view. Explore an Inception-inspired scene composer and a Honmoon-inspired shared boundary from KPop Demon Hunters.",
       "safeguards": "A science-fiction design study. The demo synchronizes software illustrations; it does not insert dreams, join human or animal perception, or produce a real energy field.",
       "demo": "/public/inception-shared-dreams.html",
+      "foldspaceDemo": "/public/foldspace/",
       "status": "editorial_draft"
     },
     {
@@ -418,6 +420,24 @@
       "summary": "Imagine books whose illustrations rise into explorable scenes above the pages. Open three original books—a star atlas, a living garden, and a future city—turn their pages, and rotate nine little 3D worlds.",
       "safeguards": "A browser reading prototype with original text and geometry. The hologram is a 3D screen illustration; physical projection hardware, book uploading, and publishing remain future concepts.",
       "demo": "/public/hologram-books.html",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 46,
+      "title": "Movo · Robotic Moving",
+      "category": "Housing & mobility",
+      "summary": "Pilot a robotic moving service that scans both homes with LiDAR. Preview where furniture will fit, approve the layout and track each item from pickup to its new room.",
+      "safeguards": "Require consent before scanning, let residents exclude rooms and delete scans, and provide human help for missing or damaged items.",
+      "demo": "/movo",
+      "status": "editorial_draft"
+    },
+    {
+      "number": 50,
+      "title": "Sulforaphane Farms for Every Home",
+      "category": "Food & urban agriculture",
+      "summary": "Offer every household a countertop broccoli sprout farm, reusable trays and seed refills. Residents who prefer a shared garden could reserve a shelf in their building or neighborhood library. Compare cost per harvest, water use and how many families still grow after six months.",
+      "safeguards": "Participation is voluntary. Include raw sprout safety guidance, seed lot tracking and recall alerts. Offer mature broccoli as an alternative. Make no promises about sulforaphane dose or health outcomes.",
+      "demo": null,
       "status": "editorial_draft"
     },
     {

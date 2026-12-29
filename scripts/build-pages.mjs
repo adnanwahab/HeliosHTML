@@ -1,6 +1,7 @@
 // Build a fork-safe, static GitHub Pages preview without exposing the Bun backend.
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import {buildPlanetaryAtlas} from './build-planetary-atlas.mjs';
 import {buildAccount} from './build-account.mjs';
 import { buildPlanDocument } from '../src/notion.js';
 import seedCatalog from '../data/catalog.json' with { type: 'json' };
@@ -50,6 +51,17 @@ for (const [route, file] of [['email', 'helios-email.html'], ['awareness', 'awar
   await copyFile(join(root, 'public', file), join(out, route, 'index.html'));
 }
 await buildAccount(root, out);
+await buildPlanetaryAtlas(root, out);
+// On a fork, resolve assets relative to the actual directory, without a site-root rewrite.
+const atlasPath = join(out, 'public', 'planetary-atlas', 'index.html');
+await writeFile(atlasPath, (await readFile(atlasPath, 'utf8')).replace('href="/public/planetary-atlas/"', 'href="./"'));
+// Keep local fragment links and SVG icons on the same document under a fork's subpath.
+const movoPath = join(out, 'public', 'movo', 'index.html');
+await writeFile(movoPath, (await readFile(movoPath, 'utf8'))
+  .replaceAll('"/public/movo/', '"./')
+  .replace('href="/?bill=14"', 'href="../helios-published-laws.html?bill=14"'));
+const studioPath = join(out, 'public', 'helios-published-laws.html');
+await writeFile(studioPath, (await readFile(studioPath, 'utf8')).replace('href="/planetary-atlas"', 'href="./planetary-atlas/index.html"'));
 // The public editorial catalog is bundled for offline simulations; no database rows or secrets.
 await writeFile(join(out, 'public', 'law-catalog.json'), JSON.stringify(seedCatalog));
 
